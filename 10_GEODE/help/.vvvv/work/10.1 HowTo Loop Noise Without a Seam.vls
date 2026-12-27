@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Loop Noise Without a Seam
+
+    // Start and end of the ring match.
+    // Try it: change Rough: rougher or calmer crystals.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Read noise along a circle: the end meets the start.
+        node t = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 60 as int]
+        data Base = 0.7 as float
+        data Rough = 0.15 as float
+        f1 = foreach angle in t {
+                node p = `2D`.FromPolar(Angle: angle, Radius: 1.5 as float)
+                node n = `2D`.Vector2.Simplex(Input: p)
+                node bump = n.Result * Rough
+                node r = bump + Base
+                node q2 = `2D`.FromPolar(Angle: angle, Radius: r)
+                yield result = q2
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        node pic = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: True as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Planet and stone outlines.
+        // - Seamless looping animation.
+        // - Organic blobs and splashes.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "10.1 HowTo Loop Noise Without a Seam"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,510  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250
+        pad Base  330,250  comment=Base
+        pad Rough  600,250  comment=Rough
+        region f1  60,325,300,315 {
+            border `angle@top`  100,339
+            node p  90,365
+            node n  90,410
+            node bump  90,455
+            node r  90,500
+            node q2  90,545
+            border `result@bottom`  100,626
+        }
+        frame `frame#2`  30,690,760,260  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,740
+        node pic  60,795
+        node group  60,850
+        node renderer  60,905
+        pad `comment renderer`  40,1050,870,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

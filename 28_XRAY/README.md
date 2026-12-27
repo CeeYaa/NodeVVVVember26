@@ -77,6 +77,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play28.bat`](Play28.bat) | starts vvvv with this day. Double-click it |
 | [`Play28.vl`](Play28.vl) | the window. Open this one if vvvv is already running |
 | [`28_XRAY.vl`](28_XRAY.vl) | the scene itself, all nodes |
-| [`28_XRAY.vls`](28_XRAY.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/28_XRAY.vls`](.vvvv/work/28_XRAY.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

@@ -1,0 +1,1419 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep document "../00_Common/Common.vl"
+dep nuget VL.Triangle version="1.0.8-alpha"
+dep nuget VL.Stride
+dep document "../00_Common/Hand.vl"
+
+definitions Nodevember.Days {
+    layout {
+        process Day01  100,0
+        process HingeTree  900,300
+        process OrigamiPilot  900,400
+        process Sheet  900,500
+        process Fold  900,600
+        process OrigamiInkDraw  900,700
+        process StepKeys  900,800
+        process FaceToView  900,900
+        process SheetView  900,1000
+        process FoldFaces  900,1100
+        process HingeRotation  900,1200
+        process FoldMatrices  900,1300
+        process FoldAmount  900,1400
+        process HingeEdges  900,1500
+        process WalkStep  900,1600
+        process TreeWalk  900,1700
+        process TriangleCorners  900,1800
+        process RootTriangle  900,1900
+        process SheetEdges  900,2000
+        process IsNear  900,2100
+        process ScatterPoints  900,2200
+        process SheetBorder  900,2300
+    }
+}
+
+process Nodevember.Days.Day01 {
+    processNode
+    // 01 · ORIGAMI – Papier faltet sich selbst
+
+    // Storyboard: ein flaches Blatt mit zufälligen Punkten → Dreiecksnetz → die Dreiecke klappen
+    // nacheinander um ihre Kanten, die Figur dreht sich. A faltet/entfaltet, X würfelt ein neues Blatt.
+    // Alles als Nodes. Lesen: Eingabe → Logik → Zeichnen. Jeder Prozess hat innen eigene Textfelder.
+
+    // Day01 · ORIGAMI · Paper folds itself.
+    node origamiPilot = Nodevember.Days.OrigamiPilot[Seed: 7, Points: 40, Pitch: 0.12]
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        // OrigamiInkDraw zeichnet die Flächen flach in Weiß und Grau mit zitternder Tuschelinie.
+        // HudDraw schreibt Titel und Hilfe, der Renderer zeigt 16:10.
+        data Color = (1, 1, 1, 1) as RGBA
+        // PadInput (Common.vl) liest das Gamepad, Mouse die Maus.
+        // OrigamiPilot übersetzt Tasten in Spin, Neigung, Seed, Punktzahl, Faltzustand, HUD und Rumble.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padInput = Main.Hand.Split(Input: Hand)
+        origamiPilot[`Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padInput.`Left Stick`, `Right Trigger`: padInput.`Right Trigger`, A: padInput.A, Up: padInput.Up, Down: padInput.Down, B: padInput.B, Menu: padInput.Menu, Connected: padInput.Connected, X: padInput.X, L3: padInput.L3]
+        // Sheet legt Punkte aus und trianguliert sie (Delaunay).
+        // Fold klappt die Dreiecke entlang eines Baums von Scharnieren (HingeTree) zusammen.
+        node sheet = Nodevember.Days.Sheet[Seed: origamiPilot.Seed, `Point Count`: origamiPilot.`Point Count`]
+        node fold = Nodevember.Days.Fold[Spin: origamiPilot.Spin, `Fold Speed`: origamiPilot.`Fold Speed`, Folded: origamiPilot.Folded, Vertices: sheet.Vertices, Indices: sheet.Indices, `Max Angle`: 0.35]
+        data InkWidth = 0.005 as float
+        data BackColor = (0.9000001, 0.9000001, 0.9000001, 1) as RGBA
+        node origamiInkDraw = Nodevember.Days.OrigamiInkDraw[Pitch: origamiPilot.Pitch, Faces: fold.Faces, Yaw: fold.Yaw, `Ink Width`: InkWidth, Boil: 6, `Front Color`: (1, 1, 1, 1), `Back Color`: BackColor]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node hudDraw = Main.HudDraw[Title: "01 · Origami", Visible: shown.Visible, Hud: origamiPilot.Hud]
+        node group = Graphics.Skia.Group[Input: origamiInkDraw.Layer, `Input 2`: hudDraw.Layer]
+        Layer = group
+        Rumble = origamiPilot.Rumble
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,191,1310,196  name=`1 · Eingabe`  color=3
+        pad `comment mouse`  20,237,300,103  valuebox[fontsize=9,stringtype=Comment]
+        pad `comment origamiPilot`  20,237,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#2  626,237
+        input `Hand@Update`  460,251
+        node padInput  624,261,520,19
+        node mouse  458,275,150,19
+        node origamiPilot  390,314,720,19
+        output `Rumble@Update`  1107,353
+        frame `frame#2`  10,421,1310,157  name=`2 · Logik`  color=7
+        pad `comment sheet`  20,467,300,85  valuebox[fontsize=9,stringtype=Comment]
+        node sheet  680,487,131,19
+        node fold  440,533,405,19
+        frame `frame#3`  10,612,1310,221  name=`3 · Zeichnen`  color=9
+        pad `comment Color`  20,658,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  978,658
+        pad Color  1154,658,136,15  comment=Color
+        node shown  976,682,65,19
+        pad InkWidth  560,692,35,15  comment=InkWidth
+        pad BackColor  720,692,136,15  comment=BackColor
+        node origamiInkDraw  400,721,325,19
+        node hudDraw  1004,721,67,19
+        node group  400,760,720,19
+        output `Layer@Update`  402,799
+        link `padInput.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Nodevember.Days.HingeTree {
+    processNode
+    // HingeTree – wer klappt um welche Kante?
+
+    // Wurzel = Dreieck nahe der Blattmitte; Breitensuche über Nachbarkanten ergibt einen Baum.
+    // Kante e = Eckplatz in Indices, Dreieck = e DIV 3. Der Cache rechnet nur, wenn ein neues Blatt kommt.
+    operation Create() {
+    }
+    operation Update(Vertices as Spread<Vector2>, Indices as Spread<int>) -> (Order as Spread<int>, Parent as Spread<int>, `Hinge A` as Spread<int>, `Hinge B` as Spread<int>, Sign as Spread<float>) {
+        region tree = Primitive.Cache[] with [vertices = Vertices, indices = Indices] {
+                // Kanten: Ende jeder Kante und ihr Zwilling im Nachbardreieck
+                node edges = Nodevember.Days.SheetEdges[Vertices: vertices, Indices: indices]
+                // Wurzel: das Dreieck nahe der Blattmitte
+                node root = Nodevember.Days.RootTriangle[Vertices: vertices, Indices: indices]
+                // Suche: von der Wurzel nach außen
+                node walk = Nodevember.Days.TreeWalk[Twins: edges.Twins, Root: root.Root]
+                // Scharniere: Vorgänger und Kante je Dreieck
+                node hinges = Nodevember.Days.HingeEdges[Ends: edges.Ends, Edges: walk.Edges, Indices: indices]
+                out order = walk.Order
+                out sign = walk.Sign
+                out parent = hinges.Parent
+                out hingeA = hinges.`Hinge A`
+                out hingeB = hinges.`Hinge B`
+        }
+        Order = tree.order
+        Parent = tree.parent
+        `Hinge A` = tree.hingeA
+        `Hinge B` = tree.hingeB
+        Sign = tree.sign
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Vertices@Update`  61,179
+        input `Indices@Update`  319,179
+        region tree  40,203,767,183 {
+            border `vertices@top`  61,209
+            border `indices@top`  319,209
+            pad `comment edges`  827,241,280,56  valuebox[fontsize=9,stringtype=Comment]
+            node edges  59,242,103,19
+            node root  257,252,65,19
+            node walk  197,291,65,19
+            pad `comment root`  827,303,280,39  valuebox[fontsize=9,stringtype=Comment]
+            node hinges  157,330,257,19
+            pad `comment walk`  827,348,280,39  valuebox[fontsize=9,stringtype=Comment]
+            pad `comment hinges`  827,393,280,39  valuebox[fontsize=9,stringtype=Comment]
+            border `order@bottom`  690,380
+            border `sign@bottom`  787,380
+            border `parent@bottom`  159,380
+            border `hingeA@bottom`  470,380
+            border `hingeB@bottom`  580,380
+        }
+        output `Parent@Update`  159,408
+        output `Hinge A@Update`  470,408
+        output `Hinge B@Update`  580,408
+        output `Order@Update`  690,408
+        output `Sign@Update`  787,408
+    }
+}
+
+process Nodevember.Days.OrigamiPilot {
+    processNode
+    field Seed as int
+    field Points as int
+    field Pitch as float
+    field `Spin Base` as float
+    field `Help Off` as bool
+    // OrigamiPilot – Tasten werden Parameter
+
+    // A = falten/entfalten, X = neuer Seed, L3 = zurück, Menu = Hilfe.
+    // Edge-Erkennung:  edge = now && !last
+    operation Create(Seed as int = 7, Points as int = 40, Pitch as float = 0.12) {
+        this.Seed = Seed
+        this.Points = Points
+        this.Pitch = Pitch
+    }
+    operation Update(`Mouse Down` as bool, `Left Stick` as Vector2, `Right Trigger` as float, A as bool, Up as bool, Down as bool, B as bool, Menu as bool, Connected as bool, X as bool, L3 as bool) -> (Spin as float, Pitch as float, Seed as int, Hud as string, `Point Count` as int, `Fold Speed` as float, Folded as bool, Rumble as Vector2) {
+        // Maus, A oder rechter Trigger. Der Trigger regelt Tempo und Rumble.
+        node squeezed = Primitive.Float32.`>`(Input: `Right Trigger`, `Input 2`: 0.2)
+        node folding = Primitive.Boolean.OR(Input: `Mouse Down`, `Input 2`: A, `Input 3`: squeezed.Result)
+        node shake = Primitive.Float32.`*`(Input: `Right Trigger`, `Input 2`: 0.12)
+        node shakes = Primitive.Float32.`+`(Input: shake, `Input 2`: 0.08)
+        node motors = `2D`.Vector2.`Vector (Join)`(Y: shakes)
+        node feel = folding AND Connected
+        node rumble = Control.`Switch (Boolean)`(Condition: feel, Input: (0, 0), `Input 2`: motors)
+        node state = Control.`Switch (Boolean)`(Condition: folding, Input: "   flat", `Input 2`: "   folding" as string)
+        // Steuerkreuz: 8 Punkte mehr oder weniger. X und B blättern durch die Blätter.
+        node morePoints = Nodevember.Days.StepKeys[Up: Up, Down: Down, Step: 8]
+        node sumPoints = Primitive.Integer32.`+`(Input: this.Points, `Input 2`: morePoints.Change)
+        node points = Math.Ranges.Clamp(Input: sumPoints, Minimum: 12, Maximum: 120)
+        node pointText = Primitive.Object.ToString(Input: points)
+        node nextSheet = Nodevember.Days.StepKeys[Up: X, Down: B, Step: 1]
+        node seed = Primitive.Integer32.`+`(Input: this.Seed, `Input 2`: nextSheet.Change)
+        node seedText = Primitive.Object.ToString(Input: seed)
+        node text = Primitive.String.`+`(Input: pointText.Result, `Input 2`: " points   seed ", `Input 3`: seedText.Result, `Input 4`: state)
+        this.Points = points
+        this.Seed = seed
+        node hud = Main.HudHelp[Text: text, Help: "RT / A fold   L-stick spin + tilt   X B new sheet   D-pad up / down points   Menu help", Key: Menu]
+        node force = Control.`Switch (Boolean)`(Condition: squeezed.Result, Input: 0.5, `Input 2`: `Right Trigger`)
+        node slow = Primitive.Float32.`*`(Input: force, `Input 2`: 0.012)
+        node foldSpeed = Primitive.Float32.`+`(Input: slow, `Input 2`: 0.004)
+        // Linker Stick: x gibt Schwung, y kippt das Blatt. L3 stellt beides zurück.
+        // C#:  spin = clamp(spin + x * 0.00004, ±0.004)
+        node stick = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node push = Primitive.Float32.`*`(Input: stick.X, `Input 2`: 0.00004)
+        node faster = Primitive.Float32.`+`(Input: this.`Spin Base`, `Input 2`: push)
+        node limited = Math.Ranges.Clamp(Input: faster, Minimum: -0.004, Maximum: 0.004)
+        node turning = Control.`Switch (Boolean)`(Condition: L3, Input: limited, `Input 2`: 0 as float)
+        node tip = Primitive.Float32.`*`(Input: stick.Y, `Input 2`: 0.005)
+        node tipped = Primitive.Float32.`+`(Input: this.Pitch, `Input 2`: tip)
+        node held = Math.Ranges.Clamp(Input: tipped, Minimum: -0.1, Maximum: 0.35)
+        node pitch = Control.`Switch (Boolean)`(Condition: L3, Input: held, `Input 2`: 0.12 as float)
+        this.Pitch = pitch
+        this.`Spin Base` = turning
+        node spin = Primitive.Float32.`+`(Input: turning, `Input 2`: 0.0008)
+        Spin = spin
+        Pitch = pitch
+        Seed = seed
+        Hud = hud.Hud
+        `Point Count` = points
+        `Fold Speed` = foldSpeed
+        Folded = folding
+        Rumble = rumble
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1816,352  name=`Drehen und Neigen`  color=3
+        pad `comment stick`  20,225,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Points@Create`  448,225
+        input `Seed@Create`  585,225
+        input `Left Stick@Update`  852,225
+        input `Pitch@Create`  1544,225
+        pad `this.Points`  448,249
+        pad `this.Seed`  585,249
+        node stick  850,249,300,19
+        pad `this.Pitch`  1544,249
+        node push  850,288,65,19
+        node tip  1393,301,65,19
+        pad `this.Spin Base`  792,303
+        pad `this.Pitch`#2  1335,316
+        node faster  790,327,65,19
+        node tipped  1333,340,65,19
+        node limited  790,366,65,19
+        node held  1333,379,65,19
+        input `L3@Update`  666,381
+        input `L3@Update`#2  1235,394
+        node turning  664,405,256,19
+        node pitch  1233,418,205,19
+        pad `this.Spin Base`#2  760,438
+        output `Pitch@Update`  1273,451
+        node spin  664,458,65,19
+        pad `this.Pitch`#3  1235,471
+        output `Spin@Update`  666,497
+        frame `frame#2`  10,565,1816,215  name=Blatt  color=7
+        pad `comment morePoints`  20,611,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Up@Update`  508,611
+        input `Down@Update`  556,611
+        input `X@Update`  760,611
+        input `B@Update`  803,611
+        node morePoints  506,635,102,19
+        node nextSheet  758,635,90,19
+        pad `this.Points`#2  448,650
+        pad `this.Seed`#2  700,650
+        node sumPoints  446,674,65,19
+        node seed  698,674,65,19
+        pad `this.Seed`#3  763,707
+        output `Seed@Update`  789,707
+        node points  446,713,65,19
+        pad `this.Points`#3  523,746
+        output `Point Count@Update`  549,746
+        frame `frame#3`  10,814,1816,293  name=Falten  color=9
+        pad `comment squeezed`  20,860,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger@Update`  1073,860
+        node squeezed  1071,884,65,19
+        input `Right Trigger@Update`#2  1702,893
+        input `Mouse Down@Update`  827,906
+        input `A@Update`  926,906
+        input `Right Trigger@Update`#3  1339,909
+        node shake  1700,917,65,19
+        node folding  825,930,203,19
+        node force  1219,933,123,19
+        node shakes  1700,956,65,19
+        output `Folded@Update`  865,963
+        input `Connected@Update`  1547,971
+        node slow  1219,972,65,19
+        node feel  1485,995,65,19
+        node motors  1640,995,65,19
+        node foldSpeed  1219,1011,65,19
+        node rumble  1485,1034,160,19
+        output `Fold Speed@Update`  1221,1050
+        output `Rumble@Update`  1487,1073
+        frame `frame#4`  10,1141,1816,196  name=Statuszeile  color=5
+        node pointText  446,1187,65,19
+        node seedText  698,1187,65,19
+        node state  825,1187,65,19
+        node text  446,1226,384,19
+        input `Menu@Update`  906,1241
+        node hud  446,1265,463,19
+        output `Hud@Update`  448,1304
+        link `this.Points` <- `Points@Create`
+        link `this.Seed` <- `Seed@Create`
+        link `this.Pitch` <- `Pitch@Create`
+        link `faster.Input` <- `this.Spin Base`
+        link `tipped.Input` <- `this.Pitch`#2
+        link `pitch.Condition` <- `L3@Update`#2
+        link `this.Spin Base`#2 <- turning
+        link `this.Pitch`#3 <- pitch
+        link `sumPoints.Input` <- `this.Points`#2
+        link `seed.Input` <- `this.Seed`#2
+        link `this.Seed`#3 <- seed
+        link `this.Points`#3 <- points
+        link `shake.Input` <- `Right Trigger@Update`#2
+        link `force.Input 2` <- `Right Trigger@Update`#3
+    }
+}
+
+process Nodevember.Days.Sheet {
+    processNode
+    // Sheet – das Papierblatt
+
+    // Zufällige Punkte (Seed) plus Randpunkte → Delaunay-Dreiecke (Vertices, Indices).
+    // Der Cache rechnet nur neu, wenn sich Punktzahl oder Seed ändern.
+    operation Create() {
+    }
+    operation Update(Seed as int = 7, `Point Count` as int = 40) -> (Vertices, Indices) {
+        region net = Primitive.Cache[] with [input = `Point Count`, seed = Seed] {
+                // Punkte: erst der Rand, dann zufällige mit Mindestabstand
+                node border = Nodevember.Days.SheetBorder[]
+                node tries = Primitive.Integer32.`*`(Input: input, `Input 2`: 12)
+                node random = Collections.Spread.`RandomSpread (2d)`[Size: (0.9, 0.9), Seed: seed, Count: tries]
+                node scatter = Nodevember.Days.ScatterPoints[Border: border.Points, Candidates: random, `Point Count`: input]
+                // Dreiecke: Delaunay-Netz über alle Punkte
+                node points = `2D`.Geometry.Triangulation.Points[Positions: scatter.Points]
+                node triangulate = `2D`.Geometry.Triangulation.Triangulate[Points: points, Run: True]
+                node data3 = `2D`.Geometry.Triangulation.GetData[Input: triangulate.Mesh]
+                out vertices = data3.Vertices
+                out indices = data3.Indices
+        }
+        Vertices = net.vertices
+        Indices = net.indices
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  433,179
+        input `Point Count@Update`  591,179
+        region net  40,203,571,286 {
+            border `input@top`  591,209
+            border `seed@top`  433,209
+            node tries  504,240,65,19
+            pad `comment border`  631,278,280,56  valuebox[fontsize=9,stringtype=Comment]
+            node border  203,279,65,19
+            node random  284,279,225,19
+            node scatter  203,318,391,19
+            pad `comment points`  631,356,280,39  valuebox[fontsize=9,stringtype=Comment]
+            node points  203,357,65,19
+            node triangulate  163,396,145,19
+            node data3  163,435,400,19
+            border `vertices@bottom`  59,483
+            border `indices@bottom`  323,483
+        }
+        output `Vertices@Update`  59,511
+        output `Indices@Update`  323,511
+    }
+}
+
+process Nodevember.Days.Fold {
+    processNode
+    field Yaw as float
+    // Fold – Falten entlang des Baums
+
+    // Je Dreieck eine Drehung um die Scharnierkante, vom Elternteil geerbt (Reihenfolge = Baum).
+    operation Create() {
+    }
+    operation Update(Spin as float = 0.0008, `Fold Speed` as float = 0.006, Folded as bool, Vertices as Spread<Vector2>, Indices as Spread<int>, `Max Angle` as float = 0.35) -> (Faces, `Fold Amount` as float, Yaw as float) {
+        // Das Blatt dreht sich langsam um sich selbst.
+        // C#:  yaw = (yaw + spin) % 1
+        node turned = Primitive.Float32.`+`(Input: this.Yaw, `Input 2`: Spin)
+        node yaw = Primitive.Float32.MOD(Input: turned, `Input 2`: 1)
+        this.Yaw = yaw
+        // 0 = flach, 1 = gefaltet. Jedes Dreieck erbt die Drehung seines Vorgängers.
+        node amount = Nodevember.Days.FoldAmount[Folded: Folded, Speed: `Fold Speed`]
+        // Welches Dreieck klappt um welche Kante? Die Ecken bekommen z = 0.
+        node tree = Nodevember.Days.HingeTree[Vertices: Vertices, Indices: Indices]
+        corners = foreach input in Vertices {
+                node xy = `2D`.Vector2.`Vector (Split)`(Input: input)
+                node corner = `3D`.Vector3.`Vector (Join)`(X: xy.X, Y: xy.Y)
+                yield result = corner
+        }
+        node matrices = Nodevember.Days.FoldMatrices[Order: tree.Order, Parent: tree.Parent, `Hinge A`: tree.`Hinge A`, `Hinge B`: tree.`Hinge B`, Sign: tree.Sign, Corners: corners.result, Amount: amount.Amount, `Max Angle`: `Max Angle`]
+        node faces = Nodevember.Days.FoldFaces[Order: tree.Order, Corners: corners.result, Matrices: matrices.Matrices, Indices: Indices]
+        Faces = faces.Faces
+        `Fold Amount` = amount.Amount
+        Yaw = yaw
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,1049,222  name=Baum  color=3
+        pad `comment tree`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Vertices@Update`  725,208
+        region corners  704,232,260,124 {
+            border `input@top`  725,238
+            node xy  723,262,100,19
+            node corner  867,311,85,19
+            border `result@bottom`  869,350
+        }
+        input `Vertices@Update`#2  534,315
+        input `Indices@Update`  621,315
+        node tree  532,339,91,19
+        frame `frame#2`  10,418,1049,235  name=Falten  color=7
+        pad `comment amount`  20,464,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Folded@Update`  706,464
+        input `Fold Speed@Update`  780,464
+        node amount  704,488,79,19
+        input `Max Angle@Update`  879,517
+        output `Fold Amount@Update`  744,521
+        node matrices  480,541,402,19
+        input `Indices@Update`#2  972,556
+        node faces  400,580,575,19
+        output `Faces@Update`  402,619
+        frame `frame#3`  10,687,1049,196  name=Drehen  color=9
+        pad `comment turned`  20,733,300,56  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Yaw`  429,733
+        input `Spin@Update`  489,733
+        node turned  427,757,65,19
+        node yaw  427,796,65,19
+        output `Yaw@Update`  467,829
+        pad `this.Yaw`#2  429,849
+        link `tree.Vertices` <- `Vertices@Update`#2
+        link `faces.Indices` <- `Indices@Update`#2
+        link `turned.Input` <- `this.Yaw`
+        link `this.Yaw`#2 <- yaw
+    }
+}
+
+process Nodevember.Days.OrigamiInkDraw {
+    processNode
+    // OrigamiInkDraw – der Look der Serie
+
+    // Flächen sortiert nach Tiefe (Maleralgorithmus), Front weiß, Rückseite Grau, Linien mit Jitter.
+    // C#:  path = Jitter(path, Wobble, seed: floor(time * Boil))
+    operation Create() {
+    }
+    operation Update(Pitch as float = 0.12, Faces, Yaw as float = 0, `Display Size` as float = 1.4, `Ink Width` as float = 0.008, Wobble as float = 0.004, Boil as float = 6, `Front Color` as RGBA = (1, 1, 1, 1), `Back Color` as RGBA = (0.8667, 0.8667, 0.8667, 1)) -> (Layer) {
+        // Blatt neigen, drehen und vergrößern. Danach ist jede Fläche ein 2D-Vieleck.
+        node view = Nodevember.Days.SheetView[Yaw: Yaw, Pitch: Pitch, Size: `Display Size`]
+        faces = foreach face in Faces {
+                node flat = Nodevember.Days.FaceToView[View: view.Matrix, Face: face]
+                yield result = flat.Points
+                yield result2 = flat.Depth
+                yield result3 = flat.`Is Front`
+                yield result4 = flat.`Is Back`
+        }
+        // Von hinten nach vorn (Maleralgorithmus): vorn weiß, hinten grau, Rand mit Tusche.
+        node sort = Collections.Spread.`Sort (FormerIndex)`[Input: faces.result2]
+        node frontFill = Graphics.Skia.Paint.Fill[Color: `Front Color`]
+        node backFill = Graphics.Skia.Paint.Fill[Color: `Back Color`]
+        node pen = Main.InkPen[Width: `Ink Width`, Wobble: Wobble, `Seg Length`: 0.03, Boil: Boil]
+        layers = foreach index in sort.Indices {
+                node shape = Collections.Spread.GetSlice(Input: faces.result, Index: index)
+                node isFront = Collections.Spread.GetSlice(Input: faces.result3, Index: index)
+                node front = Graphics.Skia.Layers.Polygon[Points: shape.Result, Closed: True, Paint: frontFill, Enabled: isFront.Result]
+                node isBack = Collections.Spread.GetSlice(Input: faces.result4, Index: index)
+                node back = Graphics.Skia.Layers.Polygon[Points: shape.Result, Closed: True, Paint: backFill, Enabled: isBack.Result]
+                node edge = Graphics.Skia.Layers.Polygon[Points: shape.Result, Closed: True, Paint: pen.Paint]
+                node paper = Graphics.Skia.Group[Input: front, `Input 2`: back, `Input 3`: edge]
+                yield result5 = paper
+        }
+        node all = Graphics.Skia.`Group (Spectral)`[Input: layers.result5]
+        Layer = all
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1775,226  name=Ansicht  color=3
+        pad `comment view`  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Yaw@Update`  960,225
+        input `Pitch@Update`  1027,225
+        input `Display Size@Update`  1095,225
+        node view  958,249,140,19
+        input `Faces@Update`  1213,260
+        region faces  681,284,683,94 {
+            border `face@top`  1213,290
+            node flat  958,314,258,19
+            border `result@bottom`  928,372
+            border `result2@bottom`  1044,372
+            border `result3@bottom`  700,372
+            border `result4@bottom`  1344,372
+        }
+        frame `frame#2`  10,439,1775,374  name=Zeichnen  color=7
+        pad `comment sort`  20,485,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Front Color@Update`  586,486
+        input `Back Color@Update`  1166,486
+        input `Ink Width@Update`  1484,486
+        input `Wobble@Update`  1577,486
+        input `Boil@Update`  1716,486
+        node frontFill  554,510,65,19
+        node sort  1042,510,65,19
+        node backFill  1134,510,65,19
+        node pen  1482,510,237,19
+        region layers  390,545,1149,174 {
+            border `index@top`  1104,551
+            node shape  926,575,181,19
+            node isFront  698,596,65,19
+            node isBack  1342,596,65,19
+            node front  409,635,294,19
+            node back  926,635,422,19
+            node edge  1442,635,85,19
+            node paper  409,674,720,19
+            border `result5@bottom`  411,713
+        }
+        node all  409,741,65,19
+        output `Layer@Update`  411,780
+    }
+}
+
+process Nodevember.Days.StepKeys {
+    processNode
+    // StepKeys – eine Taste hinauf, eine hinunter
+
+    // C#:  change = (up - down) * step
+    operation Create() {
+    }
+    operation Update(Up as bool, Down as bool, Step as int = 1) -> (Change as int) {
+        node plus = Primitive.Boolean.ToInt32(Input: Up)
+        node minus = Primitive.Boolean.ToInt32(Input: Down)
+        node direction = Primitive.Integer32.`-`(Input: plus.Result, `Input 2`: minus.Result)
+        node change = Primitive.Integer32.`*`(Input: direction, `Input 2`: Step)
+        Change = change
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Up@Update`  42,162
+        input `Down@Update`  123,162
+        node plus  40,186,65,19
+        node minus  121,186,65,19
+        node direction  40,225,86,19
+        input `Step@Update`  202,240
+        node change  40,264,165,19
+        output `Change@Update`  42,303
+    }
+}
+
+process Nodevember.Days.FaceToView {
+    processNode
+    // FaceToView – ein Dreieck ins Bild rechnen
+
+    // Kamera im Abstand 4:  s = 4 / (4 - z).   Tiefe = Mittel der z-Werte.
+    // Das Kreuzprodukt zweier Kanten zeigt, ob man die Vorder- oder die Rückseite sieht.
+    operation Create() {
+    }
+    operation Update(View as Matrix, Face as Spread<Vector3>) -> (Points as Spread<Vector2>, Depth as float, `Is Front` as bool, `Is Back` as bool) {
+        corners = foreach input in Face {
+                node moved = `3D`.Vector3.Transform(Input: input, Transform: View)
+                node xyz = `3D`.Vector3.`Vector (Split)`(Input: moved)
+                node way = Primitive.Float32.`-`(Input: 4, `Input 2`: xyz.Z)
+                node near = Primitive.Float32.`/`(Input: 4, `Input 2`: way)
+                node x = Primitive.Float32.`*`(Input: xyz.X, `Input 2`: near)
+                node y = Primitive.Float32.`*`(Input: xyz.Y, `Input 2`: near)
+                node point = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                yield result = point
+                yield result2 = xyz.Z
+        }
+        node a = Collections.Spread.GetSlice(Input: corners.result)
+        node b = Collections.Spread.GetSlice(Input: corners.result, Index: 1)
+        node ab = `2D`.Vector2.`-`(Input: b.Result, `Input 2`: a.Result)
+        node c = Collections.Spread.GetSlice(Input: corners.result, Index: 2)
+        node ac = `2D`.Vector2.`-`(Input: c.Result, `Input 2`: a.Result)
+        node cross = `2D`.Vector2.Cross(Input: ab, `Input 2`: ac)
+        node front = Primitive.Float32.`<=`(Input: cross.Result)
+        node back = Primitive.Float32.`>`(Input: cross.Result)
+        node depth = Collections.Sequence.Average(Input: corners.result2)
+        Points = corners.result
+        Depth = depth.Result
+        `Is Front` = front.Result
+        `Is Back` = back.Result
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Face@Update`  617,179
+        input `View@Update`  678,179
+        region corners  323,203,466,282 {
+            border `input@top`  617,209
+            node moved  615,233,66,19
+            node xyz  615,272,100,19
+            node way  650,311,65,19
+            node near  590,350,65,19
+            node x  342,401,65,19
+            node y  442,401,65,19
+            node point  342,440,105,19
+            border `result@bottom`  344,479
+            border `result2@bottom`  770,479
+        }
+        output `Points@Update`  382,503
+        node depth  768,507,65,19
+        node a  251,523,65,19
+        node b  160,537,65,19
+        node c  342,537,65,19
+        output `Depth@Update`  770,546
+        node ab  160,576,96,19
+        node ac  342,576,205,19
+        node cross  160,615,187,19
+        node front  160,654,65,19
+        node back  50,664,65,19
+        output `Is Front@Update`  162,693
+        output `Is Back@Update`  52,703
+    }
+}
+
+process Nodevember.Days.SheetView {
+    processNode
+    operation Create() {
+    }
+    operation Update(Yaw as float, Pitch as float, Size as float) -> (Matrix as Matrix) {
+        node spin = `3D`.Vector3.`Vector (Join)`(Z: Yaw)
+        node flip = `3D`.Transform.Scale(Scaling: (1, -1, 1))
+        // SheetView – Matrix der Ansicht: y umdrehen, neigen, drehen, vergrößern
+        node down = Primitive.Float32.`*`(Input: Pitch, `Input 2`: -1)
+        node tilt = `3D`.Vector3.`Vector (Join)`(X: down)
+        node tilted = `3D`.Transform.Rotate(Input: flip, Rotation: tilt)
+        node turned = `3D`.Transform.Rotate(Input: tilted, Rotation: spin)
+        node size = `3D`.Vector3.`Vector (Join)`(X: Size, Y: Size, Z: Size)
+        node scaled = `3D`.Transform.Scale(Input: turned, Scaling: size)
+        Matrix = scaled
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment down`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Pitch@Update`  123,109
+        node down  121,133,65,19
+        node flip  40,172,65,19
+        node tilt  121,172,65,19
+        input `Yaw@Update`  264,187
+        node tilted  40,211,86,19
+        node spin  202,211,65,19
+        input `Size@Update`  321,226
+        input `Size@Update`#2  382,226
+        input `Size@Update`#3  443,226
+        node turned  40,250,167,19
+        node size  319,250,127,19
+        node scaled  40,289,284,19
+        output `Matrix@Update`  42,328
+        link `size.Y` <- `Size@Update`#2
+        link `size.Z` <- `Size@Update`#3
+    }
+}
+
+process Nodevember.Days.FoldFaces {
+    processNode
+    operation Create() {
+    }
+    operation Update(Order as Spread<int>, Corners as Spread<Vector3>, Matrices as Spread<Matrix>, Indices as Spread<int>) -> (Faces) {
+        // FoldFaces – die drei Ecken jedes Dreiecks mitdrehen
+        faces = foreach index in Order {
+                node matrix = Collections.Spread.GetSlice(Input: Matrices, Index: index)
+                node first = Primitive.Integer32.`*`(Input: index, `Input 2`: 3)
+                data three = 3 as int
+                points = repeat three {
+                    on Update(Index) {
+                        node slot = Primitive.Integer32.`+`(Input: first, `Input 2`: Index)
+                        node index2 = Collections.Spread.GetSlice(Input: Indices, Index: slot)
+                        node corner = Collections.Spread.GetSlice(Input: Corners, Index: index2.Result)
+                        node moved = `3D`.Vector3.Transform(Input: corner.Result, Transform: matrix.Result)
+                        yield result2 = moved
+                    }
+                }
+                yield result = points.result2
+        }
+        Faces = faces.result
+    }
+
+    layout {
+        pad `comment faces`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Corners@Update`  212,109
+        input `Indices@Update`  294,109
+        input `Order@Update`  380,109
+        input `Matrices@Update`  528,109
+        region faces  40,133,602,320 {
+            border `index@top`  380,139
+            pad three  59,163,35,15  comment=three
+            node first  378,174,65,19
+            node matrix  526,174,103,19
+            region points  190,209,353,216 {
+                input Index  459,239
+                node slot  378,263,84,19
+                node index2  292,302,91,19
+                node corner  210,341,87,19
+                node moved  210,380,322,19
+                border `result2@bottom`  212,419
+            }
+            border `result@bottom`  212,447
+        }
+        output `Faces@Update`  212,475
+    }
+}
+
+process Nodevember.Days.HingeRotation {
+    processNode
+    // HingeRotation – Drehung um die Kante von A nach B
+
+    // C#:  T(-a) * R(normalize(b - a), angle) * T(a)
+    operation Create() {
+    }
+    operation Update(A as Vector3, B as Vector3, Angle as float) -> (Matrix as Matrix) {
+        node edge = `3D`.Vector3.`-`(Input: B, `Input 2`: A)
+        node axis = `3D`.Vector3.Normalize(Input: edge)
+        node turn = `3D`.Quaternion.RotationAxis(Axis: axis, Angle: Angle)
+        node rotation = `3D`.Matrix.`Rotation (Quaternion)`(Rotation: turn.Result)
+        node negative = `3D`.Vector3.`* (Scale)`(Input: A, Scalar: -1)
+        node away = `3D`.Matrix.Translation(Translation: negative)
+        node turned = `3D`.Matrix.`*`(Input: away.Result, `Input 2`: rotation.Result)
+        node back = `3D`.Matrix.Translation(Translation: A)
+        node matrix = `3D`.Matrix.`*`(Input: turned, `Input 2`: back.Result)
+        Matrix = matrix
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `B@Update`  123,162
+        input `A@Update`  183,162
+        node edge  121,186,65,19
+        node axis  121,225,65,19
+        input `A@Update`#2  42,240
+        input `Angle@Update`  225,240
+        node negative  40,264,65,19
+        node turn  121,264,107,19
+        node away  40,303,65,19
+        node rotation  121,303,65,19
+        input `A@Update`#3  295,318
+        node turned  40,342,86,19
+        node back  293,342,65,19
+        node matrix  40,381,258,19
+        output `Matrix@Update`  42,420
+        link `negative.Input` <- `A@Update`#2
+        link `back.Translation` <- `A@Update`#3
+    }
+}
+
+process Nodevember.Days.FoldMatrices {
+    processNode
+    // FoldMatrices – eine Matrix je Dreieck
+
+    // C#:  M[i] = Hinge(i, sign * amount * maxAngle) * M[parent[i]]
+    operation Create() {
+    }
+    operation Update(Order as Spread<int>, Parent as Spread<int>, `Hinge A` as Spread<int>, `Hinge B` as Spread<int>, Sign as Spread<float>, Corners as Spread<Vector3>, Amount as float, `Max Angle` as float) -> (Matrices as Spread<Matrix>) {
+        start = foreach item in Parent {
+                node identity = `3D`.Matrix.Identity()
+                yield result = identity.Identity
+        }
+        acc acc1 = start.result
+        loop = foreach index in Order {
+                // Scharnier: Punkt A, Punkt B und der Winkel
+                node indexA = Collections.Spread.GetSlice(Input: `Hinge A`, Index: index)
+                node indexB = Collections.Spread.GetSlice(Input: `Hinge B`, Index: index)
+                node b = Collections.Spread.GetSlice(Input: Corners, Index: indexB.Result)
+                node a = Collections.Spread.GetSlice(Input: Corners, Index: indexA.Result)
+                node sign = Collections.Spread.GetSlice(Input: Sign, Index: index)
+                node angle = Primitive.Float32.`*`(Input: sign.Result, `Input 2`: Amount, `Input 3`: `Max Angle`)
+                node hinge = Nodevember.Days.HingeRotation[A: a.Result, B: b.Result, Angle: angle]
+                // Vom Vorgänger erben
+                node parent = Collections.Spread.GetSlice(Input: Parent, Index: index)
+                node inherited = Collections.Spread.GetSlice(Input: acc1, Index: parent.Result)
+                node matrix = `3D`.Matrix.`*`(Input: hinge.Matrix, `Input 2`: inherited.Result)
+                node next = Collections.Spread.SetSlice(Input: acc1, Value: matrix, Index: index)
+                acc1 = next
+        }
+        Matrices = acc1
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Corners@Update`  676,162
+        input `Hinge A@Update`  759,162
+        input `Corners@Update`#2  881,162
+        input `Hinge B@Update`  963,162
+        input `Sign@Update`  1085,162
+        input `Order@Update`  1152,162
+        input `Amount@Update`  1220,162
+        input `Max Angle@Update`  1354,162
+        input `Parent@Update`#2  1520,162
+        input `Parent@Update`  1658,162
+        region start  40,186,1638,75 {
+            border `item@top`  1658,192
+            node identity  59,216,65,19
+            border `result@bottom`  61,255
+        }
+        region loop  42,279,1578,244 {
+            border `index@top`  1152,285
+            border `acc1@top`  61,285
+            node indexA  757,322,97,19
+            node indexB  961,322,97,19
+            node sign  1083,322,72,19
+            pad `comment indexA`  1640,322,280,39  valuebox[fontsize=9,stringtype=Comment]
+            node a  674,361,87,19
+            node b  879,361,87,19
+            node angle  1083,361,274,19
+            node parent  1518,361,91,19
+            pad `comment parent`  1640,367,280,39  valuebox[fontsize=9,stringtype=Comment]
+            node hinge  674,400,413,19
+            node inherited  1458,400,65,19
+            node matrix  674,439,788,19
+            node next  150,478,1054,19
+            border `acc1@bottom`  61,517
+            link `b.Input` <- `Corners@Update`#2
+            link `parent.Input` <- `Parent@Update`#2
+        }
+        output `Matrices@Update`  61,545
+    }
+}
+
+process Nodevember.Days.FoldAmount {
+    processNode
+    field Progress as float
+    // FoldAmount – weich auf und zu
+
+    // C#:  p = clamp(p ± speed, 0, 1);   amount = p * p * (3 - 2 * p)
+    operation Create() {
+    }
+    operation Update(Folded as bool, Speed as float) -> (Amount as float) {
+        node back = Primitive.Float32.`*`(Input: Speed, `Input 2`: -1)
+        node step = Control.`Switch (Boolean)`(Condition: Folded, Input: back, `Input 2`: Speed)
+        node moved = Primitive.Float32.`+`(Input: this.Progress, `Input 2`: step)
+        node progress = Math.Ranges.Clamp(Input: moved, Minimum: 0, Maximum: 1)
+        this.Progress = progress
+        node double = Primitive.Float32.`*`(Input: progress, `Input 2`: 2)
+        node rest = Primitive.Float32.`-`(Input: 3, `Input 2`: double)
+        node soft = Primitive.Float32.`*`(Input: progress, `Input 2`: progress, `Input 3`: rest)
+        Amount = soft
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Speed@Update`  331,162
+        node back  329,186,65,19
+        input `Folded@Update`  252,201
+        input `Speed@Update`#2  410,201
+        node step  250,225,163,19
+        pad `this.Progress`  192,240
+        node moved  190,264,65,19
+        node progress  190,303,65,19
+        pad `this.Progress`#2  280,336
+        node double  190,356,65,19
+        node rest  130,395,65,19
+        node soft  50,434,85,19
+        output `Amount@Update`  52,473
+        link `step.Input 2` <- `Speed@Update`#2
+        link `moved.Input` <- `this.Progress`
+        link `this.Progress`#2 <- progress
+    }
+}
+
+process Nodevember.Days.HingeEdges {
+    processNode
+    operation Create() {
+    }
+    operation Update(Ends as Spread<int>, Edges as Spread<int>, Indices as Spread<int>) -> (Parent as Spread<int>, `Hinge A` as Spread<int>, `Hinge B` as Spread<int>) {
+        // HingeEdges – Vorgänger und Scharnierkante je Dreieck
+        hinges = foreach input in Edges {
+                node triangle = Primitive.Integer32.DIV(Input: input, `Input 2`: 3)
+                node a = Collections.Spread.GetSlice(Input: Indices, Index: input)
+                node b = Collections.Spread.GetSlice(Input: Ends, Index: input)
+                yield result = triangle
+                yield result2 = a.Result
+                yield result3 = b.Result
+        }
+        Parent = hinges.result
+        `Hinge A` = hinges.result2
+        `Hinge B` = hinges.result3
+    }
+
+    layout {
+        pad `comment hinges`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Indices@Update`  61,109
+        input `Edges@Update`  205,109
+        input `Ends@Update`  308,109
+        region hinges  40,133,356,84 {
+            border `input@top`  205,139
+            node a  59,172,97,19
+            node triangle  203,172,65,19
+            node b  306,172,78,19
+            border `result@bottom`  205,211
+            border `result2@bottom`  61,211
+            border `result3@bottom`  308,211
+        }
+        output `Hinge A@Update`  61,239
+        output `Parent@Update`  205,239
+        output `Hinge B@Update`  308,239
+    }
+}
+
+process Nodevember.Days.WalkStep {
+    processNode
+    // WalkStep – eine Kante ansehen
+
+    // C#:  if (twin >= 0 && edges[next] < 0) { order.Add(next); edges[next] = e; sign[next] = -sign[t]; }
+    operation Create() {
+    }
+    operation Update(Index as int, Order as Spread<int>, Edges as Spread<int>, Sign as Spread<float>, Twins as Spread<int>) -> (`Next Order` as Spread<int>, `Next Edges` as Spread<int>, `Next Sign` as Spread<float>) {
+        // Kante e des Dreiecks aus der Warteschlange, dahinter das Nachbardreieck.
+        node place = Primitive.Integer32.DIV(Input: Index, `Input 2`: 3)
+        node triangle = Collections.Spread.GetSlice(Input: Order, Index: place)
+        node first = Primitive.Integer32.`*`(Input: triangle.Result, `Input 2`: 3)
+        node corner = Primitive.Integer32.MOD(Input: Index, `Input 2`: 3)
+        node edge = Primitive.Integer32.`+`(Input: first, `Input 2`: corner)
+        node twin = Collections.Spread.GetSlice(Input: Twins, Index: edge)
+        node next = Primitive.Integer32.DIV(Input: twin.Result, `Input 2`: 3)
+        // Nur wenn er neu ist, sonst bleibt alles, wie es war.
+        node longer = Collections.Spread.Add(Input: Order, Item: next)
+        node signHere = Collections.Spread.GetSlice(Input: Sign, Index: triangle.Result)
+        // Es gibt einen Nachbarn, und er wurde noch nicht erreicht.
+        node exists = Primitive.Integer32.`>=`(Input: twin.Result)
+        node reachedBy = Collections.Spread.GetSlice(Input: Edges, Index: next)
+        node open = Primitive.Integer32.`<`(Input: reachedBy.Result)
+        node isNew = exists.Result AND open.Result
+        node turned = Primitive.Float32.`*`(Input: signHere.Result, `Input 2`: -1)
+        node flipped = Collections.Spread.SetSlice(Input: Sign, Value: turned, Index: next)
+        node signs = Control.`Switch (Boolean)`(Condition: isNew, Input: Sign, `Input 2`: flipped)
+        node marked = Collections.Spread.SetSlice(Input: Edges, Value: edge, Index: next)
+        node edges = Control.`Switch (Boolean)`(Condition: isNew, Input: Edges, `Input 2`: marked)
+        node order = Control.`Switch (Boolean)`(Condition: isNew, Input: Order, `Input 2`: longer)
+        `Next Order` = order
+        `Next Edges` = edges
+        `Next Sign` = signs
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,1394,327  name=Nachbar  color=3
+        pad `comment place`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Index@Update`  775,208
+        node place  773,232,65,19
+        input `Order@Update`  706,247
+        node triangle  704,271,74,19
+        input `Index@Update`#2  1179,304
+        node first  1096,328,65,19
+        node corner  1177,328,65,19
+        node edge  1096,367,86,19
+        input `Twins@Update`  1019,382
+        node twin  1017,406,84,19
+        node next  1017,445,65,19
+        frame `frame#2`  10,523,1394,193  name=`Noch frei?`  color=7
+        pad `comment exists`  20,569,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Edges@Update`  842,570
+        node reachedBy  840,594,84,19
+        node exists  759,633,65,19
+        node open  840,633,65,19
+        node isNew  759,672,86,19
+        frame `frame#3`  10,750,1394,260  name=Eintragen  color=9
+        pad `comment longer`  20,796,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Sign@Update`#2  636,797
+        input `Order@Update`#2  940,797
+        input `Edges@Update`#2  1213,797
+        node signHere  634,821,75,19
+        node longer  938,821,84,19
+        node marked  1211,821,164,19
+        input `Order@Update`#3  870,836
+        input `Edges@Update`#3  1143,836
+        node turned  634,860,65,19
+        node order  799,860,144,19
+        node edges  1072,860,144,19
+        input `Sign@Update`#3  528,875
+        node flipped  526,899,219,19
+        output `Next Order@Update`  801,899
+        output `Next Edges@Update`  1074,899
+        input `Sign@Update`  465,914
+        node signs  400,938,131,19
+        output `Next Sign@Update`  402,977
+        link `corner.Input` <- `Index@Update`#2
+        link `signHere.Input` <- `Sign@Update`#2
+        link `longer.Input` <- `Order@Update`#2
+        link `marked.Input` <- `Edges@Update`#2
+        link `order.Input` <- `Order@Update`#3
+        link `edges.Input` <- `Edges@Update`#3
+        link `flipped.Input` <- `Sign@Update`#3
+    }
+}
+
+process Nodevember.Days.TreeWalk {
+    processNode
+    // TreeWalk – Breitensuche ab der Wurzel
+
+    // Order = Warteschlange. Edges = Kante, über die ein Dreieck erreicht wurde (-1 = noch frei).
+    // Sign wechselt von Dreieck zu Dreieck: Berg, Tal, Berg …
+
+    // Jede Kante einmal ansehen und freie Nachbarn anhängen.
+    operation Create() {
+    }
+    operation Update(Twins as Spread<int>, Root as int) -> (Edges as Spread<int>, Order as Spread<int>, Sign as Spread<float>) {
+        // Nur die Wurzel ist bekannt.
+        node size = Collections.Spread.Count(Input: Twins)
+        node triangles = Primitive.Integer32.DIV(Input: size.Count, `Input 2`: 3)
+        empty = repeat triangles {
+                data free = -1 as int
+                data valley = -1 as float
+                yield result = free
+                yield result2 = valley
+        }
+        node rootEdge = Primitive.Integer32.`*`(Input: Root, `Input 2`: 3)
+        node startEdges = Collections.Spread.SetSlice(Input: empty.result, Value: rootEdge, Index: Root)
+        node startOrder = Collections.Spread.Cons(Input: Root)
+        acc acc1 = startOrder.Result
+        acc acc2 = startEdges
+        acc acc3 = empty.result2
+        walk = repeat size.Count {
+            on Update(Index) {
+                node step = Nodevember.Days.WalkStep[Index: Index, Order: acc1, Edges: acc2, Sign: acc3, Twins: Twins]
+                acc1 = step.`Next Order`
+                acc2 = step.`Next Edges`
+                acc3 = step.`Next Sign`
+            }
+        }
+        // Sie selbst klappt nicht: Vorzeichen 0.
+        node still = Collections.Spread.SetSlice(Input: acc3, Value: 0, Index: Root)
+        Edges = acc2
+        Order = acc1
+        Sign = still
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1310,289  name=Start  color=3
+        pad `comment size`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Twins@Update`  392,225
+        node size  390,249,65,19
+        input `Root@Update`  825,273
+        node triangles  499,297,65,19
+        node rootEdge  823,297,65,19
+        input `Root@Update`#2  947,308
+        region empty  682,332,461,69 {
+            pad free  701,362,35,15  comment=free
+            pad valley  1012,362,35,15  comment=valley
+            border `result@bottom`  703,395
+            border `result2@bottom`  1014,395
+        }
+        input `Root@Update`#3  600,399
+        node startOrder  598,423,65,19
+        node startEdges  701,423,249,19
+        frame `frame#2`  10,502,1310,236  name=Suche  color=7
+        pad `comment#3`  20,548,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Twins@Update`#2  1094,548
+        region walk  581,572,630,110 {
+            border `acc1@top`  600,578
+            border `acc2@top`  703,578
+            border `acc3@top`  1014,578
+            input Index  776,602
+            node step  774,626,323,19
+            border `acc1@bottom`  600,677
+            border `acc2@bottom`  703,677
+            border `acc3@bottom`  1191,677
+            link `step.Twins` <- `Twins@Update`#2
+        }
+        output `Order@Update`  600,705
+        output `Edges@Update`  703,705
+        frame `frame#3`  10,772,1310,143  name=Wurzel  color=9
+        pad `comment still`  20,818,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Root@Update`#4  1251,819
+        node still  1189,843,65,19
+        output `Sign@Update`  1191,882
+        link `startOrder.Input` <- `Root@Update`#3
+        link `startEdges.Index` <- `Root@Update`#2
+        link `still.Index` <- `Root@Update`#4
+    }
+}
+
+process Nodevember.Days.TriangleCorners {
+    processNode
+    operation Create() {
+    }
+    operation Update(Triangle as int, Vertices as Spread<Vector2>, Indices as Spread<int>) -> (A as Vector2, B as Vector2, C as Vector2) {
+        // TriangleCorners – die drei Ecken eines Dreiecks
+        node first = Primitive.Integer32.`*`(Input: Triangle, `Input 2`: 3)
+        node indexA = Collections.Spread.GetSlice(Input: Indices, Index: first)
+        node second = Primitive.Integer32.`+`(Input: first, `Input 2`: 1)
+        node indexB = Collections.Spread.GetSlice(Input: Indices, Index: second)
+        node b = Collections.Spread.GetSlice(Input: Vertices, Index: indexB.Result)
+        node a = Collections.Spread.GetSlice(Input: Vertices, Index: indexA.Result)
+        node third = Primitive.Integer32.`+`(Input: first, `Input 2`: 2)
+        node indexC = Collections.Spread.GetSlice(Input: Indices, Index: third)
+        node c = Collections.Spread.GetSlice(Input: Vertices, Index: indexC.Result)
+        A = a.Result
+        B = b.Result
+        C = c.Result
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment first`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Triangle@Update`  441,109
+        node first  439,133,65,19
+        input `Indices@Update`  130,161
+        node second  439,172,65,19
+        node indexA  128,185,97,19
+        input `Indices@Update`#2  359,187
+        node third  726,187,65,19
+        input `Vertices@Update`  42,200
+        input `Indices@Update`#3  636,202
+        node indexB  357,211,87,19
+        node a  40,224,93,19
+        input `Vertices@Update`#2  270,226
+        node indexC  634,226,97,19
+        input `Vertices@Update`#3  547,241
+        node b  268,250,93,19
+        output `A@Update`  42,263
+        node c  545,265,93,19
+        output `B@Update`  270,289
+        output `C@Update`  547,304
+        link `indexB.Input` <- `Indices@Update`#2
+        link `indexC.Input` <- `Indices@Update`#3
+        link `b.Input` <- `Vertices@Update`#2
+        link `c.Input` <- `Vertices@Update`#3
+    }
+}
+
+process Nodevember.Days.RootTriangle {
+    processNode
+    // RootTriangle – das Dreieck nahe der Blattmitte
+
+    // Summe der drei Ecken = dreifacher Schwerpunkt; der kürzeste gewinnt.
+    // C#:  if ((a + b + c).LengthSquared() < best) root = t;
+    operation Create() {
+    }
+    operation Update(Vertices as Spread<Vector2>, Indices as Spread<int>) -> (Root as int) {
+        node size = Collections.Spread.Count(Input: Indices)
+        node triangles = Primitive.Integer32.DIV(Input: size.Count, `Input 2`: 3)
+        data noRoot = 0 as int
+        data farAway = 1000000 as float
+        acc acc1 = farAway
+        acc acc2 = noRoot
+        loop = repeat triangles {
+            on Update(Index) {
+                node corners = Nodevember.Days.TriangleCorners[Triangle: Index, Vertices: Vertices, Indices: Indices]
+                node sum = `2D`.Vector2.`+`(Input: corners.A, `Input 2`: corners.B, `Input 3`: corners.C)
+                node distance = `2D`.Vector2.LengthSquared(Input: sum)
+                node closer = Primitive.Float32.`<`(Input: distance.Result, `Input 2`: acc1)
+                node nextBest = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc1, `Input 2`: distance.Result)
+                node nextRoot = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc2, `Input 2`: loop.Index)
+                acc1 = nextBest
+                acc2 = nextRoot
+            }
+        }
+        Root = acc2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Indices@Update`  42,179
+        node size  40,203,65,19
+        node triangles  40,242,65,19
+        pad noRoot  323,246,35,15  comment=noRoot
+        pad farAway  654,246,35,15  comment=farAway
+        input `Vertices@Update`  924,253
+        input `Indices@Update`#2  1010,253
+        region loop  133,277,1024,296 {
+            border `acc1@top`  656,283
+            border `acc2@top`  325,283
+            input Index  837,307
+            node corners  835,331,178,19
+            node sum  835,380,310,19
+            node distance  835,419,65,19
+            node closer  594,471,65,19
+            input Index#2  458,504
+            node nextRoot  190,528,271,19
+            node nextBest  594,528,246,19
+            border `acc1@bottom`  556,567
+            border `acc2@bottom`  152,567
+            link `corners.Indices` <- `Indices@Update`#2
+            link `nextRoot.Input 2` <- Index#2
+        }
+        output `Root@Update`  152,595
+    }
+}
+
+process Nodevember.Days.SheetEdges {
+    processNode
+    // SheetEdges – zu jeder Kante den Zwilling finden
+
+    // Kante als Zahl: key = a * count + b, die Gegenrichtung ist b * count + a.
+    // Twins = Platz der Gegenrichtung, -1 = Blattrand.
+    operation Create() {
+    }
+    operation Update(Vertices as Spread<Vector2>, Indices as Spread<int>) -> (Twins as Spread<int>, Ends as Spread<int>) {
+        node count = Collections.Spread.Count(Input: Vertices)
+        edges = foreach input in Indices {
+            on Update(Index) {
+                // Ende = nächste Ecke im selben Dreieck:  e DIV 3 * 3 + (e + 1) MOD 3
+                node triangle = Primitive.Integer32.DIV(Input: Index, `Input 2`: 3)
+                node first = Primitive.Integer32.`*`(Input: triangle, `Input 2`: 3)
+                node after = Primitive.Integer32.`+`(Input: edges.Index, `Input 2`: 1)
+                node corner = Primitive.Integer32.MOD(Input: after, `Input 2`: 3)
+                node slot = Primitive.Integer32.`+`(Input: first, `Input 2`: corner)
+                node b = Collections.Spread.GetSlice(Input: Indices, Index: slot)
+                node rowA = Primitive.Integer32.`*`(Input: input, `Input 2`: count.Count)
+                node key = Primitive.Integer32.`+`(Input: rowA, `Input 2`: b.Result)
+                node rowB = Primitive.Integer32.`*`(Input: b.Result, `Input 2`: count.Count)
+                node twin = Primitive.Integer32.`+`(Input: rowB, `Input 2`: input)
+                yield result = b.Result
+                yield result2 = key
+                yield result3 = twin
+            }
+        }
+        places = foreach item in edges.result3 {
+                node place = Collections.Spread.IndexOf(Input: edges.result2, Item: item)
+                yield result4 = place.Result
+        }
+        Twins = places.result4
+        Ends = edges.result
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Vertices@Update`  647,179
+        node count  645,203,65,19
+        input `Indices@Update`#2  61,214
+        input `Indices@Update`  327,214
+        region edges  40,238,574,313 {
+            border `input@top`  327,244
+            input Index  143,268
+            input Index#2  224,268
+            node triangle  141,292,65,19
+            node after  222,292,65,19
+            pad `comment triangle`  634,292,280,56  valuebox[fontsize=9,stringtype=Comment]
+            node first  141,331,65,19
+            node corner  222,331,65,19
+            node slot  141,370,86,19
+            node b  59,409,87,19
+            node rowA  325,467,97,19
+            node rowB  497,467,65,19
+            node key  325,506,137,19
+            node twin  497,506,105,19
+            border `result@bottom`  61,545
+            border `result2@bottom`  327,545
+            border `result3@bottom`  499,545
+            link `after.Input` <- Index#2
+            link `b.Input` <- `Indices@Update`#2
+        }
+        region places  306,569,213,75 {
+            border `item@top`  499,575
+            node place  325,599,177,19
+            border `result4@bottom`  327,638
+        }
+        output `Ends@Update`  61,573
+        output `Twins@Update`  327,666
+    }
+}
+
+process Nodevember.Days.IsNear {
+    processNode
+    operation Create() {
+    }
+    operation Update(Gap as float, Points as Spread<Vector2>, Point as Vector2) -> (Near as bool) {
+        // IsNear – liegt schon ein Punkt näher als Gap?
+        data no = False as bool
+        acc acc1 = no
+        loop = foreach input2 in Points {
+                node distance = Math.Distance(Input: Point, `Input 2`: input2)
+                node close = Primitive.Float32.`<`(Input: distance.Result, `Input 2`: Gap)
+                node any = acc1 OR close.Result
+                acc1 = any
+        }
+        Near = acc1
+    }
+
+    layout {
+        pad `comment no`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad no  91,109,35,15  comment=no
+        input `Point@Update`  202,116
+        input `Points@Update`  276,116
+        input `Gap@Update`  349,116
+        region loop  40,140,324,153 {
+            border `input2@top`  276,146
+            border `acc1@top`  93,146
+            node distance  200,170,78,19
+            node close  200,209,152,19
+            node any  91,248,114,19
+            border `acc1@bottom`  59,287
+        }
+        output `Near@Update`  59,315
+    }
+}
+
+process Nodevember.Days.ScatterPoints {
+    processNode
+    // ScatterPoints – Kandidaten nacheinander prüfen
+
+    // Ein Punkt bleibt, wenn er weit genug von allen anderen liegt und noch Platz ist.
+    // C#:  if (!near(p) && list.Count < pointCount + 16) list.Add(p);   Abstand = 0.6 / sqrt(pointCount)
+    operation Create() {
+    }
+    operation Update(Border as Spread<Vector2>, Candidates as Spread<Vector2>, `Point Count` as int) -> (Points as Spread<Vector2>) {
+        node countF = Primitive.Integer32.ToFloat32(Input: `Point Count`)
+        node root = Math.Sqrt(Input: countF.Result)
+        node gap = Primitive.Float32.`/`(Input: 0.6, `Input 2`: root)
+        node most = Primitive.Integer32.`+`(Input: `Point Count`, `Input 2`: 16)
+        acc acc1 = Border
+        loop = foreach point in Candidates {
+                node near = Nodevember.Days.IsNear[Gap: gap, Points: acc1, Point: point]
+                node free = NOT near.Near
+                node count = Collections.Spread.Count(Input: acc1)
+                node room = Primitive.Integer32.`<`(Input: count.Count, `Input 2`: most)
+                node keep = free AND room.Result
+                node longer = Collections.Spread.Add(Input: acc1, Item: point)
+                node next = Control.`Switch (Boolean)`(Condition: keep, Input: acc1, `Input 2`: longer)
+                acc1 = next
+        }
+        Points = acc1
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Point Count@Update`  149,179
+        node countF  147,203,65,19
+        node root  147,242,65,19
+        input `Point Count@Update`#2  559,257
+        node gap  87,281,65,19
+        node most  557,281,65,19
+        input `Border@Update`  478,292
+        input `Candidates@Update`  776,292
+        region loop  40,316,756,206 {
+            border `point@top`  776,322
+            border `acc1@top`  478,322
+            node near  87,360,360,19
+            node count  476,360,65,19
+            node free  87,399,65,19
+            node room  476,399,86,19
+            node keep  87,438,394,19
+            node longer  714,438,65,19
+            node next  87,477,632,19
+            border `acc1@bottom`  59,516
+        }
+        output `Points@Update`  59,544
+        link `most.Input` <- `Point Count@Update`#2
+    }
+}
+
+process Nodevember.Days.SheetBorder {
+    processNode
+    // SheetBorder – 16 Randpunkte, 4 je Seite
+
+    // C#:  t = i * 0.25 - 0.5;   unten (t, -0.5)  rechts (0.5, t)  oben (-t, 0.5)  links (-0.5, -t)
+    operation Create() {
+    }
+    operation Update() -> (Points as Spread<Vector2>) {
+        data sides = 4 as int
+        side = repeat sides {
+            on Update(Index) {
+                node i = Primitive.Integer32.ToFloat32(Input: Index)
+                node step = Primitive.Float32.`*`(Input: i.Result, `Input 2`: 0.25)
+                node t = Primitive.Float32.`-`(Input: step, `Input 2`: 0.5)
+                node low = `2D`.Vector2.`Vector (Join)`(X: t, Y: -0.5)
+                node right = `2D`.Vector2.`Vector (Join)`(X: 0.5, Y: t)
+                node back = Primitive.Float32.`*`(Input: t, `Input 2`: -1)
+                node top = `2D`.Vector2.`Vector (Join)`(X: back, Y: 0.5)
+                node left = `2D`.Vector2.`Vector (Join)`(X: -0.5, Y: back)
+                yield result = low
+                yield result2 = right
+                yield result3 = top
+                yield result4 = left
+            }
+        }
+        node all = Collections.Spread.Concat(Input: side.result, `Input 2`: side.result2, `Input 3`: side.result3, `Input 4`: side.result4)
+        Points = all
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        pad sides  40,162,35,15  comment=sides
+        region side  178,193,378,266 {
+            input Index  386,223
+            node i  384,247,65,19
+            node step  384,286,65,19
+            node t  384,325,65,19
+            node back  384,364,65,19
+            node low  196,414,65,19
+            node right  290,414,65,19
+            node top  384,414,65,19
+            node left  478,414,65,19
+            border `result@bottom`  198,453
+            border `result2@bottom`  292,453
+            border `result3@bottom`  386,453
+            border `result4@bottom`  480,453
+        }
+        node all  196,481,287,19
+        output `Points@Update`  198,520
+    }
+}
+

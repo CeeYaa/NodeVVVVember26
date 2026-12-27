@@ -1,0 +1,48 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.Stride.Runtime
+dep nuget VL.Stride
+dep document "../00_Common/Solo.vl"
+dep document "../00_Common/Hand.vl"
+dep document "./07_TREE.vl"
+
+application {
+    field Source as IInputSource
+    field Client as Vector2
+    field Rumble as Vector2
+    operation Create() {
+        data ClientStart = (1280, 800) as Vector2
+        this.Client = ClientStart
+    }
+    operation Update() {
+        // Play07: the window for day 07. The scene itself is in 07_TREE.vl.
+        node hand = Main.SoloHand[Day: 7 as int, Source: this.Source, Rumble: this.Rumble, Client: this.Client]
+        node day = Nodevember.Days.Day07[Hand: hand.Hand]
+        node window = Main.SoloWindow[Layer: day.Layer, Title: "07 Tree - NodeVVVVember 26", `Client In`: this.Client]
+        this.Source = window.Source
+        this.Client = window.Client
+    }
+
+    layout {
+        pad ClientStart  285,105  comment=ClientStart
+        pad `this.Client`  285,161
+        pad `this.Rumble`  552,271
+        pad `this.Source`  532,309
+        pad `this.Client`#2  572,328
+        pad `comment hand`  247,361,240,34  valuebox[stringtype=Comment]
+        node hand  510,363
+        node day  510,415
+        node window  510,486
+        pad `this.Source`#2  512,543
+        pad `this.Client`#3  595,543
+        link `this.Client` <- ClientStart
+        link `hand.Client` <- `this.Client`#2
+        link `hand.Rumble` <- `this.Rumble`
+        link `hand.Source` <- `this.Source`
+        link `window.Client In` <- `this.Client`#2
+        link `this.Source`#2 <- `window.Source`
+        link `this.Client`#3 <- `window.Client`
+    }
+}
+

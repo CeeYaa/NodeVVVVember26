@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Draw a Figure with Two Waves
+
+    // Day 23 of Nodevember26, one trick in one small patch.
+    // Try it: change 3 and 2 to other whole numbers.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // One wave moves x, the other moves y. The ratio 3 to 2 draws the figure.
+        node ts = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 600 as int]
+        f1 = foreach input in ts {
+                data Value1 = 3 as float
+                node a = input * Value1
+                data Value2 = 2 as float
+                node b = input * Value2
+                node y = Math.SineWave(Phase: b)
+                node x = Math.SineWave(Phase: a)
+                node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                node p2 = Math.`* (Scale)`(Input: p, Scalar: 0.8 as float)
+                yield result = p2
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: True as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Oscilloscope pictures.
+        // - Smooth camera paths.
+        // - Seeing if two tones fit.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "23.1 HowTo Draw a Figure with Two Waves"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,635  name=`1 Logic (copy)`  color=3
+        pad `comment ts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ts  60,250,75,19
+        region f1  46,305,314,430 {
+            border `input@top`  60,311
+            pad Value1  90,345,35,15  comment=Value1
+            node a  90,390,25,19
+            pad Value2  90,435,35,15  comment=Value2
+            node b  90,480,25,19
+            node x  90,525,58,19
+            node y  90,570,58,19
+            node p  90,615,46,19
+            node p2  90,660,25,19
+            border `result@bottom`  92,729
+        }
+        frame `frame#2`  30,815,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,865,45,19
+        node pic1  60,920,52,19
+        node group  60,975,44,19
+        node renderer  60,1030,57,19
+        pad `comment renderer`  40,1115,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

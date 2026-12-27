@@ -1,0 +1,69 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Leave a Trace That Forgets
+
+    // Every cell has its own memory.
+    // Try it: move the mouse left and right, change Time.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // MonoFlop inside a region gives each element its own timer.
+        node mouse = Graphics.Skia.IO.Mouse[]
+        node split = `2D`.Vector2.`Vector (Split)`(Input: mouse.`Position In World`)
+        node cell = Math.Ranges.Map(Input: split.X, `Input Minimum`: -1 as float, `Input Maximum`: 1 as float, `Output Minimum`: 0 as float, `Output Maximum`: 19 as float)
+        node ci = Math.Round(Input: cell)
+        r1 = repeat 20 {
+            on Update(Index) {
+                node same = Index == ci.Result
+                node keep = Control.MonoFlop[Set: same.Result, Time: 1 as float]
+                data Value0 = 0.1 as float
+                node x = Index * Value0
+                data Value1 = 0.95 as float
+                node x2 = x - Value1
+                node pos = `2D`.Vector2.`Vector (Join)`(X: x2, Y: 0 as float)
+                node c = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.05 as float, Enabled: keep.Value]
+                yield result = c
+            }
+        }
+        node pic = Graphics.Skia.`Group (Spectral)`[Input: r1.result]
+        node group = Graphics.Skia.Group[Input: pic, `Input 2`: mouse.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Touch trails on a wall.
+        // - Keys that glow after a press.
+        // - Heat map that cools down.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "08.2 HowTo Leave a Trace That Forgets"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,870  name=`1 Logic (copy)`  color=3
+        pad `comment mouse`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node mouse  60,250
+        node split  60,325
+        node cell  60,400
+        node ci  60,475
+        region r1  60,550,300,450 {
+            input Index  218,564
+            node same  90,590
+            node keep  90,635
+            pad Value0  90,680  comment=Value0
+            node x  90,725
+            pad Value1  90,770  comment=Value1
+            node x2  90,815
+            node pos  90,860
+            node c  90,905
+            border `result@bottom`  100,986
+        }
+        frame `frame#2`  30,1050,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,1100
+        node group  60,1155
+        node renderer  60,1210
+        pad `comment renderer`  40,1355,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

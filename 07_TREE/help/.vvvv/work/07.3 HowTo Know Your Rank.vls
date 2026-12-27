@@ -1,0 +1,55 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Know Your Rank
+
+    // Each value keeps its place and still knows its rank.
+    // Try it: change Count: more bars in the ranking.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Sort a copy, then IndexOf tells the rank of each value.
+        node rnd = Collections.Spread.RandomSpread[Center: 0 as float, Width: 2 as float, Count: 10 as int]
+        node srt = Collections.Spread.Sort(Input: rnd)
+        f1 = foreach item in rnd {
+                node rk = Collections.Spread.IndexOf(Input: srt, Item: item)
+                node p = `2D`.Vector2.`Vector (Join)`(X: item, Y: rk.Result)
+                data Value0 = (1, 0.1) as Vector2
+                node p2 = p * Value0
+                yield result = p2
+        }
+        node pic = Graphics.Skia.Layers.Points[Points: f1.result, Size: 0.08 as float]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Highscore list.
+        // - Colour items by rank.
+        // - Bring the largest to the front.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "07.3 HowTo Know Your Rank"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,540  name=`1 Logic (copy)`  color=3
+        pad `comment rnd`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node rnd  60,250
+        node srt  60,325
+        region f1  60,400,300,270 {
+            border `item@top`  100,414
+            node rk  90,440
+            node p  90,485
+            pad Value0  90,530  comment=Value0
+            node p2  90,575
+            border `result@bottom`  100,656
+        }
+        frame `frame#2`  30,720,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,770
+        node group  60,825
+        node renderer  60,880
+        pad `comment renderer`  40,1025,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

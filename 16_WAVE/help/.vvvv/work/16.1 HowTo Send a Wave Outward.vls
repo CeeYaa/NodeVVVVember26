@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Send a Wave Outward
+
+    // Day 16 of Nodevember26, one trick in one small patch.
+    // Try it: change 2: more rings.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Take the time and subtract the distance. Far points move later.
+        node lfo = Animation.LFO[Period: 1.5 as float]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 1500 as int]
+        f1 = foreach input in pts {
+                node d = `2D`.Vector2.Length(Input: input)
+                data Value1 = 2 as float
+                node k = d.Result * Value1
+                node ph = lfo.Phase - k
+                node w = Math.SineWave(Phase: ph)
+                node r = Math.Ranges.Map(Input: w, `Input Minimum`: -1 as float, `Input Maximum`: 1 as float, `Output Minimum`: 0.004 as float, `Output Maximum`: 0.03 as float)
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: r]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Water rings.
+        // - Lamps that switch on one after another.
+        // - A stadium wave.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "16.1 HowTo Send a Wave Outward"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,645  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node pts  60,305,85,19
+        region f1  16,360,344,385 {
+            border `input@top`  30,366
+            node d  90,400,48,26
+            pad Value1  90,445,35,15  comment=Value1
+            node k  90,490,25,19
+            node ph  90,535,25,19
+            node w  90,580,58,19
+            node r  90,625,85,19
+            node c  90,670,42,19
+            border `result@bottom`  92,739
+        }
+        frame `frame#2`  30,825,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,875,44,19
+        node group  60,930,44,19
+        node renderer  60,985,57,19
+        pad `comment renderer`  40,1070,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

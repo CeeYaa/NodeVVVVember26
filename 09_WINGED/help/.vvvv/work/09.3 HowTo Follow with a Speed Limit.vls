@@ -1,0 +1,47 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Follow with a Speed Limit
+
+    // Follows the mouse, never faster than Max.
+    // Try it: move the mouse fast, then change the limit.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Clamp the step, not the position.
+        node mouse = Graphics.Skia.IO.Mouse[]
+        node fd = Control.FrameDelay[]
+        node way = mouse.`Position In World` - fd.Value
+        node stp = `2D`.Vector2.Clamp(Input: way, Minimum: (-0.01, -0.01) as Vector2, Maximum: (0.01, 0.01) as Vector2)
+        node p = fd.Value + stp
+        node pic = Graphics.Skia.Layers.Circle[Position: p, Radius: 0.1 as float]
+        node group = Graphics.Skia.Group[Input: pic, `Input 2`: mouse.Context]
+        fd[Value: p]
+        // COPY frame 1 into your own patch. Works for:
+        // - Smooth camera follow.
+        // - Motor or servo that cannot jump.
+        // - Character walking to a click.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "09.3 HowTo Follow with a Speed Limit"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,400  name=`1 Logic (copy)`  color=3
+        pad `comment mouse`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node mouse  60,250
+        node fd  330,250
+        node way  60,325
+        node stp  60,400
+        node p  60,475
+        frame `frame#2`  30,580,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,630
+        node group  60,685
+        node renderer  60,740
+        pad `comment renderer`  40,885,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

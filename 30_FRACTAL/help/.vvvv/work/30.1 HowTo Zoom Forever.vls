@@ -1,0 +1,59 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Zoom Forever
+
+    // Day 30 of Nodevember26, one trick in one small patch.
+    // Try it: change 2 to 3: bigger steps.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Every ring doubles in one round. Then it stands where the next one was.
+        node lfo = Animation.LFO[Period: 2 as float]
+        node ids = Collections.Spread.LinearSpread[Center: -3 as float, Width: 9 as float, Count: 9 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        f1 = foreach input in ids {
+                node e = input + lfo.Phase
+                node s = Math.Pow(Input: 2 as float, Exponent: e)
+                node sc = `2D`.Vector2.`Vector (Join)`(X: s, Y: s)
+                node sq = Graphics.Skia.Layers.Rectangle[Size: (1, 1) as Vector2, Paint: pen]
+                node t = Graphics.Skia.Transform.TransformSRT[Input: sq, Scaling: sc]
+                yield result = t
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Endless tunnels.
+        // - Tones that seem to rise forever.
+        // - Loops for screensavers.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "30.1 HowTo Zoom Forever"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,555  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node ids  60,305,75,19
+        region f1  60,360,300,295 {
+            border `input@top`  90,366
+            node e  90,400,25,19
+            node s  90,445,35,19
+            node sc  90,490,46,19
+            node sq  90,535,61,19
+            node t  90,580,80,19
+            border `result@bottom`  92,649
+        }
+        frame `frame#2`  30,735,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,785,45,19
+        node pic1  60,840,44,19
+        node group  60,895,44,19
+        node renderer  60,950,57,19
+        pad `comment renderer`  40,1035,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

@@ -1,0 +1,57 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Turn Noise into Wind
+
+    // Day 20 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.5 to 2: many small swirls.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Use noise as an angle. Neighbours then point in almost the same direction.
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 900 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach input in pts {
+                node q = Math.`* (Scale)`(Input: input, Scalar: 0.5 as float)
+                node a = `2D`.Vector2.Simplex(Input: q)
+                node dir = `2D`.FromPolar(Angle: a.Result, Radius: 0.08 as float)
+                node e = input + dir
+                node l = Graphics.Skia.Layers.Line[`Point A`: input, `Point B`: e, Paint: pen]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Flow fields for particles.
+        // - Hair and grass.
+        // - Brush strokes that follow a picture.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "20.2 HowTo Turn Noise into Wind"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,500  name=`1 Logic (copy)`  color=3
+        pad `comment pts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node pts  60,250,85,19
+        region f1  36,305,324,295 {
+            border `input@top`  50,311
+            node q  90,345,25,19
+            node a  90,390,52,19
+            node dir  90,435,62,19
+            node e  90,480,25,19
+            node l  90,525,45,19
+            border `result@bottom`  92,594
+        }
+        frame `frame#2`  30,680,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,730,45,19
+        node pic1  60,785,44,19
+        node group  60,840,44,19
+        node renderer  60,895,57,19
+        pad `comment renderer`  40,980,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

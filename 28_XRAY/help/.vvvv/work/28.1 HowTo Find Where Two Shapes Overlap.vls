@@ -1,0 +1,69 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Find Where Two Shapes Overlap
+
+    // Day 28 of Nodevember26, one trick in one small patch.
+    // Try it: move the mouse: it carries the second circle.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Ask both circles. Only where both say yes there is metal behind metal.
+        node m = Graphics.Skia.IO.Mouse[]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 4000 as int]
+        f1 = foreach input in pts {
+                node d1 = Math.Distance(Input: input, `Input 2`: (0, 0) as Vector2)
+                node d2 = Math.Distance(Input: input, `Input 2`: m.`Position In World`)
+                data Value2 = 0.6 as float
+                node in2 = d2.Result < Value2
+                data Value1 = 0.6 as float
+                node in1 = d1.Result < Value1
+                node both = in1.Result AND in2.Result
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: 0.01 as float, Enabled: both]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic2 = Graphics.Skia.Layers.Circle[Radius: 0.6 as float, Paint: pen]
+        node pic3 = Graphics.Skia.Layers.Circle[Position: m.`Position In World`, Radius: 0.6 as float, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: pic3, `Input 4`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - X-ray pictures that get denser.
+        // - Questions with two conditions.
+        // - Finding what two groups share.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "28.1 HowTo Find Where Two Shapes Overlap"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,690  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node pts  60,305,85,19
+        region f1  16,360,344,430 {
+            border `input@top`  30,366
+            node d1  90,400,55,19
+            pad Value1  90,445,35,15  comment=Value1
+            node in1  90,490,25,19
+            node d2  90,535,55,19
+            pad Value2  90,580,35,15  comment=Value2
+            node in2  90,625,25,19
+            node both  90,670,37,19
+            node c  90,715,45,19
+            border `result@bottom`  92,784
+        }
+        frame `frame#2`  30,870,760,385  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,920,45,19
+        node pic1  60,975,44,19
+        node pic2  60,1030,42,19
+        node pic3  60,1085,45,19
+        node group  60,1140,65,19
+        node renderer  60,1195,57,19
+        pad `comment renderer`  40,1280,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

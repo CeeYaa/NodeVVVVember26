@@ -1,0 +1,72 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Wobble the Tiles
+
+    // Day 17 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.05: more water above the tiles.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Move x with a wave of y. Straight lines start to swim.
+        node lfo = Animation.LFO[Period: 3 as float]
+        node lines = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 16 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach input in lines {
+                node ys = Collections.Spread.LinearSpread[Center: 0 as float, Width: 2 as float, Count: 60 as int]
+                f2 = foreach input2 in ys {
+                        node ph = input2 + lfo.Phase
+                        node w = Math.SineWave(Phase: ph)
+                        data Value1 = 0.05 as float
+                        node push = w * Value1
+                        node x2 = input + push
+                        node p = `2D`.Vector2.`Vector (Join)`(X: x2, Y: input2)
+                        yield result2 = p
+                }
+                node l = Graphics.Skia.Layers.Polygon[Points: f2.result2, Closed: False as bool, Paint: pen]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Things seen through water.
+        // - Heat above a road.
+        // - Flags.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "17.2 HowTo Wobble the Tiles"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,805  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node lines  60,305,75,19
+        region f1  38,360,370,545 {
+            border `input@top`  60,366
+            node ys  90,400,75,19
+            region f2  90,445,300,340 {
+                border `input2@top`  200,451
+                node ph  120,485,25,19
+                node w  120,530,58,19
+                pad Value1  120,575,35,15  comment=Value1
+                node push  120,620,25,19
+                node x2  120,665,25,19
+                node p  120,710,46,19
+                border `result2@bottom`  122,779
+            }
+            node l  90,830,52,19
+            border `result@bottom`  92,899
+        }
+        frame `frame#2`  30,985,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,1035,45,19
+        node pic1  60,1090,44,19
+        node group  60,1145,44,19
+        node renderer  60,1200,57,19
+        pad `comment renderer`  40,1285,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

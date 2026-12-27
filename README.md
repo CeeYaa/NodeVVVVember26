@@ -120,7 +120,7 @@ In every day folder:
 | `PlayNN.bat` | starts vvvv with this day. **Double-click this one** |
 | `PlayNN.vl` | the window, to open in vvvv |
 | `NN_NAME.vl` | the scene itself |
-| `NN_NAME.vls` | the same patch as text |
+| `.vvvv/work/*.vls` | the same patches as text |
 | `README.md` | the report: controls, how it works, what went wrong |
 | `Manual.md` | how to build this day step by step, like a brick set |
 | `help/` | three small patches, each one shows a single trick you can copy |
@@ -133,7 +133,7 @@ Videos and exported programs are not in this repository, they are too big for it
 
 ### VL and VLS
 
-`.vl` is the patch. This is the file you open in vvvv. `.vls` is the same patch as readable text, for reading on GitHub and for comparing versions. vvvv does not need it, and changing it changes nothing in the patch.
+`.vl` is the patch. This is the file you open in vvvv. `.vls` is the same patch as readable text, in the folder `.vvvv/work` next to the patch, for reading on GitHub and for comparing versions. vvvv does not need it, and changing it changes nothing in the patch.
 
 ## Make your own
 

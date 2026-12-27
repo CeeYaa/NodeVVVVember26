@@ -1,0 +1,46 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Change the Grain 24 Times a Second
+
+    // Day 24 of Nodevember26, one trick in one small patch.
+    // Try it: change 24 to 4: an old projector.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Whole numbers of time times 24 are the seed. A new seed means new grain.
+        node t = Animation.Stopwatch[Enabled: True as bool]
+        data Value1 = 24 as float
+        node fr = t.Time * Value1
+        node seed = Primitive.Float32.ToInt32(Input: fr)
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Seed: seed.Result, Count: 600 as int]
+        node pic1 = Graphics.Skia.Layers.Points[Points: pts, Size: 0.01 as float]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Film grain.
+        // - Drawn lines that tremble.
+        // - A new random picture every minute.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "24.2 HowTo Change the Grain 24 Times a Second"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,380  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250,63,19
+        pad Value1  60,305,35,15  comment=Value1
+        node fr  60,360,25,19
+        node seed  60,415,52,26
+        node pts  60,470,85,19
+        frame `frame#2`  30,560,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,610,44,19
+        node group  60,665,44,19
+        node renderer  60,720,57,19
+        pad `comment renderer`  40,805,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

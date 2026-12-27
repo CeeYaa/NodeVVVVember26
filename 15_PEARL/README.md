@@ -77,6 +77,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play15.bat`](Play15.bat) | starts vvvv with this day. Double-click it |
 | [`Play15.vl`](Play15.vl) | the window. Open this one if vvvv is already running |
 | [`15_PEARL.vl`](15_PEARL.vl) | the scene itself, all nodes |
-| [`15_PEARL.vls`](15_PEARL.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/15_PEARL.vls`](.vvvv/work/15_PEARL.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

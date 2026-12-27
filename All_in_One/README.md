@@ -34,7 +34,7 @@ The settings are saved in your user folder, in `NodeVVVVember26_settings.txt`. D
 | `MenuRive.vl` | the menus made with [Rive](https://rive.app), `rive/nodevvvvember-menu.riv` |
 | `Records.vl` | small data types that all parts share |
 | `rive/source` | the source of the Rive file |
-| `*.vls` | the same patches as text, only for reading |
+| `.vvvv/work/*.vls` | the same patches as text, only for reading |
 
 ## What you need
 

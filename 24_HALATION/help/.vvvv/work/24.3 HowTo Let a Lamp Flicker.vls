@@ -1,0 +1,56 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Let a Lamp Flicker
+
+    // Day 24 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.3 to 0.8: it is almost always on.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Fast noise above a limit is a lamp with a bad contact.
+        node t = Animation.Stopwatch[Enabled: True as bool]
+        data Value1 = 5 as float
+        node fast = t.Time * Value1
+        node n = Math.Simplex(Input: fast)
+        data Value2 = 0.3 as float
+        node up = n.Result + Value2
+        data Value3 = 0 as float
+        node on1 = up > Value3
+        node pic1 = Graphics.Skia.Layers.Circle[Radius: 0.4 as float, Enabled: on1.Result]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic2 = Graphics.Skia.Layers.Circle[Radius: 0.5 as float, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Broken street lamps.
+        // - Candles.
+        // - Lights in a haunted house.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "24.3 HowTo Let a Lamp Flicker"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250,63,19
+        pad Value1  60,305,35,15  comment=Value1
+        node fast  60,360,25,19
+        node n  60,415,52,19
+        pad Value2  60,470,35,15  comment=Value2
+        node up  60,525,25,19
+        pad Value3  60,580,35,15  comment=Value3
+        node on1  60,635,25,19
+        frame `frame#2`  30,725,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,775,45,19
+        node pic1  60,830,42,19
+        node pic2  60,885,42,19
+        node group  60,940,44,19
+        node renderer  60,995,57,19
+        pad `comment renderer`  40,1080,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

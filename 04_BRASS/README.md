@@ -124,6 +124,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play04.bat`](Play04.bat) | starts vvvv with this day. Double-click it |
 | [`Play04.vl`](Play04.vl) | the window. Open this one if vvvv is already running |
 | [`04_BRASS.vl`](04_BRASS.vl) | the scene itself, all nodes |
-| [`04_BRASS.vls`](04_BRASS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/04_BRASS.vls`](.vvvv/work/04_BRASS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

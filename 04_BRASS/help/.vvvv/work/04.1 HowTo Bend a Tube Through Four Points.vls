@@ -1,0 +1,47 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Bend a Tube Through Four Points
+
+    // A smooth curve from four control points.
+    // Try it: move Value 1 and Value 4: they steer the ends.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // CatmullRom runs smoothly from Value 2 to Value 3.
+        node t = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 30 as int]
+        f1 = foreach amount in t {
+                node p = `2D`.Vector2.CatmullRom(`Value 1`: (-1.5, 1) as Vector2, `Value 2`: (-0.7, 0) as Vector2, `Value 3`: (0.7, 0) as Vector2, `Value 4`: (1.5, 1) as Vector2, Amount: amount)
+                yield result = p
+        }
+        node pic = Graphics.Skia.Layers.Points[Points: f1.result, Size: 0.05 as float]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Camera flights through waypoints.
+        // - Cable and hose shapes.
+        // - Smooth motion through keyframes.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "04.1 HowTo Bend a Tube Through Four Points"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,330  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250
+        region f1  60,325,300,135 {
+            border `amount@top`  100,339
+            node p  90,365
+            border `result@bottom`  100,446
+        }
+        frame `frame#2`  30,510,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,560
+        node group  60,615
+        node renderer  60,670
+        pad `comment renderer`  40,815,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

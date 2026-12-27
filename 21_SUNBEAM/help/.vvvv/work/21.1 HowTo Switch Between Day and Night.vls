@@ -1,0 +1,62 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Switch Between Day and Night
+
+    // Day 21 of Nodevember26, one trick in one small patch.
+    // Try it: change the period: a longer day.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // The sun is a sine. Above zero it is day, below zero it is night.
+        node lfo = Animation.LFO[Period: 8 as float]
+        node h = Math.SineWave(Phase: lfo.Phase)
+        data Value1 = 0 as float
+        node day = h > Value1
+        node r = Control.`Switch (Boolean)`(Condition: day.Result, Input: 0.15 as float, `Input 2`: 0.3 as float)
+        node c = Math.CosineWave(Phase: lfo.Phase)
+        data Value2 = -1 as float
+        node x = c * Value2
+        data Value3 = -0.7 as float
+        node y = h * Value3
+        node pos = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+        node pic1 = Graphics.Skia.Layers.Circle[Position: pos, Radius: r]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic2 = Graphics.Skia.Layers.Line[`Point A`: (-1.6, 0) as Vector2, `Point B`: (1.6, 0) as Vector2, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Street lamps that switch on alone.
+        // - Shops with opening hours.
+        // - Two moods in one scene.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "21.1 HowTo Switch Between Day and Night"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,380  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node h  60,305,58,19
+        pad Value1  60,360,35,15  comment=Value1
+        node day  60,415,25,19
+        node r  60,470,45,19
+        frame `frame#2`  30,560,760,660  name=`2 Draw, Group, Renderer`  color=7
+        node c  60,610,70,19
+        pad Value2  60,665,35,15  comment=Value2
+        node x  60,720,25,19
+        pad Value3  60,775,35,15  comment=Value3
+        node y  60,830,25,19
+        node pos  60,885,46,19
+        node pen  60,940,45,19
+        node pic1  60,995,42,19
+        node pic2  60,1050,45,19
+        node group  60,1105,44,19
+        node renderer  60,1160,57,19
+        pad `comment renderer`  40,1245,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

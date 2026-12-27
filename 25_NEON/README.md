@@ -78,6 +78,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play25.bat`](Play25.bat) | starts vvvv with this day. Double-click it |
 | [`Play25.vl`](Play25.vl) | the window. Open this one if vvvv is already running |
 | [`25_NEON.vl`](25_NEON.vl) | the scene itself, all nodes |
-| [`25_NEON.vls`](25_NEON.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/25_NEON.vls`](.vvvv/work/25_NEON.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

@@ -1,0 +1,56 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Reveal After a Long Look
+
+    // Day 27 of Nodevember26, one trick in one small patch.
+    // Try it: hold the mouse in the ring. Change 1: more patience.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A stopwatch runs only while you are near. Leaving sets it back to zero.
+        node m = Graphics.Skia.IO.Mouse[]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic1 = Graphics.Skia.Layers.Circle[Radius: 0.4 as float, Paint: pen]
+        node d = Math.Distance(Input: m.`Position In World`, `Input 2`: (0, 0) as Vector2)
+        data Value1 = 0.4 as float
+        node near = d.Result < Value1
+        node away = NOT near.Result
+        node t = Animation.Stopwatch[Enabled: near.Result, Reset: away]
+        data Value2 = 1 as float
+        node done = t.Time > Value2
+        node pic2 = Graphics.Skia.Layers.Circle[Radius: 0.3 as float, Enabled: done.Result]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Eye tracking and touchless buttons.
+        // - Hidden things in games.
+        // - Tooltips.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "27.1 HowTo Reveal After a Long Look"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node d  60,305,55,19
+        pad Value1  60,360,35,15  comment=Value1
+        node near  60,415,25,19
+        node away  60,470,37,19
+        node t  60,525,63,19
+        pad Value2  60,580,35,15  comment=Value2
+        node done  60,635,25,19
+        frame `frame#2`  30,725,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,775,45,19
+        node pic1  60,830,42,19
+        node pic2  60,885,42,19
+        node group  60,940,45,19
+        node renderer  60,995,57,19
+        pad `comment renderer`  40,1080,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

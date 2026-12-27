@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Push Points Out of the Way
+
+    // Day 20 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.03: a stronger hand.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Divide by the distance twice. Near points move far, far points stay.
+        node m = Graphics.Skia.IO.Mouse[]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 900 as int]
+        f1 = foreach input in pts {
+                node way = input - m.`Position In World`
+                node sq = `2D`.Vector2.LengthSquared(Input: way)
+                data Value1 = 0.03 as float
+                node k = Value1 / sq.Result
+                node push = Math.`* (Scale)`(Input: way, Scalar: k)
+                node p2 = input + push
+                node c = Graphics.Skia.Layers.Circle[Position: p2, Radius: 0.015 as float]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - A hand in smoke.
+        // - Icons that make room.
+        // - Magnets that push.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "20.3 HowTo Push Points Out of the Way"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,645  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node pts  60,305,85,19
+        region f1  16,360,344,385 {
+            border `input@top`  30,366
+            node way  90,400,25,19
+            node sq  90,445,84,26
+            pad Value1  90,490,35,15  comment=Value1
+            node k  90,535,25,19
+            node push  90,580,25,19
+            node p2  90,625,25,19
+            node c  90,670,42,19
+            border `result@bottom`  92,739
+        }
+        frame `frame#2`  30,825,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,875,44,19
+        node group  60,930,44,19
+        node renderer  60,985,57,19
+        pad `comment renderer`  40,1070,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

@@ -1,0 +1,53 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Cut a Pine from a Sawtooth
+
+    // MOD makes the steps of the branches.
+    // Try it: change 0.34: more or fewer tiers.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // MOD repeats a ramp. Multiplied with the height it grows downwards.
+        node t = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 60 as int]
+        f1 = foreach input in t {
+                node saw = Primitive.Float32.MOD(Input: input, `Input 2`: 0.34 as float)
+                node half = saw * input
+                node p = `2D`.Vector2.`Vector (Join)`(X: half, Y: input)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        node pic = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Roofs, stairs and saw blades.
+        // - Pattern that gets wider over time.
+        // - Repeating beat ramps in music visuals.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "03.3 HowTo Cut a Pine from a Sawtooth"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,420  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250
+        region f1  60,325,300,225 {
+            border `input@top`  100,339
+            node saw  90,365
+            node half  90,410
+            node p  90,455
+            border `result@bottom`  100,536
+        }
+        frame `frame#2`  30,600,760,260  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,650
+        node pic  60,705
+        node group  60,760
+        node renderer  60,815
+        pad `comment renderer`  40,960,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

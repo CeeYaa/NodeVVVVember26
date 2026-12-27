@@ -1,0 +1,48 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Flap Two Wings
+
+    // One wing, drawn twice and mirrored.
+    // Try it: change the Map range: wider or smaller beats.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A scale of -1 mirrors a layer. Draw once, use twice.
+        node lfo = Animation.LFO[Period: 1 as float]
+        node s = Math.SineWave(Phase: lfo.Phase)
+        node open = Math.Ranges.Map(Input: s, `Input Minimum`: -1 as float, `Input Maximum`: 1 as float, `Output Minimum`: 0.1 as float, `Output Maximum`: 1 as float)
+        node v1 = `2D`.Vector2.`Vector (Join)`(X: open, Y: 1 as float)
+        node wing = Graphics.Skia.Layers.Circle[Position: (0.4, 0) as Vector2, Radius: 0.35 as float]
+        node w1 = Graphics.Skia.Transform.TransformSRT[Input: wing, Scaling: v1]
+        node w2 = Graphics.Skia.Transform.TransformSRT[Input: w1, Scaling: (-1, 1) as Vector2]
+        node pic = Graphics.Skia.Group[Input: w1, `Input 2`: w2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Butterflies and birds.
+        // - Symmetric faces and masks.
+        // - Kaleidoscope pieces.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "09.1 HowTo Flap Two Wings"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,550  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        node wing  330,250
+        node s  60,325
+        node open  60,400
+        node v1  60,475
+        node w1  60,550
+        node w2  60,625
+        frame `frame#2`  30,730,760,150  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,780
+        node renderer  60,835
+        pad `comment renderer`  40,980,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

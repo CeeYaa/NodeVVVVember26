@@ -1,0 +1,72 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Make a Lens Fringe
+
+    // Day 22 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.03: a cheaper lens.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Draw the same picture three times, each a little bigger. Only the edge splits.
+        node ids = Collections.Spread.LinearSpread[Center: 1 as float, Width: 3 as float, Count: 3 as int]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (2.6, 1.6) as Vector2, Count: 60 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.006 as float]
+        f2 = foreach position in pts {
+                node c = Graphics.Skia.Layers.Circle[Position: position, Radius: 0.06 as float, Paint: pen]
+                yield result = c
+        }
+        node pic = Graphics.Skia.`Group (Spectral)`[Input: f2.result]
+        f1 = foreach input in ids {
+                data Value1 = 0.03 as float
+                node k = input * Value1
+                data Value2 = 1 as float
+                node s = k + Value2
+                node sc = `2D`.Vector2.`Vector (Join)`(X: s, Y: s)
+                node t = Graphics.Skia.Transform.TransformSRT[Input: pic, Scaling: sc]
+                yield result2 = t
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result2]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Old lenses and cheap prints.
+        // - 3D glasses.
+        // - Echo around a logo.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "22.3 HowTo Make a Lens Fringe"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,760  name=`1 Logic (copy)`  color=3
+        pad `comment ids`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ids  60,250,75,19
+        node pts  60,305,85,19
+        region f2  60,360,300,115 {
+            border `position@top`  90,366
+            node c  90,400,45,19
+            border `result@bottom`  92,469
+        }
+        region f1  46,520,314,340 {
+            border `input@top`  60,526
+            pad Value1  90,560,35,15  comment=Value1
+            node k  90,605,25,19
+            pad Value2  90,650,35,15  comment=Value2
+            node s  90,695,25,19
+            node sc  90,740,46,19
+            node t  90,785,80,19
+            border `result2@bottom`  92,854
+        }
+        frame `frame#2`  30,940,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,990,45,19
+        node pic  60,1045,44,19
+        node pic1  60,1100,44,19
+        node group  60,1155,44,19
+        node renderer  60,1210,57,19
+        pad `comment renderer`  40,1295,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

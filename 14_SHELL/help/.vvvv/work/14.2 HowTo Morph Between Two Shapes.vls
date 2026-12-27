@@ -1,0 +1,65 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Morph Between Two Shapes
+
+    // Day 14 of Nodevember26, one trick in one small patch.
+    // Try it: change 5 to 3: a clover.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Give both shapes the same number of points. Then Lerp blends them.
+        node lfo = Animation.LFO[Period: 4 as float]
+        node c5 = Math.CosineWave(Phase: lfo.Phase)
+        data Value1 = 0.3 as float
+        node mix = c5 * Value1
+        node ts = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 300 as int]
+        f1 = foreach input in ts {
+                data Value2 = 5 as float
+                node a5 = input * Value2
+                node w = Math.CosineWave(Phase: a5)
+                node r = Math.Lerp(Input: 0.6 as float, `Input 2`: w, Scalar: mix)
+                node p = `2D`.FromPolar(Angle: input, Radius: r)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: True as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Icons that change into another.
+        // - Blending two gestures.
+        // - Presets with something in between.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "14.2 HowTo Morph Between Two Shapes"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,720  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node c5  60,305,70,19
+        pad Value1  60,360,35,15  comment=Value1
+        node mix  60,415,25,19
+        node ts  60,470,75,19
+        region f1  46,525,314,295 {
+            border `input@top`  60,531
+            pad Value2  90,565,35,15  comment=Value2
+            node a5  90,610,25,19
+            node w  90,655,70,19
+            node r  90,700,45,19
+            node p  90,745,62,19
+            border `result@bottom`  92,814
+        }
+        frame `frame#2`  30,900,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,950,45,19
+        node pic1  60,1005,52,19
+        node group  60,1060,44,19
+        node renderer  60,1115,57,19
+        pad `comment renderer`  40,1200,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

@@ -1,0 +1,48 @@
+doc version="2026.8.2-0019-ge2bac6af27"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Rotate Around an Edge
+
+    // A door turns around its hinge, not around its middle.
+    // Try it: change the two Translate values: the hinge moves.
+
+    // COPY frame 1 into your own patch. Works for:
+    // - Doors, lids and book covers.
+    // - Clock hands and radar sweeps.
+    // - Arm segments of a robot or puppet.
+    node renderer = Graphics.Skia.Renderer[Bounds: (566, 9, 616, 439), Title: "01.1 HowTo Rotate Around an Edge"]
+    operation Create() {
+    }
+    operation Update() {
+        node lFO = Animation.LFO[Period: 4 as float]
+        // LEARN
+        // Move the pivot to zero, rotate, move it back: Translate, Rotate, Translate.
+        node translate = `2D`.Transform.Translate(Translation: (0.3, 0) as Vector2)
+        node rotate = `2D`.Transform.Rotate(Input: translate, Rotation: lFO.Phase)
+        node translate2 = `2D`.Transform.Translate(Input: rotate, Translation: (-0.3, 0) as Vector2)
+        node rectangle = Graphics.Skia.Layers.Rectangle[Size: (0.6, 0.4) as Vector2]
+        node transform = Graphics.Skia.Transform.Transform[Input: rectangle, Transformation: translate2]
+        node group = Graphics.Skia.Group[Input: transform]
+        renderer[Input: group]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,469,325  name=`1 Logic (copy)`  color=3
+        pad `comment translate`  40,193,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node translate  167,280,58,19
+        node lFO  207,310,45,19
+        node rotate  167,345,45,19
+        node rectangle  60,400,85,19
+        node translate2  167,400,58,19
+        frame `frame#2`  30,505,471,205  name=`2 Draw, Group, Renderer`  color=7
+        node transform  60,555,112,19
+        node group  60,610,45,19
+        node renderer  60,665,145,19  hidden[Bounds]
+        pad `comment renderer`  40,810,325,100  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

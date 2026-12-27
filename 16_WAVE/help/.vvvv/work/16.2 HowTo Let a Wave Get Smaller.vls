@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Let a Wave Get Smaller
+
+    // Day 16 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.2 to 0.6: the wave reaches further.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Multiply the wave by a number below one, again and again per distance.
+        node lfo = Animation.LFO[Period: 1 as float]
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 400 as int]
+        f1 = foreach input in xs {
+                node d = Math.Abs(Input: input)
+                node ph = d - lfo.Phase
+                node w = Math.SineWave(Phase: ph)
+                node fade = Math.Pow(Input: 0.2 as float, Exponent: d)
+                node y = w * fade
+                node p = `2D`.Vector2.`Vector (Join)`(X: input, Y: y)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Sound that fades with distance.
+        // - Ropes and springs.
+        // - Light that falls off.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "16.2 HowTo Let a Wave Get Smaller"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,600  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node xs  60,305,75,19
+        region f1  16,360,344,340 {
+            border `input@top`  30,366
+            node d  90,400,34,19
+            node ph  90,445,25,19
+            node w  90,490,58,19
+            node fade  90,535,35,19
+            node y  90,580,25,19
+            node p  90,625,46,19
+            border `result@bottom`  92,694
+        }
+        frame `frame#2`  30,780,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,830,45,19
+        node pic1  60,885,52,19
+        node group  60,940,44,19
+        node renderer  60,995,57,19
+        pad `comment renderer`  40,1080,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

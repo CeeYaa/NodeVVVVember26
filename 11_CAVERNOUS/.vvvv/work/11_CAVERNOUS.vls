@@ -1,0 +1,1777 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Ist hier Fels? Zeile · 52 + Spalte ist die Nummer der Zelle.
+
+    // Fels in der 3 × 3-Umgebung zählen, die Zelle selbst zählt mit. Außerhalb der Karte ist Fels.
+
+    // Zelle ↔ Bild. Eine Zelle ist 0,05 groß, die Karte 52 × 32 Zellen.
+
+    static operation IsWall(Walls as Spread<bool>, Place as Vector2) -> (Wall as bool) {
+        node placeXY = `2D`.Vector2.`Vector (Split)`(Input: Place)
+        node floor2 = Math.Floor(Input: placeXY.Y)
+        node y = Math.Ranges.Clamp(Input: floor2.Result, Minimum: 0 as int, Maximum: 31 as int)
+        node product = Primitive.Integer32.`*`(Input: y, `Input 2`: 52 as int)
+        node floor = Math.Floor(Input: placeXY.X)
+        node x = Math.Ranges.Clamp(Input: floor.Result, Minimum: 0 as int, Maximum: 51 as int)
+        node sum = Primitive.Integer32.`+`(Input: product, `Input 2`: x)
+        node slice = Collections.Spread.GetSlice(Input: Walls, Index: sum)
+        Wall = slice.Result
+    }
+
+    // Umkehrung von ToWorld.
+    static operation ToCell(Place as Vector2) -> (Cell as Vector2) {
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: Place, Scalar: 20 as float)
+        node sum = `2D`.Vector2.`+`(Input: scaled, `Input 2`: (26, 16) as Vector2)
+        Cell = sum
+    }
+
+    static operation ToWorld(Cell as Vector2) -> (Place as Vector2) {
+        node diff = `2D`.Vector2.`-`(Input: Cell, `Input 2`: (26, 16) as Vector2)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: diff, Scalar: 0.05 as float)
+        Place = scaled
+    }
+
+    // Die Figur ist 0,6 Zellen breit. Frei heißt: Alle vier Ecken stehen auf Boden.
+    static operation IsFree(Walls as Spread<bool>, Place as Vector2) -> (Free as bool) {
+        node sum = `2D`.Vector2.`+`(Input: Place, `Input 2`: (-0.3, -0.3) as Vector2)
+        node a = Main.IsWall(Walls: Walls, Place: sum)
+        node sum2 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (0.3, -0.3) as Vector2)
+        node b = Main.IsWall(Walls: Walls, Place: sum2)
+        node either = a.Wall OR b.Wall
+        node sum3 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (-0.3, 0.3) as Vector2)
+        node c = Main.IsWall(Walls: Walls, Place: sum3)
+        node either2 = either OR c.Wall
+        node sum4 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (0.3, 0.3) as Vector2)
+        node d = Main.IsWall(Walls: Walls, Place: sum4)
+        node either3 = either2 OR d.Wall
+        node notIt = NOT either3
+        Free = notIt
+    }
+
+    static operation CountWalls(Walls as Spread<bool>, Index as int) -> (Amount as int) {
+        node x = Primitive.Integer32.MOD(Input: Index, `Input 2`: 52 as int)
+        node y = Primitive.Integer32.DIV(Input: Index, `Input 2`: 52 as int)
+        acc acc1 as int
+        ring = repeat 9 {
+            on Update(Index) {
+                node wrapped = Primitive.Integer32.MOD(Input: Index, `Input 2`: 3 as int)
+                node sum2 = Primitive.Integer32.`+`(Input: x, `Input 2`: wrapped)
+                node nx = Primitive.Integer32.`-`(Input: sum2, `Input 2`: 1 as int)
+                node isUnder = Math.`<`(Input: nx, `Input 2`: 0 as int)
+                node whole = Primitive.Integer32.DIV(Input: Index, `Input 2`: 3 as int)
+                node sum3 = Primitive.Integer32.`+`(Input: y, `Input 2`: whole)
+                node ny = Primitive.Integer32.`-`(Input: sum3, `Input 2`: 1 as int)
+                node isUnder2 = Math.`<`(Input: ny, `Input 2`: 0 as int)
+                node either = isUnder.Result OR isUnder2.Result
+                node isOver2 = Math.`>`(Input: ny, `Input 2`: 31 as int)
+                node isOver = Math.`>`(Input: nx, `Input 2`: 51 as int)
+                node either2 = either OR isOver.Result
+                node outside = either2 OR isOver2.Result
+                node product = Primitive.Integer32.`*`(Input: ny, `Input 2`: 52 as int)
+                node sum4 = Primitive.Integer32.`+`(Input: product, `Input 2`: nx)
+                node clamped = Math.Ranges.Clamp(Input: sum4, Minimum: 0 as int, Maximum: 1663 as int)
+                node rock = Collections.Spread.GetSlice(Input: Walls, Index: clamped)
+                node either3 = outside OR rock.Result
+                node b2i = Primitive.Boolean.ToInt32(Input: either3)
+                node sum5 = Primitive.Integer32.`+`(Input: acc1, `Input 2`: b2i.Result)
+                acc1 = sum5
+            }
+        }
+        Amount = acc1
+    }
+
+    // Ein Strahl: in halben Zellen laufen, bis Fels kommt.
+    static operation FreeWay(Place as Vector2, Way as Vector2, Radius as float, Walls as Spread<bool>) -> (Reach as float) {
+        node product = Primitive.Float32.`*`(Input: Radius, `Input 2`: 2 as float)
+        node toInt = Primitive.Float32.ToInt32(Input: product)
+        data openStart = True as bool
+        acc acc1 = openStart
+        acc acc2 as float
+        walk = repeat toInt.Result {
+            on Update(Index) {
+                node sum = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                node toFloat = Primitive.Integer32.ToFloat32(Input: sum)
+                node t = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.5 as float)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: Way, Scalar: t)
+                node sum2 = `2D`.Vector2.`+`(Input: Place, `Input 2`: scaled)
+                node hit = Main.IsWall(Walls: Walls, Place: sum2)
+                node notIt = NOT hit.Wall
+                node still = acc1 AND notIt
+                node choice = Control.`Switch (Boolean)`(Condition: still, Input: acc2, `Input 2`: t)
+                acc1 = still
+                acc2 = choice
+            }
+        }
+        Reach = acc2
+    }
+
+    // Abstand zum nächsten Punkt einer Liste. 99, wenn die Liste leer ist.
+    static operation Closest(Points as Spread<Vector2>, Place as Vector2) -> (Distance as float) {
+        data nearestStart = 99 as float
+        acc acc1 = nearestStart
+        scan = foreach input in Points {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: Place)
+                node length = `2D`.Vector2.Length(Input: diff)
+                node minimum = Math.Min(Input: acc1, `Input 2`: length.Result)
+                acc1 = minimum
+        }
+        Distance = acc1
+    }
+
+    // 160 Strahlen rundum.
+    static operation CastRays(Place as Vector2, Radius as float, Walls as Spread<bool>) -> (Reach as Spread<float>) {
+        rays = repeat 160 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node sum = Primitive.Float32.`+`(Input: toFloat.Result, `Input 2`: 0.5 as float)
+                node ratio = Primitive.Float32.`/`(Input: sum, `Input 2`: 160 as float)
+                node way = Main.Direction(Angle: ratio)
+                node free = Main.FreeWay(Place: Place, Way: way.Vector, Radius: Radius, Walls: Walls)
+                yield result = free.Reach
+            }
+        }
+        Reach = rays.result
+    }
+
+    // Vitrine: 24 Richtungen prüfen. Punkte = freier Weg + 5 · wie sehr es geradeaus geht.
+    static operation LongestWay(Place as Vector2, Heading as Vector2, Walls as Spread<bool>) -> (Way as Vector2) {
+        data choiceStart = (1, 0) as Vector2
+        data bestStart = -99 as float
+        acc acc1 = bestStart
+        acc acc2 = choiceStart
+        ways = repeat 24 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node ratio = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 24 as float)
+                node way2 = Main.Direction(Angle: ratio)
+                node free = Main.FreeWay(Place: Place, Way: way2.Vector, Radius: 9 as float, Walls: Walls)
+                node dot = `2D`.Vector2.Dot(Input: way2.Vector, `Input 2`: Heading)
+                node product = Primitive.Float32.`*`(Input: dot.Result, `Input 2`: 5 as float)
+                node score = Primitive.Float32.`+`(Input: free.Reach, `Input 2`: product)
+                node isOver = score > acc1
+                node maximum = Math.Max(Input: score, `Input 2`: acc1)
+                node choice2 = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: acc2, `Input 2`: way2.Vector)
+                acc1 = maximum
+                acc2 = choice2
+            }
+        }
+        Way = acc2
+    }
+
+    // Kantenmitte in halben Zellen, von einem festen Zufall verschoben. So wird die Wand unregelmäßig, aber nie unruhig.
+
+    // Marching Squares. Vier Nachbarzellen ergeben eine Nummer 0 bis 15 (oben links 8, oben rechts 4, unten rechts 2, unten links 1). Die Tabelle sagt, welche Kanten verbunden werden: 0 oben, 1 rechts, 2 unten, 3 links.
+    static operation RoughPoint(X as int, Y as int) -> (Place as Vector2) {
+        node product = Primitive.Integer32.`*`(Input: Y, `Input 2`: 106 as int)
+        node number = Primitive.Integer32.`+`(Input: product, `Input 2`: X)
+        node toFloat3 = Primitive.Integer32.ToFloat32(Input: Y)
+        node product4 = Primitive.Float32.`*`(Input: toFloat3.Result, `Input 2`: 0.5 as float)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: number)
+        node b = Main.Hash01(Number: toFloat.Result, Seed: 2 as float)
+        node product5 = Primitive.Float32.`*`(Input: b.Value, `Input 2`: 0.28 as float)
+        node sum2 = Primitive.Float32.`+`(Input: product4, `Input 2`: 0.36 as float, `Input 3`: product5)
+        node a = Main.Hash01(Number: toFloat.Result, Seed: 1 as float)
+        node product3 = Primitive.Float32.`*`(Input: a.Value, `Input 2`: 0.28 as float)
+        node toFloat2 = Primitive.Integer32.ToFloat32(Input: X)
+        node product2 = Primitive.Float32.`*`(Input: toFloat2.Result, `Input 2`: 0.5 as float)
+        node sum = Primitive.Float32.`+`(Input: product2, `Input 2`: 0.36 as float, `Input 3`: product3)
+        node point = `2D`.Vector2.`Vector (Join)`(X: sum, Y: sum2)
+        node world = Main.ToWorld(Cell: point)
+        Place = world.Place
+    }
+
+    // Kritzel: je Felszelle ein Zickzack. Er endet, wo der nächste anfängt, so laufen Zeilen durch.
+    static operation WallLines(Walls as Spread<bool>, Lit as Spread<bool>, Place as Vector2, Radius as float) -> (Near as Spread<Spread<Vector2>>, Far as Spread<Spread<Vector2>>) {
+        node fromSide = Collections.Spread.Cons(Input: 0 as int, `Input 2`: 3 as int, `Input 3`: 2 as int, `Input 4`: 3 as int, `Input 5`: 0 as int, `Input 6`: 0 as int, `Input 7`: 0 as int, `Input 8`: 0 as int, `Input 9`: 0 as int, `Input 10`: 0 as int, `Input 11`: 0 as int, `Input 12`: 0 as int, `Input 13`: 3 as int, `Input 14`: 2 as int, `Input 15`: 3 as int, `Input 16`: 0 as int)
+        node toSide = Collections.Spread.Cons(Input: 0 as int, `Input 2`: 2 as int, `Input 3`: 1 as int, `Input 4`: 1 as int, `Input 5`: 1 as int, `Input 6`: 1 as int, `Input 7`: 2 as int, `Input 8`: 3 as int, `Input 9`: 3 as int, `Input 10`: 2 as int, `Input 11`: 3 as int, `Input 12`: 1 as int, `Input 13`: 1 as int, `Input 14`: 1 as int, `Input 15`: 2 as int, `Input 16`: 0 as int)
+        node shiftX = Collections.Spread.Cons(Input: 1 as int, `Input 2`: 2 as int, `Input 3`: 1 as int, `Input 4`: 0 as int)
+        node shiftY = Collections.Spread.Cons(Input: 0 as int, `Input 2`: 1 as int, `Input 3`: 2 as int, `Input 4`: 1 as int)
+        acc acc1 as Spread<Spread<Vector2>>
+        acc acc2 as Spread<Spread<Vector2>>
+        scan2 = foreach input in Walls {
+            on Update(Index) {
+                node sum = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                node right = Math.Min(Input: sum, `Input 2`: 1663 as int)
+                node slice = Collections.Spread.GetSlice(Input: Walls, Index: right)
+                node b2i2 = Primitive.Boolean.ToInt32(Input: slice.Result)
+                node product2 = Primitive.Integer32.`*`(Input: b2i2.Result, `Input 2`: 4 as int)
+                node b2i = Primitive.Boolean.ToInt32(Input: input)
+                node product = Primitive.Integer32.`*`(Input: b2i.Result, `Input 2`: 8 as int)
+                node sum3 = Primitive.Integer32.`+`(Input: Index, `Input 2`: 53 as int)
+                node corner = Math.Min(Input: sum3, `Input 2`: 1663 as int)
+                node slice2 = Collections.Spread.GetSlice(Input: Walls, Index: corner)
+                node b2i3 = Primitive.Boolean.ToInt32(Input: slice2.Result)
+                node product3 = Primitive.Integer32.`*`(Input: b2i3.Result, `Input 2`: 2 as int)
+                node sum2 = Primitive.Integer32.`+`(Input: Index, `Input 2`: 52 as int)
+                node below = Math.Min(Input: sum2, `Input 2`: 1663 as int)
+                node slice3 = Collections.Spread.GetSlice(Input: Walls, Index: below)
+                node b2i4 = Primitive.Boolean.ToInt32(Input: slice3.Result)
+                node number = Primitive.Integer32.`+`(Input: product, `Input 2`: product2, `Input 3`: product3, `Input 4`: b2i4.Result)
+                node slice6 = Collections.Spread.GetSlice(Input: Lit, Index: corner)
+                node slice4 = Collections.Spread.GetSlice(Input: Lit, Index: Index)
+                node slice5 = Collections.Spread.GetSlice(Input: Lit, Index: right)
+                node either = slice4.Result OR slice5.Result
+                node either2 = either OR slice6.Result
+                node slice7 = Collections.Spread.GetSlice(Input: Lit, Index: below)
+                node bright = either2 OR slice7.Result
+                node isOver = Math.`>`(Input: number, `Input 2`: 0 as int)
+                node both = bright AND isOver.Result
+                node isUnder = Math.`<`(Input: number, `Input 2`: 15 as int)
+                node both2 = both AND isUnder.Result
+                node wrapped = Primitive.Integer32.MOD(Input: Index, `Input 2`: 52 as int)
+                node isUnder2 = Math.`<`(Input: wrapped, `Input 2`: 51 as int)
+                node both3 = both2 AND isUnder2.Result
+                node isUnder3 = Math.`<`(Input: Index, `Input 2`: 1612 as int)
+                node draw = both3 AND isUnder3.Result
+                acc acc3 = acc1
+                acc acc4 = acc2
+                visible = if draw {
+                        node a = Collections.Spread.GetSlice(Input: fromSide.Result, Index: number)
+                        node slice8 = Collections.Spread.GetSlice(Input: shiftX.Result, Index: a.Result)
+                        node column = Primitive.Integer32.`*`(Input: wrapped, `Input 2`: 2 as int)
+                        node sum4 = Primitive.Integer32.`+`(Input: column, `Input 2`: slice8.Result)
+                        node b = Collections.Spread.GetSlice(Input: toSide.Result, Index: number)
+                        node slice10 = Collections.Spread.GetSlice(Input: shiftX.Result, Index: b.Result)
+                        node sum6 = Primitive.Integer32.`+`(Input: column, `Input 2`: slice10.Result)
+                        node slice11 = Collections.Spread.GetSlice(Input: shiftY.Result, Index: b.Result)
+                        node whole = Primitive.Integer32.DIV(Input: Index, `Input 2`: 52 as int)
+                        node line = Primitive.Integer32.`*`(Input: whole, `Input 2`: 2 as int)
+                        node sum7 = Primitive.Integer32.`+`(Input: line, `Input 2`: slice11.Result)
+                        node slice9 = Collections.Spread.GetSlice(Input: shiftY.Result, Index: a.Result)
+                        node sum5 = Primitive.Integer32.`+`(Input: line, `Input 2`: slice9.Result)
+                        node p = Main.RoughPoint(X: sum4, Y: sum5)
+                        node here = Main.ToWorld(Cell: Place)
+                        node diff = `2D`.Vector2.`-`(Input: p.Place, `Input 2`: here.Place)
+                        node length = `2D`.Vector2.Length(Input: diff)
+                        node distance = Primitive.Float32.`*`(Input: length.Result, `Input 2`: 20 as float)
+                        node product4 = Primitive.Float32.`*`(Input: Radius, `Input 2`: 0.68 as float)
+                        node close = distance < product4
+                        node q = Main.RoughPoint(X: sum6, Y: sum7)
+                        node pair = Collections.Spread.Cons(Input: p.Place, `Input 2`: q.Place)
+                        node addn = Collections.Spread.Add(Input: acc1, Item: pair.Result)
+                        node choice = Control.`Switch (Boolean)`(Condition: close.Result, Input: acc1, `Input 2`: addn)
+                        node addn2 = Collections.Spread.Add(Input: acc2, Item: pair.Result)
+                        node choice2 = Control.`Switch (Boolean)`(Condition: close.Result, Input: addn2, `Input 2`: acc2)
+                        acc3 = choice
+                        acc4 = choice2
+                }
+                acc1 = acc3
+                acc2 = acc4
+            }
+        }
+        Near = acc1
+        Far = acc2
+    }
+
+    static operation Scribble(Rock as Spread<bool>) -> (Lines as Spread<Spread<Vector2>>) {
+        acc acc1 as Spread<Spread<Vector2>>
+        scan3 = foreach condition in Rock {
+            on Update(Index) {
+                node x = Primitive.Integer32.MOD(Input: Index, `Input 2`: 52 as int)
+                node start = Primitive.Integer32.`*`(Input: Index, `Input 2`: 4 as int)
+                node y = Primitive.Integer32.DIV(Input: Index, `Input 2`: 52 as int)
+                acc acc2 = acc1
+                draw = if condition {
+                        zigzag = repeat 5 {
+                            on Update(Index) {
+                                node wrapped = Primitive.Integer32.MOD(Input: zigzag.Index, `Input 2`: 2 as int)
+                                node isEqual = Math.`=`(Input: wrapped, `Input 2`: 0 as int)
+                                node up = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: 0.9 as float, `Input 2`: 0.1 as float)
+                                node toFloat4 = Primitive.Integer32.ToFloat32(Input: y)
+                                node sum = Primitive.Integer32.`+`(Input: start, `Input 2`: zigzag.Index)
+                                node toFloat = Primitive.Integer32.ToFloat32(Input: sum)
+                                node luck = Main.Hash01(Number: toFloat.Result, Seed: 11 as float)
+                                node product2 = Primitive.Float32.`*`(Input: luck.Value, `Input 2`: 0.16 as float)
+                                node sum3 = Primitive.Float32.`+`(Input: toFloat4.Result, `Input 2`: up, `Input 3`: product2)
+                                node diff = Primitive.Float32.`-`(Input: sum3, `Input 2`: 0.08 as float)
+                                node toFloat3 = Primitive.Integer32.ToFloat32(Input: x)
+                                node toFloat2 = Primitive.Integer32.ToFloat32(Input: zigzag.Index)
+                                node product = Primitive.Float32.`*`(Input: toFloat2.Result, `Input 2`: 0.25 as float)
+                                node sum2 = Primitive.Float32.`+`(Input: toFloat3.Result, `Input 2`: product)
+                                node point = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: diff)
+                                node world = Main.ToWorld(Cell: point)
+                                yield result = world.Place
+                            }
+                        }
+                        node addn = Collections.Spread.Add(Input: acc1, Item: zigzag.result)
+                        acc2 = addn
+                }
+                acc1 = acc2
+            }
+        }
+        Lines = acc1
+    }
+
+    // Fluten: Die Mitte hat Schritt 1. In jeder Runde bekommt trockener Boden neben Wasser die nächste Nummer. Nach 110 Runden ist alles Trockene Fels.
+    static operation Flood(Rock as Spread<bool>) -> (Walls as Spread<bool>, Steps as Spread<int>, Farthest as int) {
+        start = foreach item in Rock {
+            on Update(Index) {
+                node isEqual = Math.`=`(Input: Index, `Input 2`: 858 as int)
+                node choice = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: 0 as int, `Input 2`: 1 as int)
+                yield result = choice
+            }
+        }
+        acc acc1 = start.result
+        rounds = repeat 110 {
+            on Update(Index) {
+                node number = Primitive.Integer32.`+`(Input: Index, `Input 2`: 2 as int)
+                cells = foreach [input in acc1, input2 in Rock] {
+                    on Update(Index) {
+                        node diff = Primitive.Integer32.`-`(Input: cells.Index, `Input 2`: 1 as int)
+                        node maximum = Math.Max(Input: diff, `Input 2`: 0 as int)
+                        node left = Collections.Spread.GetSlice(Input: acc1, Index: maximum)
+                        node sum = Primitive.Integer32.`+`(Input: cells.Index, `Input 2`: 1 as int)
+                        node minimum = Math.Min(Input: sum, `Input 2`: 1663 as int)
+                        node right = Collections.Spread.GetSlice(Input: acc1, Index: minimum)
+                        node maximum3 = Math.Max(Input: left.Result, `Input 2`: right.Result)
+                        node diff2 = Primitive.Integer32.`-`(Input: cells.Index, `Input 2`: 52 as int)
+                        node maximum2 = Math.Max(Input: diff2, `Input 2`: 0 as int)
+                        node top = Collections.Spread.GetSlice(Input: acc1, Index: maximum2)
+                        node sum2 = Primitive.Integer32.`+`(Input: cells.Index, `Input 2`: 52 as int)
+                        node minimum2 = Math.Min(Input: sum2, `Input 2`: 1663 as int)
+                        node down = Collections.Spread.GetSlice(Input: acc1, Index: minimum2)
+                        node maximum4 = Math.Max(Input: top.Result, `Input 2`: down.Result)
+                        node maximum5 = Math.Max(Input: maximum3, `Input 2`: maximum4)
+                        node wet = Math.`>`(Input: maximum5, `Input 2`: 0 as int)
+                        node isEqual2 = Math.`=`(Input: input, `Input 2`: 0 as int)
+                        node both = isEqual2.Result AND wet.Result
+                        node notIt = NOT input2
+                        node fills = both AND notIt
+                        node choice2 = Control.`Switch (Boolean)`(Condition: fills, Input: input, `Input 2`: number)
+                        yield result2 = choice2
+                    }
+                }
+                acc1 = cells.result2
+            }
+        }
+        acc acc2 as int
+        resultValue = foreach input22 in acc1 {
+                node maximum6 = Math.Max(Input: acc2, `Input 2`: input22)
+                node isEqual3 = Math.`=`(Input: input22, `Input 2`: 0 as int)
+                acc2 = maximum6
+                yield result3 = isEqual3.Result
+        }
+        Walls = resultValue.result3
+        Steps = acc1
+        Farthest = acc2
+    }
+
+    // Funde verstecken: weit weg vom Start und mindestens 9 Zellen voneinander entfernt. Fünf Runden, je Runde gewinnt die beste Zelle.
+    static operation HideItems(Steps as Spread<int>, Farthest as int, Seed as int) -> (Items as Spread<Vector2>) {
+        acc acc1 as Spread<Vector2>
+        rounds2 = repeat 5 {
+            on Update(Index) {
+                node shift = Primitive.Integer32.`*`(Input: Index, `Input 2`: 1700 as int)
+                data spotStart = (999, 999) as Vector2
+                data bestStart = -1 as float
+                acc acc2 = bestStart
+                acc acc3 = spotStart
+                scan4 = foreach input in Steps {
+                    on Update(Index) {
+                        node wrapped = Primitive.Integer32.MOD(Input: scan4.Index, `Input 2`: 52 as int)
+                        node toFloat = Primitive.Integer32.ToFloat32(Input: wrapped)
+                        node sum = Primitive.Float32.`+`(Input: toFloat.Result, `Input 2`: 0.5 as float)
+                        node whole = Primitive.Integer32.DIV(Input: scan4.Index, `Input 2`: 52 as int)
+                        node toFloat2 = Primitive.Integer32.ToFloat32(Input: whole)
+                        node sum2 = Primitive.Float32.`+`(Input: toFloat2.Result, `Input 2`: 0.5 as float)
+                        node place = `2D`.Vector2.`Vector (Join)`(X: sum, Y: sum2)
+                        node gap = Main.Closest(Points: acc1, Place: place)
+                        node isOver = Math.`>`(Input: gap.Distance, `Input 2`: 9 as float)
+                        node whole2 = Primitive.Integer32.DIV(Input: Farthest, `Input 2`: 3 as int)
+                        node far = input > whole2
+                        node both = far.Result AND isOver.Result
+                        node sum3 = Primitive.Integer32.`+`(Input: scan4.Index, `Input 2`: shift)
+                        node toFloat4 = Primitive.Integer32.ToFloat32(Input: sum3)
+                        node toFloat3 = Primitive.Integer32.ToFloat32(Input: Seed)
+                        node product = Primitive.Float32.`*`(Input: toFloat3.Result, `Input 2`: 1 as float)
+                        node luck = Main.Hash01(Number: toFloat4.Result, Seed: product)
+                        node score = Control.`Switch (Boolean)`(Condition: both, Input: -2 as float, `Input 2`: luck.Value)
+                        node isOver2 = score > acc2
+                        node maximum = Math.Max(Input: score, `Input 2`: acc2)
+                        node choice = Control.`Switch (Boolean)`(Condition: isOver2.Result, Input: acc3, `Input 2`: place)
+                        acc2 = maximum
+                        acc3 = choice
+                    }
+                }
+                node addn = Collections.Spread.Add(Input: acc1, Item: acc3)
+                acc1 = addn
+            }
+        }
+        Items = acc1
+    }
+
+    layout {
+        process Day11  100,0
+        pad `comment#1`  1440,0,240,34  valuebox[stringtype=Comment]
+        pad `comment#2`  1000,60,420,34  valuebox[stringtype=Comment]
+        operation IsWall  1440,60,213,512 {
+            input Place  1530,90
+            node placeXY  1528,150
+            node floor  1500,210
+            node floor2  1590,210
+            node y  1590,270
+            node x  1470,330
+            node product  1560,330
+            node sum  1540,390
+            input Walls  1458,420
+            node slice  1456,476
+            output Wall  1458,536
+        }
+        pad `comment#4`  1100,160  valuebox[stringtype=Comment]
+        process CaveControl  900,210
+        operation ToCell  1100,210,94,240 {
+            input Place  1118,240
+            node scaled  1116,294
+            node sum  1116,354
+            output Cell  1118,414
+        }
+        pad `comment#3`  160,230,240,34  valuebox[stringtype=Comment]
+        operation ToWorld  1260,230,94,240 {
+            input Cell  1278,260
+            node diff  1276,314
+            node scaled  1276,374
+            output Place  1278,434
+        }
+        process CaveMap  900,310
+        process Walker  900,410
+        process Torch  900,510
+        process CaveInkDraw  900,610
+        pad `comment#5`  530,700,351,34  valuebox[stringtype=Comment]
+        operation IsFree  900,700,361,480 {
+            input Place  1118,734
+            node sum  1008,784
+            node sum2  1078,784
+            node sum3  1148,784
+            node sum4  1218,784
+            input Walls  948,794
+            node a  918,844
+            node b  1008,844
+            node either  982,904
+            node c  1098,904
+            node either2  1022,964
+            node d  1188,964
+            node either3  1042,1024
+            node notIt  1022,1084
+            output Free  1024,1144
+        }
+        operation CountWalls  1490,800,466,890 {
+            input Index  1628,834
+            node x  1598,884
+            node y  1678,884
+            region ring  1508,944,361,670 {
+                border `acc1@top`  1736,950
+                input Index  1676,978
+                node wrapped  1636,1028
+                node whole  1716,1028
+                node sum2  1596,1088
+                node sum3  1706,1088
+                node nx  1556,1148
+                node ny  1726,1148
+                node isOver  1526,1208
+                node isUnder  1596,1208
+                node isUnder2  1666,1208
+                node product  1736,1208
+                node isOver2  1826,1208
+                node either  1606,1268
+                node sum4  1706,1268
+                node either2  1606,1328
+                node clamped  1726,1328
+                node outside  1626,1388
+                node rock  1706,1388
+                node either3  1636,1448
+                node b2i  1656,1508
+                node sum5  1716,1568
+                border `acc1@bottom`  1756,1608
+            }
+            input Walls  1880,1360
+            output Amount  1590,1654
+        }
+        pad `comment#6`  980,1500  valuebox[stringtype=Comment]
+        operation FreeWay  980,1550,446,900 {
+            input Radius  1170,1580
+            node product  1168,1640
+            node toInt  1150,1700
+            pad openStart  1000,1740  comment=openStart
+            region walk  1118,1764,230,610 {
+                border `acc1@top`  1116,1770
+                border `acc2@top`  1216,1770
+                input Index  1246,1798
+                node sum  1244,1848
+                node toFloat  1266,1908
+                node t  1286,1968
+                node scaled  1256,2028
+                node sum2  1216,2088
+                node hit  1166,2148
+                node notIt  1166,2208
+                node still  1136,2268
+                node choice  1216,2328
+                border `acc1@bottom`  1138,2368
+                border `acc2@bottom`  1206,2368
+            }
+            input Way  1350,2000
+            input Place  1350,2060
+            input Walls  1050,2120
+            output Reach  1200,2414
+        }
+        pad `comment#7`  1600,1720,241,34  valuebox[stringtype=Comment]
+        operation Closest  1600,1780,358,360 {
+            input Points  1800,1810
+            pad nearestStart  1620,1840  comment=nearestStart
+            input Place  1882,1860
+            region scan  1740,1864,125,200 {
+                border `input@top`  1800,1870
+                border `acc1@top`  1758,1870
+                node diff  1798,1898
+                node length  1798,1958
+                node minimum  1758,2018
+                border `acc1@bottom`  1738,2058
+            }
+            output Distance  1772,2104
+        }
+        pad `comment#8`  960,2500  valuebox[stringtype=Comment]
+        pad `comment#9`  1500,2510  valuebox[stringtype=Comment]
+        operation CastRays  960,2550,302,496 {
+            region rays  1048,2584,120,370 {
+                input Index  1086,2618
+                node toFloat  1084,2668
+                node sum  1084,2728
+                node ratio  1084,2788
+                node way  1084,2848
+                node free  1066,2908
+                border `result@bottom`  1068,2948
+            }
+            input Radius  1180,2880
+            input Place  980,2900
+            input Walls  1180,2900
+            output Reach  1040,3010
+        }
+        operation LongestWay  1500,2560,438,886 {
+            pad choiceStart  1520,2590  comment=choiceStart
+            pad bestStart  1870,2600  comment=bestStart
+            region ways  1638,2624,198,550 {
+                border `acc1@top`  1716,2630
+                border `acc2@top`  1796,2630
+                input Index  1716,2658
+                node toFloat  1714,2708
+                node ratio  1714,2768
+                node way2  1714,2828
+                node free  1656,2888
+                node dot  1766,2888
+                node product  1716,2948
+                node score  1676,3008
+                node isOver  1676,3068
+                node maximum  1746,3068
+                node choice2  1746,3128
+                border `acc1@bottom`  1716,3168
+                border `acc2@bottom`  1806,3168
+            }
+            input Walls  1850,2840
+            input Place  1570,2860
+            input Heading  1850,2860
+            output Way  1760,3410
+        }
+        pad `comment#10`  820,3260,350,34  valuebox[stringtype=Comment]
+        pad `comment#11`  380,3320,420,51  valuebox[stringtype=Comment]
+        operation RoughPoint  820,3320,333,770 {
+            input Y  988,3354
+            node product  898,3424
+            input X  938,3434
+            node number  888,3484
+            node toFloat  888,3544
+            node toFloat2  962,3606
+            node toFloat3  1070,3610
+            node b  1000,3710
+            node a  908,3754
+            node product2  840,3814
+            node product3  908,3814
+            node product5  1028,3814
+            node product4  1100,3814
+            node sum  888,3874
+            node sum2  988,3874
+            node point  918,3934
+            node world  898,3994
+            output Place  900,4054
+        }
+        pad `comment#12`  -10,4150,420,34  valuebox[stringtype=Comment]
+        operation WallLines  430,4150,1620,1576 {
+            node fromSide  1370,4180
+            node toSide  1164,4224
+            node shiftX  1514,4224
+            node shiftY  1624,4224
+            input Walls  716,4230
+            input Lit  654,4234
+            region scan2  446,4284,1517,1328 {
+                border `input@top`  716,4290
+                border `acc1@top`  1284,4290
+                border `acc2@top`  1174,4290
+                input Index  904,4318
+                node sum2  574,4368
+                node sum  644,4368
+                node b2i  714,4368
+                node slice4  814,4368
+                node sum3  914,4368
+                node wrapped  984,4368
+                node isUnder3  1064,4368
+                node right  594,4428
+                node below  694,4428
+                node product  774,4428
+                node corner  904,4428
+                node isUnder2  984,4428
+                node slice  464,4488
+                node slice5  564,4488
+                node slice3  664,4488
+                node slice7  764,4488
+                node slice2  864,4488
+                node slice6  964,4488
+                node b2i2  514,4548
+                node either  634,4548
+                node b2i4  714,4548
+                node b2i3  814,4548
+                node product2  574,4608
+                node product3  704,4608
+                node either2  774,4608
+                node number  614,4668
+                node bright  734,4668
+                node isUnder  564,4728
+                node isOver  634,4728
+                node both  594,4788
+                node both2  574,4848
+                node both3  854,4908
+                node draw  1014,4968
+                region visible  1294,5028,651,560 {
+                    border `acc3@top`  1602,5034
+                    border `acc4@top`  1632,5034
+                    node a  1342,5062
+                    node b  1452,5062
+                    node column  1552,5062
+                    node whole  1652,5062
+                    node here  1732,5062
+                    node product4  1902,5062
+                    node slice8  1312,5122
+                    node slice9  1412,5122
+                    node slice10  1512,5122
+                    node slice11  1612,5122
+                    node line  1712,5122
+                    node sum4  1402,5182
+                    node sum5  1482,5182
+                    node sum6  1552,5182
+                    node sum7  1622,5182
+                    node p  1422,5242
+                    node q  1532,5242
+                    node pair  1462,5302
+                    node diff  1542,5302
+                    node addn  1452,5362
+                    node length  1532,5362
+                    node addn2  1622,5362
+                    node distance  1502,5422
+                    node close  1502,5482
+                    node choice  1452,5542
+                    node choice2  1542,5542
+                    border `acc3@bottom`  1512,5582
+                    border `acc4@bottom`  1582,5582
+                }
+                border `acc1@bottom`  1304,5606
+                border `acc2@bottom`  1274,5606
+            }
+            input Place  1968,4990
+            input Radius  1968,5020
+            output Far  846,5654
+            output Near  938,5690
+        }
+        operation Scribble  1100,5830,696,1000 {
+            input Rock  1118,5864
+            region scan3  1116,5914,662,838 {
+                border `condition@top`  1104,5920
+                border `acc1@top`  1074,5920
+                input Index  1204,5948
+                node x  1134,5998
+                node y  1212,5998
+                node start  1294,5998
+                region draw  1204,6058,556,670 {
+                    border `acc2@top`  1192,6064
+                    region zigzag  1242,6092,500,550 {
+                        input Index  1340,6126
+                        node wrapped  1260,6176
+                        node sum  1338,6176
+                        node toFloat2  1410,6176
+                        node toFloat3  1520,6176
+                        node toFloat4  1660,6176
+                        node isEqual  1280,6236
+                        node toFloat  1370,6236
+                        node product  1480,6236
+                        node up  1320,6296
+                        node luck  1410,6296
+                        node sum2  1500,6296
+                        node product2  1410,6356
+                        node sum3  1390,6416
+                        node diff  1430,6476
+                        node point  1400,6536
+                        node world  1400,6596
+                        border `result@bottom`  1402,6636
+                    }
+                    node addn  1222,6682
+                    border `acc2@bottom`  1202,6722
+                }
+                border `acc1@bottom`  1194,6746
+            }
+            output Lines  1118,6794
+        }
+        pad `comment#13`  1050,6860,420,34  valuebox[stringtype=Comment]
+        operation Flood  1050,6920,673,1330 {
+            input Rock  1318,6954
+            region start  1158,7004,120,190 {
+                border `item@top`  1176,7010
+                input Index  1176,7038
+                node isEqual  1174,7088
+                node choice  1174,7148
+                border `result@bottom`  1176,7188
+            }
+            region rounds  1158,7254,547,778 {
+                border `acc1@top`  1146,7260
+                input Index  1176,7288
+                node number  1174,7338
+                region cells  1174,7398,511,610 {
+                    border `input@top`  1562,7404
+                    border `input2@top`  1576,7404
+                    input Index  1312,7432
+                    node diff  1222,7482
+                    node sum  1310,7482
+                    node diff2  1382,7482
+                    node sum2  1452,7482
+                    node notIt  1562,7482
+                    node isEqual2  1642,7482
+                    node maximum  1232,7542
+                    node minimum  1310,7542
+                    node maximum2  1402,7542
+                    node minimum2  1482,7542
+                    node left  1192,7602
+                    node right  1292,7602
+                    node top  1392,7602
+                    node down  1492,7602
+                    node maximum3  1252,7662
+                    node maximum4  1362,7662
+                    node maximum5  1302,7722
+                    node wet  1302,7782
+                    node both  1352,7842
+                    node fills  1432,7902
+                    node choice2  1452,7962
+                    border `result2@bottom`  1454,8002
+                }
+                border `acc1@bottom`  1166,8026
+            }
+            output Steps  1260,8090
+            region resultValue  1088,8094,121,80 {
+                border `input22@top`  1155,8100
+                border `acc2@top`  1125,8100
+                node maximum6  1105,8128
+                node isEqual3  1165,8128
+                border `acc2@bottom`  1145,8168
+                border `result3@bottom`  1175,8168
+            }
+            output Walls  1068,8214
+            output Farthest  1148,8214
+        }
+        pad `comment#14`  1000,8280,420,34  valuebox[stringtype=Comment]
+        operation HideItems  1000,8340,704,1060 {
+            input Steps  1330,8370
+            region rounds2  1018,8424,586,900 {
+                border `acc1@top`  1106,8430
+                input Index  1136,8458
+                pad spotStart  1196,8498  comment=spotStart
+                pad bestStart  1036,8508  comment=bestStart
+                node shift  1134,8508
+                region scan4  1134,8568,450,670 {
+                    border `input@top`  1354,8574
+                    border `acc2@top`  1222,8574
+                    border `acc3@top`  1382,8574
+                    input Index  1242,8602
+                    node wrapped  1162,8652
+                    node whole  1252,8652
+                    node sum3  1342,8652
+                    node whole2  1412,8652
+                    node toFloat3  1512,8652
+                    node toFloat  1142,8712
+                    node toFloat2  1252,8712
+                    node far  1362,8712
+                    node toFloat4  1412,8712
+                    node product  1512,8712
+                    node sum  1232,8772
+                    node sum2  1312,8772
+                    node luck  1422,8772
+                    node place  1302,8832
+                    node gap  1242,8892
+                    node isOver  1242,8952
+                    node both  1352,9012
+                    node score  1372,9072
+                    node maximum  1312,9132
+                    node isOver2  1422,9132
+                    node choice  1332,9192
+                    border `acc2@bottom`  1272,9232
+                    border `acc3@bottom`  1392,9232
+                }
+                node addn  1096,9278
+                border `acc1@bottom`  1076,9318
+            }
+            input Farthest  1610,8590
+            input Seed  1610,8610
+            output Items  1020,9364
+        }
+    }
+}
+
+process Main.Day11 {
+    processNode
+    // 11 · CAVERNOUS – eine Höhle im Schein einer Fackel
+    // Storyboard: Ein Punkt mit Lichthof steht im Weiß → er läuft, Wände tauchen auf und versinken → wo er war, bleibt ein grauer Fleck Erinnerung → fünf Funde.
+    // Liest sich von oben nach unten: Eingabe → Höhle bauen → laufen → sehen → zeichnen. Die Karte ist eine Liste aus 52 × 32 Zellen: wahr = Fels.
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad. Rumble kommt vom letzten Bild.
+        node clock = Main.Clock[]
+        // CaveControl liest die Tasten. CaveMap baut die Höhle nur bei neuem Seed. Walker läuft, Torch wirft Licht.
+        node control = Main.CaveControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, `Right Trigger`: padValue.`Right Trigger`, A: padValue.A, B: padValue.B, Menu: padValue.Menu, X: padValue.X, `Left Trigger`: padValue.`Left Trigger`, Time: clock.Time, Dt: clock.Dt]
+        node map = Main.CaveMap[Seed: control.Seed]
+        node clockWalker = Main.Clock[]
+        node walker = Main.Walker[Move: control.Move, Aim: control.Aim, Follow: control.Follow, Alone: control.Alone, Seed: control.Seed, Walls: map.Walls, Hidden: map.Items, Dt: clockWalker.Dt]
+        node torch = Main.Torch[Radius: control.Radius, Seed: control.Seed, Walls: map.Walls, Place: walker.Place]
+        // Erinnerung, Kritzel auf dem Fels, Wandlinie, Fackel, Funde, Hilfe.
+        node clockDraw = Main.Clock[]
+        node draw = Main.CaveInkDraw[Halo: control.Halo, Place: walker.Place, Items: walker.Items, Status: walker.Status, Memory: torch.Memory, Near: torch.Near, Far: torch.Far, Hatch: torch.Hatch, Lit: torch.Lit, Seen: torch.Seen, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 11 / 30 : Cavernous", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        Layer = group
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1844,122  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  840,235
+        input `Hand@Update`#2  1156,235
+        node mouse  838,259,300,19
+        node padValue  1154,259,572,19
+        frame `frame#2`  10,338,1844,305  name=`2 · Höhle und Weg`  color=7
+        pad `comment control`  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1490,384,100,19
+        node control  998,429,544,19
+        node map  1402,468,76,19
+        output `Rumble@Update`  1676,478
+        node clockWalker  827,494,65,19
+        node walker  437,533,425,19
+        node torch  918,598,703,19
+        frame `frame#3`  10,677,1844,220  name=`3 · Zeichnen`  color=9
+        pad `comment clockDraw`  20,723,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1726,723
+        node clockDraw  1643,747,65,19
+        node shown  1724,747,65,19
+        node draw  400,786,1308,19
+        node help  1748,786,76,19
+        node group  400,825,720,19
+        output `Layer@Update`  402,864
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.CaveControl {
+    processNode
+    field Seed as int
+    field Reach as float
+    field Bump as float
+    field Help as bool
+    operation Create() {
+        data SeedStart = 11 as int
+        this.Seed = SeedStart
+        // CaveControl – Füße und Fackel
+        data ReachStart = 8 as float
+        this.Reach = ReachStart
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, `Right Trigger` as float, A as bool, B as bool, Menu as bool, X as bool, `Left Trigger` as float, Time as float, Dt as float) -> (Move as Vector2, Aim as Vector2, Follow as bool, Alone as bool, Radius as float, Halo as float, Seed as int, Hud as string, Rumble as Vector2) {
+        // Linker Stick läuft, gehaltene Maustaste läuft zum Zeiger. Nach 8 s läuft die Figur allein, alle 40 s in eine neue Höhle.
+        // C#:
+        // Move = (LeftStick.X, -LeftStick.Y);
+        node sum = Primitive.Float32.`+`(Input: `Left Trigger`, `Input 2`: `Right Trigger`)
+        node either = A OR X
+        node either2 = either OR B
+        node either3 = either2 OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: sum, `Any Button`: either3, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        // Rechter Stick oder Trigger ändern die Reichweite (4 bis 14 Zellen). Zwei Sinuswellen lassen sie flackern.
+        // C#:
+        // change = RightTrigger - LeftTrigger + RightStick.Y;
+        // reach = clamp(Reach + change * 4 * Dt, 4, 14);
+        // flicker = 1 + sin(Time * 1.16) * 0.035 + sin(Time * 2.08) * 0.025;
+        // Radius = reach * flicker;
+        // Halo = (0.0375 + reach * 0.0047) * (1 + sin(Time * 1.43) * 0.07);
+        node diff2 = Primitive.Float32.`-`(Input: `Right Trigger`, `Input 2`: `Left Trigger`)
+        node rightStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node change = Primitive.Float32.`+`(Input: diff2, `Input 2`: rightStickXY.Y)
+        // Der Seed ist die Nummer der Höhle. A oder X zählen hoch, B zählt zurück.
+        // C#:
+        // auto = idle.Active && beat.UpEdge && idle.Time > 2;
+        // seed = Seed + step.Value;
+        // bump = step.Value != 0 ? 0.2 : max(Bump - Dt, 0);
+        // Rumble = bump > 0 ? (0.5, 0.2) : (0, 0);
+        node ratio = Primitive.Float32.`/`(Input: idle.Time, `Input 2`: 40 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node isUnder = Math.`<`(Input: frac.`Fractional Part`, `Input 2`: 0.5 as float)
+        node beat = Control.TogEdge[Value: isUnder.Result]
+        node both = idle.Active AND beat.`Up Edge`
+        node isOver = Math.`>`(Input: idle.Time, `Input 2`: 2 as float)
+        node auto = both AND isOver.Result
+        node either4 = either OR auto
+        node leftStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: leftStickXY.Y)
+        node point = `2D`.Vector2.`Vector (Join)`(X: leftStickXY.X, Y: diff)
+        node product = Primitive.Float32.`*`(Input: change, `Input 2`: 4 as float, `Input 3`: Dt)
+        node sum2 = Primitive.Float32.`+`(Input: this.Reach, `Input 2`: product)
+        node reach = Math.Ranges.Clamp(Input: sum2, Minimum: 4 as float, Maximum: 14 as float)
+        node product2 = Primitive.Float32.`*`(Input: Time, `Input 2`: 1.16 as float)
+        node sinValue = Math.SineWave(Phase: product2)
+        node product3 = Primitive.Float32.`*`(Input: sinValue, `Input 2`: 0.035 as float)
+        node product4 = Primitive.Float32.`*`(Input: Time, `Input 2`: 2.08 as float)
+        node sinValue2 = Math.SineWave(Phase: product4)
+        node product5 = Primitive.Float32.`*`(Input: sinValue2, `Input 2`: 0.025 as float)
+        node flicker = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: product3, `Input 3`: product5)
+        node product6 = Primitive.Float32.`*`(Input: reach, `Input 2`: flicker)
+        node product8 = Primitive.Float32.`*`(Input: Time, `Input 2`: 1.43 as float)
+        node sinValue3 = Math.SineWave(Phase: product8)
+        node product9 = Primitive.Float32.`*`(Input: sinValue3, `Input 2`: 0.07 as float)
+        node sum4 = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: product9)
+        node product7 = Primitive.Float32.`*`(Input: reach, `Input 2`: 0.0047 as float)
+        node sum3 = Primitive.Float32.`+`(Input: 0.0375 as float, `Input 2`: product7)
+        node product10 = Primitive.Float32.`*`(Input: sum3, `Input 2`: sum4)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: reach, Format: 0.0)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node step = Main.Step(Plus: either4, Minus: B)
+        node seed2 = Primitive.Integer32.`+`(Input: this.Seed, `Input 2`: step.Value)
+        node str = Primitive.Object.ToString(Input: seed2)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "CAVE ", `Input 3`: str.Result, `Input 4`: "   TORCH ", `Input 5`: fmt.Result)
+        node isOther = Math.`!=`(Input: step.Value, `Input 2`: 0 as int)
+        node diff3 = Primitive.Float32.`-`(Input: this.Bump, `Input 2`: Dt)
+        node maximum = Math.Max(Input: diff3, `Input 2`: 0 as float)
+        node bump = Control.`Switch (Boolean)`(Condition: isOther.Result, Input: maximum, `Input 2`: 0.2 as float)
+        node isOver2 = Math.`>`(Input: bump, `Input 2`: 0 as float)
+        node choice = Control.`Switch (Boolean)`(Condition: isOver2.Result, Input: (0, 0) as Vector2, `Input 2`: (0.5, 0.2) as Vector2)
+        this.Bump = bump
+        this.Seed = seed2
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nL-STICK WALK   R-STICK UP / DOWN OR LT RT TORCH   A NEW CAVE   B PREVIOUS CAVE   MOUSE HOLD = WALK TO CURSOR   MENU HELP")
+        // Zeile für die Hilfe unten links.
+        // C#:
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "CAVE " + str(seed) + "   TORCH " + reach.ToString("0");
+        // Hud = help ? long : line;
+        node help = this.Help XOR Menu
+        node choice2 = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        this.Reach = reach
+        Move = point
+        Aim = Mouse
+        Follow = `Mouse Down`
+        Alone = idle.Active
+        Radius = product6
+        Halo = product10
+        Seed = seed2
+        Hud = choice2
+        Rumble = choice
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment ReachStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2318,277  name=`1 Laufen`  color=3
+        pad `comment sum`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick@Update`#2  432,155
+        pad ReachStart  614,155,35,15  comment=ReachStart
+        input `A@Update`  794,155
+        input `X@Update`  854,155
+        input `Mouse Down@Update`#2  1762,155
+        input `Mouse@Update`#2  1879,155
+        pad SeedStart  2007,155,35,15  comment=SeedStart
+        pad HelpStart  2223,155,35,15  comment=HelpStart
+        node leftStickXY  430,179,100,19
+        node either  792,179,65,19
+        output `Follow@Update`  1762,179
+        output `Aim@Update`  1879,179
+        pad `this.Reach`  616,184
+        pad `this.Seed`  2009,184
+        pad `this.Help`  2225,184
+        input `B@Update`  1425,217
+        node diff  465,218,65,19
+        node either2  1363,241,65,19
+        input `Left Trigger@Update`  1123,256
+        input `Right Trigger@Update`#2  1235,256
+        input `Menu@Update`  1467,256
+        node point  400,257,70,19
+        node sum  1121,280,117,19
+        node either3  1363,280,107,19
+        input `Left Stick@Update`  917,295
+        input `Right Stick@Update`  1016,295
+        input `Mouse@Update`  1528,295
+        input `Mouse Down@Update`  1596,295
+        input `Dt@Update`  1695,295
+        output `Move@Update`  402,296
+        node idle  915,319,720,19
+        output `Alone@Update`  955,352
+        frame `frame#2`  10,420,2318,442  name=`2 Fackel`  color=7
+        pad `comment diff2`  20,466,300,242  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger@Update`  1298,466
+        input `Left Trigger@Update`#2  1416,466
+        input `Right Stick@Update`#2  1530,466
+        node diff2  1296,490,123,19
+        node rightStickXY  1528,490,65,19
+        input `Time@Update`  1855,525
+        input `Time@Update`#2  1936,525
+        node change  1296,529,297,19
+        input `Dt@Update`#2  1635,544
+        node product2  1853,549,65,19
+        node product4  1934,549,65,19
+        node product  1296,568,342,19
+        pad `this.Reach`#2  1238,583
+        node sinValue  1853,588,65,19
+        node sinValue2  1934,588,65,19
+        node sum2  1236,607,65,19
+        input `Time@Update`#3  2236,609
+        node product3  1853,627,65,19
+        node product5  1934,627,65,19
+        node product8  2234,633,65,19
+        node reach  1236,646,65,19
+        node flicker  1772,666,167,19
+        node sinValue3  2234,672,65,19
+        pad `this.Reach`#3  1307,679
+        node product6  1712,705,65,19
+        node product7  2093,711,65,19
+        node product9  2234,711,65,19
+        output `Radius@Update`  1714,744
+        node sum3  2033,750,65,19
+        node sum4  2174,750,65,19
+        node product10  2033,789,146,19
+        output `Halo@Update`  2035,828
+        frame `frame#3`  10,896,2318,581  name=`3 Neue Höhle`  color=9
+        pad `comment ratio`  20,942,300,172  valuebox[fontsize=9,stringtype=Comment]
+        node ratio  955,942,65,19
+        node frac  955,981,65,19
+        node isUnder  1015,1020,65,19
+        node beat  1015,1059,65,19
+        node both  915,1098,105,19
+        node isOver  1106,1098,65,19
+        node auto  915,1137,196,19
+        node either4  855,1176,65,19
+        input `B@Update`#2  1187,1191
+        pad `this.Bump`  1417,1210
+        input `Dt@Update`#3  1477,1210
+        node step  855,1215,335,19
+        pad `this.Seed`#2  797,1230
+        node diff3  1415,1234,65,19
+        node seed2  795,1254,65,19
+        node isOther  1291,1273,65,19
+        node maximum  1415,1273,65,19
+        pad `this.Seed`#3  860,1287
+        output `Seed@Update`  886,1287
+        node bump  1291,1312,253,19
+        pad `this.Bump`#2  1356,1345
+        node isOver2  1291,1365,65,19
+        node choice  1291,1404,65,19
+        output `Rumble@Update`  1293,1443
+        frame `frame#4`  10,1511,2318,236  name=`4 Text`  color=5
+        pad `comment help`  20,1557,300,137  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Help`#2  442,1557
+        input `Menu@Update`#2  502,1557
+        node mode  707,1557,65,19
+        node str  795,1557,65,19
+        node fmt  1236,1557,65,19
+        node help  440,1581,65,19
+        node line  707,1596,534,19
+        pad `this.Help`#3  505,1614
+        node long  707,1635,65,19
+        node choice2  440,1674,271,19
+        output `Hud@Update`  442,1713
+        link `leftStickXY.Input` <- `Left Stick@Update`#2
+        link `Follow@Update` <- `Mouse Down@Update`#2
+        link `Aim@Update` <- `Mouse@Update`#2
+        link `this.Reach` <- ReachStart
+        link `this.Seed` <- SeedStart
+        link `this.Help` <- HelpStart
+        link `sum.Input 2` <- `Right Trigger@Update`#2
+        link `diff2.Input 2` <- `Left Trigger@Update`#2
+        link `rightStickXY.Input` <- `Right Stick@Update`#2
+        link `product4.Input` <- `Time@Update`#2
+        link `product.Input 3` <- `Dt@Update`#2
+        link `sum2.Input` <- `this.Reach`#2
+        link `product8.Input` <- `Time@Update`#3
+        link `this.Reach`#3 <- reach
+        link `step.Minus` <- `B@Update`#2
+        link `diff3.Input` <- `this.Bump`
+        link `diff3.Input 2` <- `Dt@Update`#3
+        link `seed2.Input` <- `this.Seed`#2
+        link `this.Seed`#3 <- seed2
+        link `this.Bump`#2 <- bump
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `this.Help`#3 <- help
+    }
+}
+
+process Main.CaveMap {
+    processNode
+    operation Create() {
+    }
+    operation Update(Seed as int) -> (Walls as Spread<bool>, Items as Spread<Vector2>) {
+        // CaveMap – aus Rauschen wird eine Höhle
+
+        // Alles steht in einem Cache: Er rechnet einmal und gibt danach das fertige Ergebnis aus. Schritt a: Zufall, die Mitte bleibt frei. Schritt b: viermal glätten (4-5-Regel). Schritt c: von der Mitte aus fluten, was trocken bleibt, wird Fels. Schritt d: fünf Funde verstecken.
+        // C#:
+        // for (int i = 0; i < 1664; i++)
+        //    x = i % 52;
+        //    y = i // 52;
+        //    border = x == 0 || y == 0 || x == 51 || y == 31;
+        //    middle = length((x - 25.5, (y - 15.5) * 1.4)) < 3.2;
+        // for (int n = 0; n < 4; n++)
+        //    foreach (same in walls)
+        region cave = Primitive.Cache[] with input = Seed {
+                dust = repeat 1664 {
+                    on Update(Index) {
+                        node x = Primitive.Integer32.MOD(Input: Index, `Input 2`: 52 as int)
+                        node isEqual = Math.`=`(Input: x, `Input 2`: 0 as int)
+                        node y = Primitive.Integer32.DIV(Input: Index, `Input 2`: 52 as int)
+                        node isEqual2 = Math.`=`(Input: y, `Input 2`: 0 as int)
+                        node either = isEqual.Result OR isEqual2.Result
+                        node isEqual4 = Math.`=`(Input: y, `Input 2`: 31 as int)
+                        node isEqual3 = Math.`=`(Input: x, `Input 2`: 51 as int)
+                        node either2 = either OR isEqual3.Result
+                        node border = either2 OR isEqual4.Result
+                        node toFloat2 = Primitive.Integer32.ToFloat32(Input: Index)
+                        node toFloat = Primitive.Integer32.ToFloat32(Input: input)
+                        node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 1.37 as float)
+                        node chance = Main.Hash01(Number: toFloat2.Result, Seed: product)
+                        node isUnder = Math.`<`(Input: chance.Value, `Input 2`: 0.47 as float)
+                        node either3 = isUnder.Result OR border
+                        node toFloat3 = Primitive.Integer32.ToFloat32(Input: x)
+                        node diff = Primitive.Float32.`-`(Input: toFloat3.Result, `Input 2`: 25.5 as float)
+                        node toFloat4 = Primitive.Integer32.ToFloat32(Input: y)
+                        node diff2 = Primitive.Float32.`-`(Input: toFloat4.Result, `Input 2`: 15.5 as float)
+                        node product2 = Primitive.Float32.`*`(Input: diff2, `Input 2`: 1.4 as float)
+                        node point = `2D`.Vector2.`Vector (Join)`(X: diff, Y: product2)
+                        node length = `2D`.Vector2.Length(Input: point)
+                        node middle = Math.`<`(Input: length.Result, `Input 2`: 3.2 as float)
+                        node notIt = NOT middle.Result
+                        node both = either3 AND notIt
+                        yield result = both
+                    }
+                }
+                acc acc1 = dust.result
+                smooth = repeat 4 {
+                    on Update(Index) {
+                        cells = foreach item in acc1 {
+                            on Update(Index) {
+                                node around = Main.CountWalls(Walls: acc1, Index: cells.Index)
+                                node isAtLeast = Math.`>=`(Input: around.Amount, `Input 2`: 5 as int)
+                                yield result2 = isAtLeast.Result
+                            }
+                        }
+                        acc1 = cells.result2
+                    }
+                }
+                node flood = Main.Flood(Rock: acc1)
+                node hidden = Main.HideItems(Steps: flood.Steps, Farthest: flood.Farthest, Seed: input)
+                out walls = flood.Walls
+                out items = hidden.Items
+        }
+        Walls = cave.walls
+        Items = cave.items
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1468,894  name=`1 Nur bei neuem Seed`  color=3
+        pad `comment cave`  20,155,300,294  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  1410,155
+        region cave  390,179,1171,769 {
+            border `input@top`  1410,185
+            region dust  580,209,713,411 {
+                node y  1216,263,65,19
+                input Index  1136,278
+                node x  1134,302,65,19
+                node toFloat4  1216,302,65,19
+                node toFloat3  1134,341,65,19
+                node diff2  1216,341,65,19
+                node toFloat  690,380,65,19
+                node isEqual  780,380,65,19
+                node isEqual2  872,380,65,19
+                node diff  1134,380,65,19
+                node product2  1216,380,65,19
+                node toFloat2  598,419,65,19
+                node product  690,419,65,19
+                node either  780,419,96,19
+                node isEqual3  962,419,65,19
+                node point  1134,419,86,19
+                node chance  598,458,96,19
+                node either2  780,458,187,19
+                node isEqual4  1054,458,65,19
+                node length  1134,458,65,19
+                node isUnder  598,497,65,19
+                node border  780,497,278,19
+                node middle  1134,497,65,19
+                node either3  598,536,187,19
+                node notIt  1134,536,65,19
+                node both  598,575,541,19
+                border `result@bottom`  600,614
+            }
+            region smooth  472,638,1071,197 {
+                border `acc1@top`  600,644
+                region cells  488,669,1037,138 {
+                    border `item@top`  506,675
+                    input Index  1450,680
+                    input Index#2  1296,699
+                    node around  598,723,701,19
+                    node isAtLeast  598,762,65,19
+                    border `result2@bottom`  600,801
+                    link `around.Index` <- Index#2
+                }
+                border `acc1@bottom`  566,829
+            }
+            node flood  564,857,520,19
+            node hidden  822,903,591,19
+            border `walls@bottom`  409,942
+            border `items@bottom`  824,942
+        }
+        output `Walls@Update`  409,970
+        output `Items@Update`  824,970
+    }
+}
+
+process Main.Walker {
+    processNode
+    field Place as Vector2
+    field Heading as Vector2
+    field Items as Spread<Vector2>
+    field Found as int
+    operation Create() {
+        data PlaceStart = (26, 16) as Vector2
+        this.Place = PlaceStart
+        data HeadingStart = (1, 0) as Vector2
+        this.Heading = HeadingStart
+    }
+    operation Update(Move as Vector2, Aim as Vector2, Follow as bool, Alone as bool, Seed as int, Walls as Spread<bool>, Hidden as Spread<Vector2>, Dt as float) -> (Place as Vector2, Items as Spread<Vector2>, Status) {
+        // Walker – laufen, an Wänden entlanggleiten, einsammeln
+
+        // Stick, Maus oder allein. Allein geht es dahin, wo der freie Weg am längsten ist, aber lieber geradeaus als zurück.
+        // C#:
+        // way = aim.Cell - Place;
+        // byMouse = Follow ? near.Output : Move;
+        // wish = Alone ? wide.Way * 0.6 : byMouse;
+        node aim2 = Main.ToCell(Place: Aim)
+        node way = `2D`.Vector2.`-`(Input: aim2.Cell, `Input 2`: this.Place)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: way, Scalar: 0.6666666666666666 as float)
+        node near = Main.UnitLimit(Input: scaled)
+        node byMouse = Control.`Switch (Boolean)`(Condition: Follow, Input: Move, `Input 2`: near)
+        node wide = Main.LongestWay(Place: this.Place, Heading: this.Heading, Walls: Walls)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: wide.Way, Scalar: 0.6 as float)
+        node wish = Control.`Switch (Boolean)`(Condition: Alone, Input: byMouse, `Input 2`: scaled2)
+        // Erst X, dann Y prüfen. So bleibt die Figur an einer Wand nicht hängen, sie gleitet.
+        // C#:
+        // origin = fresh.Result ? (26, 16) : Place;
+        // step = go.Output * (8 * min(Dt, 0.04));
+        // x = freeX.Free ? origin.X + step.X : origin.X;
+        // y = freeY.Free ? origin.Y + step.Y : origin.Y;
+        // place = (x, y);
+        node fresh = Control.Changed[Value: Seed]
+        node origin = Control.`Switch (Boolean)`(Condition: fresh.Result, Input: this.Place, `Input 2`: (26, 16) as Vector2)
+        node originXY = `2D`.Vector2.`Vector (Split)`(Input: origin)
+        node go = Main.UnitLimit(Input: wish)
+        node minimum = Math.Min(Input: Dt, `Input 2`: 0.04 as float)
+        node product = Primitive.Float32.`*`(Input: 8 as float, `Input 2`: minimum)
+        node step = `2D`.Vector2.`* (Scale)`(Input: go, Scalar: product)
+        node stepXY = `2D`.Vector2.`Vector (Split)`(Input: step)
+        node sum = Primitive.Float32.`+`(Input: originXY.X, `Input 2`: stepXY.X)
+        node point = `2D`.Vector2.`Vector (Join)`(X: sum, Y: originXY.Y)
+        node freeX = Main.IsFree(Walls: Walls, Place: point)
+        // Ein Fund näher als 0,8 Zellen ist eingesammelt und wandert aus dem Bild.
+        // C#:
+        // items = fresh.Result ? Hidden : Items;
+        // foreach (item in items)
+        //    taken = length(item - place) < 0.8;
+        //    hits = hits + (taken ? 1 : 0);
+        // before = fresh.Result ? 0 : Found;
+        // found = before + hits;
+        // words = found >= 5 ? "ALL 5 FOUND" : str(found) + " / 5";
+        // turned = lerp(Heading, go.Output, 0.06);
+        node items2 = Control.`Switch (Boolean)`(Condition: fresh.Result, Input: this.Items, `Input 2`: Hidden)
+        node x = Control.`Switch (Boolean)`(Condition: freeX.Free, Input: originXY.X, `Input 2`: sum)
+        node sum2 = Primitive.Float32.`+`(Input: originXY.Y, `Input 2`: stepXY.Y)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: x, Y: sum2)
+        node freeY = Main.IsFree(Walls: Walls, Place: point2)
+        node y = Control.`Switch (Boolean)`(Condition: freeY.Free, Input: originXY.Y, `Input 2`: sum2)
+        node place2 = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+        acc acc1 as int
+        pick = foreach input in items2 {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: place2)
+                node length = `2D`.Vector2.Length(Input: diff)
+                node taken = Math.`<`(Input: length.Result, `Input 2`: 0.8 as float)
+                node choice = Control.`Switch (Boolean)`(Condition: taken.Result, Input: input, `Input 2`: (999, 999) as Vector2)
+                node b2i = Primitive.Boolean.ToInt32(Input: taken.Result)
+                node sum3 = Primitive.Integer32.`+`(Input: acc1, `Input 2`: b2i.Result)
+                acc1 = sum3
+                yield result = choice
+        }
+        node before = Control.`Switch (Boolean)`(Condition: fresh.Result, Input: this.Found, `Input 2`: 0 as int)
+        node found = Primitive.Integer32.`+`(Input: before, `Input 2`: acc1)
+        node isAtLeast = Math.`>=`(Input: found, `Input 2`: 5 as int)
+        node str = Primitive.Object.ToString(Input: found)
+        node sum4 = Primitive.String.`+`(Input: str.Result, `Input 2`: " / 5")
+        node words = Control.`Switch (Boolean)`(Condition: isAtLeast.Result, Input: sum4, `Input 2`: "ALL 5 FOUND")
+        node fill = Graphics.Skia.Paint.Fill[Color: (0.47, 0.47, 0.47, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill, `Family Name`: "Ink Free", Size: 0.04 as float, Color: (0.47, 0.47, 0.47, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node text = Graphics.Skia.Layers.Text.Text[Position: (0, -0.885) as Vector2, Size: (0.001, 0.001), Text: words, Paint: font]
+        this.Found = found
+        this.Items = pick.result
+        node turned = `2D`.Vector2.Lerp(Input: this.Heading, `Input 2`: go, Scalar: 0.06 as float)
+        this.Heading = turned
+        this.Place = place2
+        Place = place2
+        Items = pick.result
+        Status = text
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2966,349  name=`1 Wohin?`  color=3
+        pad `comment aim2`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Aim@Update`  707,155
+        pad HeadingStart  1246,155,35,15  comment=HeadingStart
+        pad PlaceStart  1488,155,35,15  comment=PlaceStart
+        node aim2  705,179,65,19
+        pad `this.Heading`  1248,184
+        pad `this.Place`  1490,184
+        pad `this.Place`#2  838,194
+        node way  705,218,136,19
+        node scaled  705,257,65,19
+        pad `this.Place`#3  916,272
+        pad `this.Heading`#2  1007,272
+        input `Walls@Update`#2  1098,272
+        node near  705,296,65,19
+        node wide  914,296,187,19
+        input `Follow@Update`  560,311
+        input `Move@Update`  633,311
+        node byMouse  558,335,153,19
+        node scaled2  914,335,65,19
+        input `Alone@Update`  490,350
+        node wish  488,374,431,19
+        node go  488,413,65,19
+        frame `frame#2`  10,492,2966,618  name=`2 Schritt`  color=7
+        pad `comment fresh`  20,538,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`  2813,538
+        node minimum  2811,562,65,19
+        input `Seed@Update`  1699,565
+        node fresh  1697,589,65,19
+        node product  2751,601,65,19
+        pad `this.Place`#4  2373,628
+        node step  2691,640,65,19
+        node origin  2291,652,164,19
+        node stepXY  2691,679,150,19
+        node originXY  2291,691,150,19
+        node sum  2291,730,195,19
+        node point  2012,784,65,19
+        input `Walls@Update`  1934,799
+        node freeX  1932,823,84,19
+        node x  1932,862,364,19
+        node sum2  2651,887,190,19
+        node point2  2591,926,65,19
+        input `Walls@Update`#3  2513,941
+        node freeY  2511,965,84,19
+        node y  2511,1004,436,19
+        node place2  1932,1043,584,19
+        pad `this.Place`#5  2003,1076
+        output `Place@Update`  2029,1076
+        frame `frame#3`  10,1144,2966,616  name=`3 Einsammeln`  color=9
+        pad `comment items2`  20,1190,300,224  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Heading`#3  454,1190
+        pad `this.Items`  1775,1190
+        input `Hidden@Update`  1852,1190
+        node turned  452,1214,77,19
+        node fill  1448,1214,65,19
+        node items2  1697,1214,158,19
+        region pick  1256,1249,1003,247 {
+            border `input@top`  1699,1255
+            border `acc1@top`  1309,1255
+            node diff  1697,1279,241,19
+            node length  1697,1318,65,19
+            node taken  1697,1357,65,19
+            node b2i  1367,1412,65,19
+            node sum3  1307,1451,65,19
+            node choice  1697,1451,551,19
+            border `acc1@bottom`  1275,1490
+            border `result@bottom`  1699,1490
+        }
+        pad `this.Heading`#4  454,1253
+        pad `this.Found`  1165,1455
+        node before  1083,1479,164,19
+        output `Items@Update`  1737,1514
+        node found  1083,1518,195,19
+        pad `this.Items`#2  1699,1534
+        pad `this.Found`#2  1154,1551
+        node str  1083,1571,65,19
+        node isAtLeast  992,1610,65,19
+        node sum4  1083,1610,65,19
+        node words  992,1649,187,19
+        node font  1448,1649,165,19
+        node text  563,1688,720,19
+        output `Status@Update`  565,1727
+        link `this.Heading` <- HeadingStart
+        link `this.Place` <- PlaceStart
+        link `way.Input 2` <- `this.Place`#2
+        link `wide.Heading` <- `this.Heading`#2
+        link `wide.Place` <- `this.Place`#3
+        link `wide.Walls` <- `Walls@Update`#2
+        link `origin.Input` <- `this.Place`#4
+        link `freeY.Walls` <- `Walls@Update`#3
+        link `this.Place`#5 <- place2
+        link `turned.Input` <- `this.Heading`#3
+        link `items2.Input` <- `this.Items`
+        link `this.Heading`#4 <- turned
+        link `before.Input` <- `this.Found`
+        link `this.Items`#2 <- `pick.result`
+        link `this.Found`#2 <- found
+    }
+}
+
+process Main.Torch {
+    processNode
+    field Seen as Spread<bool>
+    // Torch – was die Fackel zeigt und was im Gedächtnis bleibt
+    operation Create() {
+    }
+    operation Update(Radius as float, Seed as int, Walls as Spread<bool>, Place as Vector2) -> (Memory as Spread<Vector2>, Near as Spread<Spread<Vector2>>, Far as Spread<Spread<Vector2>>, Hatch as Spread<Spread<Vector2>>, Lit as Spread<bool>, Seen as Spread<bool>) {
+        // 160 Strahlen im Kreis. Jeder läuft in halben Zellen, bis Fels kommt. Reach ist seine freie Länge.
+        node rays = Main.CastRays(Place: Place, Radius: Radius, Walls: Walls)
+        node count = Collections.Spread.Count(Input: this.Seen)
+        node isUnder = Math.`<`(Input: count.Count, `Input 2`: 1664 as int)
+        // Licht: Die Zelle liegt nicht weiter weg als ihr Strahl reicht. Gedächtnis: war einmal hell. Kritzel: Fels bis gut zwei Zellen hinter dem Ende des Strahls.
+        // C#:
+        // blank = count(Seen) < 1664 || fresh.Result;
+        // empty = fill(False, 1664);
+        // known = blank ? empty : Seen;
+        // foreach (wall, old in Walls, known)
+        //    cell = (i % 52 + 0.5, i // 52 + 0.5);
+        //    ray = cell - Place;
+        //    far = length(ray);
+        //    reach = rays.Reach[int(frac(angle(ray)) * 160) % 160];
+        //    lit = far <= reach + 0.6 && !wall;
+        //    seen = old || (lit && far < Radius * 0.92);
+        //    dense = clamp(1.9 - far / Radius * 1.5, 0, 1);
+        node fresh = Control.Changed[Value: Seed]
+        node blank = isUnder.Result OR fresh.Result
+        node empty = Collections.Spread.Repeat(Element: False, Count: 1664 as int)
+        node known = Control.`Switch (Boolean)`(Condition: blank, Input: this.Seen, `Input 2`: empty.Result)
+        data Away = (99, 99) as Vector2
+        cells = foreach [input in Walls, input2 in known] {
+            on Update(Index) {
+                node wrapped = Primitive.Integer32.MOD(Input: Index, `Input 2`: 52 as int)
+                node toFloat = Primitive.Integer32.ToFloat32(Input: wrapped)
+                node sum = Primitive.Float32.`+`(Input: toFloat.Result, `Input 2`: 0.5 as float)
+                node whole = Primitive.Integer32.DIV(Input: cells.Index, `Input 2`: 52 as int)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: whole)
+                node sum2 = Primitive.Float32.`+`(Input: toFloat2.Result, `Input 2`: 0.5 as float)
+                node cell = `2D`.Vector2.`Vector (Join)`(X: sum, Y: sum2)
+                node ray = `2D`.Vector2.`-`(Input: cell, `Input 2`: Place)
+                node far2 = `2D`.Vector2.Length(Input: ray)
+                node angle = `2D`.Angle(Input: ray)
+                node frac = Primitive.Float32.FracSawtooth(Input: angle.Result)
+                node product = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: 160 as float)
+                node toInt = Primitive.Float32.ToInt32(Input: product)
+                node wrapped2 = Primitive.Integer32.MOD(Input: toInt.Result, `Input 2`: 160 as int)
+                node reach = Collections.Spread.GetSlice(Input: rays.Reach, Index: wrapped2)
+                node sum3 = Primitive.Float32.`+`(Input: reach.Result, `Input 2`: 0.6 as float)
+                node isAtMost = far2.Result <= sum3
+                node sum4 = Primitive.Float32.`+`(Input: reach.Result, `Input 2`: 2.4 as float)
+                node isUnder3 = far2.Result < sum4
+                node both3 = input AND isUnder3.Result
+                node notIt = NOT input
+                node lit2 = isAtMost.Result AND notIt
+                node product2 = Primitive.Float32.`*`(Input: Radius, `Input 2`: 0.92 as float)
+                node isUnder2 = far2.Result < product2
+                node both = lit2 AND isUnder2.Result
+                node seen2 = input2 OR both
+                node notIt2 = NOT lit2
+                node both2 = seen2 AND notIt2
+                node world = Main.ToWorld(Cell: cell)
+                node choice = Control.`Switch (Boolean)`(Condition: both2, Input: Away, `Input 2`: world.Place)
+                node product4 = Primitive.Float32.`*`(Input: Radius, `Input 2`: 0.97 as float)
+                node isUnder4 = far2.Result < product4
+                node both4 = both3 AND isUnder4.Result
+                node toFloat3 = Primitive.Integer32.ToFloat32(Input: cells.Index)
+                node chance = Main.Hash01(Number: toFloat3.Result, Seed: 7 as float)
+                node ratio = Primitive.Float32.`/`(Input: far2.Result, `Input 2`: Radius)
+                node product3 = Primitive.Float32.`*`(Input: ratio, `Input 2`: 1.5 as float)
+                node diff = Primitive.Float32.`-`(Input: 1.9 as float, `Input 2`: product3)
+                node dense = Math.Ranges.Clamp(Input: diff, Minimum: 0 as float, Maximum: 1 as float)
+                node isUnder5 = chance.Value < dense
+                node both5 = both4 AND isUnder5.Result
+                yield result = lit2
+                yield result2 = seen2
+                yield result3 = choice
+                yield result4 = both5
+            }
+        }
+        this.Seen = cells.result2
+        // Marching Squares: Wo Fels an hellen Boden grenzt, läuft eine Wandlinie. Nah dick, am Rand des Lichts dünn.
+        node lines = Main.WallLines(Walls: Walls, Lit: cells.result, Place: Place, Radius: Radius)
+        node scribble = Main.Scribble(Rock: cells.result4)
+        Memory = cells.result3
+        Near = lines.Near
+        Far = lines.Far
+        Hatch = scribble.Lines
+        Lit = cells.result
+        Seen = cells.result2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2679,140  name=`1 Strahlen`  color=3
+        pad `comment rays`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Place@Update`  1645,180
+        input `Radius@Update`  1719,180
+        input `Walls@Update`#2  1793,180
+        node rays  1643,204,153,19
+        frame `frame#2`  10,283,2679,1106  name=`2 Zellen`  color=7
+        pad `comment fresh`  20,329,300,346  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Seen`  435,329
+        node count  433,353,65,19
+        input `Seed@Update`  516,368
+        node isUnder  433,392,65,19
+        node fresh  514,392,65,19
+        node blank  433,431,86,19
+        node empty  844,431,65,19
+        pad `this.Seen`#2  640,446
+        node known  433,470,415,19
+        pad Away  1305,474,35,15  comment=Away
+        input `Radius@Update`#2  1057,481
+        input `Place@Update`#2  1832,481
+        input `Walls@Update`  1905,481
+        input `Radius@Update`#3  2326,481
+        input `Radius@Update`#4  2608,481
+        region cells  414,505,2209,813 {
+            border `input@top`  1905,511
+            border `input2@top`  435,511
+            input Index  1672,535
+            input Index#2  1753,535
+            node wrapped  1670,559,65,19
+            node whole  1751,559,65,19
+            node toFloat  1670,598,65,19
+            node toFloat2  1751,598,65,19
+            node sum  1670,637,65,19
+            node sum2  1751,637,65,19
+            node cell  1670,676,86,19
+            node ray  1670,715,165,19
+            node angle  1670,754,65,19
+            node frac  1670,793,65,19
+            node product  1730,832,65,19
+            node toInt  1730,871,65,19
+            node wrapped2  1730,910,65,19
+            node reach  1643,949,92,19
+            node far2  1555,988,65,19
+            node sum3  1643,988,65,19
+            node isAtMost  1555,1027,93,19
+            node notIt  1903,1027,65,19
+            node product2  1055,1052,65,19
+            node lit2  1555,1066,354,19
+            node ratio  2546,1078,65,19
+            node isUnder2  995,1091,65,19
+            node sum4  2151,1117,65,19
+            node product3  2546,1117,65,19
+            node both  935,1130,65,19
+            input Index#3  2407,1132
+            node isUnder3  2091,1156,65,19
+            node product4  2324,1156,65,19
+            node toFloat3  2405,1156,65,19
+            node diff  2486,1156,65,19
+            node seen2  433,1169,506,19
+            node notIt2  1224,1195,65,19
+            node both3  2012,1195,84,19
+            node isUnder4  2243,1195,86,19
+            node chance  2405,1195,65,19
+            node dense  2486,1195,65,19
+            node both2  1164,1234,65,19
+            node world  1446,1234,65,19
+            node both4  2012,1234,236,19
+            node isUnder5  2405,1234,86,19
+            node choice  1164,1273,287,19
+            node both5  2012,1273,398,19
+            border `result@bottom`  1557,1312
+            border `result2@bottom`  435,1312
+            border `result3@bottom`  1166,1312
+            border `result4@bottom`  2014,1312
+            link `whole.Input` <- Index#2
+            link `ray.Input 2` <- `Place@Update`#2
+            link `product2.Input` <- `Radius@Update`#2
+            link `ratio.Input 2` <- `Radius@Update`#4
+            link `product4.Input` <- `Radius@Update`#3
+            link `toFloat3.Input` <- Index#3
+        }
+        output `Seen@Update`  473,1336
+        output `Lit@Update`  1595,1336
+        output `Memory@Update`  1166,1340
+        pad `this.Seen`#3  435,1356
+        frame `frame#3`  10,1423,2679,152  name=`3 Linien`  color=9
+        pad `comment lines`  20,1469,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Walls@Update`#3  1480,1470
+        input `Place@Update`#3  1633,1470
+        input `Radius@Update`#5  1710,1470
+        node scribble  2012,1470,65,19
+        node lines  1478,1494,234,19
+        output `Hatch@Update`  2014,1509
+        output `Near@Update`  1480,1533
+        output `Far@Update`  1813,1542
+        link `rays.Walls` <- `Walls@Update`#2
+        link `count.Input` <- `this.Seen`
+        link `known.Input` <- `this.Seen`#2
+        link `this.Seen`#3 <- `cells.result2`
+        link `lines.Place` <- `Place@Update`#3
+        link `lines.Radius` <- `Radius@Update`#5
+        link `lines.Walls` <- `Walls@Update`#3
+    }
+}
+
+process Main.CaveInkDraw {
+    processNode
+    // CaveInkDraw – Weiß ist Licht, Grau ist Erinnerung
+    operation Create() {
+    }
+    operation Update(Halo as float, Place as Vector2, Items as Spread<Vector2>, Status, Memory as Spread<Vector2>, Near as Spread<Spread<Vector2>>, Far as Spread<Spread<Vector2>>, Hatch as Spread<Spread<Vector2>>, Lit as Spread<bool>, Seen as Spread<bool>, Seed) -> (Layer) {
+        // Grauer Hof, schwarzer Punkt.
+        node here = Main.ToWorld(Cell: Place)
+        node fill = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node halo2 = Graphics.Skia.Layers.Circle[Position: here.Place, Radius: Halo, Paint: fill]
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node torch = Graphics.Skia.Layers.Circle[Position: here.Place, Radius: 0.017 as float, Paint: fill2]
+        // Graue Punkte, größer als ihr Abstand, verschmelzen zu einer Fläche. Darüber Kritzel und Wandlinie.
+        // C#:
+        // ink = (0.0706, 0.0706, 0.0706, 1);
+        node gray = Graphics.Skia.Paint.Stroke[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node memory2 = Graphics.Skia.Layers.Points[Points: Memory, Size: 0.075 as float, Paint: gray]
+        node thin = Main.InkPaint[Width: 0.0025 as float, Deviation: 0.001 as float, Seed: Seed]
+        node hatch2 = Main.InkPath[Lines: Hatch, Closed: False, Paint: thin.Paint]
+        node middle = Main.InkPaint[Width: 0.0035 as float, Deviation: 0.0012 as float, Seed: Seed]
+        node far2 = Main.InkPath[Lines: Far, Closed: False, Paint: middle.Paint]
+        node thick = Main.InkPaint[Width: 0.0065 as float, Deviation: 0.0014 as float, Seed: Seed]
+        node near2 = Main.InkPath[Lines: Near, Closed: False, Paint: thick.Paint]
+        node rock = Graphics.Skia.Group[Input: memory2, `Input 2`: halo2, `Input 3`: hatch2.Layer, `Input 4`: far2.Layer, `Input 5`: near2.Layer]
+        // Im Licht groß mit Hof, in der Erinnerung klein. Unentdeckt gar nicht.
+        // C#:
+        // foreach (item in Items)
+        //    index = clamp(floor(item.Y) * 52 + floor(item.X), 0, 1663);
+        //    inside = item.X < 60;
+        data Away = (99, 99) as Vector2
+        finds = foreach input in Items {
+                node itemXY = `2D`.Vector2.`Vector (Split)`(Input: input)
+                node world = Main.ToWorld(Cell: input)
+                node inside = Math.`<`(Input: itemXY.X, `Input 2`: 60 as float)
+                node floor = Math.Floor(Input: itemXY.Y)
+                node product = Primitive.Integer32.`*`(Input: floor.Result, `Input 2`: 52 as int)
+                node floor2 = Math.Floor(Input: itemXY.X)
+                node sum = Primitive.Integer32.`+`(Input: product, `Input 2`: floor2.Result)
+                node index = Math.Ranges.Clamp(Input: sum, Minimum: 0 as int, Maximum: 1663 as int)
+                node slice = Collections.Spread.GetSlice(Input: Lit, Index: index)
+                node both = inside.Result AND slice.Result
+                node choice = Control.`Switch (Boolean)`(Condition: both, Input: Away, `Input 2`: world.Place)
+                node notIt = NOT slice.Result
+                node slice2 = Collections.Spread.GetSlice(Input: Seen, Index: index)
+                node both2 = inside.Result AND slice2.Result
+                node both3 = both2 AND notIt
+                node choice2 = Control.`Switch (Boolean)`(Condition: both3, Input: Away, `Input 2`: world.Place)
+                yield result = choice
+                yield result2 = choice2
+        }
+        node halos = Graphics.Skia.Layers.Points[Points: finds.result, Size: 0.09 as float, Paint: gray]
+        node black = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node bright2 = Graphics.Skia.Layers.Points[Points: finds.result, Size: 0.034 as float, Paint: black]
+        node faint2 = Graphics.Skia.Layers.Points[Points: finds.result2, Size: 0.017 as float, Paint: black]
+        node group = Graphics.Skia.Group[Input: rock, `Input 2`: halos, `Input 3`: bright2, `Input 4`: faint2, `Input 5`: torch, `Input 6`: Status]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        frame `frame#1`  10,109,2757,175  name=`1 Fels`  color=3
+        pad `comment#1`  20,110,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment gray`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  900,176
+        input `Seed@Update`#2  1083,176
+        input `Seed@Update`#3  1269,176
+        node gray  473,200,105,19
+        node thin  838,200,65,19
+        node middle  1021,200,65,19
+        node thick  1207,200,65,19
+        input `Memory@Update`  399,215
+        input `Hatch@Update`  770,215
+        input `Far@Update`  963,215
+        input `Near@Update`  1146,215
+        node memory2  397,239,106,19
+        node hatch2  768,239,74,19
+        node far2  961,239,65,19
+        node near2  1144,239,68,19
+        node black  2563,239,105,19
+        frame `frame#2`  10,318,2757,579  name=`2 Funde`  color=7
+        pad `comment Away`  20,364,300,137  valuebox[fontsize=9,stringtype=Comment]
+        pad Away  2272,364,35,15  comment=Away
+        input `Lit@Update`  1355,371
+        input `Items@Update`  1733,371
+        input `Seen@Update`  2080,371
+        region finds  1253,395,1290,426 {
+            border `input@top`  1733,401
+            node itemXY  1420,438,100,19
+            node floor  1515,477,65,19
+            node product  1515,516,65,19
+            node floor2  1606,516,65,19
+            node sum  1515,555,96,19
+            node index  1515,594,65,19
+            node inside  1272,632,65,19
+            node slice  1353,633,167,19
+            node slice2  2078,658,78,19
+            node both2  2018,697,65,19
+            node notIt  2191,698,65,19
+            node world  1731,711,65,19
+            node both  1272,737,86,19
+            node both3  2018,737,178,19
+            node choice  1272,776,464,19
+            node choice2  2018,776,513,19
+            border `result@bottom`  1274,815
+            border `result2@bottom`  2020,815
+        }
+        node halos  1181,852,65,19
+        node bright2  1272,852,720,19
+        node faint2  2018,852,720,19
+        frame `frame#3`  10,931,2757,260  name=`3 Fackel`  color=9
+        pad `comment here`  20,977,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Place@Update`  426,977
+        node here  424,1001,65,19
+        node fill  661,1001,65,19
+        input `Halo@Update`  505,1016
+        node halo2  424,1040,321,19
+        node fill2  2100,1040,65,19
+        node rock  397,1079,720,19
+        node torch  2055,1079,65,19
+        input `Status@Update`  2181,1094
+        node group  397,1118,720,19
+        output `Layer@Update`  399,1157
+        link `middle.Seed` <- `Seed@Update`#2
+        link `thick.Seed` <- `Seed@Update`#3
+    }
+}
+

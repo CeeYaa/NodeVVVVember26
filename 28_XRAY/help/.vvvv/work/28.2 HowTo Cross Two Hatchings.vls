@@ -1,0 +1,55 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Cross Two Hatchings
+
+    // Day 28 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.25 to 0.02: moire.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Draw the lines once. The same layer turned by a quarter makes it darker.
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 1.2 as float, Count: 30 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach x in xs {
+                node a = `2D`.Vector2.`Vector (Join)`(X: x, Y: -0.6 as float)
+                node b = `2D`.Vector2.`Vector (Join)`(X: x, Y: 0.6 as float)
+                node l = Graphics.Skia.Layers.Line[`Point A`: a, `Point B`: b, Paint: pen]
+                yield result = l
+        }
+        node one = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node two = Graphics.Skia.Transform.TransformSRT[Input: one, Rotation: 0.25 as float]
+        node group = Graphics.Skia.Group[Input: one, `Input 2`: two]
+        // COPY frame 1 into your own patch. Works for:
+        // - Shading with a pen.
+        // - Fabric.
+        // - Dark and light without gray.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "28.2 HowTo Cross Two Hatchings"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,465  name=`1 Logic (copy)`  color=3
+        pad `comment xs`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node xs  60,250,75,19
+        region f1  56,305,304,205 {
+            border `x@top`  70,311
+            node a  90,345,46,19
+            node b  90,390,46,19
+            node l  90,435,45,19
+            border `result@bottom`  92,504
+        }
+        node two  60,555,80,19
+        frame `frame#2`  30,645,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,695,45,19
+        node one  60,750,44,19
+        node group  60,805,44,19
+        node renderer  60,860,57,19
+        pad `comment renderer`  40,945,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

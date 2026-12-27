@@ -1,0 +1,50 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Tremble When You Come Near
+
+    // Day 27 of Nodevember26, one trick in one small patch.
+    // Try it: move the mouse to the circle. Change 0.8: it feels you earlier.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Map the distance to an amplitude. Near is strong, far is calm.
+        node m = Graphics.Skia.IO.Mouse[]
+        node lfo = Animation.LFO[Period: 0.1 as float]
+        node w = Math.SineWave(Phase: lfo.Phase)
+        node d = Math.Distance(Input: m.`Position In World`, `Input 2`: (0, 0) as Vector2)
+        node amp = Math.Ranges.MapClamp(Input: d.Result, `Input Minimum`: 0 as float, `Input Maximum`: 0.8 as float, `Output Minimum`: 0.1 as float, `Output Maximum`: 0 as float)
+        node x = w * amp
+        node pos = `2D`.Vector2.`Vector (Join)`(X: x, Y: 0 as float)
+        node pic1 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.2 as float]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - A ghost that is afraid.
+        // - Metal detectors.
+        // - Rumble that gets stronger near the target.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "27.3 HowTo Tremble When You Come Near"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,490  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node lfo  60,305,34,19
+        node d  60,360,55,19
+        node amp  60,415,85,19
+        node w  60,470,58,19
+        node x  60,525,25,19
+        node pos  60,580,46,19
+        frame `frame#2`  30,670,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,720,42,19
+        node group  60,775,44,19
+        node renderer  60,830,57,19
+        pad `comment renderer`  40,915,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

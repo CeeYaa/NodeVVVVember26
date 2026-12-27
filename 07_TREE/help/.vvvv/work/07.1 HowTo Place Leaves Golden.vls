@@ -1,0 +1,59 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Place Leaves Golden
+
+    // No two leaves land on the same spot.
+    // Try it: set the angle step to 0.25 and compare.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // 0.381966 of a turn never repeats, so leaves fill every gap.
+        data Golden = 0.381966 as float
+        r1 = repeat 60 {
+            on Update(Index) {
+                node a = Index * Golden
+                node s = Math.SineWave(Phase: a)
+                node p = `2D`.Vector2.`Vector (Join)`(X: Index, Y: s)
+                data Value0 = (0.03, 0.6) as Vector2
+                node p2 = p * Value0
+                yield result = p2
+            }
+        }
+        node shape = Graphics.Skia.Layers.Points[Points: r1.result, Size: 0.05 as float]
+        node pic = Graphics.Skia.Transform.TransformSRT[Input: shape, Translation: (-0.9, 0) as Vector2]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Sunflower and plant patterns.
+        // - Even spacing for unknown counts.
+        // - Colour hues that never collide.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "07.1 HowTo Place Leaves Golden"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,510  name=`1 Logic (copy)`  color=3
+        pad `comment Golden`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        pad Golden  60,250  comment=Golden
+        region r1  60,325,300,315 {
+            node a  90,365
+            input Index  226,374
+            node s  90,410
+            node p  90,455
+            pad Value0  90,500  comment=Value0
+            node p2  90,545
+            border `result@bottom`  100,626
+        }
+        frame `frame#2`  30,690,760,260  name=`2 Draw, Group, Renderer`  color=7
+        node shape  60,740
+        node pic  60,795
+        node group  60,850
+        node renderer  60,905
+        pad `comment renderer`  40,1050,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

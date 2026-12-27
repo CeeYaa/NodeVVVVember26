@@ -1,0 +1,56 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Start Like a Neon Tube
+
+    // Day 25 of Nodevember26, one trick in one small patch.
+    // Try it: change 3: a quicker start.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Noise plus a rising number. First it flickers, later the noise can not win.
+        node lfo = Animation.LFO[Period: 4 as float]
+        data Value1 = 40 as float
+        node fast = lfo.Phase * Value1
+        node n = Math.Simplex(Input: fast)
+        data Value2 = 3 as float
+        node warm = lfo.Phase * Value2
+        node sum = n.Result + warm
+        data Value3 = 0.8 as float
+        node on1 = sum > Value3
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.08 as float]
+        node pic1 = Graphics.Skia.Layers.Circle[Radius: 0.5 as float, Paint: pen, Enabled: on1.Result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Neon signs and old monitors.
+        // - An engine that needs time.
+        // - Fading in a video with glitches.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "25.3 HowTo Start Like a Neon Tube"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,600  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        pad Value1  60,305,35,15  comment=Value1
+        node fast  60,360,25,19
+        node n  60,415,52,19
+        pad Value2  60,470,35,15  comment=Value2
+        node warm  60,525,25,19
+        node sum  60,580,25,19
+        pad Value3  60,635,35,15  comment=Value3
+        node on1  60,690,25,19
+        frame `frame#2`  30,780,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,830,45,19
+        node pic1  60,885,45,19
+        node group  60,940,44,19
+        node renderer  60,995,57,19
+        pad `comment renderer`  40,1080,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

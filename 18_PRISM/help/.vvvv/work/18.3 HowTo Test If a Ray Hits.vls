@@ -1,0 +1,60 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Test If a Ray Hits
+
+    // Day 18 of Nodevember26, one trick in one small patch.
+    // Try it: move the mouse near the line, on both sides of the middle.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Cross of a direction and a point is the distance from the point to the line.
+        node m = Graphics.Skia.IO.Mouse[]
+        node lfo = Animation.LFO[Period: 12 as float]
+        node dir = `2D`.FromPolar(Angle: lfo.Phase, Radius: 1 as float)
+        node start = Math.`* (Scale)`(Input: dir, Scalar: -2 as float)
+        node end = Math.`* (Scale)`(Input: dir, Scalar: 2 as float)
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic1 = Graphics.Skia.Layers.Line[`Point A`: start, `Point B`: end, Paint: pen]
+        node c = `2D`.Vector2.Cross(Input: dir, `Input 2`: m.`Position In World`)
+        node d = Math.Abs(Input: c.Result)
+        data Value1 = 0.1 as float
+        node hit = d < Value1
+        node r = Control.`Switch (Boolean)`(Condition: hit.Result, Input: 0.05 as float, `Input 2`: 0.2 as float)
+        node pic2 = Graphics.Skia.Layers.Circle[Position: m.`Position In World`, Radius: r]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Laser puzzles.
+        // - Picking a thin line with the mouse.
+        // - Keeping a robot on its track.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "18.3 HowTo Test If a Ray Hits"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node lfo  60,305,34,19
+        node dir  60,360,62,19
+        node c  60,415,42,19
+        node d  60,470,34,19
+        pad Value1  60,525,35,15  comment=Value1
+        node hit  60,580,25,19
+        node r  60,635,45,19
+        frame `frame#2`  30,725,760,440  name=`2 Draw, Group, Renderer`  color=7
+        node end  60,775,25,19
+        node start  60,830,25,19
+        node pen  60,885,45,19
+        node pic1  60,940,45,19
+        node pic2  60,995,42,19
+        node group  60,1050,45,19
+        node renderer  60,1105,57,19
+        pad `comment renderer`  40,1190,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

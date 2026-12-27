@@ -124,6 +124,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play05.bat`](Play05.bat) | starts vvvv with this day. Double-click it |
 | [`Play05.vl`](Play05.vl) | the window. Open this one if vvvv is already running |
 | [`05_CLOCKWORK.vl`](05_CLOCKWORK.vl) | the scene itself, all nodes |
-| [`05_CLOCKWORK.vls`](05_CLOCKWORK.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/05_CLOCKWORK.vls`](.vvvv/work/05_CLOCKWORK.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

@@ -1,0 +1,1440 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Zwei Scharen 45°-Linien über das Sichtfeld.
+
+    // Sechs Punkte je Zahn: Fuß, Teilkreis, Spitze, Spitze, Teilkreis, Fuß.
+
+    // Ein Kettenglied: Ellipse entlang einer Parabel von der Öse nach rechts unten.
+
+    // Ein Rad: Zahnprofil, Nabe, bei großen Rädern ein Speichenkranz.
+
+    static operation Tooth(Number as int, Teeth as int, Axle as Vector2, Turn as float, Root as float, Pitch as float, Tip as float) -> (Points as Spread<Vector2>) {
+        node shares = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 0.14 as float, `Input 3`: 0.28 as float, `Input 4`: 0.42 as float, `Input 5`: 0.56 as float, `Input 6`: 0.7 as float)
+        node radii = Collections.Spread.Cons(Input: Root, `Input 2`: Pitch, `Input 3`: Tip, `Input 4`: Tip, `Input 5`: Pitch, `Input 6`: Root)
+        corners = foreach [scalar in radii.Result, input2 in shares.Result] {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Number)
+                node sum = Primitive.Float32.`+`(Input: toFloat.Result, `Input 2`: input2)
+                node float = Primitive.Integer32.ToFloat32(Input: Teeth)
+                node ratio = Primitive.Float32.`/`(Input: sum, `Input 2`: float.Result)
+                node sum2 = Primitive.Float32.`+`(Input: ratio, `Input 2`: Turn)
+                node way = Main.Direction(Angle: sum2)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: scalar)
+                node sum3 = `2D`.Vector2.`+`(Input: Axle, `Input 2`: scaled)
+                yield result = sum3
+        }
+        node skipn = Collections.Spread.Skip(Input: corners.result, Count: 0 as int)
+        Points = skipn
+    }
+
+    // Balkenkanten als Doppellinie, Skala oben mit Marken.
+    static operation Ring(Centre as Vector2, Radius as float, Steps as int) -> (Points as Spread<Vector2>) {
+        node sum = Primitive.Integer32.`+`(Input: Steps, `Input 2`: 1 as int)
+        around = repeat sum {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node float = Primitive.Integer32.ToFloat32(Input: Steps)
+                node ratio = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: float.Result)
+                node way = Main.Direction(Angle: ratio)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: Radius)
+                node sum2 = `2D`.Vector2.`+`(Input: Centre, `Input 2`: scaled)
+                yield result = sum2
+            }
+        }
+        Points = around.result
+    }
+
+    static operation ChainLink(Number as int) -> (Points as Spread<Vector2>) {
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Number)
+        node t = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 8 as float)
+        node u = Primitive.Float32.`+`(Input: t, `Input 2`: 0.02 as float)
+        node product3 = Primitive.Float32.`*`(Input: 0.95 as float, `Input 2`: u)
+        node sum3 = Primitive.Float32.`+`(Input: 0.09 as float, `Input 2`: product3)
+        node product4 = Primitive.Float32.`*`(Input: 0.3 as float, `Input 2`: u, `Input 3`: u)
+        node sum4 = Primitive.Float32.`+`(Input: -0.765 as float, `Input 2`: product4)
+        node after = `2D`.Vector2.`Vector (Join)`(X: sum3, Y: sum4)
+        node product = Primitive.Float32.`*`(Input: 0.95 as float, `Input 2`: t)
+        node sum = Primitive.Float32.`+`(Input: 0.09 as float, `Input 2`: product)
+        node product2 = Primitive.Float32.`*`(Input: 0.3 as float, `Input 2`: t, `Input 3`: t)
+        node sum2 = Primitive.Float32.`+`(Input: -0.765 as float, `Input 2`: product2)
+        node atValue = `2D`.Vector2.`Vector (Join)`(X: sum, Y: sum2)
+        node d = `2D`.Vector2.`-`(Input: after, `Input 2`: atValue)
+        node length = `2D`.Vector2.Length(Input: d)
+        node maximum = Math.Max(Input: length.Result, `Input 2`: 0.000001 as float)
+        node inverse = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: maximum)
+        node along = `2D`.Vector2.`* (Scale)`(Input: d, Scalar: inverse)
+        node alongXY = `2D`.Vector2.`Vector (Split)`(Input: along)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: alongXY.Y)
+        node across = `2D`.Vector2.`Vector (Join)`(X: diff, Y: alongXY.X)
+        round_ = repeat 15 {
+            on Update(Index) {
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: Index)
+                node ratio = Primitive.Float32.`/`(Input: toFloat2.Result, `Input 2`: 14 as float)
+                node way = Main.Direction(Angle: ratio)
+                node wayVectorXY = `2D`.Vector2.`Vector (Split)`(Input: way.Vector)
+                node product5 = Primitive.Float32.`*`(Input: wayVectorXY.X, `Input 2`: 0.075 as float)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: along, Scalar: product5)
+                node product6 = Primitive.Float32.`*`(Input: wayVectorXY.Y, `Input 2`: 0.032 as float)
+                node scaled2 = `2D`.Vector2.`* (Scale)`(Input: across, Scalar: product6)
+                node sum5 = `2D`.Vector2.`+`(Input: atValue, `Input 2`: scaled, `Input 3`: scaled2)
+                yield result = sum5
+            }
+        }
+        Points = round_.result
+    }
+
+    static operation Hatching(Key as int) -> (Rising as Spread<Spread<Vector2>>, Falling as Spread<Spread<Vector2>>) {
+        lines_ = repeat 116 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.03677 as float)
+                node c = Primitive.Float32.`+`(Input: -2.0976 as float, `Input 2`: product)
+                node sum = Primitive.Float32.`+`(Input: c, `Input 2`: 0.75 as float)
+                node point = `2D`.Vector2.`Vector (Join)`(X: sum, Y: -0.75 as float)
+                node diff = Primitive.Float32.`-`(Input: c, `Input 2`: 0.8 as float)
+                node point2 = `2D`.Vector2.`Vector (Join)`(X: diff, Y: 0.8 as float)
+                node list = Collections.Spread.Cons(Input: point, `Input 2`: point2)
+                node diff2 = Primitive.Float32.`-`(Input: c, `Input 2`: 0.75 as float)
+                node point3 = `2D`.Vector2.`Vector (Join)`(X: diff2, Y: -0.75 as float)
+                node sum2 = Primitive.Float32.`+`(Input: c, `Input 2`: 0.8 as float)
+                node point4 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: 0.8 as float)
+                node list2 = Collections.Spread.Cons(Input: point3, `Input 2`: point4)
+                yield result = list.Result
+                yield result2 = list2.Result
+            }
+        }
+        node skipn = Collections.Spread.Skip(Input: lines_.result, Count: 0 as int)
+        node skipn2 = Collections.Spread.Skip(Input: lines_.result2, Count: 0 as int)
+        Rising = skipn
+        Falling = skipn2
+    }
+
+    static operation Ruler(Beam as float, Left as float, Right as float) -> (Edges as Spread<Spread<Vector2>>, Scale as Spread<Spread<Vector2>>) {
+        node point3 = `2D`.Vector2.`Vector (Join)`(X: Beam, Y: -0.76 as float)
+        node diff2 = Primitive.Float32.`-`(Input: Beam, `Input 2`: 0.02 as float)
+        node point4 = `2D`.Vector2.`Vector (Join)`(X: diff2, Y: -0.72 as float)
+        node sum = Primitive.Float32.`+`(Input: Beam, `Input 2`: 0.02 as float)
+        node point5 = `2D`.Vector2.`Vector (Join)`(X: sum, Y: -0.72 as float)
+        node list3 = Collections.Spread.Cons(Input: point3, `Input 2`: point4, `Input 3`: point5, `Input 4`: point3)
+        node list2 = Collections.Spread.Cons(Input: (-1.3, -0.76) as Vector2, `Input 2`: (1.3, -0.76) as Vector2)
+        node point6 = `2D`.Vector2.`Vector (Join)`(X: Left, Y: -0.76 as float)
+        node point7 = `2D`.Vector2.`Vector (Join)`(X: Left, Y: -0.83 as float)
+        node list4 = Collections.Spread.Cons(Input: point6, `Input 2`: point7)
+        node point8 = `2D`.Vector2.`Vector (Join)`(X: Right, Y: -0.76 as float)
+        node point9 = `2D`.Vector2.`Vector (Join)`(X: Right, Y: -0.83 as float)
+        node list5 = Collections.Spread.Cons(Input: point8, `Input 2`: point9)
+        node marks2 = Collections.Spread.Cons(Input: list2.Result, `Input 2`: list3.Result, `Input 3`: list4.Result, `Input 4`: list5.Result)
+        node point10 = `2D`.Vector2.`Vector (Join)`(X: Left, Y: -0.74 as float)
+        node point11 = `2D`.Vector2.`Vector (Join)`(X: Left, Y: 0.8 as float)
+        node list6 = Collections.Spread.Cons(Input: point10, `Input 2`: point11)
+        node sum2 = Primitive.Float32.`+`(Input: Left, `Input 2`: 0.012 as float)
+        node point12 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: -0.74 as float)
+        node point13 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: 0.8 as float)
+        node list7 = Collections.Spread.Cons(Input: point12, `Input 2`: point13)
+        node point14 = `2D`.Vector2.`Vector (Join)`(X: Right, Y: -0.74 as float)
+        node point15 = `2D`.Vector2.`Vector (Join)`(X: Right, Y: 0.8 as float)
+        node list8 = Collections.Spread.Cons(Input: point14, `Input 2`: point15)
+        node diff3 = Primitive.Float32.`-`(Input: Right, `Input 2`: 0.012 as float)
+        node point16 = `2D`.Vector2.`Vector (Join)`(X: diff3, Y: -0.74 as float)
+        node point17 = `2D`.Vector2.`Vector (Join)`(X: diff3, Y: 0.8 as float)
+        node list9 = Collections.Spread.Cons(Input: point16, `Input 2`: point17)
+        node list10 = Collections.Spread.Cons(Input: list6.Result, `Input 2`: list7.Result, `Input 3`: list8.Result, `Input 4`: list9.Result)
+        ticks = repeat 27 {
+            on Update(Index) {
+                node diff = Primitive.Integer32.`-`(Input: Index, `Input 2`: 13 as int)
+                node toFloat = Primitive.Integer32.ToFloat32(Input: diff)
+                node x = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.1 as float)
+                node point = `2D`.Vector2.`Vector (Join)`(X: x, Y: -0.76 as float)
+                node wrapped = Primitive.Integer32.MOD(Input: diff, `Input 2`: 5 as int)
+                node isEqual = Math.`=`(Input: wrapped, `Input 2`: 0 as int)
+                node high = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: -0.78 as float, `Input 2`: -0.8 as float)
+                node point2 = `2D`.Vector2.`Vector (Join)`(X: x, Y: high)
+                node list = Collections.Spread.Cons(Input: point, `Input 2`: point2)
+                yield result = list.Result
+            }
+        }
+        node all = Collections.Spread.Concat(Input: marks2.Result, `Input 2`: ticks.result)
+        Edges = list10.Result
+        Scale = all
+    }
+
+    // Gehäuse in Uhrkoordinaten.
+    static operation CaseShapes(Key as int) -> (Shapes as Spread<Spread<Vector2>>) {
+        node outer = Main.Ring(Centre: (0, 0) as Vector2, Radius: 0.6 as float, Steps: 96 as int)
+        node inner = Main.Ring(Centre: (0, 0) as Vector2, Radius: 0.56 as float, Steps: 96 as int)
+        node stem = Collections.Spread.Cons(Input: (-0.05, -0.6) as Vector2, `Input 2`: (-0.05, -0.65) as Vector2, `Input 3`: (0.05, -0.65) as Vector2, `Input 4`: (0.05, -0.6) as Vector2)
+        node crown = Collections.Spread.Cons(Input: (-0.025, -0.65) as Vector2, `Input 2`: (-0.025, -0.675) as Vector2, `Input 3`: (0.025, -0.675) as Vector2, `Input 4`: (0.025, -0.65) as Vector2)
+        node bow = Main.Ring(Centre: (0, -0.745) as Vector2, Radius: 0.07 as float, Steps: 28 as int)
+        node eye = Main.Ring(Centre: (0, -0.745) as Vector2, Radius: 0.045 as float, Steps: 24 as int)
+        node pusher = Collections.Spread.Cons(Input: (0.58, -0.05) as Vector2, `Input 2`: (0.63, -0.05) as Vector2, `Input 3`: (0.63, 0.05) as Vector2, `Input 4`: (0.58, 0.05) as Vector2)
+        node list = Collections.Spread.Cons(Input: outer.Points, `Input 2`: inner.Points, `Input 3`: stem.Result, `Input 4`: crown.Result, `Input 5`: bow.Points, `Input 6`: eye.Points, `Input 7`: pusher.Result)
+        chain = repeat 9 {
+            on Update(Index) {
+                node linkValue = Main.ChainLink(Number: Index)
+                yield result = linkValue.Points
+            }
+        }
+        node all = Collections.Spread.Concat(Input: list.Result, `Input 2`: chain.result)
+        Shapes = all
+    }
+
+    // Mehrere Umrisse zu einem Skia-Pfad: ihre Vereinigung.
+
+    // Alle Paare (a, b) mit a vor b.
+
+    // Von Uhr- zu Bildschirmkoordinaten.  C#: (q - focus) * zoom + viewCentre
+    static operation Wheel(Teeth as int, Axle as Vector2, Turn as float, Zoom as float, Focus as Vector2) -> (Outline as Spread<Vector2>, Lines as Spread<Spread<Vector2>>) {
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Teeth)
+        node pitch = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.0055 as float)
+        node root = Primitive.Float32.`-`(Input: pitch, `Input 2`: 0.01375 as float)
+        node tip = Primitive.Float32.`+`(Input: pitch, `Input 2`: 0.011 as float)
+        cogs = repeat Teeth {
+            on Update(Index) {
+                node tooth = Main.Tooth(Number: Index, Teeth: Teeth, Axle: Axle, Turn: Turn, Root: root, Pitch: pitch, Tip: tip)
+                yield result = tooth.Points
+            }
+        }
+        node ring = Collections.Spread.Flatten(Input: cogs.result)
+        node taken = Collections.Spread.Take(Input: ring, Count: 1 as int)
+        node rim = Collections.Spread.Concat(Input: ring, `Input 2`: taken)
+        node outline2 = Main.ToScreen(Points: rim, Zoom: Zoom, Focus: Focus)
+        node hub = Main.Ring(Centre: Axle, Radius: 0.02 as float, Steps: 12 as int)
+        node hubAt = Main.ToScreen(Points: hub.Points, Zoom: Zoom, Focus: Focus)
+        node product = Primitive.Float32.`*`(Input: root, `Input 2`: 0.6 as float)
+        node spokes = Main.Ring(Centre: Axle, Radius: product, Steps: 28 as int)
+        node spokesAt = Main.ToScreen(Points: spokes.Points, Zoom: Zoom, Focus: Focus)
+        node list2 = Collections.Spread.Cons(Input: spokesAt.`Points Out`)
+        node isAtLeast = Math.`>=`(Input: Teeth, `Input 2`: 30 as int)
+        node b2i = Primitive.Boolean.ToInt32(Input: isAtLeast.Result)
+        node taken2 = Collections.Spread.Take(Input: list2.Result, Count: b2i.Result)
+        node list = Collections.Spread.Cons(Input: outline2.`Points Out`, `Input 2`: hubAt.`Points Out`)
+        node all = Collections.Spread.Concat(Input: list.Result, `Input 2`: taken2)
+        Outline = outline2.`Points Out`
+        Lines = all
+    }
+
+    static operation ShapePath(Shapes as Spread<Spread<Vector2>>) -> (Path) {
+        node createValue = Graphics.Skia.Paths.Create()
+        acc acc1 = createValue
+        all = foreach points in Shapes {
+                node addPoly = Graphics.Skia.Paths.AddPoly(Input: acc1, Points: points, Close: True)
+                acc1 = addPoly
+        }
+        Path = acc1
+    }
+
+    static operation ToScreen(Points as Spread<Vector2>, Zoom as float, Focus as Vector2) -> (`Points Out` as Spread<Vector2>) {
+        moved = foreach input in Points {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: Focus)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: diff, Scalar: Zoom)
+                node sum = `2D`.Vector2.`+`(Input: scaled, `Input 2`: (0, 0.1) as Vector2)
+                yield result = sum
+        }
+        node skipn = Collections.Spread.Skip(Input: moved.result, Count: 0 as int)
+        `Points Out` = skipn
+    }
+
+    static operation Pairs(Shapes as Spread<Spread<Vector2>>) -> (First as Spread<Spread<Vector2>>, Second as Spread<Spread<Vector2>>) {
+        all2 = foreach item in Shapes {
+            on Update(Index) {
+                node sum = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                node later = Collections.Spread.Skip(Input: Shapes, Count: sum)
+                node many = Collections.Spread.Count(Input: later)
+                same = repeat many.Count {
+                    on Update(Index) {
+                        yield result3 = item
+                    }
+                }
+                yield result = same.result3
+                yield result2 = later
+            }
+        }
+        node flat = Collections.Spread.Flatten(Input: all2.result)
+        node flat2 = Collections.Spread.Flatten(Input: all2.result2)
+        First = flat
+        Second = flat2
+    }
+
+    layout {
+        process Day28  100,0
+        pad `comment#1`  1000,0  valuebox[stringtype=Comment]
+        operation Tooth  1000,50,421,800 {
+            input Root  1150,86
+            input Number  1060,110
+            input Pitch  1170,122
+            input Tip  1190,158
+            node radii  1148,210
+            node shares  1298,210
+            region corners  1076,270,230,440 {
+                border `scalar@top`  1150,276
+                border `input2@top`  1136,276
+                node toFloat  1124,304
+                node float  1234,304
+                node sum  1114,364
+                node ratio  1154,424
+                node sum2  1154,484
+                node way  1134,544
+                node scaled  1114,604
+                node sum3  1094,664
+                border `result@bottom`  1104,704
+            }
+            input Teeth  1308,274
+            input Turn  1318,464
+            input Axle  1018,644
+            node skipn  1116,754
+            output Points  1118,814
+        }
+        pad `comment#2`  560,90,316,34  valuebox[stringtype=Comment]
+        pad `comment#3`  560,130,326,34  valuebox[stringtype=Comment]
+        pad `comment#4`  90,190,240,34  valuebox[stringtype=Comment]
+        process ScanControl  350,190
+        operation Ring  560,190,316,590 {
+            input Steps  638,224
+            node sum  658,274
+            region around  658,334,200,370 {
+                input Index  776,368
+                node float  676,418
+                node toFloat  784,418
+                node ratio  706,478
+                node way  706,538
+                node scaled  706,598
+                node sum2  686,658
+                border `result@bottom`  688,698
+            }
+            input Radius  580,570
+            input Centre  580,630
+            output Points  660,744
+        }
+        process Movement  350,290
+        process WatchCase  350,390
+        process XrayInkDraw  350,490
+        pad `comment#5`  560,790  valuebox[stringtype=Comment]
+        operation ChainLink  330,880,433,1526 {
+            input Number  608,910
+            node toFloat  606,964
+            node t  606,1024
+            node product  548,1100
+            node product2  620,1100
+            node u  478,1104
+            node sum  528,1160
+            node sum2  600,1160
+            node product3  358,1164
+            node product4  428,1164
+            node sum3  348,1224
+            node sum4  418,1224
+            node after  378,1284
+            node atValue  520,1284
+            node d  398,1344
+            node length  498,1404
+            node maximum  498,1464
+            node inverse  458,1524
+            node along  418,1584
+            node alongXY  680,1700
+            node diff  720,1780
+            region round_  488,1794,151,490 {
+                input Index  536,1828
+                node toFloat2  534,1878
+                node ratio  534,1938
+                node way  534,1998
+                node wayVectorXY  534,2058
+                node product5  534,2118
+                node product6  606,2118
+                node scaled  516,2178
+                node scaled2  586,2178
+                node sum5  506,2238
+                border `result@bottom`  508,2278
+            }
+            node across  680,1840
+            output Points  480,2370
+        }
+        operation Hatching  950,980,467,600 {
+            region lines_  968,1014,345,430 {
+                input Index  1146,1048
+                node toFloat  1144,1098
+                node product  1144,1158
+                node c  1126,1218
+                node sum  1026,1278
+                node diff  1096,1278
+                node diff2  1166,1278
+                node sum2  1236,1278
+                node point  986,1338
+                node point2  1076,1338
+                node point3  1176,1338
+                node point4  1246,1338
+                node list  996,1398
+                node list2  1196,1398
+                border `result@bottom`  1006,1438
+                border `result2@bottom`  1198,1438
+            }
+            input Key  1353,1014
+            node skipn  998,1484
+            node skipn2  1228,1484
+            output Rising  978,1544
+            output Falling  1230,1544
+        }
+        operation Ruler  550,2480,1516,600 {
+            region ticks  568,2514,285,430 {
+                input Index  716,2548
+                node diff  714,2598
+                node toFloat  676,2658
+                node wrapped  786,2658
+                node x  686,2718
+                node isEqual  766,2718
+                node point  676,2778
+                node high  786,2778
+                node point2  646,2838
+                node list  586,2898
+                border `result@bottom`  596,2938
+            }
+            input Right  1488,2634
+            input Left  1498,2674
+            input Beam  1068,2694
+            node diff2  1076,2744
+            node sum  1148,2744
+            node point6  1218,2744
+            node point7  1308,2744
+            node point8  1398,2744
+            node point9  1488,2744
+            node point10  1578,2744
+            node point11  1668,2744
+            node sum2  1758,2744
+            node point14  1838,2744
+            node point15  1928,2744
+            node diff3  2018,2744
+            node point3  928,2804
+            node point4  1018,2804
+            node point5  1108,2804
+            node point12  1648,2804
+            node point13  1738,2804
+            node point16  1908,2804
+            node point17  1998,2804
+            node list2  898,2864
+            node list3  1008,2864
+            node list4  1248,2864
+            node list5  1408,2864
+            node list6  1568,2864
+            node list7  1738,2864
+            node list8  1828,2864
+            node list9  1908,2864
+            node marks2  1008,2924
+            node list10  1758,2924
+            node all  908,2984
+            output Edges  1768,2984
+            output Scale  910,3044
+        }
+        pad `comment#6`  400,3150  valuebox[stringtype=Comment]
+        operation CaseShapes  550,3150,801,300 {
+            region chain  568,3184,120,130 {
+                input Index  586,3218
+                node linkValue  584,3268
+                border `result@bottom`  586,3308
+            }
+            input Key  728,3184
+            node outer  688,3234
+            node inner  778,3234
+            node bow  868,3234
+            node eye  958,3234
+            node stem  1048,3234
+            node crown  1158,3234
+            node pusher  1268,3234
+            node list  848,3294
+            node all  788,3354
+            output Shapes  790,3414
+        }
+        pad `comment#7`  170,3450,256,34  valuebox[stringtype=Comment]
+        pad `comment#8`  0,3510  valuebox[stringtype=Comment]
+        operation Wheel  170,3510,737,1470 {
+            input Teeth  728,3544
+            node toFloat  518,3594
+            node tip  648,3614
+            input Turn  778,3624
+            node pitch  438,3654
+            region cogs  728,3674,161,130 {
+                input Index  746,3708
+                node tooth  744,3758
+                border `result@bottom`  746,3798
+            }
+            node root  468,3714
+            input Axle  278,3754
+            node ring  798,3844
+            node taken  750,3980
+            input Zoom  410,3990
+            input Focus  418,4024
+            node rim  708,4044
+            node outline2  628,4104
+            output Outline  658,4164
+            node hub  276,4190
+            node isAtLeast  368,4234
+            node hubAt  276,4294
+            node product  188,4414
+            node spokes  208,4584
+            node spokesAt  208,4644
+            node list2  248,4704
+            node b2i  378,4704
+            node taken2  238,4824
+            node list  318,4824
+            node all  268,4884
+            output Lines  270,4944
+        }
+        operation ShapePath  1170,3540,222,250 {
+            node createValue  1188,3574
+            input Shapes  1310,3630
+            region all  1188,3634,120,80 {
+                border `points@top`  1233,3640
+                border `acc1@top`  1206,3640
+                node addPoly  1204,3668
+                border `acc1@bottom`  1186,3708
+            }
+            output Path  1190,3754
+        }
+        operation ToScreen  980,4210,276,420 {
+            input Points  1078,4244
+            input Focus  1180,4290
+            region moved  1058,4294,120,200 {
+                border `input@top`  1076,4300
+                node diff  1074,4328
+                node scaled  1074,4388
+                node sum  1074,4448
+                border `result@bottom`  1076,4488
+            }
+            input Zoom  1000,4360
+            node skipn  1058,4534
+            output `Points Out`  1060,4594
+        }
+        operation Pairs  540,4370,218,610 {
+            input Shapes  558,4404
+            region all2  556,4454,184,368 {
+                border `item@top`  564,4460
+                input Index  654,4488
+                node sum  652,4538
+                node later  624,4598
+                node many  594,4658
+                region same  574,4718,148,80 {
+                    input Index  592,4752
+                    border `result3@bottom`  692,4792
+                }
+                border `result@bottom`  576,4816
+                border `result2@bottom`  674,4816
+            }
+            node flat  568,4884
+            node flat2  668,4884
+            output First  570,4944
+            output Second  650,4944
+        }
+        pad `comment#9`  170,4990,259,34  valuebox[stringtype=Comment]
+    }
+}
+
+process Main.Day28 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        // 28 · X-RAY – das Uhrwerk von Tag 05 im Röntgenblick
+        // Storyboard: Nur das Gehäuse ist zu sehen. Ein Balken fährt darüber, darin werden die Räder sichtbar: eine Lage hellgrau, zwei Lagen schraffiert, drei Lagen kreuzweise. Y springt zu Hemmung und Federhaus.
+        // Liest sich von oben nach unten: Balken führen → Werk drehen → Gehäuse → zeichnen. Idee: Statt Schnittflächen zu rechnen, schneidet Skia: die Schraffur liegt fertig bereit und wird mit ClipPath auf Räder beschränkt.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad.
+        node clock = Main.Clock[]
+        // Ort, Breite, Tempo, Lage, Ansicht.
+        node control = Main.ScanControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, `Right Trigger`: padValue.`Right Trigger`, A: padValue.A, Up: padValue.Up, Down: padValue.Down, B: padValue.B, Menu: padValue.Menu, Y: padValue.Y, X: padValue.X, `Left Trigger`: padValue.`Left Trigger`, Dt: clock.Dt]
+        // Sechs Räder greifen ineinander. Das Gehäuse steht, die Ansicht gleitet zwischen drei Ausschnitten.
+        node clockWork = Main.Clock[]
+        node work = Main.Movement[Speed: control.Speed, Depth: control.Depth, View: control.View, Seed: control.Seed, Dt: clockWork.Dt]
+        node shell = Main.WatchCase[Zoom: work.Zoom, Focus: work.Focus]
+        // Gehäuse immer, Räder nur im Balken.
+        node clockDraw = Main.Clock[]
+        node draw = Main.XrayInkDraw[Beam: control.Beam, Width: control.Width, Depth: control.Depth, Status: control.Status, Plate: work.Plate, Outlines: work.Outlines, `Gear Lines`: work.`Gear Lines`, Case: shell.Lines, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 28 / 30 : X-ray", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        Layer = group
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1316,115  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  392,228
+        input `Hand@Update`#2  586,228
+        node mouse  390,252,160,19
+        node padValue  584,252,572,19
+        frame `frame#2`  10,331,1316,166  name=`2 · Balken`  color=7
+        pad `comment control`  20,377,300,33  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1137,377,62,19
+        node control  405,416,766,19
+        output `Rumble@Update`  1245,463
+        frame `frame#3`  10,531,1316,179  name=`3 · Werk`  color=9
+        pad `comment clockWork`  20,577,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clockWork  907,577,65,19
+        node work  709,616,233,19
+        node shell  998,666,92,19
+        frame `frame#4`  10,744,1316,221  name=`4 · Zeichnen`  color=5
+        pad `comment clockDraw`  20,790,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1108,791
+        node clockDraw  1025,815,65,19
+        node shown  1106,815,65,19
+        node draw  569,854,521,19
+        node help  1131,854,76,19
+        node group  569,893,720,19
+        output `Layer@Update`  571,932
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.ScanControl {
+    processNode
+    field Beam as float
+    field Width as float
+    field Tempo as float
+    field Depth as int
+    field View as int
+    field Seed as int
+    field Hold as bool
+    field Help as bool
+    field `Last Mouse` as Vector2
+    field Seen as bool
+    field `Show Time` as float
+    field `Rumble Left` as float
+    operation Create() {
+        // ScanControl – der Scanner
+        data WidthStart = 0.5 as float
+        this.Width = WidthStart
+        data TempoStart = 1 as float
+        this.Tempo = TempoStart
+        data SeedStart = 28 as int
+        this.Seed = SeedStart
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, `Right Trigger` as float, A as bool, Up as bool, Down as bool, B as bool, Menu as bool, Y as bool, X as bool, `Left Trigger` as float, Dt as float) -> (Beam as float, Width as float, Speed as float, Depth as int, View as int, Seed as int, Status as string, Hud as string, Rumble as Vector2) {
+        // Nach 8 s ohne Eingabe pendelt der Balken in 16 s hin und her.
+        // C#:
+        // time = idle.Active ? ShowTime + Dt : 0;
+        node either = A OR B
+        node either2 = either OR X
+        node either3 = either2 OR Y
+        node either4 = either3 OR Up
+        node either5 = either4 OR Down
+        node either6 = either5 OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: `Right Trigger`, `Any Button`: either6, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        node pressA = Control.TogEdge[Value: A]
+        // A hält an, RT bis sechsfach, LT rückwärts. Kreuz wählt die Lage, Y die Ansicht.
+        // C#:
+        // hold = B ? False : Hold ^ pressA.UpEdge;
+        // wanted = LeftTrigger > 0.3 ? (1 + 5 * RightTrigger) * (-1 : 1);
+        // target = hold ? 0 : wanted;
+        // tempo = lerp(Tempo, target, min(Dt / 0.25, 1));
+        // stepped = (Depth + (Up ? 1 : 0) + 3 * (Down ? 1 : 0)) % 4;
+        // depth = B ? 0 : stepped;
+        // turned = (View + b2i(pressY.UpEdge)) % 3;
+        // view = B ? 0 : turned;
+        // seed = Seed + (X ? 1 : 0);
+        // rumbleLeft = pressY.UpEdge ? 0.15 : max(RumbleLeft - Dt, 0);
+        node toggled = this.Hold XOR pressA.`Up Edge`
+        node hold = Control.`Switch (Boolean)`(Condition: B, Input: toggled, `Input 2`: False)
+        // Stick fährt, Maus setzt, rechter Stick ändert die Breite.
+        // C#:
+        // moved = Seen && length(Mouse - LastMouse) > 0.002;
+        // walked = Beam + LeftStick.X * 1.8 * Dt;
+        // pointed = MouseDown || moved ? Mouse.X : walked;
+        // swung = 0.5 * sin(time / 16);
+        // chosen = idle.Active ? swung : pointed;
+        // beam = B ? 0 : clamp(chosen, -1.35, 1.35);
+        // widened = clamp(Width + RightStick.X * 0.7 * Dt, 0.12, 1.2);
+        // relaxed = lerp(widened, 0.5, min(Dt, 1));
+        // shaped = idle.Active ? relaxed : widened;
+        // width = B ? 0.45 : shaped;
+        node diff = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: this.`Last Mouse`)
+        node length = `2D`.Vector2.Length(Input: diff)
+        node isOver = Math.`>`(Input: length.Result, `Input 2`: 0.002 as float)
+        node moved = this.Seen AND isOver.Result
+        node either7 = `Mouse Down` OR moved
+        node leftStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node product = Primitive.Float32.`*`(Input: leftStickXY.X, `Input 2`: 1.8 as float, `Input 3`: Dt)
+        node walked = Primitive.Float32.`+`(Input: this.Beam, `Input 2`: product)
+        node mouseXY = `2D`.Vector2.`Vector (Split)`(Input: Mouse)
+        node pointed = Control.`Switch (Boolean)`(Condition: either7, Input: walked, `Input 2`: mouseXY.X)
+        node sum = Primitive.Float32.`+`(Input: this.`Show Time`, `Input 2`: Dt)
+        node time = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 0 as float, `Input 2`: sum)
+        node ratio = Primitive.Float32.`/`(Input: time, `Input 2`: 16 as float)
+        node sinValue = Math.SineWave(Phase: ratio)
+        node swung = Primitive.Float32.`*`(Input: 0.5 as float, `Input 2`: sinValue)
+        node chosen = Control.`Switch (Boolean)`(Condition: idle.Active, Input: pointed, `Input 2`: swung)
+        node clamped = Math.Ranges.Clamp(Input: chosen, Minimum: -1.35 as float, Maximum: 1.35 as float)
+        node beam2 = Control.`Switch (Boolean)`(Condition: B, Input: clamped, `Input 2`: 0 as float)
+        node rightStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node product2 = Primitive.Float32.`*`(Input: rightStickXY.X, `Input 2`: 0.7 as float, `Input 3`: Dt)
+        node sum2 = Primitive.Float32.`+`(Input: this.Width, `Input 2`: product2)
+        node widened = Math.Ranges.Clamp(Input: sum2, Minimum: 0.12 as float, Maximum: 1.2 as float)
+        node minimum = Math.Min(Input: Dt, `Input 2`: 1 as float)
+        node relaxed = Math.Lerp(Input: widened, `Input 2`: 0.5 as float, Scalar: minimum)
+        node shaped = Control.`Switch (Boolean)`(Condition: idle.Active, Input: widened, `Input 2`: relaxed)
+        node width2 = Control.`Switch (Boolean)`(Condition: B, Input: shaped, `Input 2`: 0.45 as float)
+        node ratio3 = Primitive.Float32.`/`(Input: width2, `Input 2`: 2.7 as float)
+        node product5 = Primitive.Float32.`*`(Input: ratio3, `Input 2`: 100 as float)
+        node sum6 = Primitive.Float32.`+`(Input: product5, `Input 2`: 0.5 as float)
+        node floor = Math.Floor(Input: sum6)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node percent = Primitive.Float32.ToInt32(Input: toFloat.Result)
+        node str = Primitive.Object.ToString(Input: percent.Result)
+        // Stand und Tasten.
+        // C#:
+        // layers = ["ALL LAYERS", "PLATE", "LAYER 1", "LAYER 2"];
+        // views = ["WHOLE WATCH", "ESCAPEMENT", "MAINSPRING BARREL"];
+        // percent = int(floor(width / 2.7 * 100 + 0.5));
+        // status = "X-RAY   BEAM " + str(percent) + "%   " + layers[depth] + "   " + views[view];
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // Hud = help ? long : line;
+        // Rumble = rumbleLeft > 0 ? (0.2, 0) : (0, 0);
+        node layers = Collections.Spread.Cons(Input: "ALL LAYERS", `Input 2`: "PLATE", `Input 3`: "LAYER 1", `Input 4`: "LAYER 2")
+        node b2i = Primitive.Boolean.ToInt32(Input: Up)
+        node b2i2 = Primitive.Boolean.ToInt32(Input: Down)
+        node product4 = Primitive.Integer32.`*`(Input: 3 as int, `Input 2`: b2i2.Result)
+        node sum4 = Primitive.Integer32.`+`(Input: this.Depth, `Input 2`: b2i.Result, `Input 3`: product4)
+        node stepped = Primitive.Integer32.MOD(Input: sum4, `Input 2`: 4 as int)
+        node depth2 = Control.`Switch (Boolean)`(Condition: B, Input: stepped, `Input 2`: 0 as int)
+        node slice = Collections.Spread.GetSlice(Input: layers.Result, Index: depth2)
+        node views = Collections.Spread.Cons(Input: "WHOLE WATCH", `Input 2`: "ESCAPEMENT", `Input 3`: "MAINSPRING BARREL")
+        node pressY = Control.TogEdge[Value: Y]
+        node b2i3 = Primitive.Boolean.ToInt32(Input: pressY.`Up Edge`)
+        node sum5 = Primitive.Integer32.`+`(Input: this.View, `Input 2`: b2i3.Result)
+        node turned = Primitive.Integer32.MOD(Input: sum5, `Input 2`: 3 as int)
+        node view2 = Control.`Switch (Boolean)`(Condition: B, Input: turned, `Input 2`: 0 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: views.Result, Index: view2)
+        node status2 = Primitive.String.`+`(Input: "X-RAY   BEAM ", `Input 2`: str.Result, `Input 3`: "%   ", `Input 4`: slice.Result, `Input 5`: "   ", `Input 6`: slice2.Result)
+        node str2 = Primitive.Object.ToString(Input: depth2)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: beam2, Format: 0.00)
+        node fmt2 = Primitive.Float32.`ToString (Format)`(Input: width2, Format: 0.00)
+        node product3 = Primitive.Float32.`*`(Input: 5 as float, `Input 2`: `Right Trigger`)
+        node sum3 = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: product3)
+        node isOver2 = Math.`>`(Input: `Left Trigger`, `Input 2`: 0.3 as float)
+        node choice = Control.`Switch (Boolean)`(Condition: isOver2.Result, Input: 1 as float, `Input 2`: -1 as float)
+        node wanted = Primitive.Float32.`*`(Input: sum3, `Input 2`: choice)
+        node target = Control.`Switch (Boolean)`(Condition: hold, Input: wanted, `Input 2`: 0 as float)
+        node ratio2 = Primitive.Float32.`/`(Input: Dt, `Input 2`: 0.25 as float)
+        node minimum2 = Math.Min(Input: ratio2, `Input 2`: 1 as float)
+        node tempo = Math.Lerp(Input: this.Tempo, `Input 2`: target, Scalar: minimum2)
+        node fmt3 = Primitive.Float32.`ToString (Format)`(Input: tempo, Format: 0.0)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "BEAM ", `Input 3`: fmt.Result, `Input 4`: "  WIDTH ", `Input 5`: fmt2.Result, `Input 6`: "  SPEED ", `Input 7`: fmt3.Result, `Input 8`: "  LAYER ", `Input 9`: str2.Result)
+        this.Beam = beam2
+        this.Hold = hold
+        this.Tempo = tempo
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nL-STICK OR MOUSE BEAM   R-STICK WIDTH   RT FASTER   LT REVERSE   D-PAD LAYER   Y VIEW   A HOLD   X PHASE   B RESET   MENU HELP")
+        node help = this.Help XOR Menu
+        node choice2 = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        this.Depth = depth2
+        node diff2 = Primitive.Float32.`-`(Input: this.`Rumble Left`, `Input 2`: Dt)
+        node maximum = Math.Max(Input: diff2, `Input 2`: 0 as float)
+        node rumbleLeft = Control.`Switch (Boolean)`(Condition: pressY.`Up Edge`, Input: maximum, `Input 2`: 0.15 as float)
+        node isOver3 = Math.`>`(Input: rumbleLeft, `Input 2`: 0 as float)
+        node choice3 = Control.`Switch (Boolean)`(Condition: isOver3.Result, Input: (0, 0) as Vector2, `Input 2`: (0.2, 0) as Vector2)
+        this.`Rumble Left` = rumbleLeft
+        this.View = view2
+        this.Width = width2
+        this.`Show Time` = time
+        node b2i4 = Primitive.Boolean.ToInt32(Input: X)
+        node seed2 = Primitive.Integer32.`+`(Input: this.Seed, `Input 2`: b2i4.Result)
+        this.Seed = seed2
+        this.`Last Mouse` = Mouse
+        data SeenValue = True as bool
+        this.Seen = SeenValue
+        Beam = beam2
+        Width = width2
+        Speed = tempo
+        Depth = depth2
+        View = view2
+        Seed = seed2
+        Status = status2
+        Hud = choice2
+        Rumble = choice3
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment WidthStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,3691,436  name=`1 Vitrine`  color=3
+        pad `comment either`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        pad WidthStart  440,155,35,15  comment=WidthStart
+        input `A@Update`  1165,155
+        input `B@Update`#2  1225,155
+        pad TempoStart  2224,155,35,15  comment=TempoStart
+        input `Mouse@Update`#2  2486,155
+        pad SeedStart  2615,155,35,15  comment=SeedStart
+        pad HelpStart  3580,155,35,15  comment=HelpStart
+        node either  1163,179,65,19
+        pad `this.Last Mouse`  2486,179
+        pad `this.Width`  442,184
+        pad `this.Tempo`  2226,184
+        pad `this.Seed`  2617,184
+        pad `this.Help`  3582,184
+        input `X@Update`  1267,194
+        node either2  1163,218,107,19
+        input `Y@Update`  1310,233
+        node either3  1163,257,150,19
+        input `Up@Update`  1352,272
+        node either4  1163,296,192,19
+        input `Down@Update`  1401,311
+        node either5  1163,335,240,19
+        input `Menu@Update`  1462,350
+        node either6  1163,374,302,19
+        input `Left Stick@Update`  841,389
+        input `Right Stick@Update`  940,389
+        input `Right Trigger@Update`  1045,389
+        input `Mouse@Update`  1523,389
+        input `Mouse Down@Update`  1590,389
+        input `Dt@Update`  1690,389
+        node idle  839,413,720,19
+        pad `this.Show Time`  1967,415
+        input `Dt@Update`#2  2027,415
+        node sum  1965,439,65,19
+        input `A@Update`#2  2078,476
+        input `Y@Update`#2  3440,476
+        node time  1861,478,110,19
+        node pressA  2076,500,65,19
+        node pressY  3438,500,65,19
+        pad `this.Show Time`#2  1956,511
+        frame `frame#2`  10,579,3691,449  name=`2 Balken`  color=7
+        pad `comment diff`  20,625,300,294  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse@Update`#3  1072,625
+        pad `this.Last Mouse`#2  1223,625
+        input `Right Stick@Update`#2  2859,625
+        node diff  1070,649,156,19
+        node rightStickXY  2857,649,65,19
+        input `Dt@Update`#3  2965,664
+        node length  1070,688,65,19
+        node product2  2857,688,110,19
+        input `Left Stick@Update`#2  1355,703
+        pad `this.Width`#2  2799,703
+        node isOver  1070,727,65,19
+        node leftStickXY  1353,727,65,19
+        node sum2  2797,727,65,19
+        pad `this.Seen`  1012,742
+        input `Dt@Update`#4  1454,742
+        input `Dt@Update`#5  3015,742
+        node moved  1010,766,65,19
+        node product  1353,766,104,19
+        node ratio  1861,766,65,19
+        node widened  2797,766,65,19
+        node minimum  3013,766,65,19
+        input `Mouse Down@Update`#2  868,781
+        pad `this.Beam`  1295,781
+        input `Mouse@Update`#4  1722,781
+        node either7  866,805,149,19
+        node walked  1293,805,65,19
+        node mouseXY  1720,805,65,19
+        node sinValue  1861,805,65,19
+        node relaxed  2797,805,221,19
+        node pointed  866,844,859,19
+        node swung  1801,844,65,19
+        node shaped  2638,844,164,19
+        input `B@Update`#3  2586,859
+        node chosen  839,883,967,19
+        node width2  2584,883,114,19
+        pad `this.Width`#3  2655,916
+        output `Width@Update`  2681,916
+        node clamped  839,922,65,19
+        input `B@Update`  790,937
+        node beam2  788,961,108,19
+        pad `this.Beam`#2  852,994
+        output `Beam@Update`  878,994
+        frame `frame#3`  10,1062,3691,366  name=`3 Werk`  color=9
+        pad `comment toggled`  20,1108,300,294  valuebox[fontsize=9,stringtype=Comment]
+        input `X@Update`#2  495,1108
+        pad `this.Hold`  2018,1108
+        input `Right Trigger@Update`#2  2246,1108
+        input `Left Trigger@Update`  2366,1108
+        input `Down@Update`#2  3106,1108
+        node b2i3  3332,1108,65,19
+        pad `this.Rumble Left`  3555,1108
+        input `Dt@Update`#6  3615,1108
+        pad `this.View`  3274,1123
+        node b2i4  493,1132,65,19
+        node toggled  2016,1132,65,19
+        node product3  2184,1132,65,19
+        node isOver2  2364,1132,65,19
+        node b2i2  3104,1132,65,19
+        node diff2  3553,1132,65,19
+        pad `this.Seed`#2  435,1147
+        input `B@Update`#4  1930,1147
+        input `Up@Update`#2  2965,1147
+        node sum5  3272,1147,65,19
+        node seed2  433,1171,65,19
+        node hold  1928,1171,180,19
+        node sum3  2124,1171,65,19
+        node choice  2364,1171,65,19
+        node b2i  2963,1171,65,19
+        node product4  3044,1171,65,19
+        node maximum  3553,1171,65,19
+        input `Dt@Update`#7  2480,1186
+        pad `this.Depth`  2884,1186
+        node turned  3272,1186,65,19
+        input `B@Update`#5  3187,1201
+        output `Seed@Update`  473,1204
+        pad `this.Hold`#2  1993,1204
+        node wanted  2124,1210,245,19
+        node ratio2  2478,1210,65,19
+        node sum4  2882,1210,167,19
+        node rumbleLeft  3438,1210,234,19
+        pad `this.Seed`#3  435,1224
+        node view2  3185,1225,180,19
+        pad `this.Rumble Left`#2  3546,1243
+        node target  1928,1249,397,19
+        node minimum2  2478,1249,65,19
+        node stepped  2882,1249,65,19
+        pad `this.View`#2  3250,1258
+        output `View@Update`  3276,1258
+        pad `this.Tempo`#2  1901,1264
+        input `B@Update`#6  2790,1264
+        node tempo  1899,1288,584,19
+        node depth2  2788,1288,193,19
+        pad `this.Tempo`#3  1970,1321
+        output `Speed@Update`  1996,1321
+        pad `this.Depth`#2  2859,1321
+        output `Depth@Update`  2885,1321
+        frame `frame#4`  10,1462,3691,392  name=`4 Text`  color=5
+        pad `comment layers`  20,1508,300,242  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Help`#2  435,1508
+        input `Menu@Update`#2  495,1508
+        node mode  700,1508,65,19
+        node fmt  788,1508,65,19
+        node fmt2  879,1508,65,19
+        node fmt3  1899,1508,65,19
+        node str2  1990,1508,65,19
+        node ratio3  2584,1508,65,19
+        node isOver3  3438,1508,65,19
+        pad SeenValue  3580,1508,35,15  comment=SeenValue
+        node help  433,1532,65,19
+        pad `this.Seen`#2  3582,1537
+        node line  700,1547,720,19
+        node product5  2584,1547,65,19
+        node choice3  3438,1547,65,19
+        pad `this.Help`#3  498,1565
+        node long  700,1586,65,19
+        node sum6  2584,1586,65,19
+        output `Rumble@Update`  3440,1586
+        node choice2  433,1625,271,19
+        node floor  2584,1625,65,19
+        output `Hud@Update`  435,1664
+        node toFloat  2584,1664,65,19
+        node percent  2584,1703,65,19
+        node layers  2665,1703,100,19
+        node views  3082,1703,80,19
+        node str  2584,1742,65,19
+        node slice  2665,1742,128,19
+        node slice2  3082,1742,108,19
+        node status2  2460,1781,627,19
+        output `Status@Update`  2462,1820
+        link `either.Input 2` <- `B@Update`#2
+        link `this.Last Mouse` <- `Mouse@Update`#2
+        link `this.Width` <- WidthStart
+        link `this.Tempo` <- TempoStart
+        link `this.Seed` <- SeedStart
+        link `this.Help` <- HelpStart
+        link `sum.Input` <- `this.Show Time`
+        link `sum.Input 2` <- `Dt@Update`#2
+        link `pressA.Value` <- `A@Update`#2
+        link `pressY.Value` <- `Y@Update`#2
+        link `this.Show Time`#2 <- time
+        link `diff.Input` <- `Mouse@Update`#3
+        link `diff.Input 2` <- `this.Last Mouse`#2
+        link `rightStickXY.Input` <- `Right Stick@Update`#2
+        link `product2.Input 3` <- `Dt@Update`#3
+        link `leftStickXY.Input` <- `Left Stick@Update`#2
+        link `sum2.Input` <- `this.Width`#2
+        link `moved.Input` <- `this.Seen`
+        link `product.Input 3` <- `Dt@Update`#4
+        link `minimum.Input` <- `Dt@Update`#5
+        link `either7.Input` <- `Mouse Down@Update`#2
+        link `walked.Input` <- `this.Beam`
+        link `mouseXY.Input` <- `Mouse@Update`#4
+        link `width2.Condition` <- `B@Update`#3
+        link `this.Width`#3 <- width2
+        link `this.Beam`#2 <- beam2
+        link `b2i4.Input` <- `X@Update`#2
+        link `toggled.Input` <- `this.Hold`
+        link `product3.Input 2` <- `Right Trigger@Update`#2
+        link `b2i2.Input` <- `Down@Update`#2
+        link `diff2.Input` <- `this.Rumble Left`
+        link `diff2.Input 2` <- `Dt@Update`#6
+        link `sum5.Input` <- `this.View`
+        link `seed2.Input` <- `this.Seed`#2
+        link `hold.Condition` <- `B@Update`#4
+        link `b2i.Input` <- `Up@Update`#2
+        link `this.Hold`#2 <- hold
+        link `ratio2.Input` <- `Dt@Update`#7
+        link `sum4.Input` <- `this.Depth`
+        link `this.Seed`#3 <- seed2
+        link `view2.Condition` <- `B@Update`#5
+        link `this.Rumble Left`#2 <- rumbleLeft
+        link `this.View`#2 <- view2
+        link `tempo.Input` <- `this.Tempo`#2
+        link `depth2.Condition` <- `B@Update`#6
+        link `this.Tempo`#3 <- tempo
+        link `this.Depth`#2 <- depth2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `this.Seen`#2 <- SeenValue
+        link `this.Help`#3 <- help
+    }
+}
+
+process Main.Movement {
+    processNode
+    field Turns as float
+    field Zoom as float
+    field Focus as Vector2
+    operation Create() {
+        data ZoomStart = 1 as float
+        this.Zoom = ZoomStart
+        // Movement – das Räderwerk aus Tag 05
+        data FocusStart = (0, -0.04) as Vector2
+        this.Focus = FocusStart
+    }
+    operation Update(Speed as float, Depth as int, View as int, Seed as int, Dt as float) -> (Plate as Spread<Vector2>, Outlines as Spread<Spread<Vector2>>, `Gear Lines` as Spread<Spread<Vector2>>, Zoom as float, Focus as Vector2) {
+        // Ein Rad dreht, die anderen folgen.  C#: ang = -r * parent + (1 + r) * phi + 0.5 / n
+        // C#:
+        // turns = frac(Turns + Speed * 0.05 * Dt);
+        // first = turns + start.Value;
+        // second = -4 * first + 5 * -0.095493 + 0.5 / 14;
+        // third = second * (-44 / 12) + 4.666667 * 0.127324 + 0.5 / 12;
+        // fourth = third * -2.5 + 3.5 * 0.302394 + 0.5 / 12;
+        // angles = [first, second, second, third, third, fourth];
+        // teeth = [56, 14, 44, 12, 30, 12];
+        // levels = [1, 1, 2, 2, 1, 1];
+        node product2 = Primitive.Float32.`*`(Input: Speed, `Input 2`: 0.05 as float, `Input 3`: Dt)
+        node product = Primitive.Float32.`*`(Input: Dt, `Input 2`: 4 as float)
+        node pull = Math.Min(Input: product, `Input 2`: 1 as float)
+        // Zoom und Mittelpunkt gleiten weich zum gewählten Ausschnitt.
+        // C#:
+        // zooms = [1, 2, 1.7];
+        // points = [(0, -0.04), (0.3, 0.17), (-0.17, 0.04)];
+        // pull = min(Dt * 4, 1);
+        // zoom = lerp(Zoom, zooms[View], pull);
+        // focus = lerp(Focus, points[View], pull);
+        node zooms = Collections.Spread.Cons(Input: 1 as float, `Input 2`: 2 as float, `Input 3`: 1.7 as float)
+        node slice = Collections.Spread.GetSlice(Input: zooms.Result, Index: View)
+        node zoom2 = Math.Lerp(Input: this.Zoom, `Input 2`: slice.Result, Scalar: pull)
+        node points = Collections.Spread.Cons(Input: (0, -0.04) as Vector2, `Input 2`: (0.3, 0.17) as Vector2, `Input 3`: (-0.17, 0.04) as Vector2)
+        node slice2 = Collections.Spread.GetSlice(Input: points.Result, Index: View)
+        node focus2 = `2D`.Vector2.Lerp(Input: this.Focus, `Input 2`: slice2.Result, Scalar: pull)
+        node levels = Collections.Spread.Cons(Input: 1 as int, `Input 2`: 1 as int, `Input 3`: 2 as int, `Input 4`: 2 as int, `Input 5`: 1 as int, `Input 6`: 1 as int)
+        node teeth = Collections.Spread.Cons(Input: 56 as int, `Input 2`: 14 as int, `Input 3`: 44 as int, `Input 4`: 12 as int, `Input 5`: 30 as int, `Input 6`: 12 as int)
+        node axles = Collections.Spread.Cons(Input: (-0.17, 0.04) as Vector2, `Input 2`: (0.14775, -0.17739) as Vector2, `Input 3`: (0.14775, -0.17739) as Vector2, `Input 4`: (0.36234, 0.04356) as Vector2, `Input 5`: (0.36234, 0.04356) as Vector2, `Input 6`: (0.28766, 0.26215) as Vector2)
+        node sum = Primitive.Float32.`+`(Input: this.Turns, `Input 2`: product2)
+        node turns = Primitive.Float32.FracSawtooth(Input: sum)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Seed)
+        node start = Main.Hash01(Number: toFloat.Result, Seed: 28 as float)
+        node first = Primitive.Float32.`+`(Input: turns.`Fractional Part`, `Input 2`: start.Value)
+        node product3 = Primitive.Float32.`*`(Input: -4 as float, `Input 2`: first)
+        node second = Primitive.Float32.`+`(Input: product3, `Input 2`: -0.477465 as float, `Input 3`: 0.03571428571428571 as float)
+        node product4 = Primitive.Float32.`*`(Input: second, `Input 2`: -3.6666666666666665 as float)
+        node third = Primitive.Float32.`+`(Input: product4, `Input 2`: 0.594178709108 as float, `Input 3`: 0.041666666666666664 as float)
+        node product5 = Primitive.Float32.`*`(Input: third, `Input 2`: -2.5 as float)
+        node fourth = Primitive.Float32.`+`(Input: product5, `Input 2`: 1.058379 as float, `Input 3`: 0.041666666666666664 as float)
+        node angles = Collections.Spread.Cons(Input: first, `Input 2`: second, `Input 3`: second, `Input 4`: third, `Input 5`: third, `Input 6`: fourth)
+        // Nur Räder der gewählten Lage. Alles wird in Bildschirmkoordinaten umgerechnet.
+        // C#:
+        // foreach (n, level, axle, turn in teeth, levels, axles, angles)
+        //    shown = Depth == 0 || (Depth == 2 && level == 1) || (Depth == 3 && level == 2);
+        // Plate = Depth < 2 ? take(screen.PointsOut, 81 : 0);
+        // Outlines = flatten(wheels.Outlines);
+        // GearLines = flatten(wheels.Lines);
+        wheels = foreach [teeth2 in teeth.Result, input in levels.Result, axle in axles.Result, turn in angles.Result] {
+                node isEqual = Math.`=`(Input: Depth, `Input 2`: 0 as int)
+                node isEqual2 = Math.`=`(Input: Depth, `Input 2`: 2 as int)
+                node isEqual3 = Math.`=`(Input: input, `Input 2`: 1 as int)
+                node both = isEqual2.Result AND isEqual3.Result
+                node either = isEqual.Result OR both
+                node isEqual5 = Math.`=`(Input: input, `Input 2`: 2 as int)
+                node isEqual4 = Math.`=`(Input: Depth, `Input 2`: 3 as int)
+                node both2 = isEqual4.Result AND isEqual5.Result
+                node shown = either OR both2
+                node b2i = Primitive.Boolean.ToInt32(Input: shown)
+                node made = Main.Wheel(Teeth: teeth2, Axle: axle, Turn: turn, Zoom: zoom2, Focus: focus2)
+                node list = Collections.Spread.Cons(Input: made.Outline)
+                node taken = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+                node count = Collections.Spread.Count(Input: made.Lines)
+                node choice = Control.`Switch (Boolean)`(Condition: shown, Input: 0 as int, `Input 2`: count.Count)
+                node taken2 = Collections.Spread.Take(Input: made.Lines, Count: choice)
+                yield result = taken
+                yield result2 = taken2
+        }
+        node flat = Collections.Spread.Flatten(Input: wheels.result)
+        this.Turns = turns.`Fractional Part`
+        node flat2 = Collections.Spread.Flatten(Input: wheels.result2)
+        node disc = Main.Ring(Centre: (0, 0) as Vector2, Radius: 0.54 as float, Steps: 80 as int)
+        node screen = Main.ToScreen(Points: disc.Points, Zoom: zoom2, Focus: focus2)
+        node isUnder = Math.`<`(Input: Depth, `Input 2`: 2 as int)
+        node choice2 = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: 0 as int, `Input 2`: 81 as int)
+        node taken3 = Collections.Spread.Take(Input: screen.`Points Out`, Count: choice2)
+        this.Zoom = zoom2
+        this.Focus = focus2
+        Plate = taken3
+        Outlines = flat
+        `Gear Lines` = flat2
+        Zoom = zoom2
+        Focus = focus2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment FocusStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2877,244  name=`1 Ansicht`  color=3
+        pad `comment zooms`  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
+        pad FocusStart  448,155,35,15  comment=FocusStart
+        input `Dt@Update`  2233,155
+        pad ZoomStart  2787,155,35,15  comment=ZoomStart
+        node zooms  2074,179,80,19
+        node product  2231,179,65,19
+        pad `this.Focus`  450,184
+        pad `this.Zoom`  2789,184
+        input `View@Update`  2170,194
+        node points  2529,199,80,19
+        input `View@Update`#2  2625,214
+        node slice  2074,218,99,19
+        node pull  2231,218,65,19
+        pad `this.Zoom`#2  1919,233
+        node slice2  2529,238,99,19
+        pad `this.Focus`#2  2364,253
+        node zoom2  1917,257,319,19
+        node focus2  2362,277,339,19
+        pad `this.Zoom`#3  1981,290
+        output `Zoom@Update`  2007,290
+        pad `this.Focus`#3  2432,310
+        output `Focus@Update`  2458,310
+        frame `frame#2`  10,387,2877,552  name=`2 Übersetzung`  color=7
+        pad `comment product2`  20,433,300,259  valuebox[fontsize=9,stringtype=Comment]
+        input `Speed@Update`  1360,433
+        input `Dt@Update`#2  1428,433
+        node product2  1358,457,72,19
+        pad `this.Turns`  1300,472
+        input `Seed@Update`  1479,486
+        node sum  1298,496,65,19
+        node toFloat  1477,510,65,19
+        node turns  1298,535,65,19
+        node start  1477,549,65,19
+        pad `this.Turns`#2  1430,568
+        node first  1358,588,123,19
+        node product3  1558,641,65,19
+        node second  1558,680,65,19
+        node product4  1698,729,65,19
+        node third  1698,768,65,19
+        node product5  1829,817,65,19
+        node fourth  1829,856,65,19
+        node levels  659,895,140,19
+        node teeth  937,895,140,19
+        node axles  1093,895,140,19
+        node angles  1358,895,475,19
+        frame `frame#3`  10,973,2877,461  name=`3 Formen`  color=9
+        pad `comment wheels`  20,1019,300,207  valuebox[fontsize=9,stringtype=Comment]
+        input `Depth@Update`  492,1020
+        input `Depth@Update`#2  573,1020
+        input `Depth@Update`#3  742,1020
+        input `Depth@Update`#4  2794,1020
+        region wheels  390,1044,2168,296 {
+            border `teeth2@top`  939,1050
+            border `input@top`  661,1050
+            border `axle@top`  1095,1050
+            border `turn@top`  1360,1050
+            node isEqual2  571,1074,65,19
+            node isEqual3  659,1074,65,19
+            node isEqual  490,1113,65,19
+            node both  571,1113,93,19
+            node isEqual4  740,1113,65,19
+            node isEqual5  831,1113,65,19
+            node either  490,1152,86,19
+            node both2  740,1152,96,19
+            node made  937,1168,1430,19
+            node shown  490,1191,255,19
+            node count  2482,1217,65,19
+            node list  409,1256,65,19
+            node b2i  490,1256,65,19
+            node choice  2422,1256,65,19
+            node taken  409,1295,86,19
+            node taken2  2362,1295,65,19
+            border `result@bottom`  411,1334
+            border `result2@bottom`  2364,1334
+            link `isEqual2.Input` <- `Depth@Update`#2
+            link `isEqual4.Input` <- `Depth@Update`#3
+        }
+        node disc  2580,1044,65,19
+        node isUnder  2792,1044,65,19
+        node screen  2580,1083,187,19
+        node choice2  2792,1083,65,19
+        node taken3  2580,1122,217,19
+        output `Plate@Update`  2582,1161
+        node flat  409,1362,65,19
+        node flat2  2362,1362,65,19
+        output `Outlines@Update`  411,1401
+        output `Gear Lines@Update`  2364,1401
+        link `this.Focus` <- FocusStart
+        link `this.Zoom` <- ZoomStart
+        link `slice2.Index` <- `View@Update`#2
+        link `zoom2.Input` <- `this.Zoom`#2
+        link `focus2.Input` <- `this.Focus`#2
+        link `this.Zoom`#3 <- zoom2
+        link `this.Focus`#3 <- focus2
+        link `product2.Input 3` <- `Dt@Update`#2
+        link `sum.Input` <- `this.Turns`
+        link `this.Turns`#2 <- `turns.Fractional Part`
+        link `isUnder.Input` <- `Depth@Update`#4
+    }
+}
+
+process Main.WatchCase {
+    processNode
+    operation Create() {
+    }
+    operation Update(Zoom as float, Focus as Vector2) -> (Lines as Spread<Spread<Vector2>>) {
+        // WatchCase – das Gehäuse, immer sichtbar
+
+        // Zwei Kreise, Krone, Öse, Drücker und neun Kettenglieder.
+        data key = 28 as int
+        region built = Primitive.Cache[] with key2 = key {
+                node made = Main.CaseShapes(Key: key2)
+                out shapes = made.Shapes
+        }
+        // Nur noch verschieben und vergrößern.
+        // C#:
+        // foreach (line in built.Shapes)
+        // Lines = skip(all.Lines, 0);
+        all = foreach points in built.shapes {
+                node moved = Main.ToScreen(Points: points, Zoom: Zoom, Focus: Focus)
+                yield result = moved.`Points Out`
+        }
+        node skipn = Collections.Spread.Skip(Input: all.result, Count: 0 as int)
+        Lines = skipn
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,750,180  name=`1 Einmal bauen`  color=3
+        pad `comment key`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad key  409,155,35,15  comment=key
+        region built  390,186,96,75 {
+            border `key2@top`  411,192
+            node made  409,216,65,19
+            border `shapes@bottom`  411,255
+        }
+        frame `frame#2`  10,323,750,240  name=`2 Ansicht`  color=7
+        pad `comment all`  20,369,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Zoom@Update`  472,369
+        input `Focus@Update`  533,369
+        region all  390,393,158,75 {
+            border `points@top`  411,399
+            node moved  409,423,127,19
+            border `result@bottom`  411,462
+        }
+        node skipn  409,490,65,19
+        output `Lines@Update`  411,529
+    }
+}
+
+process Main.XrayInkDraw {
+    processNode
+    // XrayInkDraw – die Schraffur ist schon da, der Clip zeigt sie
+    operation Create() {
+    }
+    operation Update(Beam as float, Width as float, Depth as int, Status as string, Plate as Spread<Vector2>, Outlines as Spread<Spread<Vector2>>, `Gear Lines` as Spread<Spread<Vector2>>, Case as Spread<Spread<Vector2>>, Seed) -> (Layer) {
+        node product = Primitive.Float32.`*`(Input: Width, `Input 2`: 0.5 as float)
+        node diff = Primitive.Float32.`-`(Input: Beam, `Input 2`: product)
+        node sum = Primitive.Float32.`+`(Input: Beam, `Input 2`: product)
+        node right = Math.Min(Input: sum, `Input 2`: 1.35 as float)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: right, Y: 0.78 as float)
+        node left = Math.Max(Input: diff, `Input 2`: -1.35 as float)
+        node point = `2D`.Vector2.`Vector (Join)`(X: left, Y: -0.72 as float)
+        node window = `2D`.Rectangle.`Rectangle (Join Points)`(`Point A`: point, `Point B`: point2)
+        node ruler = Main.Ruler(Beam: Beam, Left: left, Right: right)
+        node edge = Main.InkPaint[Width: 0.004 as float, Deviation: 0.001 as float, Seed: Seed]
+        node edges = Main.InkPath[Lines: ruler.Edges, Closed: False, Paint: edge.Paint]
+        // Alles aus dem Werk nur innerhalb des Balkens.
+        // C#:
+        // left = max(Beam - Width * 0.5, -1.35);
+        // right = min(Beam + Width * 0.5, 1.35);
+        node medium = Main.InkPaint[Width: 0.0045 as float, Deviation: 0.0007 as float, Seed: Seed]
+        node gears = Main.InkPath[Lines: `Gear Lines`, Closed: False, Paint: medium.Paint]
+        // Platine blassgrau, Räder im Seriengrau.
+        // C#:
+        // foreach (shape in Outlines)
+        node fill = Graphics.Skia.Paint.Fill[Color: (0.94, 0.94, 0.94, 1) as RGBA]
+        node plate2 = Graphics.Skia.Layers.Polygon[Points: Plate, Closed: True, Paint: fill]
+        discs = foreach points in Outlines {
+                node fill2 = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+                node polygon = Graphics.Skia.Layers.Polygon[Points: points, Closed: True, Paint: fill2]
+                yield result = polygon
+        }
+        node groups = Graphics.Skia.`Group (Spectral)`[Input: discs.result]
+        node isEqual = Math.`=`(Input: Depth, `Input 2`: 0 as int)
+        node nothing = Graphics.Skia.Group[]
+        // Zwei Lagen Linien über das ganze Bild, nur einmal gerechnet.
+        data key = 45 as int
+        region hatch = Primitive.Cache[] with key2 = key {
+                node made = Main.Hatching(Key: key2)
+                out rising = made.Rising
+                out falling = made.Falling
+        }
+        node fine = Main.InkPaint[Width: 0.0018 as float, Deviation: 0.0006 as float, Seed: Seed]
+        node slant = Main.InkPath[Lines: hatch.rising, Closed: False, Paint: fine.Paint]
+        // Mit Platine zählt jedes Rad als zweite Lage: Schraffur auf allen Rädern zusammen.
+        // C#:
+        // second = Depth == 0 ? dense : nothing;
+        node all = Main.ShapePath(Shapes: Outlines)
+        node dense = Graphics.Skia.Layers.ClipPath[Input: slant.Layer, Path: all.Path]
+        node second = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: nothing, `Input 2`: dense)
+        node cross = Main.InkPath[Lines: hatch.falling, Closed: False, Paint: fine.Paint]
+        // Jedes Räderpaar einmal: Schraffur auf Rad a, dann auf Rad b beschneiden.
+        // C#:
+        // foreach (a, b in pairs.First, pairs.Second)
+        //    lines = Depth > 1 ? slant.Layer : cross.Layer;
+        node pairs = Main.Pairs(Shapes: Outlines)
+        overlaps = foreach [input in pairs.First, input2 in pairs.Second] {
+                node list = Collections.Spread.Cons(Input: input)
+                node one = Main.ShapePath(Shapes: list.Result)
+                node isOver = Math.`>`(Input: Depth, `Input 2`: 1 as int)
+                node lines_ = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: cross.Layer, `Input 2`: slant.Layer)
+                node inner = Graphics.Skia.Layers.ClipPath[Input: lines_, Path: one.Path]
+                node list2 = Collections.Spread.Cons(Input: input2)
+                node two = Main.ShapePath(Shapes: list2.Result)
+                node clipPath = Graphics.Skia.Layers.ClipPath[Input: inner, Path: two.Path]
+                yield result2 = clipPath
+        }
+        node groups2 = Graphics.Skia.`Group (Spectral)`[Input: overlaps.result2]
+        node inside = Graphics.Skia.Group[Input: plate2, `Input 2`: groups, `Input 3`: second, `Input 4`: groups2, `Input 5`: gears.Layer]
+        node xray = Graphics.Skia.Layers.ClipRect[Input: inside, Bounds: window]
+        // Immer sichtbar.
+        node heavy = Main.InkPaint[Width: 0.008 as float, Deviation: 0.0012 as float, Seed: Seed]
+        node outer = Main.InkPath[Lines: Case, Closed: False, Paint: heavy.Paint]
+        node view = `2D`.Rectangle.`Rectangle (Join Points)`(`Point A`: (-1.35, -0.74) as Vector2, `Point B`: (1.35, 0.8) as Vector2)
+        node watch = Graphics.Skia.Layers.ClipRect[Input: outer.Layer, Bounds: view]
+        node hair = Main.InkPaint[Width: 0.0025 as float, Deviation: 0.0007 as float, Seed: Seed]
+        node scale = Main.InkPath[Lines: ruler.Scale, Closed: False, Paint: hair.Paint]
+        node fill3 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill3, `Family Name`: "Ink Free", Size: 0.03 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node status2 = Graphics.Skia.Layers.Text.Text[Position: (0, -0.86) as Vector2, Size: (0.001, 0.001), Text: Status, Paint: font]
+        node group = Graphics.Skia.Group[Input: xray, `Input 2`: watch, `Input 3`: edges.Layer, `Input 4`: scale.Layer, `Input 5`: status2]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1828,227  name=`1 Schraffur`  color=3
+        pad `comment key`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad key  825,155,35,15  comment=key
+        region hatch  806,186,207,83 {
+            border `key2@top`  827,192
+            node made  825,216,100,19
+            border `rising@bottom`  827,263
+            border `falling@bottom`  993,263
+        }
+        input `Seed@Update`#2  1113,219
+        node fine  1051,243,65,19
+        node slant  825,291,131,19
+        node cross  991,291,65,19
+        frame `frame#2`  10,370,1828,277  name=`2 Flächen`  color=7
+        pad `comment fill`  20,416,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Outlines@Update`  563,416
+        region discs  542,440,213,114 {
+            border `points@top`  563,446
+            node fill2  649,470,65,19
+            node polygon  561,509,182,19
+            border `result@bottom`  563,548
+        }
+        node fill  466,563,65,19
+        input `Plate@Update`  399,578
+        node plate2  397,602,144,19
+        frame `frame#3`  10,681,1828,193  name=`3 Zwei Lagen`  color=9
+        pad `comment all`  20,727,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Outlines@Update`#2  857,727
+        node all  855,751,65,19
+        input `Depth@Update`  651,766
+        node isEqual  649,790,65,19
+        node nothing  737,790,65,19
+        node dense  825,790,65,19
+        node second  649,829,181,19
+        frame `frame#4`  10,908,1828,325  name=`4 Überlappungen`  color=5
+        pad `comment pairs`  20,954,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Outlines@Update`#3  1115,954
+        node pairs  1113,978,220,19
+        input `Depth@Update`#2  905,989
+        region overlaps  884,1013,751,192 {
+            border `input@top`  1115,1019
+            border `input2@top`  1361,1019
+            node isOver  903,1043,65,19
+            node list  1113,1043,65,19
+            node lines_  903,1082,181,19
+            node one  1113,1082,65,19
+            node list2  1359,1082,65,19
+            node inner  903,1121,425,19
+            node two  1359,1121,65,19
+            node clipPath  903,1160,720,19
+            border `result2@bottom`  905,1199
+            link `isOver.Input` <- `Depth@Update`#2
+        }
+        frame `frame#5`  10,1267,1828,322  name=`5 Balken`  color=2
+        pad `comment medium`  20,1313,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Width@Update`  1486,1313
+        node product  1484,1337,65,19
+        input `Beam@Update`#2  1422,1355
+        input `Beam@Update`  1210,1364
+        node sum  1420,1379,68,19
+        node diff  1208,1388,78,19
+        input `Seed@Update`  1147,1403
+        node right  1420,1418,65,19
+        node medium  1085,1427,65,19
+        node left  1208,1427,65,19
+        input `Gear Lines@Update`  986,1442
+        node groups  561,1466,65,19
+        node groups2  903,1466,65,19
+        node gears  984,1466,106,19
+        node point  1208,1466,65,19
+        node point2  1321,1466,65,19
+        node inside  397,1505,720,19
+        node window  1208,1505,118,19
+        node xray  397,1544,720,19
+        frame `frame#6`  10,1623,1828,260  name=`6 Gehäuse, Kanten, Skala`  color=8
+        pad `comment heavy`  20,1669,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`#3  549,1669
+        node heavy  487,1693,65,19
+        node fill3  1644,1693,65,19
+        input `Beam@Update`#3  1013,1697
+        input `Case@Update`  426,1708
+        input `Seed@Update`#4  950,1708
+        input `Seed@Update`#5  1279,1708
+        node ruler  1011,1721,151,19
+        node outer  424,1732,68,19
+        node view  610,1732,65,19
+        node edge  888,1732,65,19
+        node hair  1217,1732,65,19
+        node font  1644,1732,165,19
+        input `Status@Update`  1570,1747
+        node watch  424,1771,378,19
+        node edges  828,1771,65,19
+        node scale  1157,1771,65,19
+        node status2  1341,1771,384,19
+        node group  397,1810,720,19
+        output `Layer@Update`  399,1849
+        link `fine.Seed` <- `Seed@Update`#2
+        link `all.Shapes` <- `Outlines@Update`#2
+        link `pairs.Shapes` <- `Outlines@Update`#3
+        link `sum.Input` <- `Beam@Update`#2
+        link `heavy.Seed` <- `Seed@Update`#3
+        link `ruler.Beam` <- `Beam@Update`#3
+        link `edge.Seed` <- `Seed@Update`#4
+        link `hair.Seed` <- `Seed@Update`#5
+    }
+}
+

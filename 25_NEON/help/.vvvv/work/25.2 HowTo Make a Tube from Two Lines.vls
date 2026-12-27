@@ -1,0 +1,65 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Make a Tube from Two Lines
+
+    // Day 25 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.08: a thinner or thicker glass.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Draw the same line twice: thick and white, then thinner and black.
+        node ts = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 300 as int]
+        f1 = foreach input in ts {
+                data Value1 = 2 as float
+                node a = input * Value1
+                node x = Math.Ranges.Map(Input: input, `Input Minimum`: 0 as float, `Input Maximum`: 1 as float, `Output Minimum`: -1.3 as float, `Output Maximum`: 1.3 as float)
+                node y = Math.SineWave(Phase: a)
+                data Value2 = 0.5 as float
+                node y2 = y * Value2
+                node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: y2)
+                yield result = p
+        }
+        node thick = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.12 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: thick]
+        node thin = Graphics.Skia.Paint.Stroke[Color: (0, 0, 0, 1) as RGBA, `Stroke Width`: 0.08 as float]
+        node pic2 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: thin]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Neon signs.
+        // - Roads on a map.
+        // - Pipes and cables.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "25.2 HowTo Make a Tube from Two Lines"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,590  name=`1 Logic (copy)`  color=3
+        pad `comment ts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ts  60,250,75,19
+        region f1  46,305,314,385 {
+            border `input@top`  60,311
+            pad Value1  90,345,35,15  comment=Value1
+            node a  90,390,25,19
+            node y  90,435,58,19
+            pad Value2  90,480,35,15  comment=Value2
+            node y2  90,525,25,19
+            node x  90,570,85,19
+            node p  90,615,46,19
+            border `result@bottom`  92,684
+        }
+        frame `frame#2`  30,770,760,385  name=`2 Draw, Group, Renderer`  color=7
+        node thick  60,820,45,19
+        node thin  60,875,45,19
+        node pic1  60,930,52,19
+        node pic2  60,985,52,19
+        node group  60,1040,44,19
+        node renderer  60,1095,57,19
+        pad `comment renderer`  40,1180,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

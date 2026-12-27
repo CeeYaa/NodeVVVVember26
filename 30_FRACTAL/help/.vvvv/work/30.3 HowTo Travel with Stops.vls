@@ -1,0 +1,56 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Travel with Stops
+
+    // Day 30 of Nodevember26, one trick in one small patch.
+    // Try it: change 4 to 1: no more stops.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Split time into whole and rest. Bend only the rest, then add both again.
+        node t = Animation.Stopwatch[Enabled: True as bool]
+        node whole = Primitive.Float32.Floor(Input: t.Time)
+        node rest = t.Time - whole.Result
+        node bent = Math.Pow(Input: rest, Exponent: 4 as float)
+        node sum = whole.Result + bent
+        data Value1 = 8 as float
+        node a = sum / Value1
+        node pos = `2D`.FromPolar(Angle: a, Radius: 0.7 as float)
+        node pic1 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.1 as float]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic2 = Graphics.Skia.Layers.Circle[Radius: 0.7 as float, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2]
+        // COPY frame 1 into your own patch. Works for:
+        // - A zoom that waits at every picture.
+        // - Clock hands that jump softly.
+        // - Elevators.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "30.3 HowTo Travel with Stops"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250,63,19
+        node whole  60,305,43,26
+        node rest  60,360,25,19
+        node bent  60,415,35,19
+        node sum  60,470,25,19
+        pad Value1  60,525,35,15  comment=Value1
+        node a  60,580,25,19
+        node pos  60,635,62,19
+        frame `frame#2`  30,725,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,775,45,19
+        node pic1  60,830,42,19
+        node pic2  60,885,42,19
+        node group  60,940,44,19
+        node renderer  60,995,57,19
+        pad `comment renderer`  40,1080,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

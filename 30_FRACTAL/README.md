@@ -77,6 +77,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play30.bat`](Play30.bat) | starts vvvv with this day. Double-click it |
 | [`Play30.vl`](Play30.vl) | the window. Open this one if vvvv is already running |
 | [`30_FRACTAL.vl`](30_FRACTAL.vl) | the scene itself, all nodes |
-| [`30_FRACTAL.vls`](30_FRACTAL.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/30_FRACTAL.vls`](.vvvv/work/30_FRACTAL.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

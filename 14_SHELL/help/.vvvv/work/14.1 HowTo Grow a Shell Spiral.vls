@@ -1,0 +1,55 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Grow a Shell Spiral
+
+    // Day 14 of Nodevember26, one trick in one small patch.
+    // Try it: change 2 to 3: the shell opens faster.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Each turn multiplies the radius by the same number. That is a shell.
+        node ts = Collections.Spread.LinearSpread[Center: -2 as float, Width: 4 as float, Count: 400 as int]
+        f1 = foreach exponent in ts {
+                node r = Math.Pow(Input: 2 as float, Exponent: exponent)
+                data Value1 = 0.8 as float
+                node size = r * Value1
+                node p = `2D`.FromPolar(Angle: exponent, Radius: size)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Snails, horns and galaxies.
+        // - Zoom levels.
+        // - Musical notes, one octave per turn.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "14.1 HowTo Grow a Shell Spiral"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,455  name=`1 Logic (copy)`  color=3
+        pad `comment ts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ts  60,250,75,19
+        region f1  36,305,324,250 {
+            border `exponent@top`  50,311
+            node r  90,345,35,19
+            pad Value1  90,390,35,15  comment=Value1
+            node size  90,435,25,19
+            node p  90,480,62,19
+            border `result@bottom`  92,549
+        }
+        frame `frame#2`  30,635,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,685,45,19
+        node pic1  60,740,52,19
+        node group  60,795,44,19
+        node renderer  60,850,57,19
+        pad `comment renderer`  40,935,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

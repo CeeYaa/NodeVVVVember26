@@ -1,0 +1,55 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Light Only What Is Near
+
+    // Day 11 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.4: a bigger torch.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Compare the distance to the mouse with a radius. Every point decides for itself.
+        node m = Graphics.Skia.IO.Mouse[]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3, 1.8) as Vector2, Count: 300 as int]
+        f1 = foreach input in pts {
+                node d = Math.Distance(Input: input, `Input 2`: m.`Position In World`)
+                data Value1 = 0.4 as float
+                node near = d.Result < Value1
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: 0.03 as float, Enabled: near.Result]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Fog of war in games.
+        // - Highlight the icon under the mouse.
+        // - Sensors that see only nearby people.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "11.1 HowTo Light Only What Is Near"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,510  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node pts  60,305,85,19
+        region f1  36,360,324,250 {
+            border `input@top`  50,366
+            node d  90,400,55,19
+            pad Value1  90,445,35,15  comment=Value1
+            node near  90,490,25,19
+            node c  90,535,45,19
+            border `result@bottom`  92,604
+        }
+        frame `frame#2`  30,690,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,740,44,19
+        node group  60,795,44,19
+        node renderer  60,850,57,19
+        pad `comment renderer`  40,935,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

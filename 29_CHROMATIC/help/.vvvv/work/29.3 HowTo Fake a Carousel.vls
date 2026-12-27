@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Fake a Carousel
+
+    // Day 29 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.03 and 0.12: more or less depth.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Cosine moves x, sine changes the size. The eye sees depth.
+        node lfo = Animation.LFO[Period: 8 as float]
+        node own = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 13 as int]
+        f1 = foreach input in own {
+                node a = input + lfo.Phase
+                node x = Math.CosineWave(Phase: a)
+                node z = Math.SineWave(Phase: a)
+                data Value1 = 0.2 as float
+                node y = z * Value1
+                node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                node r = Math.Ranges.Map(Input: z, `Input Minimum`: -1 as float, `Input Maximum`: 1 as float, `Output Minimum`: 0.03 as float, `Output Maximum`: 0.12 as float)
+                node c = Graphics.Skia.Layers.Circle[Position: p, Radius: r]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Menus that turn.
+        // - Planets.
+        // - Turning a cloud of points.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "29.3 HowTo Fake a Carousel"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,690  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node own  60,305,75,19
+        region f1  60,360,300,430 {
+            border `input@top`  90,366
+            node a  90,400,25,19
+            node x  90,445,70,19
+            node z  90,490,58,19
+            node r  90,535,85,19
+            pad Value1  90,580,35,15  comment=Value1
+            node y  90,625,25,19
+            node p  90,670,46,19
+            node c  90,715,42,19
+            border `result@bottom`  92,784
+        }
+        frame `frame#2`  30,870,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,920,44,19
+        node group  60,975,44,19
+        node renderer  60,1030,57,19
+        pad `comment renderer`  40,1115,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

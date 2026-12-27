@@ -1,0 +1,60 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Bounce a Ray Off a Mirror
+
+    // Day 18 of Nodevember26, one trick in one small patch.
+    // Try it: change the period: the mirror turns slower.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // The new angle is two times the mirror angle minus the old angle.
+        node lfo = Animation.LFO[Period: 12 as float]
+        data Value1 = 2 as float
+        node twice = lfo.Phase * Value1
+        data Value2 = 0.5 as float
+        node out1 = twice - Value2
+        node end = `2D`.FromPolar(Angle: out1, Radius: 1.5 as float)
+        node thin = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic3 = Graphics.Skia.Layers.Line[`Point A`: (0, 0) as Vector2, `Point B`: end, Paint: thin]
+        node pic2 = Graphics.Skia.Layers.Line[`Point A`: (-1.5, 0) as Vector2, `Point B`: (0, 0) as Vector2, Paint: thin]
+        node ma = `2D`.FromPolar(Angle: lfo.Phase, Radius: 0.4 as float)
+        node mb = Math.`* (Scale)`(Input: ma, Scalar: -1 as float)
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.05 as float]
+        node pic1 = Graphics.Skia.Layers.Line[`Point A`: ma, `Point B`: mb, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: pic3]
+        // COPY frame 1 into your own patch. Works for:
+        // - Laser games.
+        // - Billiards.
+        // - Kaleidoscopes.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "18.1 HowTo Bounce a Ray Off a Mirror"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        pad Value1  60,305,35,15  comment=Value1
+        node twice  60,360,25,19
+        pad Value2  60,415,35,15  comment=Value2
+        node out1  60,470,25,19
+        node end  60,525,62,19
+        node ma  60,580,62,19
+        node mb  60,635,25,19
+        frame `frame#2`  30,725,760,440  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,775,45,19
+        node thin  60,830,45,19
+        node pic1  60,885,45,19
+        node pic2  60,940,45,19
+        node pic3  60,995,45,19
+        node group  60,1050,45,19
+        node renderer  60,1105,57,19
+        pad `comment renderer`  40,1190,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

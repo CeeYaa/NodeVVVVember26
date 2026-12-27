@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Add Ribs to a Circle
+
+    // Day 14 of Nodevember26, one trick in one small patch.
+    // Try it: change 24: more ribs. Keep it a whole number.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A small fast wave on top of the radius makes ribs.
+        node ts = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 600 as int]
+        f1 = foreach input in ts {
+                data Value1 = 24 as float
+                node fast = input * Value1
+                node w = Math.SineWave(Phase: fast)
+                data Value2 = 0.05 as float
+                node rib = w * Value2
+                data Value3 = 0.7 as float
+                node r = rib + Value3
+                node p = `2D`.FromPolar(Angle: input, Radius: r)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: True as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Shells and flowers.
+        // - Gears and bottle caps.
+        // - Sound drawn around a circle.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "14.3 HowTo Add Ribs to a Circle"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,635  name=`1 Logic (copy)`  color=3
+        pad `comment ts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ts  60,250,75,19
+        region f1  26,305,334,430 {
+            border `input@top`  40,311
+            pad Value1  90,345,35,15  comment=Value1
+            node fast  90,390,25,19
+            node w  90,435,58,19
+            pad Value2  90,480,35,15  comment=Value2
+            node rib  90,525,25,19
+            pad Value3  90,570,35,15  comment=Value3
+            node r  90,615,25,19
+            node p  90,660,62,19
+            border `result@bottom`  92,729
+        }
+        frame `frame#2`  30,815,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,865,45,19
+        node pic1  60,920,52,19
+        node group  60,975,44,19
+        node renderer  60,1030,57,19
+        pad `comment renderer`  40,1115,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

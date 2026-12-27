@@ -1,0 +1,65 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Draw a Tail That Fades
+
+    // Day 23 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.4: a longer tail.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Ask where the point was a moment ago, once per slice. No memory needed.
+        node lfo = Animation.LFO[Period: 4 as float]
+        node ages = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 60 as int]
+        f1 = foreach input in ages {
+                data Value1 = 0.4 as float
+                node back = input * Value1
+                data Value2 = 1 as float
+                node new = Value2 - input
+                data Value3 = 0.05 as float
+                node r = new * Value3
+                node t = lfo.Phase - back
+                node p = `2D`.FromPolar(Angle: t, Radius: 0.7 as float)
+                node c = Graphics.Skia.Layers.Circle[Position: p, Radius: r]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Screens with afterglow.
+        // - Comets.
+        // - Showing where a dancer came from.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "23.2 HowTo Draw a Tail That Fades"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,735  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node ages  60,305,75,19
+        region f1  -74,360,434,475 {
+            border `input@top`  -60,366
+            pad Value1  90,400,35,15  comment=Value1
+            node back  90,445,25,19
+            node t  90,490,25,19
+            node p  90,535,62,19
+            pad Value2  90,580,35,15  comment=Value2
+            node new  90,625,25,19
+            pad Value3  90,670,35,15  comment=Value3
+            node r  90,715,25,19
+            node c  90,760,42,19
+            border `result@bottom`  92,829
+        }
+        frame `frame#2`  30,915,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,965,44,19
+        node group  60,1020,44,19
+        node renderer  60,1075,57,19
+        pad `comment renderer`  40,1160,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

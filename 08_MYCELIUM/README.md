@@ -128,6 +128,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play08.bat`](Play08.bat) | starts vvvv with this day. Double-click it |
 | [`Play08.vl`](Play08.vl) | the window. Open this one if vvvv is already running |
 | [`08_MYCELIUM.vl`](08_MYCELIUM.vl) | the scene itself, all nodes |
-| [`08_MYCELIUM.vls`](08_MYCELIUM.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/08_MYCELIUM.vls`](.vvvv/work/08_MYCELIUM.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

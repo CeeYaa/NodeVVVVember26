@@ -1,0 +1,597 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.Stride.Runtime
+dep nuget VL.Stride
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Shade.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    layout {
+        process Day17  100,0
+        process PoolControl  100,100
+        process Pool  100,200
+        process SunInkDraw  100,300
+    }
+}
+
+process Main.Day17 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Picture, Rumble as Vector2) {
+        // 17 · CAUSTICS – das Lichtnetz am Boden eines Schwimmbeckens
+        // Storyboard: ein Becken von oben, Fliesen wackeln → Wind treibt Wellen, das Licht sammelt sich zu einem Netz → die Sonne wandert, der Wandschatten mit ihr → ein Tropfen zieht einen Ring durch das Netz.
+        // Liest sich von oben nach unten: Eingabe → Sonne und Tropfen → Wasser auf der Grafikkarte → Licht am Boden. Das Wasser rechnet wie Tag 16, neu ist die Brechung im Shader PoolInk.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad. Rumble und die Eingabequelle des Fensters kommen vom letzten Bild.
+        node clock = Main.Clock[]
+        // PoolControl führt die Sonne und lässt Tropfen fallen. Pool rechnet die Wellengleichung auf der Grafikkarte.
+        node control = Main.PoolControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, A: padValue.A, Menu: padValue.Menu, Y: padValue.Y, Time: clock.Time, Dt: clock.Dt]
+        node clockPool = Main.Clock[]
+        node pool = Main.Pool[Drop: control.Drop, Place: control.Place, Wind: control.Wind, Time: clockPool.Time]
+        // Shader PoolInk bricht das Licht an der Oberfläche: Wo sich Strahlen sammeln, steht Tusche.
+        node clockInk = Main.Clock[]
+        node ink = Stride.Textures.Filter.PoolInk[Input: pool.State, Sun: control.Sun, Deep: control.Depth, Time: clockInk.Time, `Output Size`: (1280, 800), `Output Format`: "R8G8B8A8_UNorm"]
+        // Sonne und Hilfe kommen aus Skia und liegen über dem Bild der Grafikkarte.
+        node draw = Main.SunInkDraw[Sun: control.Sun, Words: control.Words]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 17 / 30 : Caustics", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        node over = Main.InkOver[Picture: ink, Drawing: group]
+        Picture = over
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1739,140  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  392,253
+        input `Hand@Update`#2  808,253
+        node mouse  390,277,400,19
+        node padValue  806,277,572,19
+        frame `frame#2`  10,356,1739,194  name=`2 · Sonne und Wasser`  color=7
+        pad `comment control`  20,402,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1472,402,150,19
+        node control  616,456,652,19
+        node clockPool  1373,467,65,19
+        node pool  709,506,669,19
+        output `Rumble@Update`  1668,513
+        frame `frame#3`  10,584,1739,140  name=`3 · Licht am Boden`  color=9
+        pad `comment clockInk`  20,630,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clockInk  869,641,65,19
+        node ink  709,680,365,19
+        frame `frame#4`  10,758,1739,260  name=`4 · Darüber zeichnen`  color=5
+        pad `comment draw`  20,804,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  907,805
+        node shown  905,829,65,19
+        node draw  780,868,100,19
+        node help  929,868,76,19
+        node group  780,907,454,19
+        node over  709,946,76,19
+        output `Picture@Update`  711,985
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.PoolControl {
+    processNode
+    field Sun as Vector2
+    field Depth as float
+    field Calm as bool
+    field `Down At` as Vector2
+    field Dragged as bool
+    field Drops as int
+    field Bump as float
+    field Help as bool
+    operation Create() {
+        data SunStart = (-0.55, -0.45) as Vector2
+        this.Sun = SunStart
+        // PoolControl – Sonne, Tropfen, Tiefe, Wind
+        data DepthStart = 8 as float
+        this.Depth = DepthStart
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, A as bool, Menu as bool, Y as bool, Time as float, Dt as float) -> (Sun as Vector2, Drop as bool, Place as Vector2, Depth as float, Wind as bool, Words as string, Hud as string, Rumble as Vector2) {
+        // Nach 8 s ohne Eingabe wandert die Sonne in 40 s einmal herum, alle 6 s fällt ein Tropfen.
+        // C#:
+        // auto = idle.Active && turn.Result;
+        node either = A OR Y
+        node either2 = either OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: 0 as float, `Any Button`: either2, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        node tapA = Control.TogEdge[Value: A]
+        node ratio = Primitive.Float32.`/`(Input: idle.Time, `Input 2`: 6 as float)
+        node floor = Math.Floor(Input: ratio)
+        node turn = Control.Changed[Value: floor.Result]
+        node auto = idle.Active AND turn.Result
+        // C#:
+        // falls = tapA.UpEdge || auto || click;
+        // random = (a.Value * 1.6 - 0.8, b.Value * 0.9 - 0.42);
+        // Place = click ? start : random;
+        // depth = clamp(Depth + RightStick.Y * 6 * Dt, 4, 14);
+        // calm = Calm ^ tapY.UpEdge;
+        // Wind = !calm;
+        node either5 = tapA.`Up Edge` OR auto
+        // Das Ziel kommt vom Stick, von der Maus oder von der Vitrine. Die Sonne folgt weich.
+        // C#:
+        // byStick = (LeftStick.X, -LeftStick.Y);
+        // hand = MouseDown ? byMouse : byStick;
+        // steered = pulls || length(LeftStick) > 0.15 ? hand : Sun;
+        // goal = idle.Active ? way.Vector * (0.7, 0.55) : steered;
+        // sun = lerp(Sun, goal, min(Dt * 5, 1));
+        node leftStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node diff2 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: leftStickXY.Y)
+        node byStick = `2D`.Vector2.`Vector (Join)`(X: leftStickXY.X, Y: diff2)
+        node mouseXY = `2D`.Vector2.`Vector (Split)`(Input: Mouse)
+        node ratio3 = Primitive.Float32.`/`(Input: mouseXY.X, `Input 2`: 1.4 as float)
+        node diff3 = Primitive.Float32.`-`(Input: mouseXY.Y, `Input 2`: 0.03 as float)
+        node ratio4 = Primitive.Float32.`/`(Input: diff3, `Input 2`: 0.85 as float)
+        node point = `2D`.Vector2.`Vector (Join)`(X: ratio3, Y: ratio4)
+        node byMouse = Main.UnitLimit(Input: point)
+        node hand = Control.`Switch (Boolean)`(Condition: `Mouse Down`, Input: byStick, `Input 2`: byMouse)
+        node rightStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node product5 = Primitive.Float32.`*`(Input: rightStickXY.Y, `Input 2`: 6 as float, `Input 3`: Dt)
+        node product2 = Primitive.Float32.`*`(Input: Dt, `Input 2`: 5 as float)
+        node minimum = Math.Min(Input: product2, `Input 2`: 1 as float)
+        // Wer die Maus mit gedrückter Taste mehr als 0,05 bewegt, zieht die Sonne. Loslassen ohne Ziehen ist ein Tropfen.
+        // C#:
+        // start = press.UpEdge ? Mouse : DownAt;
+        // far = length(Mouse - start) > 0.05;
+        // keeps = Dragged && !press.UpEdge;
+        // pulls = MouseDown && (far || keeps);
+        // click = press.DownEdge && !Dragged;
+        node press = Control.TogEdge[Value: `Mouse Down`]
+        node start = Control.`Switch (Boolean)`(Condition: press.`Up Edge`, Input: this.`Down At`, `Input 2`: Mouse)
+        node diff = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: start)
+        node length = `2D`.Vector2.Length(Input: diff)
+        node far = Math.`>`(Input: length.Result, `Input 2`: 0.05 as float)
+        node notIt = NOT press.`Up Edge`
+        node keeps = this.Dragged AND notIt
+        node either3 = far.Result OR keeps
+        node pulls = `Mouse Down` AND either3
+        node length2 = `2D`.Vector2.Length(Input: `Left Stick`)
+        node isOver = Math.`>`(Input: length2.Result, `Input 2`: 0.15 as float)
+        node either4 = pulls OR isOver.Result
+        node steered = Control.`Switch (Boolean)`(Condition: either4, Input: this.Sun, `Input 2`: hand)
+        node ratio2 = Primitive.Float32.`/`(Input: Time, `Input 2`: 40 as float)
+        node way = Main.Direction(Angle: ratio2)
+        node product = `2D`.Vector2.`*`(Input: way.Vector, `Input 2`: (0.7, 0.55) as Vector2)
+        node goal = Control.`Switch (Boolean)`(Condition: idle.Active, Input: steered, `Input 2`: product)
+        node sun2 = `2D`.Vector2.Lerp(Input: this.Sun, `Input 2`: goal, Scalar: minimum)
+        node notIt2 = NOT this.Dragged
+        node click = press.`Down Edge` AND notIt2
+        node falls = either5 OR click
+        node diff6 = Primitive.Float32.`-`(Input: this.Bump, `Input 2`: Dt)
+        node maximum = Math.Max(Input: diff6, `Input 2`: 0 as float)
+        node bump = Control.`Switch (Boolean)`(Condition: falls, Input: maximum, `Input 2`: 0.2 as float)
+        node isOver2 = Math.`>`(Input: bump, `Input 2`: 0 as float)
+        node notIt4 = NOT idle.Active
+        node both = isOver2.Result AND notIt4
+        node choice2 = Control.`Switch (Boolean)`(Condition: both, Input: (0, 0) as Vector2, `Input 2`: (0.25, 0.1) as Vector2)
+        this.Bump = bump
+        node b2i = Primitive.Boolean.ToInt32(Input: falls)
+        node sum3 = Primitive.Integer32.`+`(Input: this.Drops, `Input 2`: b2i.Result)
+        this.Drops = sum3
+        node toFloat = Primitive.Integer32.ToFloat32(Input: former.Drops)
+        node a2 = Main.Hash01(Number: toFloat.Result, Seed: 1 as float)
+        node product3 = Primitive.Float32.`*`(Input: a2.Value, `Input 2`: 1.6 as float)
+        node diff4 = Primitive.Float32.`-`(Input: product3, `Input 2`: 0.8 as float)
+        node b = Main.Hash01(Number: toFloat.Result, Seed: 2 as float)
+        node product4 = Primitive.Float32.`*`(Input: b.Value, `Input 2`: 0.9 as float)
+        node diff5 = Primitive.Float32.`-`(Input: product4, `Input 2`: 0.42 as float)
+        node random = `2D`.Vector2.`Vector (Join)`(X: diff4, Y: diff5)
+        node choice = Control.`Switch (Boolean)`(Condition: click, Input: random, `Input 2`: start)
+        this.`Down At` = start
+        this.Dragged = pulls
+        node angle = `2D`.Angle(Input: sun2)
+        node frac = Primitive.Float32.FracSawtooth(Input: angle.Result)
+        node product6 = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: 8 as float)
+        node round = Math.Round(Input: product6)
+        node wrapped = Primitive.Integer32.MOD(Input: round.Result, `Input 2`: 8 as int)
+        // Himmelsrichtung aus dem Winkel: Kreis in acht Teile.
+        // C#:
+        // points = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"];
+        // where = points[round(frac(angle(sun)) * 8) % 8];
+        // air = calm ? "CALM" : "WIND";
+        // Words = "SUN " + where + "  ·  DEPTH " + depth.ToString("0") + "  ·  " + air;
+        // bump = falls ? 0.2 : max(Bump - Dt, 0);
+        // Rumble = bump > 0 && !idle.Active ? (0.25, 0.1) : (0, 0);
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "DEPTH " + depth.ToString("0") + "   " + air;
+        // Hud = help ? long : line;
+        // Drops = Drops + (falls ? 1 : 0);
+        node points = Collections.Spread.Cons(Input: "E", `Input 2`: "SE", `Input 3`: "S", `Input 4`: "SW", `Input 5`: "W", `Input 6`: "NW", `Input 7`: "N", `Input 8`: "NE")
+        node where = Collections.Spread.GetSlice(Input: points.Result, Index: wrapped)
+        node sum = Primitive.Float32.`+`(Input: this.Depth, `Input 2`: product5)
+        node depth2 = Math.Ranges.Clamp(Input: sum, Minimum: 4 as float, Maximum: 14 as float)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: depth2, Format: 0.0)
+        node tapY = Control.TogEdge[Value: Y]
+        node calm = this.Calm XOR tapY.`Up Edge`
+        node air = Control.`Switch (Boolean)`(Condition: calm, Input: "WIND", `Input 2`: "CALM")
+        node sum2 = Primitive.String.`+`(Input: "SUN ", `Input 2`: where.Result, `Input 3`: "  ·  DEPTH ", `Input 4`: fmt.Result, `Input 5`: "  ·  ", `Input 6`: air)
+        this.Depth = depth2
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "DEPTH ", `Input 3`: fmt.Result, `Input 4`: "   ", `Input 5`: air)
+        node notIt3 = NOT calm
+        this.Calm = calm
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nL-STICK SUN   A DROP   R-STICK UP / DOWN DEPTH   Y WIND   MOUSE DRAG = SUN, CLICK = DROP   MENU HELP")
+        node help = this.Help XOR Menu
+        node choice3 = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        this.Sun = sun2
+        Sun = sun2
+        Drop = falls
+        Place = choice
+        Depth = depth2
+        Wind = notIt3
+        Words = sum2
+        Hud = choice3
+        Rumble = choice2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment DepthStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,3553,349  name=`1 Vitrine`  color=3
+        pad `comment either`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        pad DepthStart  440,155,35,15  comment=DepthStart
+        input `A@Update`  1010,155
+        input `Y@Update`  1070,155
+        pad SunStart  1441,155,35,15  comment=SunStart
+        pad HelpStart  1651,155,35,15  comment=HelpStart
+        input `Mouse@Update`  1111,174
+        node either  1008,179,65,19
+        pad `this.Depth`  442,184
+        pad `this.Sun`  1443,184
+        pad `this.Help`  1653,184
+        input `Menu@Update`  1112,194
+        node either2  1008,218,107,19
+        input `Left Stick@Update`  742,233
+        input `Right Stick@Update`  840,233
+        input `Mouse Down@Update`  1189,233
+        input `Dt@Update`  1278,233
+        node idle  740,257,631,19
+        node ratio  1052,296,65,19
+        node floor  1052,335,65,19
+        input `Time@Update`  3283,350
+        node turn  1052,374,65,19
+        node ratio2  3281,374,65,19
+        input `A@Update`#2  620,389
+        input `Y@Update`#2  3470,389
+        node tapA  618,413,65,19
+        node auto  710,413,348,19
+        node way  3281,413,65,19
+        node tapY  3468,413,65,19
+        frame `frame#2`  10,492,3553,412  name=`2 Klicken oder ziehen?`  color=7
+        pad `comment press`  20,538,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse Down@Update`#2  1611,538
+        node press  1609,562,100,19
+        pad `this.Down At`  2236,599
+        input `Mouse@Update`#2  2328,599
+        node start  2142,623,189,19
+        pad `this.Down At`#2  2226,656
+        input `Mouse@Update`#3  2517,658
+        node diff  2515,682,84,19
+        node length  2515,721,65,19
+        node notIt  2747,721,65,19
+        pad `this.Dragged`  2689,736
+        node far  2515,760,65,19
+        node keeps  2687,760,65,19
+        pad `this.Dragged`#2  1809,797
+        node either3  2515,799,177,19
+        input `Mouse Down@Update`#3  2416,814
+        node notIt2  1807,821,65,19
+        node pulls  2414,838,106,19
+        node click  1704,860,108,19
+        pad `this.Dragged`#3  2497,871
+        frame `frame#3`  10,938,3553,455  name=`3 Sonne`  color=9
+        pad `comment leftStickXY`  20,984,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse@Update`#4  3104,985
+        node mouseXY  3102,1009,65,19
+        node diff3  3193,1054,65,19
+        input `Left Stick@Update`#2  2988,1069
+        node leftStickXY  2986,1093,100,19
+        node ratio3  3102,1093,65,19
+        node ratio4  3193,1093,65,19
+        input `Left Stick@Update`#3  2476,1108
+        node length2  2474,1132,65,19
+        node diff2  3021,1132,65,19
+        node point  3102,1132,96,19
+        node isOver  2474,1171,65,19
+        node byStick  2956,1171,70,19
+        node byMouse  3102,1171,65,19
+        input `Mouse Down@Update`#4  2812,1186
+        node either4  2414,1210,65,19
+        node hand  2810,1210,297,19
+        pad `this.Sun`#2  2614,1225
+        input `Dt@Update`#2  3364,1225
+        node steered  2414,1249,401,19
+        node product  3281,1249,65,19
+        node product2  3362,1249,65,19
+        node goal  2377,1288,909,19
+        node minimum  3362,1288,65,19
+        pad `this.Sun`#3  2340,1303
+        node sun2  2338,1327,1029,19
+        pad `this.Sun`#4  2397,1360
+        output `Sun@Update`  2423,1360
+        frame `frame#4`  10,1428,3553,347  name=`4 Tropfen, Tiefe, Wind`  color=5
+        pad `comment either5`  20,1474,300,172  valuebox[fontsize=9,stringtype=Comment]
+        node either5  618,1474,96,19
+        input `Right Stick@Update`#2  1511,1474
+        pad `this.Drops`  1925,1474
+        pad `this.Calm`  3410,1474
+        node rightStickXY  1509,1498,65,19
+        node toFloat  1923,1498,65,19
+        node calm  3408,1498,65,19
+        node falls  618,1513,133,19
+        input `Dt@Update`#3  1631,1513
+        pad `this.Calm`#2  3473,1531
+        node product5  1569,1537,65,19
+        output `Drop@Update`  658,1546
+        node a2  1923,1547,65,19
+        node b  2054,1547,65,19
+        node notIt3  3408,1551,65,19
+        pad `this.Depth`#2  1482,1552
+        node sum  1480,1576,94,19
+        node product3  1923,1586,65,19
+        node product4  2054,1586,65,19
+        output `Wind@Update`  3410,1590
+        node depth2  1480,1615,65,19
+        node diff4  1923,1625,65,19
+        node diff5  2054,1625,65,19
+        pad `this.Depth`#3  1551,1648
+        output `Depth@Update`  1577,1648
+        node random  1923,1664,136,19
+        node choice  1704,1703,443,19
+        output `Place@Update`  1706,1742
+        frame `frame#5`  10,1810,3553,418  name=`5 Text und Rumble`  color=2
+        pad `comment points`  20,1856,300,346  valuebox[fontsize=9,stringtype=Comment]
+        node b2i  500,1856,65,19
+        pad `this.Bump`  684,1856
+        input `Dt@Update`#4  744,1856
+        pad `this.Help`#2  947,1856
+        input `Menu@Update`#2  1007,1856
+        node angle  2338,1856,65,19
+        node air  2529,1856,65,19
+        pad `this.Drops`#2  442,1871
+        node diff6  682,1880,65,19
+        node help  945,1880,65,19
+        node mode  1389,1882,65,19
+        node fmt  1480,1882,65,19
+        node sum3  440,1895,65,19
+        node frac  2338,1895,65,19
+        pad `this.Help`#3  1010,1913
+        node maximum  682,1919,65,19
+        node line  1389,1921,187,19
+        pad `this.Drops`#3  442,1934
+        node product6  2398,1934,65,19
+        node bump  608,1958,151,19
+        node long  1389,1960,65,19
+        node round  2398,1973,65,19
+        pad `this.Bump`#2  673,1991
+        node choice3  945,1999,449,19
+        node isOver2  608,2011,65,19
+        node notIt4  802,2011,65,19
+        node points  2135,2012,180,19
+        node wrapped  2398,2012,65,19
+        output `Hud@Update`  947,2038
+        node both  608,2050,199,19
+        node where  2135,2051,268,19
+        node choice2  608,2089,65,19
+        node sum2  2036,2090,498,19
+        output `Rumble@Update`  610,2128
+        output `Words@Update`  2038,2129
+        link `this.Depth` <- DepthStart
+        link `this.Sun` <- SunStart
+        link `this.Help` <- HelpStart
+        link `tapA.Value` <- `A@Update`#2
+        link `tapY.Value` <- `Y@Update`#2
+        link `press.Value` <- `Mouse Down@Update`#2
+        link `start.Input` <- `this.Down At`
+        link `start.Input 2` <- `Mouse@Update`#2
+        link `this.Down At`#2 <- start
+        link `diff.Input` <- `Mouse@Update`#3
+        link `keeps.Input` <- `this.Dragged`
+        link `notIt2.Input` <- `this.Dragged`#2
+        link `pulls.Input` <- `Mouse Down@Update`#3
+        link `this.Dragged`#3 <- pulls
+        link `mouseXY.Input` <- `Mouse@Update`#4
+        link `leftStickXY.Input` <- `Left Stick@Update`#2
+        link `length2.Input` <- `Left Stick@Update`#3
+        link `hand.Condition` <- `Mouse Down@Update`#4
+        link `steered.Input` <- `this.Sun`#2
+        link `product2.Input` <- `Dt@Update`#2
+        link `sun2.Input` <- `this.Sun`#3
+        link `this.Sun`#4 <- sun2
+        link `rightStickXY.Input` <- `Right Stick@Update`#2
+        link `toFloat.Input` <- `this.Drops`
+        link `calm.Input` <- `this.Calm`
+        link `this.Calm`#2 <- calm
+        link `product5.Input 3` <- `Dt@Update`#3
+        link `sum.Input` <- `this.Depth`#2
+        link `this.Depth`#3 <- depth2
+        link `diff6.Input` <- `this.Bump`
+        link `diff6.Input 2` <- `Dt@Update`#4
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `sum3.Input` <- `this.Drops`#2
+        link `this.Help`#3 <- help
+        link `this.Drops`#3 <- sum3
+        link `this.Bump`#2 <- bump
+    }
+}
+
+process Main.Pool {
+    processNode
+    field State
+    field Drizzle as int
+    operation Create() {
+    }
+    operation Update(Drop as bool, Place as Vector2, Wind as bool, Time as float) -> (State) {
+        node choice = Control.`Switch (Boolean)`(Condition: Drop, Input: 0 as float, `Input 2`: -1 as float)
+        // Pool – dasselbe Wasser wie an Tag 16, in einem Rechteck und mit Wind
+
+        // Beim Start ein Bild voller Nullen.
+        // C#:
+        // before = first.Result ? flat.Output : State;
+        node first = Control.Changed[Value: 0 as int]
+        node flat = Stride.Textures.Source.Flat[]
+        node before = Control.`Switch (Boolean)`(Condition: first.Result, Input: this.State, `Input 2`: flat)
+        node mine = Stride.Textures.Filter.WaveDrop[Input: before, Place: Place, Size: 0.045 as float, Strength: choice]
+        // Der Wurf des Spielers und jede Sekunde ein schwacher Tropfen an zufälliger Stelle. Shader WaveDrop addiert eine Glockenkurve.
+        // C#:
+        // soft = (a.Value * 2 - 1, b.Value * 1.1 - 0.52);
+        node floor = Math.Floor(Input: Time)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node a = Main.Hash01(Number: toFloat.Result, Seed: 3 as float)
+        node product = Primitive.Float32.`*`(Input: a.Value, `Input 2`: 2 as float)
+        node diff = Primitive.Float32.`-`(Input: product, `Input 2`: 1 as float)
+        node b = Main.Hash01(Number: toFloat.Result, Seed: 4 as float)
+        node product2 = Primitive.Float32.`*`(Input: b.Value, `Input 2`: 1.1 as float)
+        node diff2 = Primitive.Float32.`-`(Input: product2, `Input 2`: 0.52 as float)
+        node soft = `2D`.Vector2.`Vector (Join)`(X: diff, Y: diff2)
+        node tick = Control.Changed[Value: floor.Result]
+        node choice2 = Control.`Switch (Boolean)`(Condition: tick.Result, Input: 0 as float, `Input 2`: -0.15 as float)
+        node rain = Stride.Textures.Filter.WaveDrop[Input: mine, Place: soft, Size: 0.045 as float, Strength: choice2]
+        acc acc1 = rain
+        // Shader PoolStep, zweimal je Bild. Der Wind bewegt drei Ränder, das Netz entsteht aus ihren Wellen.
+        // C#:
+        // for (int i = 0; i < 2; i++)
+        steps = repeat 2 {
+            on Update(Index) {
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: Index)
+                node ratio = Primitive.Float32.`/`(Input: toFloat2.Result, `Input 2`: 120 as float)
+                node sum = Primitive.Float32.`+`(Input: Time, `Input 2`: ratio)
+                node b2f = Primitive.Boolean.ToFloat32(Input: Wind)
+                node next = Stride.Textures.Filter.PoolStep[Input: acc1, Damping: 0.998, Time: sum, Wind: b2f.Result]
+                acc1 = next
+            }
+        }
+        this.State = acc1
+        State = acc1
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1092,140  name=`1 Anfang`  color=3
+        pad `comment first`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node first  440,165,65,19
+        node flat  700,165,65,19
+        pad `this.State`  572,180
+        node before  440,204,266,19
+        frame `frame#2`  10,283,1092,366  name=`2 Tropfen`  color=7
+        pad `comment floor`  20,329,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`  818,329
+        node floor  816,353,65,19
+        node toFloat  735,400,65,19
+        node a  644,448,65,19
+        node b  735,448,65,19
+        node product  644,487,65,19
+        node product2  735,487,65,19
+        input `Drop@Update`  546,502
+        node choice  544,526,65,19
+        node diff  644,526,65,19
+        node diff2  735,526,65,19
+        node tick  816,526,65,19
+        input `Place@Update`  476,541
+        node mine  440,565,179,19
+        node soft  644,565,96,19
+        node choice2  816,565,65,19
+        node rain  440,604,633,19
+        frame `frame#3`  10,683,1092,358  name=`3 Wellen laufen`  color=9
+        pad `comment steps`  20,729,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`#2  514,729
+        input `Wind@Update`  658,729
+        region steps  422,753,320,216 {
+            border `acc1@top`  442,759
+            input Index  577,783
+            node toFloat2  575,807,65,19
+            node ratio  575,846,65,19
+            node sum  512,885,68,19
+            node b2f  656,885,65,19
+            node next  482,924,249,19
+            border `acc1@bottom`  442,963
+            link `sum.Input` <- `Time@Update`#2
+        }
+        output `State@Update`  480,987
+        pad `this.State`#2  442,1007
+        link `before.Input` <- `this.State`
+        link `this.State`#2 <- `acc1@bottom`
+    }
+}
+
+process Main.SunInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Sun as Vector2, Words as string) -> (Layer) {
+        // SunInkDraw – die Sonne am Rand des Bildes
+
+        // Vom Becken aus in Richtung Sonne gehen, bis zum Rahmen: bis x = 1,45 oder y = 0,76, je nachdem, was zuerst kommt.
+        // C#:
+        // way = norm(Sun + (0.0001, 0));
+        // reach = min(1.45 / max(abs(way.X), 0.0001), 0.76 / max(abs(way.Y), 0.0001));
+        // place = way * reach;
+        node sum = `2D`.Vector2.`+`(Input: Sun, `Input 2`: (0.0001, 0) as Vector2)
+        node way = `2D`.Vector2.Normalize(Input: sum)
+        node wayXY = `2D`.Vector2.`Vector (Split)`(Input: way)
+        node size = Math.Abs(Input: wayXY.X)
+        node maximum = Math.Max(Input: size, `Input 2`: 0.0001 as float)
+        node ratio = Primitive.Float32.`/`(Input: 1.45 as float, `Input 2`: maximum)
+        node size2 = Math.Abs(Input: wayXY.Y)
+        node maximum2 = Math.Max(Input: size2, `Input 2`: 0.0001 as float)
+        node ratio2 = Primitive.Float32.`/`(Input: 0.76 as float, `Input 2`: maximum2)
+        node reach = Math.Min(Input: ratio, `Input 2`: ratio2)
+        node place = `2D`.Vector2.`* (Scale)`(Input: way, Scalar: reach)
+        // Grauer Hof, schwarzer Punkt, eine Zeile Text.
+        node fill = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node halo = Graphics.Skia.Layers.Circle[Position: place, Radius: 0.06 as float, Paint: fill]
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node sun2 = Graphics.Skia.Layers.Circle[Position: place, Radius: 0.028 as float, Paint: fill2]
+        node fill3 = Graphics.Skia.Paint.Fill[Color: (0.47, 0.47, 0.47, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill3, `Family Name`: "Ink Free", Size: 0.034 as float, Color: (0.47, 0.47, 0.47, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node words2 = Graphics.Skia.Layers.Text.Text[Position: (0, -0.86) as Vector2, Size: (0.001, 0.001), Text: Words, Paint: font]
+        node group = Graphics.Skia.Group[Input: halo, `Input 2`: sun2, `Input 3`: words2]
+        Layer = group
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1129,396  name=`1 Ort`  color=3
+        pad `comment sum`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Sun@Update`  655,155
+        node sum  653,179,65,19
+        node way  653,218,65,19
+        node wayXY  653,257,300,19
+        node size  653,304,65,19
+        node size2  1029,304,65,19
+        node maximum  653,343,65,19
+        node maximum2  1029,343,65,19
+        node ratio  593,382,65,19
+        node ratio2  969,382,65,19
+        node reach  593,421,381,19
+        node place  533,460,65,19
+        frame `frame#2`  10,539,1129,236  name=`2 Zeichnen`  color=7
+        pad `comment fill`  20,585,300,33  valuebox[fontsize=9,stringtype=Comment]
+        node fill3  944,585,65,19
+        node fill  445,624,65,19
+        node fill2  578,624,65,19
+        node font  944,624,165,19
+        input `Words@Update`  876,639
+        node halo  400,663,65,19
+        node sun2  533,663,65,19
+        node words2  666,663,352,19
+        node group  400,702,537,19
+        output `Layer@Update`  402,741
+    }
+}
+

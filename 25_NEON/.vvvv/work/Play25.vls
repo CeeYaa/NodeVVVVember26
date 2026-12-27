@@ -1,0 +1,51 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.Stride.Runtime
+dep nuget VL.Stride
+dep document "../00_Common/Solo.vl"
+dep document "../00_Common/Hand.vl"
+dep document "./25_NEON.vl"
+
+application {
+    field Source as IInputSource
+    field Client as Vector2
+    field Rumble as Vector2
+    operation Create() {
+        data ClientStart = (1280, 800) as Vector2
+        this.Client = ClientStart
+    }
+    operation Update() {
+        // Play25: the window for day 25. The scene itself is in 25_NEON.vl.
+        node hand = Main.SoloHand[Day: 25 as int, Source: this.Source, Rumble: this.Rumble, Client: this.Client]
+        node day = Main.Day25[Hand: hand.Hand]
+        node window = Main.SoloWindow[Layer: day.Layer, Title: "25 Neon - NodeVVVVember 26", `Client In`: this.Client]
+        this.Client = window.Client
+        this.Rumble = day.Rumble
+        this.Source = window.Source
+    }
+
+    layout {
+        pad ClientStart  235,105  comment=ClientStart
+        pad `this.Client`  235,161
+        pad `this.Rumble`  495,271
+        pad `this.Source`  475,309
+        pad `this.Client`#2  515,328
+        pad `comment hand`  197,361,240,34  valuebox[stringtype=Comment]
+        node hand  453,363
+        node day  453,415
+        pad `this.Rumble`#2  494,472
+        node window  453,553
+        pad `this.Source`#2  455,610
+        pad `this.Client`#3  538,610
+        link `this.Client` <- ClientStart
+        link `hand.Client` <- `this.Client`#2
+        link `hand.Rumble` <- `this.Rumble`
+        link `hand.Source` <- `this.Source`
+        link `this.Rumble`#2 <- `day.Rumble`
+        link `window.Client In` <- `this.Client`#2
+        link `this.Source`#2 <- `window.Source`
+        link `this.Client`#3 <- `window.Client`
+    }
+}
+

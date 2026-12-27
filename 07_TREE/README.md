@@ -124,7 +124,7 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play07.bat`](Play07.bat) | starts vvvv with this day. Double-click it |
 | [`Play07.vl`](Play07.vl) | the window. Open this one if vvvv is already running |
 | [`07_TREE.vl`](07_TREE.vl) | the scene itself, all nodes |
-| [`07_TREE.vls`](07_TREE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/07_TREE.vls`](.vvvv/work/07_TREE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`data/`](data) | the data the patch reads |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

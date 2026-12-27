@@ -1,0 +1,51 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Scatter Evenly in a Circle
+
+    // Without the square root the middle gets crowded.
+    // Try it: connect s.X directly to Radius and compare.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Area grows with radius squared. Sqrt undoes that.
+        node rnd = Collections.Spread.`RandomSpread (2d)`[Center: (0.5, 0.5) as Vector2, Count: 400 as int]
+        f1 = foreach input in rnd {
+                node s = `2D`.Vector2.`Vector (Split)`(Input: input)
+                node r = Primitive.Float32.Sqrt(Input: s.X)
+                node p = `2D`.FromPolar(Angle: s.Y, Radius: r)
+                yield result = p
+        }
+        node pic = Graphics.Skia.Layers.Points[Points: f1.result, Size: 0.03 as float]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Snow, confetti, crowds on a round stage.
+        // - Random spawn points around a player.
+        // - Pores and freckles on a round surface.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "02.3 HowTo Scatter Evenly in a Circle"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,420  name=`1 Logic (copy)`  color=3
+        pad `comment rnd`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node rnd  60,250
+        region f1  60,325,300,225 {
+            border `input@top`  100,339
+            node s  90,365
+            node r  90,410
+            node p  90,455
+            border `result@bottom`  100,536
+        }
+        frame `frame#2`  30,600,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,650
+        node group  60,705
+        node renderer  60,760
+        pad `comment renderer`  40,905,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

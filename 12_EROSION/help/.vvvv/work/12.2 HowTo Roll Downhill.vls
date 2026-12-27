@@ -1,0 +1,78 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Roll Downhill
+
+    // Day 12 of Nodevember26, one trick in one small patch.
+    // Try it: hold the left mouse button to lift the ball.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Go a small step against the slope in every frame. You end in the valley.
+        node m = Graphics.Skia.IO.Mouse[]
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 200 as int]
+        f1 = foreach phase in xs {
+                node y = Math.CosineWave(Phase: phase)
+                node p = `2D`.Vector2.`Vector (Join)`(X: phase, Y: y)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node wave = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node pic1 = Graphics.Skia.Transform.TransformSRT[Input: wave, Scaling: (1, 0.85) as Vector2]
+        node fd = Control.FrameDelay[]
+        node slope = Math.SineWave(Phase: fd.Value)
+        data Value1 = -0.01 as float
+        node stp = slope * Value1
+        node nxt = fd.Value + stp
+        node ms = `2D`.Vector2.`Vector (Split)`(Input: m.`Position In World`)
+        node x = Control.`Switch (Boolean)`(Condition: m.`Left Pressed`, Input: nxt, `Input 2`: ms.X)
+        node h = Math.CosineWave(Phase: x)
+        node pos = `2D`.Vector2.`Vector (Join)`(X: x, Y: h)
+        node ball = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.08 as float]
+        node pic2 = Graphics.Skia.Transform.TransformSRT[Input: ball, Scaling: (1, 0.85) as Vector2]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: m.Context]
+        fd[Value: x]
+        // COPY frame 1 into your own patch. Works for:
+        // - Water that finds its way.
+        // - Magnets and snapping.
+        // - Finding the best value step by step.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "12.2 HowTo Roll Downhill"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node ms  60,305,46,19
+        node fd  60,360,69,19
+        node slope  60,415,58,19
+        pad Value1  60,470,35,15  comment=Value1
+        node stp  60,525,25,19
+        node nxt  60,580,25,19
+        node x  60,635,45,19
+        frame `frame#2`  30,725,760,810  name=`2 Draw, Group, Renderer`  color=7
+        node h  60,775,70,19
+        node pos  60,830,46,19
+        node xs  60,885,75,19
+        region f1  56,940,304,160 {
+            border `phase@top`  70,946
+            node y  90,980,70,19
+            node p  90,1025,46,19
+            border `result@bottom`  92,1094
+        }
+        node pen  60,1145,45,19
+        node wave  60,1200,52,19
+        node ball  60,1255,42,19
+        node pic1  60,1310,80,19
+        node pic2  60,1365,80,19
+        node group  60,1420,45,19
+        node renderer  60,1475,57,19
+        pad `comment renderer`  40,1560,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

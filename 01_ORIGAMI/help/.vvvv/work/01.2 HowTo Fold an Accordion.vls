@@ -1,0 +1,59 @@
+doc version="2026.8.2-0019-ge2bac6af27"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Fold an Accordion
+
+    // Mountain and valley folds come from one single angle.
+    // Try it: change Angle: the paper folds and unfolds.
+
+    // COPY frame 1 into your own patch. Works for:
+    // - Zigzag borders and springs.
+    // - Lightning bolts.
+    // - Every second item gets another offset.
+    node renderer = Graphics.Skia.Renderer[Bounds: (658, 10, 616, 439), Title: "01.2 HowTo Fold an Accordion"]
+    operation Create() {
+    }
+    operation Update() {
+        data Angle = 0.12 as float
+        node fromPolar = `2D`.FromPolar(Angle: Angle, Radius: 0.25 as float)
+        // LEARN
+        // MOD 2 alternates 0 and 1. Multiplied with one direction it makes a zigzag.
+        repeat1 = repeat 8 {
+            on Update(Index) {
+                node mOD = Primitive.Integer32.MOD(Input: Index, `Input 2`: 2 as int)
+                node vector = `2D`.Vector2.`Vector (Join)`(X: Index, Y: mOD)
+                node op = vector * fromPolar
+                yield result = op
+            }
+        }
+        node stroke = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        node polygon = Graphics.Skia.Layers.Polygon[Points: repeat1.result, Closed: False as bool, Paint: stroke]
+        node group = Graphics.Skia.Group[Input: polygon]
+        renderer[Input: group]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,519,275  name=`1 Logic (copy)`  color=3
+        pad `comment repeat1`  40,191,700,48  valuebox[fontsize=9,stringtype=Comment]
+        region repeat1  84,240,104,164 {
+            input Index  98,258
+            node mOD  137,287,39,19
+            node vector  96,317,46,19
+            node op  96,357,25,19
+            border `result@bottom`  98,398
+        }
+        pad Angle  206,262,35,15  comment=Angle
+        node fromPolar  204,287,62,19
+        frame `frame#2`  32,435,519,260  name=`2 Draw, Group, Renderer`  color=7
+        node stroke  136,490,105,19
+        node polygon  96,530,85,19
+        node group  96,585,45,19
+        node renderer  96,640,145,19  hidden[Bounds]
+        pad `comment renderer`  25,720,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

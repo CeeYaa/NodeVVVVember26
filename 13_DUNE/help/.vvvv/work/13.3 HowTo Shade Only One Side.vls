@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Shade Only One Side
+
+    // Day 13 of Nodevember26, one trick in one small patch.
+    // Try it: change > to < by swapping 0 and the slope: the sun moves to the other side.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Where the curve goes up and where it goes down is the sign of its slope.
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 150 as int]
+        f1 = foreach phase in xs {
+                node h = Math.SineWave(Phase: phase)
+                node slope = Math.CosineWave(Phase: phase)
+                data Value1 = 0 as float
+                node dark = slope > Value1
+                data Value2 = 0.4 as float
+                node y = h * Value2
+                node a = `2D`.Vector2.`Vector (Join)`(X: phase, Y: y)
+                node b = `2D`.Vector2.`Vector (Join)`(X: phase, Y: 0.7 as float)
+                node l = Graphics.Skia.Layers.Line[`Point A`: a, `Point B`: b, Enabled: dark.Result]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Hills on a map.
+        // - Red and green parts of a price curve.
+        // - Up and down strokes in lettering.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "13.3 HowTo Shade Only One Side"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,680  name=`1 Logic (copy)`  color=3
+        pad `comment xs`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node xs  60,250,75,19
+        region f1  16,305,344,475 {
+            border `phase@top`  30,311
+            node h  90,345,58,19
+            node slope  90,390,70,19
+            pad Value1  90,435,35,15  comment=Value1
+            node dark  90,480,25,19
+            pad Value2  90,525,35,15  comment=Value2
+            node y  90,570,25,19
+            node a  90,615,46,19
+            node b  90,660,46,19
+            node l  90,705,45,19
+            border `result@bottom`  92,774
+        }
+        frame `frame#2`  30,860,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,910,44,19
+        node group  60,965,44,19
+        node renderer  60,1020,57,19
+        pad `comment renderer`  40,1105,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

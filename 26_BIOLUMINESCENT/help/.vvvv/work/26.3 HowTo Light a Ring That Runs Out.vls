@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Light a Ring That Runs Out
+
+    // Day 26 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.08: a thinner ring.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A point is on the ring if its distance is almost the radius.
+        node lfo = Animation.LFO[Period: 2 as float]
+        data Value1 = 1.8 as float
+        node r = lfo.Phase * Value1
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 2000 as int]
+        f1 = foreach input in pts {
+                node d = `2D`.Vector2.Length(Input: input)
+                node off = d.Result - r
+                node a = Math.Abs(Input: off)
+                data Value2 = 0.08 as float
+                node on1 = a < Value2
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: 0.015 as float, Enabled: on1.Result]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Touching water with light in it.
+        // - Radar.
+        // - An effect that starts at a click.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "26.3 HowTo Light a Ring That Runs Out"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,710  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        pad Value1  60,305,35,15  comment=Value1
+        node r  60,360,25,19
+        node pts  60,415,85,19
+        region f1  16,470,344,340 {
+            border `input@top`  30,476
+            node d  90,510,48,26
+            node off  90,555,25,19
+            node a  90,600,34,19
+            pad Value2  90,645,35,15  comment=Value2
+            node on1  90,690,25,19
+            node c  90,735,45,19
+            border `result@bottom`  92,804
+        }
+        frame `frame#2`  30,890,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,940,44,19
+        node group  60,995,44,19
+        node renderer  60,1050,57,19
+        pad `comment renderer`  40,1135,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

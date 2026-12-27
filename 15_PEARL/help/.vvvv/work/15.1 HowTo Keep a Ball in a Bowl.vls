@@ -1,0 +1,50 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Keep a Ball in a Bowl
+
+    // Day 15 of Nodevember26, one trick in one small patch.
+    // Try it: move the mouse out of the ring.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Shorten the way from the middle, but keep the direction.
+        node m = Graphics.Skia.IO.Mouse[]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic1 = Graphics.Skia.Layers.Circle[Radius: 0.7 as float, Paint: pen]
+        node dir = `2D`.Vector2.Normalize(Input: m.`Position In World`)
+        node len = `2D`.Vector2.Length(Input: m.`Position In World`)
+        node short = Math.Min(Input: len.Result, `Input 2`: 0.6 as float)
+        node pos = Math.`* (Scale)`(Input: dir, Scalar: short)
+        node pic2 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.1 as float]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Thumbsticks on a touch screen.
+        // - Eyes that follow you.
+        // - Keeping players on the map.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "15.1 HowTo Keep a Ball in a Bowl"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,380  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node len  60,305,48,26
+        node short  60,360,33,19
+        node dir  60,415,63,19
+        node pos  60,470,25,19
+        frame `frame#2`  30,560,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,610,45,19
+        node pic1  60,665,42,19
+        node pic2  60,720,42,19
+        node group  60,775,45,19
+        node renderer  60,830,57,19
+        pad `comment renderer`  40,915,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

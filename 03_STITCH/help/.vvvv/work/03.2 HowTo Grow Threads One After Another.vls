@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Grow Threads One After Another
+
+    // One progress value feeds many threads.
+    // Try it: look at Clamp: Progress minus Index gives each its own turn.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // progress - index, clamped to 0..1, is a staggered animation.
+        node lfo = Animation.LFO[Period: 5 as float]
+        data Count = 8 as float
+        node shown = lfo.Phase * Count
+        r1 = repeat 8 {
+            on Update(Index) {
+                node rest = shown - Index
+                node part = Math.Ranges.Clamp(Input: rest, Minimum: 0 as float, Maximum: 1 as float)
+                node offs = `2D`.Vector2.`Vector (Join)`(X: Index, Y: part)
+                data Value0 = (0.15, 0.6) as Vector2
+                node small = offs * Value0
+                yield result = small
+            }
+        }
+        node pic = Graphics.Skia.Layers.Points[Points: r1.result, Size: 0.08 as float]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Loading bars that fill one by one.
+        // - Menu items fading in.
+        // - Bar charts that build up.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "03.2 HowTo Grow Threads One After Another"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,585  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        pad Count  330,250  comment=Count
+        node shown  60,325
+        region r1  60,400,300,315 {
+            input Index  198,434
+            node rest  90,440
+            node part  90,485
+            node offs  90,530
+            pad Value0  90,575  comment=Value0
+            node small  90,620
+            border `result@bottom`  100,701
+        }
+        frame `frame#2`  30,765,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,815
+        node group  60,870
+        node renderer  60,925
+        pad `comment renderer`  40,1070,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

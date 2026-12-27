@@ -123,6 +123,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play09.bat`](Play09.bat) | starts vvvv with this day. Double-click it |
 | [`Play09.vl`](Play09.vl) | the window. Open this one if vvvv is already running |
 | [`09_WINGED.vl`](09_WINGED.vl) | the scene itself, all nodes |
-| [`09_WINGED.vls`](09_WINGED.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/09_WINGED.vls`](.vvvv/work/09_WINGED.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

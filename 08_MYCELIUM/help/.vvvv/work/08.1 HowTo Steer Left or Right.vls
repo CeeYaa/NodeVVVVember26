@@ -1,0 +1,51 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Steer Left or Right
+
+    // The cross product steers toward the mouse.
+    // Try it: move the mouse around the line.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // The sign of Cross says which side the target is on.
+        node mouse = Graphics.Skia.IO.Mouse[]
+        node fd = Control.FrameDelay[]
+        node dir = `2D`.FromPolar(Angle: fd.Value, Radius: 0.6 as float)
+        node pic = Graphics.Skia.Layers.Line[`Point B`: dir]
+        node group = Graphics.Skia.Group[Input: pic, `Input 2`: mouse.Context]
+        node side = `2D`.Vector2.Cross(Input: dir, `Input 2`: mouse.`Position In World`)
+        data Speed = 0.05 as float
+        node turn = side.Result * Speed
+        node h = fd.Value + turn
+        fd[Value: h]
+        // COPY frame 1 into your own patch. Works for:
+        // - Enemies that follow a player.
+        // - Lamps or cameras tracking a visitor.
+        // - Turret aiming.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "08.1 HowTo Steer Left or Right"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,870,475  name=`1 Logic (copy)`  color=3
+        pad `comment mouse`  60,185,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node mouse  60,250
+        node fd  330,250
+        pad Speed  600,250  comment=Speed
+        node dir  60,325
+        node side  60,400
+        node turn  60,475
+        node h  60,550
+        frame `frame#2`  30,655,870,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,705
+        node group  60,760
+        node renderer  60,815
+        pad `comment renderer`  40,960,870,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

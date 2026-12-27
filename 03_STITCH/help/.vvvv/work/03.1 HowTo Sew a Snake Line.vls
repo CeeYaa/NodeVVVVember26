@@ -1,0 +1,57 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Sew a Snake Line
+
+    // Back, forth, back: rows without a single If.
+    // Try it: change the 7.5 limits: longer or shorter rows.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // MapMirror ping pongs the index. DIV counts the rows.
+        r1 = repeat 40 {
+            on Update(Index) {
+                node x = Math.Ranges.MapMirror(Input: Index, `Input Minimum`: -0.5 as float, `Input Maximum`: 7.5 as float, `Output Minimum`: -4 as float, `Output Maximum`: 4 as float)
+                node y = Primitive.Integer32.DIV(Input: Index, `Input 2`: 8 as int)
+                node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                data Value0 = (0.2, 0.2) as Vector2
+                node p2 = p * Value0
+                yield result = p2
+            }
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        node pic = Graphics.Skia.Layers.Polygon[Points: r1.result, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - LED strip wired in a snake.
+        // - Plotter or laser scan paths.
+        // - Seat numbers in a theatre.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "03.1 HowTo Sew a Snake Line"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,435  name=`1 Logic (copy)`  color=3
+        pad `comment r1`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        region r1  60,250,300,315 {
+            node x  90,290
+            input Index  198,314
+            node y  90,335
+            node p  90,380
+            pad Value0  90,425  comment=Value0
+            node p2  90,470
+            border `result@bottom`  100,551
+        }
+        frame `frame#2`  30,615,760,260  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,665
+        node pic  60,720
+        node group  60,775
+        node renderer  60,830
+        pad `comment renderer`  40,975,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

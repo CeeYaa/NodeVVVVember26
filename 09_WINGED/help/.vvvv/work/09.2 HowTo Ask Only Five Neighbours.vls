@@ -1,0 +1,53 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Ask Only Five Neighbours
+
+    // Sample 5 of 80 instead of checking all.
+    // Try it: change Seed: five other points.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Random indices plus GetSlice pick a cheap random sample.
+        node many = Collections.Spread.`RandomSpread (2d)`[Size: (1.8, 1.8) as Vector2, Count: 80 as int]
+        node pick = Collections.Spread.RandomSpread[Center: 40 as float, Width: 80 as float, Seed: 7 as int, Count: 5 as int]
+        f1 = foreach input in pick {
+                node i = Primitive.Float32.ToInt32(Input: input)
+                node p = Collections.Spread.GetSlice(Input: many, Index: i.Result)
+                yield result = p.Result
+        }
+        node b = Graphics.Skia.Layers.Points[Points: f1.result, Size: 0.12 as float]
+        node a = Graphics.Skia.Layers.Points[Points: many, Size: 0.03 as float]
+        node pic = Graphics.Skia.Group[Input: a, `Input 2`: b]
+        // COPY frame 1 into your own patch. Works for:
+        // - Fast flocking on many agents.
+        // - Random winners from a list.
+        // - Spot checks on big data.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "09.2 HowTo Ask Only Five Neighbours"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,450  name=`1 Logic (copy)`  color=3
+        pad `comment many`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node many  60,250
+        node pick  330,250
+        region f1  60,325,300,180 {
+            border `input@top`  100,339
+            node i  90,365
+            node p  90,410
+            border `result@bottom`  100,491
+        }
+        node a  390,325
+        node b  60,525
+        frame `frame#2`  30,630,760,150  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,680
+        node renderer  60,735
+        pad `comment renderer`  40,880,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

@@ -1,0 +1,49 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Let a Knock Fade Out
+
+    // A damped shake without any sine.
+    // Try it: change -0.95: closer to -1 rings longer.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Feed the last value back with a factor below one.
+        node lfo = Animation.LFO[Period: 2 as float]
+        node fd = Control.FrameDelay[]
+        data Damp = -0.95 as float
+        node back = fd.Value * Damp
+        node amp = Control.`Switch (Boolean)`(Condition: lfo.`On New Cycle`, Input: back, `Input 2`: 0.5 as float)
+        fd[Value: amp]
+        node pos = `2D`.Vector2.`Vector (Join)`(X: amp, Y: 0 as float)
+        node pic = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.2 as float]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Screen shake after a hit.
+        // - Wobbling buttons.
+        // - Ball settling in a slot.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "06.3 HowTo Let a Knock Fade Out"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,870,400  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        node fd  330,250
+        pad Damp  600,250  comment=Damp
+        node back  60,325
+        node amp  60,400
+        node pos  60,475
+        frame `frame#2`  30,580,870,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,630
+        node group  60,685
+        node renderer  60,740
+        pad `comment renderer`  40,885,870,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

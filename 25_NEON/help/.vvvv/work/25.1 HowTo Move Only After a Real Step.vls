@@ -1,0 +1,53 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Move Only After a Real Step
+
+    // Day 25 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.2: bigger steps.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Keep the old point until the mouse is far enough away.
+        node m = Graphics.Skia.IO.Mouse[]
+        node fd = Control.FrameDelay[]
+        node d = Math.Distance(Input: m.`Position In World`, `Input 2`: fd.Value)
+        data Value1 = 0.2 as float
+        node far = d.Result > Value1
+        node pos = Control.`Switch (Boolean)`(Condition: far.Result, Input: fd.Value, `Input 2`: m.`Position In World`)
+        node pic1 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.05 as float]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic2 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.2 as float, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: m.Context]
+        fd[Value: pos]
+        // COPY frame 1 into your own patch. Works for:
+        // - Drawing clean lines by hand.
+        // - Ignoring a trembling sensor.
+        // - Footprints.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "25.1 HowTo Move Only After a Real Step"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,435  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node fd  60,305,69,19
+        node d  60,360,55,19
+        pad Value1  60,415,35,15  comment=Value1
+        node far  60,470,25,19
+        node pos  60,525,45,19
+        frame `frame#2`  30,615,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,665,45,19
+        node pic1  60,720,42,19
+        node pic2  60,775,45,19
+        node group  60,830,45,19
+        node renderer  60,885,57,19
+        pad `comment renderer`  40,970,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

@@ -1,0 +1,69 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Drift Like Dust
+
+    // Day 21 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.3: a calmer or a wilder room.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Give each point its own place in the noise. All drift, none together.
+        node t = Animation.Stopwatch[Enabled: True as bool]
+        data Value1 = 0.3 as float
+        node slow = t.Time * Value1
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3, 1.8) as Vector2, Count: 150 as int]
+        f1 = foreach input in pts {
+                node s = `2D`.Vector2.`Vector (Split)`(Input: input)
+                data Value2 = 50 as float
+                node own = s.X * Value2
+                node at = own + slow
+                node n = Math.Simplex(Input: at)
+                data Value3 = 0.4 as float
+                node y = n.Result * Value3
+                node p2 = `2D`.Vector2.`Vector (Join)`(X: s.X, Y: y)
+                node c = Graphics.Skia.Layers.Circle[Position: p2, Radius: 0.015 as float]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Dust, snow and fish.
+        // - Handheld camera.
+        // - Lights that never look the same.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "21.3 HowTo Drift Like Dust"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,845  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250,63,19
+        pad Value1  60,305,35,15  comment=Value1
+        node slow  60,360,25,19
+        node pts  60,415,85,19
+        region f1  60,470,300,475 {
+            border `input@top`  90,476
+            node s  90,510,46,19
+            pad Value2  90,555,35,15  comment=Value2
+            node own  90,600,25,19
+            node at  90,645,25,19
+            node n  90,690,52,19
+            pad Value3  90,735,35,15  comment=Value3
+            node y  90,780,25,19
+            node p2  90,825,46,19
+            node c  90,870,42,19
+            border `result@bottom`  92,939
+        }
+        frame `frame#2`  30,1025,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,1075,44,19
+        node group  60,1130,44,19
+        node renderer  60,1185,57,19
+        pad `comment renderer`  40,1270,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

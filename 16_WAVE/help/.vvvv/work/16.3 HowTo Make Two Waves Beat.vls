@@ -1,0 +1,65 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Make Two Waves Beat
+
+    // Day 16 of Nodevember26, one trick in one small patch.
+    // Try it: change 9 to 10: more beats.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Mix two waves that are almost equally fast, half and half. They help each other, then cancel.
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 800 as int]
+        f1 = foreach input in xs {
+                data Value1 = 8 as float
+                node a = input * Value1
+                data Value2 = 9 as float
+                node b = input * Value2
+                node wb = Math.SineWave(Phase: b)
+                node wa = Math.SineWave(Phase: a)
+                node y = Math.Lerp(Input: wa, `Input 2`: wb, Scalar: 0.5 as float)
+                node p = `2D`.Vector2.`Vector (Join)`(X: input, Y: y)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node wave = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node pic1 = Graphics.Skia.Transform.TransformSRT[Input: wave, Scaling: (1, 0.85) as Vector2]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Tuning an instrument.
+        // - Slow pulses from fast numbers.
+        // - Moire patterns.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "16.3 HowTo Make Two Waves Beat"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,635  name=`1 Logic (copy)`  color=3
+        pad `comment xs`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node xs  60,250,75,19
+        region f1  26,305,334,430 {
+            border `input@top`  40,311
+            pad Value1  90,345,35,15  comment=Value1
+            node a  90,390,25,19
+            pad Value2  90,435,35,15  comment=Value2
+            node b  90,480,25,19
+            node wa  90,525,58,19
+            node wb  90,570,58,19
+            node y  90,615,45,19
+            node p  90,660,46,19
+            border `result@bottom`  92,729
+        }
+        frame `frame#2`  30,815,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,865,45,19
+        node wave  60,920,52,19
+        node pic1  60,975,80,19
+        node group  60,1030,44,19
+        node renderer  60,1085,57,19
+        pad `comment renderer`  40,1170,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

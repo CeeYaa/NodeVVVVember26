@@ -1,0 +1,72 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Build a Fish-Eye
+
+    // Day 22 of Nodevember26, one trick in one small patch.
+    // Try it: change 1.8 to 0.4: the lens makes things smaller.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Zoom strongly in the middle and not at all at the edge.
+        node m = Graphics.Skia.IO.Mouse[]
+        node rows = Collections.Spread.LinearSpread[Center: 0 as float, Width: 2 as float, Count: 20 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach y in rows {
+                node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3.2 as float, Count: 120 as int]
+                f2 = foreach x in xs {
+                        node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                        node way = p - m.`Position In World`
+                        node d = `2D`.Vector2.Length(Input: way)
+                        node k = Math.Ranges.MapClamp(Input: d.Result, `Input Minimum`: 0 as float, `Input Maximum`: 0.7 as float, `Output Minimum`: 1.8 as float, `Output Maximum`: 1 as float)
+                        node big = Math.`* (Scale)`(Input: way, Scalar: k)
+                        node p2 = m.`Position In World` + big
+                        yield result2 = p2
+                }
+                node l = Graphics.Skia.Layers.Polygon[Points: f2.result2, Closed: False as bool, Paint: pen]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - A round loupe.
+        // - Docks where the icon under the mouse grows.
+        // - Water drops.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "22.2 HowTo Build a Fish-Eye"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,805  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node rows  60,305,75,19
+        region f1  38,360,370,545 {
+            border `y@top`  60,366
+            node xs  90,400,75,19
+            region f2  90,445,300,340 {
+                border `x@top`  120,451
+                node p  120,485,46,19
+                node way  120,530,25,19
+                node d  120,575,48,26
+                node k  120,620,85,19
+                node big  120,665,25,19
+                node p2  120,710,25,19
+                border `result2@bottom`  122,779
+            }
+            node l  90,830,52,19
+            border `result@bottom`  92,899
+        }
+        frame `frame#2`  30,985,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,1035,45,19
+        node pic1  60,1090,44,19
+        node group  60,1145,44,19
+        node renderer  60,1200,57,19
+        pad `comment renderer`  40,1285,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

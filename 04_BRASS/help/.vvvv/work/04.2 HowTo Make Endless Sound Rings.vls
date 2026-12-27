@@ -1,0 +1,57 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Make Endless Sound Rings
+
+    // One LFO drives three rings that never end.
+    // Try it: change 3 to 6, in both places.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Frac keeps only the digits after the point, so values wrap around.
+        node lfo = Animation.LFO[Period: 3 as float]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        r1 = repeat 3 {
+            on Update(Index) {
+                data Value0 = 3 as float
+                node off = Index / Value0
+                node t = lfo.Phase + off
+                node fr = Math.Frac(Input: t)
+                node c = Graphics.Skia.Layers.Circle[Radius: fr.`Fractional Part`, Paint: pen]
+                yield result = c
+            }
+        }
+        node pic = Graphics.Skia.`Group (Spectral)`[Input: r1.result]
+        // COPY frame 1 into your own patch. Works for:
+        // - Sonar and radio waves.
+        // - Endless conveyor or tunnel.
+        // - Loading spinner.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "04.2 HowTo Make Endless Sound Rings"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,510  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        region r1  60,325,300,315 {
+            input Index  128,344
+            pad Value0  90,365  comment=Value0
+            node off  90,410
+            node t  90,455
+            node fr  90,500
+            node c  90,545
+            border `result@bottom`  100,626
+        }
+        frame `frame#2`  30,690,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,740
+        node pic  60,795
+        node renderer  60,850
+        pad `comment renderer`  40,995,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

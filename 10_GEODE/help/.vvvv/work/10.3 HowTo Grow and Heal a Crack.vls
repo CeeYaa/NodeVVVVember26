@@ -1,0 +1,48 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Grow and Heal a Crack
+
+    // Pressing charges it, releasing lets it shrink.
+    // Try it: hold the left button, then let go.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // IntegratorClamp moves at its own speed and stays in range.
+        node mouse = Graphics.Skia.IO.Mouse[]
+        node up = Control.`Switch (Boolean)`(Condition: mouse.`Left Pressed`, Input: 0 as float, `Input 2`: 1 as float)
+        node crack = Animation.IntegratorClamp[Down: 0.3 as float, Up: up, `Output Minimum`: 0 as float]
+        node shape = Graphics.Skia.Layers.Circle[Radius: crack]
+        node ringpen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node ring = Graphics.Skia.Layers.Circle[Radius: 0.2 as float, Paint: ringpen]
+        node pic = Graphics.Skia.Group[Input: shape, `Input 2`: ring]
+        node group = Graphics.Skia.Group[Input: pic, `Input 2`: mouse.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Hold to confirm button.
+        // - Health that regenerates.
+        // - Charge meter for a jump.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "10.3 HowTo Grow and Heal a Crack"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,325  name=`1 Logic (copy)`  color=3
+        pad `comment mouse`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node mouse  60,250
+        node up  60,325
+        node crack  60,400
+        frame `frame#2`  30,505,760,370  name=`2 Draw, Group, Renderer`  color=7
+        node shape  60,555
+        node ringpen  60,610
+        node ring  60,665
+        node pic  60,720
+        node group  60,775
+        node renderer  60,830
+        pad `comment renderer`  40,975,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

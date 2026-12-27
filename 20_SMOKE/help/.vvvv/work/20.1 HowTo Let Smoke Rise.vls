@@ -1,0 +1,65 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Let Smoke Rise
+
+    // Day 20 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.5: calmer or wilder smoke.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Read noise at height plus time, and multiply it with the height. Calm below, wild above.
+        node t = Animation.Stopwatch[Enabled: True as bool]
+        node hs = Collections.Spread.LinearSpread[Center: 1 as float, Width: 2 as float, Count: 300 as int]
+        f1 = foreach input in hs {
+                node a = input - t.Time
+                node n = Math.Simplex(Input: a)
+                node wide = n.Result * input
+                data Value1 = 0.4 as float
+                node x = wide * Value1
+                data Value2 = 0.9 as float
+                node y = Value2 - input
+                node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Smoke and flames.
+        // - Kites and long hair.
+        // - A camera that shakes more and more.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "20.1 HowTo Let Smoke Rise"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,690  name=`1 Logic (copy)`  color=3
+        pad `comment t`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node t  60,250,63,19
+        node hs  60,305,75,19
+        region f1  -164,360,524,430 {
+            border `input@top`  -150,366
+            node a  90,400,25,19
+            node n  90,445,52,19
+            node wide  90,490,25,19
+            pad Value1  90,535,35,15  comment=Value1
+            node x  90,580,25,19
+            pad Value2  90,625,35,15  comment=Value2
+            node y  90,670,25,19
+            node p  90,715,46,19
+            border `result@bottom`  92,784
+        }
+        frame `frame#2`  30,870,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,920,45,19
+        node pic1  60,975,52,19
+        node group  60,1030,44,19
+        node renderer  60,1085,57,19
+        pad `comment renderer`  40,1170,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

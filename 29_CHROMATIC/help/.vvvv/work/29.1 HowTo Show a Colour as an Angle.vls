@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Show a Colour as an Angle
+
+    // Day 29 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.5 to 1: the full circle.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Any value from 0 to 1 can be a direction. Then you need no colour.
+        node xs = Collections.Spread.LinearSpread[Center: 0.5 as float, Width: 1 as float, Count: 24 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        f1 = foreach input in xs {
+                data Value1 = 0.5 as float
+                node a = input * Value1
+                node x = Math.Ranges.Map(Input: input, `Input Minimum`: 0 as float, `Input Maximum`: 1 as float, `Output Minimum`: -1.4 as float, `Output Maximum`: 1.4 as float)
+                node mid = `2D`.Vector2.`Vector (Join)`(X: x, Y: 0 as float)
+                node dir = `2D`.FromPolar(Angle: a, Radius: 0.12 as float)
+                node e = mid + dir
+                node s = mid - dir
+                node l = Graphics.Skia.Layers.Line[`Point A`: s, `Point B`: e, Paint: pen]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Prints with one ink.
+        // - Charts for colour-blind people.
+        // - Wind maps.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "29.1 HowTo Show a Colour as an Angle"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,635  name=`1 Logic (copy)`  color=3
+        pad `comment xs`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node xs  60,250,75,19
+        region f1  46,305,314,430 {
+            border `input@top`  60,311
+            pad Value1  90,345,35,15  comment=Value1
+            node a  90,390,25,19
+            node dir  90,435,62,19
+            node x  90,480,85,19
+            node mid  90,525,46,19
+            node e  90,570,25,19
+            node s  90,615,25,19
+            node l  90,660,45,19
+            border `result@bottom`  92,729
+        }
+        frame `frame#2`  30,815,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,865,45,19
+        node pic1  60,920,44,19
+        node group  60,975,44,19
+        node renderer  60,1030,57,19
+        pad `comment renderer`  40,1115,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

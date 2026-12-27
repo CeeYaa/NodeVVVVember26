@@ -75,6 +75,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play18.bat`](Play18.bat) | starts vvvv with this day. Double-click it |
 | [`Play18.vl`](Play18.vl) | the window. Open this one if vvvv is already running |
 | [`18_PRISM.vl`](18_PRISM.vl) | the scene itself, all nodes |
-| [`18_PRISM.vls`](18_PRISM.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/18_PRISM.vls`](.vvvv/work/18_PRISM.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

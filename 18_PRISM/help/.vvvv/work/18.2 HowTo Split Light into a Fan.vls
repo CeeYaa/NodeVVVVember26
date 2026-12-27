@@ -1,0 +1,59 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Split Light into a Fan
+
+    // Day 18 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.02: a wider fan.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // One angle plus a small step per index makes a fan.
+        node ids = Collections.Spread.LinearSpread[Center: 0 as float, Width: 7 as float, Count: 7 as int]
+        node lfo = Animation.LFO[Period: 8 as float]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach input in ids {
+                data Value1 = 0.02 as float
+                node stp = input * Value1
+                node a = lfo.Phase + stp
+                node b = `2D`.FromPolar(Angle: a, Radius: 0.9 as float)
+                node l = Graphics.Skia.Layers.Line[`Point A`: (0, 0) as Vector2, `Point B`: b, Paint: pen]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Prisms.
+        // - Hands of cards.
+        // - Sunrays and peacock tails.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "18.2 HowTo Split Light into a Fan"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,555  name=`1 Logic (copy)`  color=3
+        pad `comment ids`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ids  60,250,75,19
+        node lfo  60,305,34,19
+        region f1  46,360,314,295 {
+            border `input@top`  60,366
+            pad Value1  90,400,35,15  comment=Value1
+            node stp  90,445,25,19
+            node a  90,490,25,19
+            node b  90,535,62,19
+            node l  90,580,45,19
+            border `result@bottom`  92,649
+        }
+        frame `frame#2`  30,735,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,785,45,19
+        node pic1  60,840,44,19
+        node group  60,895,44,19
+        node renderer  60,950,57,19
+        pad `comment renderer`  40,1035,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

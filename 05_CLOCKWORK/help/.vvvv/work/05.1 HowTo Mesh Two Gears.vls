@@ -1,0 +1,48 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Mesh Two Gears
+
+    // 12 teeth drive 8 teeth.
+    // Try it: change Half Tooth until the teeth fit.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Opposite direction, ratio 12 to 8, plus half a tooth.
+        node lfo = Animation.LFO[Period: 8 as float]
+        data Ratio = -1.5 as float
+        node back = lfo.Phase * Ratio
+        data HalfTooth = 0.0625 as float
+        node mesh = back + HalfTooth
+        node s2 = Graphics.Skia.Layers.Star[Position: (0.6, 0) as Vector2, `Radius 1`: 0.45 as float, `Radius 2`: 0.3 as float, Phase: mesh, `Spike Count`: 8 as int]
+        node s1 = Graphics.Skia.Layers.Star[Position: (-0.4, 0) as Vector2, `Radius 1`: 0.65 as float, `Radius 2`: 0.5 as float, Phase: lfo.Phase, `Spike Count`: 12 as int]
+        node pic = Graphics.Skia.Group[Input: s1, `Input 2`: s2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Clockwork and machine visuals.
+        // - Coupled rotations with a ratio.
+        // - Two rings of a dial.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "05.1 HowTo Mesh Two Gears"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,870,400  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        pad Ratio  330,250  comment=Ratio
+        pad HalfTooth  600,250  comment=HalfTooth
+        node back  60,325
+        node s1  330,325
+        node mesh  60,400
+        node s2  60,475
+        frame `frame#2`  30,580,870,150  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,630
+        node renderer  60,685
+        pad `comment renderer`  40,830,870,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

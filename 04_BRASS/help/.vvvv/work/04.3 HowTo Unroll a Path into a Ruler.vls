@@ -1,0 +1,67 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Unroll a Path into a Ruler
+
+    // Each tick shows the length walked, not the point number.
+    // Try it: change Seed: another path, other ticks.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Distance between neighbours, then Integral, gives the walked length.
+        node ps = Collections.Spread.`RandomSpread (2d)`[Seed: 4 as int, Count: 9 as int]
+        node nxt = Collections.Spread.Skip(Input: ps, Count: 1 as int)
+        f1 = foreach [input in ps, input2 in nxt] {
+                node len = Math.Distance(Input: input, `Input 2`: input2)
+                yield result = len.Result
+        }
+        node way = Collections.Spread.Integral(Input: f1.result)
+        f2 = foreach input3 in way {
+                data Value0 = 0.4 as float
+                node x = input3 * Value0
+                node p = `2D`.Vector2.`Vector (Join)`(X: x, Y: 0 as float)
+                yield result2 = p
+        }
+        node shape = Graphics.Skia.Layers.Points[Points: f2.result2, Size: 0.08 as float]
+        node pic = Graphics.Skia.Transform.TransformSRT[Input: shape, Translation: (-0.9, 0) as Vector2]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Even speed along a path.
+        // - Timeline from a drawn route.
+        // - Cut list from a tube shape.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "04.3 HowTo Unroll a Path into a Ruler"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,725  name=`1 Logic (copy)`  color=3
+        pad `comment ps`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ps  60,250
+        node nxt  60,325
+        region f1  60,400,300,135 {
+            border `input@top`  100,414
+            border `input2@top`  180,414
+            node len  90,440
+            border `result@bottom`  100,521
+        }
+        node way  60,555
+        region f2  60,630,300,225 {
+            border `input3@top`  100,644
+            pad Value0  90,670  comment=Value0
+            node x  90,715
+            node p  90,760
+            border `result2@bottom`  100,841
+        }
+        frame `frame#2`  30,905,760,260  name=`2 Draw, Group, Renderer`  color=7
+        node shape  60,955
+        node pic  60,1010
+        node group  60,1065
+        node renderer  60,1120
+        pad `comment renderer`  40,1265,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

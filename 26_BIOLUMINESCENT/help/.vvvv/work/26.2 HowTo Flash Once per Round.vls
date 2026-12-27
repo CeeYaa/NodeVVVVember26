@@ -1,0 +1,60 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Flash Once per Round
+
+    // Day 26 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.1: longer flashes.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Give every point its own start. Frac makes a round, and only the first tenth is light.
+        node lfo = Animation.LFO[Period: 3 as float]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.2, 1.8) as Vector2, Count: 200 as int]
+        node own = Collections.Spread.RandomSpread[Center: 0.5 as float, Width: 1 as float, Count: 200 as int]
+        f1 = foreach [position in pts, input in own] {
+                node t = input + lfo.Phase
+                node fr = Math.Frac(Input: t)
+                data Value1 = 0.1 as float
+                node on1 = fr.`Fractional Part` < Value1
+                node c = Graphics.Skia.Layers.Circle[Position: position, Radius: 0.03 as float, Enabled: on1.Result]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Fireflies and plankton.
+        // - Lights on an airplane.
+        // - Tasks that do not all run at once.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "26.2 HowTo Flash Once per Round"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,610  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node own  60,305,85,19
+        node pts  60,360,85,19
+        region f1  46,415,314,295 {
+            border `position@top`  60,421
+            border `input@top`  90,421
+            node t  90,455,25,19
+            node fr  90,500,35,19
+            pad Value1  90,545,35,15  comment=Value1
+            node on1  90,590,25,19
+            node c  90,635,45,19
+            border `result@bottom`  92,704
+        }
+        frame `frame#2`  30,790,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,840,44,19
+        node group  60,895,44,19
+        node renderer  60,950,57,19
+        pad `comment renderer`  40,1035,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

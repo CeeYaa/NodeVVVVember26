@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Show Dust Only in the Sunbeam
+
+    // Day 21 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.2: a wider window.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A beam is a band. Take the slanted line away from x and test if the rest is small.
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 2000 as int]
+        f1 = foreach input in pts {
+                node s = `2D`.Vector2.`Vector (Split)`(Input: input)
+                data Value1 = 0.8 as float
+                node sl = s.Y * Value1
+                node off = s.X - sl
+                node a = Math.Abs(Input: off)
+                data Value2 = 0.2 as float
+                node in1 = a < Value2
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: 0.012 as float, Enabled: in1.Result]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Light through a window.
+        // - Scanners.
+        // - A diagonal wipe between two pictures.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "21.2 HowTo Show Dust Only in the Sunbeam"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,635  name=`1 Logic (copy)`  color=3
+        pad `comment pts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node pts  60,250,85,19
+        region f1  16,305,344,430 {
+            border `input@top`  30,311
+            node s  90,345,46,19
+            pad Value1  90,390,35,15  comment=Value1
+            node sl  90,435,25,19
+            node off  90,480,25,19
+            node a  90,525,34,19
+            pad Value2  90,570,35,15  comment=Value2
+            node in1  90,615,25,19
+            node c  90,660,45,19
+            border `result@bottom`  92,729
+        }
+        frame `frame#2`  30,815,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,865,44,19
+        node group  60,920,44,19
+        node renderer  60,975,57,19
+        pad `comment renderer`  40,1060,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

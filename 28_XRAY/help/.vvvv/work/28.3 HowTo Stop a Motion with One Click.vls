@@ -1,0 +1,52 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Stop a Motion with One Click
+
+    // Day 28 of Nodevember26, one trick in one small patch.
+    // Try it: click with the left button.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Count the clicks. Odd means stop, even means go.
+        node m = Graphics.Skia.IO.Mouse[]
+        node edge = Control.TogEdge[Value: m.`Left Pressed`]
+        node n = Animation.FrameBased.Counter[Up: edge.`Up Edge`]
+        node odd = Primitive.Integer32.MOD(Input: n.Value, `Input 2`: 2 as int)
+        data Value1 = 1 as int
+        node stop = odd == Value1
+        node lfo = Animation.LFO[Period: 3 as float, Pause: stop.Result]
+        node pos = `2D`.FromPolar(Angle: lfo.Phase, Radius: 0.6 as float)
+        node pic1 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.1 as float]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Play and pause.
+        // - Light switches.
+        // - Menus that open and close.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "28.3 HowTo Stop a Motion with One Click"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node edge  60,305,56,19
+        node n  60,360,53,19
+        node odd  60,415,39,19
+        pad Value1  60,470,35,15  comment=Value1
+        node stop  60,525,25,19
+        node lfo  60,580,34,19
+        node pos  60,635,62,19
+        frame `frame#2`  30,725,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,775,42,19
+        node group  60,830,44,19
+        node renderer  60,885,57,19
+        pad `comment renderer`  40,970,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

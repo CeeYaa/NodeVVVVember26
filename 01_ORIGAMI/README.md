@@ -124,6 +124,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play01.bat`](Play01.bat) | starts vvvv with this day. Double-click it |
 | [`Play01.vl`](Play01.vl) | the window. Open this one if vvvv is already running |
 | [`01_ORIGAMI.vl`](01_ORIGAMI.vl) | the scene itself, all nodes |
-| [`01_ORIGAMI.vls`](01_ORIGAMI.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/01_ORIGAMI.vls`](.vvvv/work/01_ORIGAMI.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

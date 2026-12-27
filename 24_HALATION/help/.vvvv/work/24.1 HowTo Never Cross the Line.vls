@@ -1,0 +1,67 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Never Cross the Line
+
+    // Day 24 of Nodevember26, one trick in one small patch.
+    // Try it: move the mouse left and right.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Use the distance to the line as the largest allowed radius.
+        node m = Graphics.Skia.IO.Mouse[]
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 9 as int]
+        node ms = `2D`.Vector2.`Vector (Split)`(Input: m.`Position In World`)
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach input in xs {
+                node way = input - ms.X
+                node p = `2D`.Vector2.`Vector (Join)`(X: input, Y: 0 as float)
+                node d = Math.Abs(Input: way)
+                node r = Math.Min(Input: d, `Input 2`: 0.3 as float)
+                node c = Graphics.Skia.Layers.Circle[Position: p, Radius: r, Paint: pen]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node top = `2D`.Vector2.`Vector (Join)`(X: ms.X, Y: -1 as float)
+        node bot = `2D`.Vector2.`Vector (Join)`(X: ms.X, Y: 1 as float)
+        node pic2 = Graphics.Skia.Layers.Line[`Point A`: top, `Point B`: bot, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2, `Input 3`: m.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Before and after pictures.
+        // - Bubbles that stay in their box.
+        // - Largest text that still fits.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "24.1 HowTo Never Cross the Line"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,720  name=`1 Logic (copy)`  color=3
+        pad `comment m`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node m  60,250,46,19
+        node ms  60,305,46,19
+        node xs  60,360,75,19
+        node top  60,415,46,19
+        node bot  60,470,46,19
+        region f1  36,525,324,295 {
+            border `input@top`  50,531
+            node way  90,565,25,19
+            node d  90,610,34,19
+            node r  90,655,33,19
+            node p  90,700,46,19
+            node c  90,745,45,19
+            border `result@bottom`  92,814
+        }
+        frame `frame#2`  30,900,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,950,45,19
+        node pic1  60,1005,44,19
+        node pic2  60,1060,45,19
+        node group  60,1115,45,19
+        node renderer  60,1170,57,19
+        pad `comment renderer`  40,1255,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

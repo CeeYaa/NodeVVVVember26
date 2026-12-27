@@ -75,6 +75,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play22.bat`](Play22.bat) | starts vvvv with this day. Double-click it |
 | [`Play22.vl`](Play22.vl) | the window. Open this one if vvvv is already running |
 | [`22_LENS.vl`](22_LENS.vl) | the scene itself, all nodes |
-| [`22_LENS.vls`](22_LENS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/22_LENS.vls`](.vvvv/work/22_LENS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

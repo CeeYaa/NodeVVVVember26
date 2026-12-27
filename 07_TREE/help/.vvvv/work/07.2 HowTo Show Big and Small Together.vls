@@ -1,0 +1,53 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Show Big and Small Together
+
+    // 12 and one million fit into one picture.
+    // Try it: change the values: the circles stay readable.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Log turns factors of ten into equal steps.
+        node vals = Collections.Spread.Cons(Input: 12 as float, `Input 2`: 900 as float, `Input 3`: 40000 as float, `Input 4`: 1000000 as float)
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        f1 = foreach input in vals.Result {
+                node lg = Primitive.Float32.Log(Input: input, `New Base`: 10 as float)
+                data Value0 = 0.15 as float
+                node r = lg * Value0
+                node c = Graphics.Skia.Layers.Circle[Radius: r, Paint: pen]
+                yield result = c
+        }
+        node pic = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        // COPY frame 1 into your own patch. Works for:
+        // - Download or follower numbers.
+        // - Planet sizes.
+        // - Sound levels and frequencies.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "07.2 HowTo Show Big and Small Together"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,465  name=`1 Logic (copy)`  color=3
+        pad `comment vals`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node vals  60,250
+        region f1  60,325,300,270 {
+            border `input@top`  100,339
+            node lg  90,365
+            pad Value0  90,410  comment=Value0
+            node r  90,455
+            node c  90,500
+            border `result@bottom`  100,581
+        }
+        frame `frame#2`  30,645,760,205  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,695
+        node pic  60,750
+        node renderer  60,805
+        pad `comment renderer`  40,950,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

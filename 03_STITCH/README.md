@@ -129,6 +129,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play03.bat`](Play03.bat) | starts vvvv with this day. Double-click it |
 | [`Play03.vl`](Play03.vl) | the window. Open this one if vvvv is already running |
 | [`03_STITCH.vl`](03_STITCH.vl) | the scene itself, all nodes |
-| [`03_STITCH.vls`](03_STITCH.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/03_STITCH.vls`](.vvvv/work/03_STITCH.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

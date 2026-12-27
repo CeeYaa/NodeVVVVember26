@@ -13,7 +13,7 @@ What all days share. Every day needs this folder next to its own.
 | `00_START.vl` | a template for your own day: a square in ink, title, mouse and gamepad |
 | `shaders/` | shaders that several days use |
 | `vl-libs/` | packages that are not on nuget.org in this form |
-| `*.vls` | the same patches as text, only for reading |
+| `.vvvv/work/*.vls` | the same patches as text, only for reading |
 
 ## The look
 

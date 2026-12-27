@@ -76,6 +76,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play23.bat`](Play23.bat) | starts vvvv with this day. Double-click it |
 | [`Play23.vl`](Play23.vl) | the window. Open this one if vvvv is already running |
 | [`23_ANALOGUE.vl`](23_ANALOGUE.vl) | the scene itself, all nodes |
-| [`23_ANALOGUE.vls`](23_ANALOGUE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/23_ANALOGUE.vls`](.vvvv/work/23_ANALOGUE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

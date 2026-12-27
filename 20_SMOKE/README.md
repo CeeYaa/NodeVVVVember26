@@ -74,7 +74,7 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play20.bat`](Play20.bat) | starts vvvv with this day. Double-click it |
 | [`Play20.vl`](Play20.vl) | the window. Open this one if vvvv is already running |
 | [`20_SMOKE.vl`](20_SMOKE.vl) | the scene itself, all nodes |
-| [`20_SMOKE.vls`](20_SMOKE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/20_SMOKE.vls`](.vvvv/work/20_SMOKE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

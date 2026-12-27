@@ -1,0 +1,59 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Let a Clock Catch Up
+
+    // Day 26 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.02: a faster friend.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Pull the second clock by the sine of the difference. It always takes the short way.
+        node lead = Animation.LFO[Period: 4 as float]
+        node fd = Control.FrameDelay[]
+        node diff = lead.Phase - fd.Value
+        node pull = Math.SineWave(Phase: diff)
+        data Value1 = 0.02 as float
+        node stp = pull * Value1
+        node nxt = fd.Value + stp
+        fd[Value: nxt]
+        node b = `2D`.FromPolar(Angle: nxt, Radius: 0.5 as float)
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node pic2 = Graphics.Skia.Layers.Circle[Position: b, Radius: 0.08 as float, Paint: pen]
+        node a = `2D`.FromPolar(Angle: lead.Phase, Radius: 0.7 as float)
+        node pic1 = Graphics.Skia.Layers.Circle[Position: a, Radius: 0.08 as float]
+        node group = Graphics.Skia.Group[Input: pic1, `Input 2`: pic2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Fireflies that flash together.
+        // - Joining music at the right beat.
+        // - A compass needle.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "26.1 HowTo Let a Clock Catch Up"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,600  name=`1 Logic (copy)`  color=3
+        pad `comment lead`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lead  60,250,34,19
+        node fd  60,305,69,19
+        node diff  60,360,25,19
+        node pull  60,415,58,19
+        pad Value1  60,470,35,15  comment=Value1
+        node stp  60,525,25,19
+        node nxt  60,580,25,19
+        node a  60,635,62,19
+        node b  60,690,62,19
+        frame `frame#2`  30,780,760,330  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,830,45,19
+        node pic1  60,885,42,19
+        node pic2  60,940,45,19
+        node group  60,995,44,19
+        node renderer  60,1050,57,19
+        pad `comment renderer`  40,1135,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

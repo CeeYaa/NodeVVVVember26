@@ -1,0 +1,58 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Count Three Hits in a Row
+
+    // A miss sets the counter back to zero.
+    // Try it: click near the middle, then far away.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // TogEdge gives one bang per click. A miss resets the Counter.
+        node mouse = Graphics.Skia.IO.Mouse[]
+        node edge = Control.TogEdge[Value: mouse.`Left Pressed`]
+        data Target = 0.5 as float
+        node far = Math.Distance(Input: mouse.`Position In World`, `Input 2`: (0, 0) as Vector2)
+        node miss = far.Result > Target
+        node count = Animation.FrameBased.Counter[Up: edge.`Up Edge`, Reset: miss.Result]
+        data Value0 = 0.2 as float
+        node r = count.Value * Value0
+        node shape = Graphics.Skia.Layers.Circle[Radius: r]
+        node ringpen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node ring = Graphics.Skia.Layers.Circle[Radius: 0.5 as float, Paint: ringpen]
+        node pic = Graphics.Skia.Group[Input: shape, `Input 2`: ring]
+        node group = Graphics.Skia.Group[Input: pic, `Input 2`: mouse.Context]
+        // COPY frame 1 into your own patch. Works for:
+        // - Combo meter in a game.
+        // - Secret knock or tap code.
+        // - Reward after several good answers.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "06.1 HowTo Count Three Hits in a Row"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,870,475  name=`1 Logic (copy)`  color=3
+        pad `comment mouse`  60,185,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node mouse  60,250
+        pad Target  330,250  comment=Target
+        pad Value0  600,250  comment=Value0
+        node far  60,325
+        node edge  330,325
+        node miss  60,400
+        node count  60,475
+        node r  60,550
+        frame `frame#2`  30,655,870,370  name=`2 Draw, Group, Renderer`  color=7
+        node shape  60,705
+        node ringpen  60,760
+        node ring  60,815
+        node pic  60,870
+        node group  60,925
+        node renderer  60,980
+        pad `comment renderer`  40,1125,870,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Sparkle Only for a Moment
+
+    // Day 19 of Nodevember26, one trick in one small patch.
+    // Try it: change 20 to 2: a soft glow. 100: a short flash.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A high power keeps the top of a wave and presses the rest to zero.
+        node lfo = Animation.LFO[Period: 3 as float]
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.2, 1.8) as Vector2, Count: 200 as int]
+        f1 = foreach input in pts {
+                node own = Math.Distance(Input: input, `Input 2`: (9, 4) as Vector2)
+                node ph = own.Result + lfo.Phase
+                node w = Math.SineWave(Phase: ph)
+                node s = Math.Pow(Input: w, Exponent: 20 as float)
+                data Value1 = 0.06 as float
+                node r = s * Value1
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: r]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Glitter and stars.
+        // - Heartbeats.
+        // - Lighthouse beams.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "19.2 HowTo Sparkle Only for a Moment"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,645  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250,34,19
+        node pts  60,305,85,19
+        region f1  16,360,344,385 {
+            border `input@top`  30,366
+            node own  90,400,55,19
+            node ph  90,445,25,19
+            node w  90,490,58,19
+            node s  90,535,35,19
+            pad Value1  90,580,35,15  comment=Value1
+            node r  90,625,25,19
+            node c  90,670,42,19
+            border `result@bottom`  92,739
+        }
+        frame `frame#2`  30,825,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,875,44,19
+        node group  60,930,44,19
+        node renderer  60,985,57,19
+        pad `comment renderer`  40,1070,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

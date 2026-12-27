@@ -1,0 +1,77 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep document "./Common.vl"
+
+application {
+    // 00 · START – Startvorlage der Serie
+
+    // Kopieren, umbenennen, Titel ändern. Dann StartInkDraw durch <Name>InkDraw ersetzen und dazwischen die Logik bauen.
+    node renderer = Graphics.Skia.Renderer[Bounds: (868, 25, 989, 655), Title: "00 · Start", Color: (1, 1, 1, 1), Space: "Normalized"]
+    operation Create() {
+    }
+    operation Update() {
+        node mouse = Graphics.Skia.IO.Mouse[]
+        node padInput = Main.PadInput[]
+        node press = mouse.`Left Pressed` OR padInput.A
+        node size = Control.`Switch (Boolean)`(Condition: press, Input: (1, 1), `Input 2`: (0.6, 0.6))
+        node draw = Main.StartInkDraw[Size: size]
+        node hudDraw = Main.HudDraw[Title: "00 · Start", Hud: "Maus oder A halten"]
+        node group = Graphics.Skia.Group[Input: mouse.Context, `Input 2`: draw.Layer, `Input 3`: hudDraw.Layer]
+        renderer[Input: group]
+    }
+
+    layout {
+        pad `comment#1`  20,20,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment renderer`  20,60,720,40  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,120,900,90  name=`1 · Eingabe`  color=3
+        node mouse  60,170,150,19
+        node padInput  350,170,520,19
+        frame `frame#2`  10,230,900,120  name=`2 · Logik`  color=7
+        node press  205,270,65,19
+        node size  205,310,65,19
+        frame `frame#3`  10,370,900,190  name=`3 · Zeichnen`  color=9
+        node draw  205,420,90,19
+        node hudDraw  380,420,58,19
+        node group  60,470,400,19
+        node renderer  60,520,400,19
+    }
+}
+
+definitions {
+    layout {
+        process StartInkDraw  100,100
+    }
+}
+
+process Main.StartInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Size as Vector2 = (1, 1)) -> (Layer) {
+        // StartInkDraw – der Stil der Serie an einem Quadrat
+        // Schatten grau, Papier weiß, Rand mit Tusche. Später tritt hier dein <Name>InkDraw ein.
+        node gray = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1)]
+        node shadow = Graphics.Skia.Layers.Rectangle[Position: (0.04, 0.04), Size: Size, Paint: gray]
+        node white = Graphics.Skia.Paint.Fill[Color: (1, 1, 1, 1)]
+        node paper = Graphics.Skia.Layers.Rectangle[Size: Size, Paint: white]
+        node pen = Main.InkPen[]
+        node edge = Graphics.Skia.Layers.Rectangle[Size: Size, Paint: pen.Paint]
+        node all = Graphics.Skia.Group[Input: shadow, `Input 2`: paper, `Input 3`: edge]
+        Layer = all
+    }
+
+    layout {
+        pad `comment gray`  100,40  valuebox[stringtype=Comment]
+        node gray  120,100
+        node white  260,100
+        node pen  360,100
+        input `Size@Update`  190,110
+        node shadow  100,160
+        node paper  210,160
+        node edge  320,160
+        node all  180,220
+        output `Layer@Update`  182,280
+    }
+}
+

@@ -1,0 +1,55 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Cut a Cave Out of Noise
+
+    // Day 11 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.1: more or less rock. Change 2: finer caves.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Noise above a limit is wall, below it is open. One comparison makes rock.
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.2, 2) as Vector2, Count: 3000 as int]
+        f1 = foreach input in pts {
+                node q = Math.`* (Scale)`(Input: input, Scalar: 2 as float)
+                node n = `2D`.Vector2.Simplex(Input: q)
+                data Value1 = 0.1 as float
+                node wall = n.Result > Value1
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: 0.02 as float, Enabled: wall.Result]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Maps for games.
+        // - Clouds, islands and camouflage.
+        // - Places where plants may grow.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "11.3 HowTo Cut a Cave Out of Noise"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,500  name=`1 Logic (copy)`  color=3
+        pad `comment pts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node pts  60,250,85,19
+        region f1  36,305,324,295 {
+            border `input@top`  50,311
+            node q  90,345,25,19
+            node n  90,390,52,19
+            pad Value1  90,435,35,15  comment=Value1
+            node wall  90,480,25,19
+            node c  90,525,45,19
+            border `result@bottom`  92,594
+        }
+        frame `frame#2`  30,680,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,730,44,19
+        node group  60,785,44,19
+        node renderer  60,840,57,19
+        pad `comment renderer`  40,925,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

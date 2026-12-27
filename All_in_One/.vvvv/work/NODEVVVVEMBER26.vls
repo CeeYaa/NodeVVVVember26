@@ -1,0 +1,800 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.Stride.Runtime
+dep nuget VL.Stride
+dep nuget VL.Rive version="1.0.0"
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Shade.vl"
+dep document "./Records.vl"
+dep document "../00_Common/Hand.vl"
+dep document "./Menu.vl"
+dep document "./MenuRive.vl"
+dep document "./Rooms.vl"
+
+application {
+    field Source
+    field Rumble as Vector2
+    field Mode as int
+    field Day as int
+    field Client as Vector2
+    node window = Stride.Textures.TextureWindow[Bounds: (120, 120, 1280, 800), Title: "NodeVVVVember 26", `Clear Color`: (1, 1, 1, 1)]
+    operation Create() {
+        data ModeStart = 2 as int
+        this.Mode = ModeStart
+        // NODEVVVVEMBER 26 – alle dreißig Tage in einem Patch
+        // Storyboard: Start mit dem Menü → wer nichts tut, sieht den Bildschirmschoner: ein Tag nach dem anderen spielt sich langsam selbst → wer das Pad in die Hand nimmt, spielt den Tag, der gerade läuft → Menü-Taste führt zurück ins Menü, dort noch einmal in die Einstellungen.
+        // Liest sich von oben nach unten. Vier Bündel laufen als je eine Linie: Pick (Wahl im Menü), Options (Einstellungen), Scene (was läuft), Show (was der Tag liefert). Pads merken sich, was erst im nächsten Bild gebraucht wird.
+        data ClientStart = (1280, 800) as Vector2
+        this.Client = ClientStart
+    }
+    operation Update() {
+        // Die Hand des Menschen: Gamepad, Maus, Finger, Tastatur.
+        node human = Main.AppPad[Source: this.Source, Rumble: this.Rumble, Client: this.Client]
+        // Beide hören nur zu, wenn sie offen sind. Heraus kommen zwei Bündel: Pick und Options.
+        node menu = Main.MenuPick[Hand: human.Hand, Touched: human.Touched, Mode: this.Mode, Day: this.Day]
+        node settings = Main.Settings[Hand: human.Hand, Mode: this.Mode]
+        // Stage entscheidet: Bildschirmschoner (0), Spielen (1), Menü (2), Einstellungen (3). Player gibt die Hand des Menschen weiter oder die des Geistes. Modus und Tag stehen im nächsten Bild oben wieder als Pads.
+        // C#:
+        // next = Scene.Split(stage.Scene);
+        node stage = Main.Stage[Hand: human.Hand, Touched: human.Touched, Pick: menu.Pick, Options: settings.Options]
+        // Jeder Raum hält zehn Tage bereit, nur der gewählte Tag lebt. Shake leitet sein Rumble ans Pad.
+        // C#:
+        // living = Scene.LivingDay(stage.Scene);
+        node living = Main.Scene.LivingDay(Input: stage.Scene)
+        node player = Main.Player[Human: human.Hand, Scene: stage.Scene, Source: this.Source]
+        node matter = Main.RoomMatter[Day: living.Day, Hand: player.Hand, `Input Source`: player.Source]
+        node water = Main.RoomWater[Day: living.Day, Hand: player.Hand]
+        node light = Main.RoomLight[Day: living.Day, Hand: player.Hand]
+        node exhibit = Main.Exhibit[Matter: matter.Show, Water: water.Show, Light: light.Show, Day: living.Day]
+        // Tag, Titelkarte und Menü übereinander. Finish macht daraus ein Bild, Mount setzt es ins Fenster.
+        node front = Main.Front[Pick: menu.Pick, Options: settings.Options, Page: settings.Page, Scene: stage.Scene]
+        node rive = Main.MenuRive[Scene: stage.Scene, Pick: menu.Pick, Options: settings.Options]
+        node finish = Main.Finish[Show: exhibit.Show, Front: front.Layer, `Rive Picture`: rive.Picture, `By Rive`: rive.Active]
+        node mount = Main.Mount[Input: finish, Client: this.Client]
+        window[Input: mount]
+        this.Source = window.`Input Source`
+        // Größe und Eingaben des Fensters stehen im nächsten Bild oben als Pads. Vollbild schaltet, wenn sich die Einstellung ändert.
+        // C#:
+        // full = Options.Split(settings.Options);
+        node bounds = `2D`.Rectangle.Size(Input: window.`Client Bounds`)
+        this.Client = bounds.Size
+        node next = Main.Scene.Split(Input: stage.Scene)
+        this.Mode = next.Mode
+        this.Day = next.Day
+        node shake = Main.Shake(Show: exhibit.Show, Scene: stage.Scene, Options: settings.Options)
+        this.Rumble = shake.Rumble
+        node full = Main.Options.Split(Input: settings.Options)
+        node wide = Control.TogEdge[Value: full.Fullscreen]
+        node screen = Stride.Windowing.SetFullscreen[Input: window, `Enter Fullscreen`: wide.`Up Edge`, `Exit Fullscreen`: wide.`Down Edge`]
+    }
+
+    layout {
+        pad `comment ClientStart`  20,45,720,137  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,216,1739,122  name=`1 · Eingabe`  color=3
+        pad `comment human`  20,262,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad ClientStart  446,262,35,15  comment=ClientStart
+        pad ModeStart  1237,262,35,15  comment=ModeStart
+        pad `this.Source`  979,269
+        pad `this.Rumble`  1064,269
+        pad `this.Client`  1149,269
+        pad `this.Client`#2  448,291
+        pad `this.Mode`  1239,291
+        node human  977,293,175,19
+        frame `frame#2`  10,372,1739,122  name=`2 · Menü und Einstellungen`  color=7
+        pad `comment menu`  20,418,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Mode`#2  1332,425
+        pad `this.Day`  1405,425
+        pad `this.Mode`#3  1536,425
+        node menu  1184,449,225,19
+        node settings  1460,449,78,19
+        frame `frame#3`  10,528,1739,209  name=`3 · Regie`  color=9
+        pad `comment stage`  20,574,300,137  valuebox[fontsize=9,stringtype=Comment]
+        node stage  1110,574,116,19
+        node next  952,624,65,19
+        pad `this.Day`#2  966,663
+        pad `this.Source`#2  791,668
+        pad `this.Mode`#4  881,671
+        node player  617,692,177,19
+        frame `frame#4`  10,771,1739,274  name=`4 · Räume`  color=5
+        pad `comment living`  20,817,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node living  654,817,65,19
+        node matter  400,871,85,19
+        node water  557,871,65,19
+        node light  714,871,65,19
+        node exhibit  400,910,476,19
+        node shake  975,973,85,19
+        pad `this.Rumble`#2  977,1012
+        frame `frame#5`  10,1079,1739,244  name=`5 · Bild`  color=2
+        pad `comment front`  20,1125,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node rive  1224,1126,85,19
+        node front  990,1134,125,19
+        node finish  833,1173,476,19
+        pad `this.Client`#3  1392,1188
+        node mount  833,1212,562,19
+        node window  827,1251,220,19
+        pad `this.Source`#3  1044,1290
+        frame `frame#6`  10,1357,1739,176  name=`6 · Fenster`  color=8
+        pad `comment bounds`  20,1403,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node bounds  446,1404,65,19
+        node full  1460,1404,65,19
+        pad `this.Client`#4  448,1443
+        node wide  1520,1443,65,19
+        node screen  1423,1489,296,19
+        link `this.Client`#2 <- ClientStart
+        link `this.Mode` <- ModeStart
+        link `human.Client` <- `this.Client`
+        link `human.Rumble` <- `this.Rumble`
+        link `human.Source` <- `this.Source`
+        link `menu.Day` <- `this.Day`
+        link `menu.Mode` <- `this.Mode`#2
+        link `settings.Mode` <- `this.Mode`#3
+        link `this.Day`#2 <- `next.Day`
+        link `this.Mode`#4 <- `next.Mode`
+        link `player.Source` <- `this.Source`#2
+        link `this.Rumble`#2 <- `shake.Rumble`
+        link `mount.Client` <- `this.Client`#3
+        link `this.Source`#3 <- `window.Input Source`
+        link `this.Client`#4 <- `bounds.Size`
+    }
+}
+
+definitions {
+    // Rumble nur beim Spielen und nur, wenn es eingeschaltet ist.
+
+    // Nächster Modus. Berühren holt den Tag aus dem Bildschirmschoner. Menü öffnet das Menü, im Menü die Einstellungen. Wer lange nichts tut, landet wieder im Bildschirmschoner.
+
+    static operation NextMode(Mode as int, Touched as bool, Start as bool, Back as bool, Menu as bool, Tired as bool) -> (Mode as int) {
+        node isEqual = Math.`=`(Input: Mode, `Input 2`: 0 as int)
+        node both = isEqual.Result AND Touched
+        node isEqual2 = Math.`=`(Input: Mode, `Input 2`: 2 as int)
+        node both2 = isEqual2.Result AND Start
+        node either = both OR both2
+        node both3 = isEqual2.Result AND Back
+        node isEqual3 = Math.`=`(Input: Mode, `Input 2`: 3 as int)
+        node both4 = isEqual3.Result AND Back
+        node either3 = Menu OR both4
+        node both5 = isEqual2.Result AND Menu
+        node either2 = both3 OR Tired
+        node a = Control.`Switch (Boolean)`(Condition: either, Input: Mode, `Input 2`: 1 as int)
+        node b = Control.`Switch (Boolean)`(Condition: either2, Input: a, `Input 2`: 0 as int)
+        node c = Control.`Switch (Boolean)`(Condition: either3, Input: b, `Input 2`: 2 as int)
+        node choice = Control.`Switch (Boolean)`(Condition: both5, Input: c, `Input 2`: 3 as int)
+        Mode = choice
+    }
+
+    // Packt das Bündel Scene.
+    static operation SceneOf(Mode as int, Day as int, Since as float, Help as bool) -> (Scene) {
+        node isUnder = Math.`<`(Input: Mode, `Input 2`: 2 as int)
+        node choice = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: -1 as int, `Input 2`: Day)
+        node isEqual = Math.`=`(Input: Mode, `Input 2`: 1 as int)
+        node both = Help AND isEqual.Result
+        node createValue = Main.Scene.Create(Mode: Mode, Day: Day, Alive: choice, Since: Since, Playing: isEqual.Result, Help: both)
+        Scene = createValue
+    }
+
+    static operation FromMenu(`Old Mode` as int, Mode as int, Start as bool) -> (Yes as bool) {
+        node isEqual = Math.`=`(Input: `Old Mode`, `Input 2`: 2 as int)
+        node isEqual2 = Math.`=`(Input: Mode, `Input 2`: 0 as int)
+        node either = Start OR isEqual2.Result
+        node both = isEqual.Result AND either
+        Yes = both
+    }
+
+    // Beginnt gerade ein Tag aus dem Menü heraus? Mit A oder weil das Menü in den Bildschirmschoner übergeht.
+    static operation Shake(Show, Scene, Options) -> (Rumble as Vector2) {
+        node day = Main.Show.Split(Input: Show)
+        node now = Main.Scene.Split(Input: Scene)
+        node set_ = Main.Options.Split(Input: Options)
+        node both = now.Playing AND set_.Rumble
+        node choice = Control.`Switch (Boolean)`(Condition: both, Input: (0, 0) as Vector2, `Input 2`: day.Rumble)
+        Rumble = choice
+    }
+
+    layout {
+        pad `comment#1`  340,0,275,34  valuebox[stringtype=Comment]
+        pad `comment#2`  340,60,420,51  valuebox[stringtype=Comment]
+        pad `comment#3`  1120,90  valuebox[stringtype=Comment]
+        operation NextMode  340,140,483,1106 {
+            node isEqual3  730,170
+            input Back  688,284
+            node isEqual  430,290
+            node isEqual2  640,300
+            input Menu  680,320
+            input Start  562,390
+            node both4  768,442
+            input Tired  358,452
+            input Touched  484,510
+            node both  450,562
+            node both2  528,562
+            node both3  610,582
+            node either  508,700
+            node a  538,760
+            node either2  628,760
+            node b  618,820
+            node either3  708,820
+            node c  678,880
+            node both5  768,880
+            node choice  558,940
+            input Mode  418,1000
+            output Mode  668,1210
+        }
+        operation SceneOf  1120,140,242,456 {
+            input Mode  1140,170
+            node isUnder  1150,230
+            node isEqual  1248,264
+            input Day  1178,304
+            input Help  1292,330
+            node choice  1176,386
+            node both  1290,386
+            input Since  1200,440
+            node createValue  1138,500
+            output Scene  1140,560
+        }
+        process Stage  200,160
+        process MenuPress  200,260
+        process Tired  200,360
+        process NextDay  200,460
+        process Player  200,560
+        process TakeOver  200,660
+        process Exhibit  200,760
+        process Front  200,860
+        process Mount  200,960
+        process Finish  200,1060
+        pad `comment#4`  -10,1260,261,51  valuebox[stringtype=Comment]
+        operation FromMenu  870,1290,252,382 {
+            input `Old Mode`  960,1320
+            input Mode  1052,1380
+            node isEqual2  1050,1432
+            input Start  960,1460
+            node isEqual  888,1516
+            node either  958,1516
+            node both  928,1576
+            output Yes  930,1636
+        }
+        operation Shake  -10,1340,419,300 {
+            input Scene  118,1370
+            input Options  258,1370
+            input Show  12,1400
+            node now  116,1424
+            node set_  266,1424
+            node day  10,1484
+            node both  198,1484
+            node choice  178,1544
+            output Rumble  180,1604
+        }
+    }
+}
+
+process Main.Stage {
+    processNode
+    field Mode as int
+    field Day as int
+    operation Create() {
+        // Stage – die Regie: wer ist dran, welcher Tag läuft, wie lange noch?
+        data ModeStart = 2 as int
+        this.Mode = ModeStart
+    }
+    operation Update(Hand, Touched as bool, Pick, Options) -> (Scene) {
+        // Das Bündel Options wird hier einmal ausgepackt.
+        // C#:
+        // choice = Pick.Split(Pick);
+        // set = Options.Split(Options);
+        node choice = Main.Pick.Split(Input: Pick)
+        node press = Main.MenuPress[Hand: Hand, Click: choice.Click]
+        node set_ = Main.Options.Split(Input: Options)
+        node tired = Main.Tired[Touched: Touched, Wait: set_.Wait]
+        // Bildschirmschoner 0, Spielen 1, Menü 2, Einstellungen 3.
+        node mode = Main.NextMode(Mode: this.Mode, Touched: Touched, Start: press.Start, Back: press.Back, Menu: press.Menu, Tired: tired.Tired)
+        node day = Main.NextDay[`Old Mode`: this.Mode, Mode: mode.Mode, Start: press.Start, Chosen: choice.Number, Seconds: set_.Seconds, Shuffle: set_.Shuffle, Day: this.Day]
+        // Alive ist -1, solange Menü oder Einstellungen offen sind: Dann ruht die Szene.
+        node sceneOf = Main.SceneOf(Mode: mode.Mode, Day: day.Day, Since: day.Since, Help: set_.Help)
+        this.Day = day.Day
+        this.Mode = mode.Mode
+        Scene = sceneOf.Scene
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment ModeStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,975,175  name=`1 Eingaben`  color=3
+        pad `comment choice`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        pad ModeStart  433,155,35,15  comment=ModeStart
+        input `Options@Update`  892,168
+        input `Pick@Update`  671,176
+        pad `this.Mode`  435,184
+        node set_  890,192,65,19
+        node choice  669,200,65,19
+        input `Hand@Update`  608,215
+        input `Touched@Update`  752,215
+        node press  606,239,113,19
+        node tired  750,239,97,19
+        frame `frame#2`  10,318,975,137  name=`2 Nächster Modus`  color=7
+        pad `comment mode`  20,364,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Mode`#2  520,364
+        input `Touched@Update`#2  547,364
+        node mode  518,388,237,19
+        pad `this.Mode`#3  583,421
+        frame `frame#3`  10,489,975,137  name=`3 Welcher Tag?`  color=9
+        pad `this.Mode`#4  495,535
+        pad `this.Day`  896,535
+        node day  493,559,406,19
+        pad `this.Day`#2  551,592
+        frame `frame#4`  10,660,975,122  name=`4 Ausgabe`  color=5
+        pad `comment sceneOf`  20,706,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node sceneOf  456,706,479,19
+        output `Scene@Update`  458,745
+        link `this.Mode` <- ModeStart
+        link `mode.Mode` <- `this.Mode`#2
+        link `mode.Touched` <- `Touched@Update`#2
+        link `this.Mode`#3 <- `mode.Mode`
+        link `day.Day` <- `this.Day`
+        link `day.Old Mode` <- `this.Mode`#4
+        link `this.Day`#2 <- `day.Day`
+    }
+}
+
+process Main.MenuPress {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand, Click as bool) -> (Start as bool, Back as bool, Menu as bool) {
+        // MenuPress – die drei Tasten, auf die die Regie hört
+
+        // A als Flanke, damit ein Druck nur einmal zählt.
+        // C#:
+        // pad = Hand.Split(Hand);
+        // Start = Click || press.UpEdge;
+        node padValue = Main.Hand.Split(Input: Hand)
+        node press = Control.TogEdge[Value: padValue.A]
+        node either = Click OR press.`Up Edge`
+        Start = either
+        Back = padValue.B
+        Menu = padValue.Menu
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,750,230  name=`1 Tasten`  color=3
+        pad `comment padValue`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  570,155
+        node padValue  568,179,65,19
+        output `Back@Update`  586,218
+        output `Menu@Update`  680,226
+        node press  470,227,65,19
+        input `Click@Update`  392,242
+        node either  390,266,84,19
+        output `Start@Update`  392,305
+    }
+}
+
+process Main.Tired {
+    processNode
+    field Still as float
+    operation Create() {
+    }
+    operation Update(Touched as bool, Wait as float) -> (Tired as bool) {
+        // Tired – hat lange niemand etwas berührt?
+        node clock = Main.Clock[]
+        node sum = Primitive.Float32.`+`(Input: this.Still, `Input 2`: clock.Dt)
+        node still = Control.`Switch (Boolean)`(Condition: Touched, Input: sum, `Input 2`: 0 as float)
+        node isOver = still > Wait
+        this.Still = still
+        Tired = isOver.Result
+    }
+
+    layout {
+        pad `comment clock`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        node clock  202,109,65,19
+        pad `this.Still`  174,124
+        node sum  172,148,65,19
+        input `Touched@Update`  42,163
+        node still  40,187,268,19
+        input `Wait@Update`  324,216
+        pad `this.Still`#2  111,220
+        node isOver  40,240,287,19
+        output `Tired@Update`  42,279
+        link `sum.Input` <- `this.Still`
+        link `this.Still`#2 <- still
+    }
+}
+
+process Main.NextDay {
+    processNode
+    field Since as float
+    operation Create() {
+    }
+    operation Update(`Old Mode` as int, Mode as int, Start as bool, Chosen as int, Seconds as float, Shuffle as bool, Day as int) -> (Day as int, Since as float) {
+        // NextDay – der Tag, der läuft, und die Zeit seit seinem Beginn
+
+        // Im Bildschirmschoner wechselt der Tag nach der eingestellten Zeit. Shuffle springt je 11 Tage weiter, so kommt jeder Tag genau einmal an die Reihe.
+        // C#:
+        // over = OldMode == 0 && Since > Seconds;
+        // stride = Shuffle ? 11 : 1;
+        // follow = (Day + stride) % 30;
+        // moved = over ? follow : Day;
+        node isEqual = Math.`=`(Input: `Old Mode`, `Input 2`: 0 as int)
+        node isOver = this.Since > Seconds
+        node over = isEqual.Result AND isOver.Result
+        node stride = Control.`Switch (Boolean)`(Condition: Shuffle, Input: 1 as int, `Input 2`: 11 as int)
+        node sum = Primitive.Integer32.`+`(Input: Day, `Input 2`: stride)
+        node follow = Primitive.Integer32.MOD(Input: sum, `Input 2`: 30 as int)
+        node moved = Control.`Switch (Boolean)`(Condition: over, Input: Day, `Input 2`: follow)
+        // Wer im Menü startet, bekommt den gewählten Tag.
+        // C#:
+        // Day = fresh.Yes ? Chosen : moved;
+        node fresh = Main.FromMenu(`Old Mode`: `Old Mode`, Mode: Mode, Start: Start)
+        node choice = Control.`Switch (Boolean)`(Condition: fresh.Yes, Input: moved, `Input 2`: Chosen)
+        node either = over OR fresh.Yes
+        // C#:
+        // since = over || fresh.Yes ? 0 : Since + clock.Dt;
+        node clock = Main.Clock[]
+        node sum2 = Primitive.Float32.`+`(Input: this.Since, `Input 2`: clock.Dt)
+        node since2 = Control.`Switch (Boolean)`(Condition: either, Input: sum2, `Input 2`: 0 as float)
+        this.Since = since2
+        Day = choice
+        Since = since2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1050,244  name=`1 Weiter?`  color=3
+        pad `comment isEqual`  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Shuffle@Update`  968,167
+        input `Old Mode@Update`  442,189
+        pad `this.Since`  579,189
+        input `Seconds@Update`  639,189
+        node stride  966,191,65,19
+        input `Day@Update`#2  908,206
+        node isEqual  440,213,65,19
+        node isOver  577,213,65,19
+        node sum  906,230,65,19
+        node over  440,252,143,19
+        node follow  906,269,65,19
+        node moved  792,308,119,19
+        frame `frame#2`  10,387,1050,196  name=`2 Aus dem Menü`  color=7
+        pad `comment fresh`  20,433,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Old Mode@Update`#2  486,433
+        input `Mode@Update`  573,433
+        input `Start@Update`  659,433
+        node fresh  484,457,178,19
+        input `Chosen@Update`  831,486
+        node choice  755,510,79,19
+        output `Day@Update`  757,549
+        input `Day@Update`  680,570
+        frame `frame#3`  10,617,1050,210  name=`3 Zeit`  color=9
+        pad `comment clock`  20,663,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  609,663,65,19
+        pad `this.Since`#2  581,678
+        node either  440,702,65,19
+        node sum2  579,702,65,19
+        node since2  440,741,284,19
+        output `Since@Update`  480,774
+        pad `this.Since`#3  442,794
+        link `isOver.Input` <- `this.Since`
+        link `sum.Input` <- `Day@Update`#2
+        link `fresh.Old Mode` <- `Old Mode@Update`#2
+        link `sum2.Input` <- `this.Since`#2
+        link `this.Since`#3 <- since2
+    }
+}
+
+process Main.Player {
+    processNode
+    operation Create() {
+    }
+    operation Update(Human, Scene, Source as IInputSource) -> (Hand, Source as IInputSource) {
+        // Player – Mensch oder Geist?
+
+        // Nach dem Start im Menü zählt die Hand erst nach 1 s, sonst löst derselbe Druck auf A schon etwas aus.
+        // C#:
+        // now = Scene.Split(Scene);
+        // awake = now.Playing && now.Since > 1;
+        node now = Main.Scene.Split(Input: Scene)
+        node ghost = Main.GhostHand[Day: now.Alive]
+        node isOver = Math.`>`(Input: now.Since, `Input 2`: 1 as float)
+        node awake = now.Playing AND isOver.Result
+        // Titel und Tastenhilfe der Tage erscheinen nur beim Spielen.
+        // C#:
+        // moved = Hand.SetPointer(Human, place.Place);
+        // mine = Hand.SetHelp(moved, now.Help);
+        // Hand = awake ? mine : ghost.Hand;
+        node place = Main.TakeOver[Human: Human, Ghost: ghost.Hand, Awake: awake]
+        // Nur Tag 02 liest die Maus selbst. Im Bildschirmschoner bekommt er keine.
+        node none = Control.`Switch (Boolean)`(Condition: now.Playing, `Input 2`: Source)
+        node moved = Main.Hand.SetPointer(Input: Human, Place: place.Place)
+        node mine = Main.Hand.SetHelp(Input: moved, Help: now.Help)
+        node choice = Control.`Switch (Boolean)`(Condition: awake, Input: ghost.Hand, `Input 2`: mine)
+        Hand = choice
+        Source = none
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,936,205  name=`1 Wer spielt?`  color=3
+        pad `comment now`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Scene@Update`  690,155
+        node now  688,179,150,19
+        node isOver  569,230,65,19
+        node ghost  400,269,65,19
+        node awake  509,269,65,19
+        frame `frame#2`  10,348,936,260  name=`2 Hand weitergeben`  color=7
+        pad `comment place`  20,394,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Human@Update`  552,394
+        node place  550,418,164,19
+        input `Human@Update`#2  482,433
+        node moved  480,457,74,19
+        node mine  480,496,274,19
+        node choice  400,535,85,19
+        output `Hand@Update`  402,574
+        frame `frame#3`  10,642,936,143  name=`3 Fenster-Maus`  color=9
+        pad `comment none`  20,688,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Source@Update`  866,688
+        node none  804,712,65,19
+        output `Source@Update`  806,751
+        link `moved.Input` <- `Human@Update`#2
+    }
+}
+
+process Main.TakeOver {
+    processNode
+    field Last as Vector2
+    field Kept as Vector2
+    field Follow as bool
+    operation Create() {
+    }
+    operation Update(Human, Ghost, Awake as bool) -> (Place as Vector2) {
+        // TakeOver – beim Übernehmen bleibt der Zeiger, wo der Geist ihn hatte, bis sich die Maus wirklich bewegt
+
+        // C#:
+        // mouse = Hand.Pointer(Human);
+        // shift = length(mouse.PositionInWorld - Last);
+        // follow = Awake && (Follow || shift > 0.004 || mouse.LeftPressed);
+        node mouse = Main.Hand.Pointer(Input: Human)
+        node diff = `2D`.Vector2.`-`(Input: mouse.`Position In World`, `Input 2`: this.Last)
+        node shift = `2D`.Vector2.Length(Input: diff)
+        node isOver = Math.`>`(Input: shift.Result, `Input 2`: 0.004 as float)
+        node either = this.Follow OR isOver.Result
+        node either2 = either OR mouse.`Left Pressed`
+        node follow = Awake AND either2
+        // C#:
+        // dream = Hand.Pointer(Ghost);
+        // still = Awake ? Kept : dream.PositionInWorld;
+        // place = follow ? mouse.PositionInWorld : still;
+        node dream = Main.Hand.Pointer(Input: Ghost)
+        node still = Control.`Switch (Boolean)`(Condition: Awake, Input: dream.`Position In World`, `Input 2`: this.Kept)
+        node place2 = Control.`Switch (Boolean)`(Condition: follow, Input: still, `Input 2`: mouse.`Position In World`)
+        this.Follow = follow
+        this.Kept = place2
+        this.Last = mouse.`Position In World`
+        Place = place2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,112,864,385  name=`1 Bewegt sich die Maus?`  color=3
+        pad `comment mouse`  20,158,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Human@Update`  723,158
+        node mouse  721,182,65,19
+        pad `this.Last`  694,211
+        pad `this.Last`#2  806,215
+        node diff  618,235,78,19
+        node shift  618,274,65,19
+        node isOver  618,313,65,19
+        pad `this.Follow`  560,328
+        node either  558,352,65,19
+        node either2  558,391,207,19
+        input `Awake@Update`  435,406
+        node follow  433,430,130,19
+        pad `this.Follow`#2  510,463
+        frame `frame#2`  10,531,864,235  name=`2 Ort`  color=7
+        pad `comment dream`  20,577,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Ghost@Update`  546,577
+        node dream  544,601,65,19
+        input `Awake@Update`#2  462,616
+        pad `this.Kept`  671,616
+        node still  460,640,213,19
+        node place2  433,679,279,19
+        output `Place@Update`  473,712
+        pad `this.Kept`#2  435,732
+        link `this.Last`#2 <- `mouse.Position In World`
+        link `diff.Input 2` <- `this.Last`
+        link `either.Input` <- `this.Follow`
+        link `this.Follow`#2 <- follow
+        link `still.Condition` <- `Awake@Update`#2
+        link `still.Input 2` <- `this.Kept`
+        link `this.Kept`#2 <- place2
+    }
+}
+
+process Main.Exhibit {
+    processNode
+    operation Create() {
+    }
+    operation Update(Matter, Water, Light, Day as int) -> (Show) {
+        // Exhibit – der Tag, der gerade lebt
+
+        // Tag 1–10, 11–20 oder 21–30. Ohne lebenden Tag bleibt alles leer.
+        // C#:
+        // room = max(Day, 0) // 10;
+        // nothing = Show.Create(Group());
+        // shown = pick(room, Matter, Water, Light);
+        // Show = Day < 0 ? nothing : shown;
+        node maximum = Math.Max(Input: Day, `Input 2`: 0 as int)
+        node room = Primitive.Integer32.DIV(Input: maximum, `Input 2`: 10 as int)
+        node shown = Control.Switch(Index: room, Input: Matter, `Input 2`: Water, `Input 3`: Light)
+        node isUnder = Math.`<`(Input: Day, `Input 2`: 0 as int)
+        node group = Graphics.Skia.Group[]
+        node nothing = Main.Show.Create(Layer: group)
+        node choice = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: shown, `Input 2`: nothing)
+        Show = choice
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,862,260  name=`1 Welcher Raum?`  color=3
+        pad `comment maximum`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Day@Update`  473,155
+        node maximum  471,179,65,19
+        node room  471,218,65,19
+        node group  778,218,65,19
+        input `Day@Update`#2  392,233
+        input `Matter@Update`  552,233
+        input `Water@Update`  631,233
+        input `Light@Update`  710,233
+        node isUnder  390,257,65,19
+        node shown  471,257,242,19
+        node nothing  778,257,65,19
+        node choice  390,296,392,19
+        output `Show@Update`  392,335
+        link `isUnder.Input` <- `Day@Update`#2
+    }
+}
+
+process Main.Front {
+    processNode
+    operation Create() {
+    }
+    operation Update(Pick, Options, Page, Scene) -> (Layer) {
+        node menu = Main.MenuShow[Pick: Pick, Options: Options]
+        // Bildschirmschoner und Spielen zeigen die Karte des Tages, danach kommen Menü und Einstellungen.
+        // C#:
+        // now = Scene.Split(Scene);
+        // Layer = pick(now.Mode, card.Layer, card.Layer, menu.Layer, Page);
+        node now = Main.Scene.Split(Input: Scene)
+        // Front – was über dem Tag liegt: Titelkarte, Bildunterschrift, Menü oder Einstellungen
+        node card = Main.DayCard[Scene: Scene]
+        node picked = Control.Switch(Index: now.Mode, Input: card.Layer, `Input 2`: card.Layer, `Input 3`: menu.Layer, `Input 4`: Page)
+        Layer = picked
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment card`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,794,209  name=`1 Eine Ebene je Modus`  color=3
+        input `Scene@Update`  510,130
+        pad `comment now`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Scene@Update`#2  392,162
+        input `Pick@Update`  594,162
+        input `Options@Update`  655,162
+        node card  511,179,65,19
+        node now  390,186,65,19
+        node menu  592,186,66,19
+        input `Page@Update`  735,201
+        node picked  390,225,348,19
+        output `Layer@Update`  392,264
+        link `now.Input` <- `Scene@Update`#2
+    }
+}
+
+process Main.Mount {
+    processNode
+    operation Create() {
+    }
+    operation Update(Input as Texture, Client as Vector2) -> (Output as Texture) {
+        // Mount – das Bild sitzt mittig auf Papierweiß, egal wie das Fenster geformt ist
+
+        // x, y, Breite, Höhe in 0..1. Bei 16:10 ist es das ganze Fenster.
+        // C#:
+        // left = (1 - frame.Scale.X) / 2;
+        // top = (1 - frame.Scale.Y) / 2;
+        // wide = frame.Scale.X * 1;
+        // high = frame.Scale.Y * 1;
+        // w = max(round(Client.X), 16);
+        // h = max(round(Client.Y), 16);
+        node frame_ = Main.FrameSize(Client: Client)
+        node frame_ScaleXY = `2D`.Vector2.`Vector (Split)`(Input: frame_.Scale)
+        node diff = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: frame_ScaleXY.X)
+        node left = Primitive.Float32.`/`(Input: diff, `Input 2`: 2 as float)
+        node diff2 = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: frame_ScaleXY.Y)
+        node top = Primitive.Float32.`/`(Input: diff2, `Input 2`: 2 as float)
+        node wide = Primitive.Float32.`*`(Input: frame_ScaleXY.X, `Input 2`: 1 as float)
+        node high = Primitive.Float32.`*`(Input: frame_ScaleXY.Y, `Input 2`: 1 as float)
+        node rect = `3D`.Vector4.`Vector (Join)`(X: left, Y: top, Z: wide, W: high)
+        node clientXY = `2D`.Vector2.`Vector (Split)`(Input: Client)
+        node round = Math.Round(Input: clientXY.X)
+        node w = Math.Max(Input: round.Result, `Input 2`: 16 as int)
+        node round2 = Math.Round(Input: clientXY.Y)
+        node h = Math.Max(Input: round2.Result, `Input 2`: 16 as int)
+        node size = Primitive.Int2.`Int2 (Create)`(X: w, Y: h)
+        node page = Stride.Textures.Filter.Passepartout[Input: Input, `Content Rect`: rect, `Output Size`: size]
+        Output = page
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1243,277  name=`1 Lage`  color=3
+        pad `comment frame_`  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Client@Update`  651,155
+        node frame_  649,179,65,19
+        input `Client@Update`#2  1069,194
+        node frame_ScaleXY  649,218,220,19
+        node clientXY  1067,218,65,19
+        node diff  559,264,65,19
+        node diff2  804,264,65,19
+        node round  1067,264,65,19
+        node round2  1158,264,65,19
+        node left  559,303,65,19
+        node top  804,303,65,19
+        node wide  895,303,65,19
+        node high  986,303,65,19
+        node w  1067,303,65,19
+        node h  1158,303,65,19
+        node rect  559,342,432,19
+        node size  1067,342,96,19
+        frame `frame#2`  10,420,1243,143  name=`2 Passepartout`  color=7
+        input `Input@Update`  392,467
+        node page  390,491,720,19
+        output `Output@Update`  392,530
+        link `clientXY.Input` <- `Client@Update`#2
+    }
+}
+
+process Main.Finish {
+    processNode
+    operation Create() {
+    }
+    operation Update(Show, Front, `Rive Picture` as Texture, `By Rive` as bool) -> (Output as Texture) {
+        // Finish – Tusche wird Textur und liegt über dem Bild des Tages
+
+        // Bei Shader-Tagen bleibt der Grund durchsichtig, sonst ist er weißes Papier.
+        // C#:
+        // day = Show.Split(Show);
+        // clear = day.IsPicture ? (0, 0, 0, 0) : (1, 1, 1, 1);
+        node day = Main.Show.Split(Input: Show)
+        node all = Graphics.Skia.Group[Input: day.Layer, `Input 2`: Front]
+        node clear = Control.`Switch (Boolean)`(Condition: day.`Is Picture`, Input: (1, 1, 1, 1) as RGBA, `Input 2`: (0, 0, 0, 0) as RGBA)
+        node ink = Stride.Textures.Source.SkiaTexture[Input: all, Size: (1920, 1200), Space: "Normalized", `Clear Color`: clear]
+        // HudOver rechnet Tusche + Bild · (1 − Deckkraft).
+        node both = Stride.Textures.Filter.HudOver[Input: day.Picture, `Input 2`: ink]
+        node plain = Control.`Switch (Boolean)`(Condition: day.`Is Picture`, Input: ink, `Input 2`: both)
+        node shown = Control.`Switch (Boolean)`(Condition: `By Rive`, Input: plain, `Input 2`: `Rive Picture`)
+        Output = shown
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,904,203  name=`1 Tusche`  color=3
+        pad `comment day`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Show@Update`  544,155
+        node day  542,179,65,19
+        input `Front@Update`  663,205
+        node all  633,229,89,19
+        node clear  748,229,65,19
+        node ink  633,268,149,19
+        frame `frame#2`  10,346,904,197  name=`2 Zusammensetzen`  color=7
+        pad `comment both`  20,392,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node both  562,393,218,19
+        node plain  482,432,85,19
+        input `By Rive@Update`  392,447
+        input `Rive Picture@Update`  796,447
+        node shown  390,471,409,19
+        output `Output@Update`  392,510
+    }
+}
+

@@ -1,0 +1,51 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Make a Cloud Dense in the Middle
+
+    // Day 29 of Nodevember26, one trick in one small patch.
+    // Try it: add a second Scale: even denser.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Multiply each point by its own length. Short ones get shorter.
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (2, 2) as Vector2, Count: 1500 as int]
+        f1 = foreach input in pts {
+                node d = `2D`.Vector2.Length(Input: input)
+                node p2 = Math.`* (Scale)`(Input: input, Scalar: d.Result)
+                node c = Graphics.Skia.Layers.Circle[Position: p2, Radius: 0.008 as float]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Star clusters.
+        // - Paint splashes.
+        // - Crowds around a stage.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "29.2 HowTo Make a Cloud Dense in the Middle"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,410  name=`1 Logic (copy)`  color=3
+        pad `comment pts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node pts  60,250,85,19
+        region f1  56,305,304,205 {
+            border `input@top`  70,311
+            node d  90,345,48,26
+            node p2  90,390,25,19
+            node c  90,435,42,19
+            border `result@bottom`  92,504
+        }
+        frame `frame#2`  30,590,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,640,44,19
+        node group  60,695,44,19
+        node renderer  60,750,57,19
+        pad `comment renderer`  40,835,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

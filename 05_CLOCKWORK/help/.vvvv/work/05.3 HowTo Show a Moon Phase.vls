@@ -1,0 +1,46 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Show a Moon Phase
+
+    // One dark disc is enough for every phase.
+    // Try it: change the output range of Map.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // A black circle that slides over a white one reads as a moon.
+        node lfo = Animation.LFO[Period: 6 as float]
+        node x = Math.Ranges.Map(Input: lfo.Phase, `Input Minimum`: 0 as float, `Input Maximum`: 1 as float, `Output Minimum`: -2 as float, `Output Maximum`: 2 as float)
+        node pos = `2D`.Vector2.`Vector (Join)`(X: x, Y: 0 as float)
+        node dark = Graphics.Skia.Paint.Fill[Color: (0, 0, 0, 1) as RGBA]
+        node c2 = Graphics.Skia.Layers.Circle[Position: pos, Radius: 0.7 as float, Paint: dark]
+        node c1 = Graphics.Skia.Layers.Circle[Radius: 0.7 as float]
+        node pic = Graphics.Skia.Group[Input: c1, `Input 2`: c2]
+        // COPY frame 1 into your own patch. Works for:
+        // - Eclipse and day night switch.
+        // - Progress shown as a shape.
+        // - Reveal and hide transitions.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "05.3 HowTo Show a Moon Phase"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,870,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,870,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,870,400  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,810,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        node dark  330,250
+        node c1  600,250
+        node x  60,325
+        node pos  60,400
+        node c2  60,475
+        frame `frame#2`  30,580,870,150  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,630
+        node renderer  60,685
+        pad `comment renderer`  40,830,870,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

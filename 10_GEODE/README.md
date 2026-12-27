@@ -125,6 +125,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`Play10.bat`](Play10.bat) | starts vvvv with this day. Double-click it |
 | [`Play10.vl`](Play10.vl) | the window. Open this one if vvvv is already running |
 | [`10_GEODE.vl`](10_GEODE.vl) | the scene itself, all nodes |
-| [`10_GEODE.vls`](10_GEODE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
+| [`.vvvv/work/10_GEODE.vls`](.vvvv/work/10_GEODE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |

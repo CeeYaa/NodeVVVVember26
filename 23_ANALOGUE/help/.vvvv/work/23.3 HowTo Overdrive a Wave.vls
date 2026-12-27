@@ -1,0 +1,57 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Overdrive a Wave
+
+    // Day 23 of Nodevember26, one trick in one small patch.
+    // Try it: change 4 to 1, then to 50.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Make the wave too loud, then clamp it. A sine becomes a square.
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 600 as int]
+        f1 = foreach phase in xs {
+                node w = Math.SineWave(Phase: phase)
+                data Value1 = 4 as float
+                node loud = w * Value1
+                node cut = Math.Ranges.Clamp(Input: loud, Minimum: -0.6 as float, Maximum: 0.6 as float)
+                node p = `2D`.Vector2.`Vector (Join)`(X: phase, Y: cut)
+                yield result = p
+        }
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.02 as float]
+        node pic1 = Graphics.Skia.Layers.Polygon[Points: f1.result, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Guitar distortion.
+        // - Hard contrast in pictures.
+        // - Soft switches between two states.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "23.3 HowTo Overdrive a Wave"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,500  name=`1 Logic (copy)`  color=3
+        pad `comment xs`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node xs  60,250,75,19
+        region f1  16,305,344,295 {
+            border `phase@top`  30,311
+            node w  90,345,58,19
+            pad Value1  90,390,35,15  comment=Value1
+            node loud  90,435,25,19
+            node cut  90,480,45,19
+            node p  90,525,46,19
+            border `result@bottom`  92,594
+        }
+        frame `frame#2`  30,680,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,730,45,19
+        node pic1  60,785,52,19
+        node group  60,840,44,19
+        node renderer  60,895,57,19
+        pad `comment renderer`  40,980,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

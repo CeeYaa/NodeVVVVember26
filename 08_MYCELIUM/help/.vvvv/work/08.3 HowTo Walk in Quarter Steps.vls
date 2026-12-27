@@ -1,0 +1,49 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Walk in Quarter Steps
+
+    // 0.05 steps per frame and nothing gets lost: one spike per whole step.
+    // Try it: change Step: slower or faster.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Keep the remainder with Frac, count whole steps with Integrator.
+        node fd = Control.FrameDelay[]
+        data Step = 0.05 as float
+        node sum = fd.Value + Step
+        node fr = Math.Frac(Input: sum)
+        fd[Value: fr.`Fractional Part`]
+        node pos = Animation.FrameBased.Integrator[Offset: fr.`Whole Part`]
+        node m = Primitive.Integer32.MOD(Input: pos.Value, `Input 2`: 12 as int)
+        node pic = Graphics.Skia.Layers.Star[`Spike Count`: m]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Slow scrolling in whole pixels.
+        // - Spawn one item every few frames.
+        // - Fill level in discrete units.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "08.3 HowTo Walk in Quarter Steps"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,870,475  name=`1 Logic (copy)`  color=3
+        pad `comment fd`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node fd  60,250
+        pad Step  330,250  comment=Step
+        node sum  60,325
+        node fr  60,400
+        node pos  60,475
+        node m  60,550
+        frame `frame#2`  30,655,870,205  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,705
+        node group  60,760
+        node renderer  60,815
+        pad `comment renderer`  40,960,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

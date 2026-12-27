@@ -1,0 +1,55 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Roll Up a Strip
+
+    // Every segment inherits the rotation of the one before.
+    // Try it: change Bend: the strip curls more or less.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Integral adds up the segments, so each one starts where the last one ended.
+        data Bend = 0.03 as float
+        r1 = repeat 20 {
+            on Update(Index) {
+                node a = Index * Bend
+                node p = `2D`.FromPolar(Angle: a, Radius: 0.07 as float)
+                yield result = p
+            }
+        }
+        node sum = Collections.Spread.Integral(Input: r1.result)
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.03 as float]
+        node pic = Graphics.Skia.Layers.Polygon[Points: sum, Closed: False as bool, Paint: pen]
+        node group = Graphics.Skia.Group[Input: pic]
+        // COPY frame 1 into your own patch. Works for:
+        // - Tentacles and tails.
+        // - Growing vines.
+        // - Drawing a path from steps.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "01.3 HowTo Roll Up a Strip"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,450  name=`1 Logic (copy)`  color=3
+        pad `comment Bend`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        pad Bend  60,250  comment=Bend
+        region r1  60,325,300,180 {
+            node a  90,365
+            input Index  115,374
+            node p  90,410
+            border `result@bottom`  100,491
+        }
+        node sum  60,525
+        frame `frame#2`  30,630,760,260  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,680
+        node pic  60,735
+        node group  60,790
+        node renderer  60,845
+        pad `comment renderer`  40,990,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

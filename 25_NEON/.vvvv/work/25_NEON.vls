@@ -1,0 +1,2583 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Wie weit die Hand gekommen ist: alle Punkte bis Length und die Spitze dazwischen.
+
+    // Die vier Beispielwörter: Striche im Buchstabenkasten 0..1 (y nach oben) und je Strich die Spalte.
+
+    // Einen Strich aus dem Buchstabenkasten an seinen Platz setzen.
+
+    // Aufsummierte Bogenlänge je Punkt, erste ist 0.
+
+    // Aus Punkten und Ja/Nein werden zusammenhängende Stücke mit mindestens zwei Punkten.
+
+    // Halterungen: alle 0,15 ein kurzer Querstrich.
+
+    // Umriss der Röhre im Abstand 0,012 mit runden Enden.
+
+    // Gleichmäßig abtasten: jedes Stück in Schritte von höchstens Step teilen.
+    static operation Words(Preset as int) -> (Strokes as Spread<Spread<Vector2>>, Name as string) {
+        node maximum = Math.Max(Input: Preset, `Input 2`: 0 as int)
+        node which = Primitive.Integer32.MOD(Input: maximum, `Input 2`: 4 as int)
+        node list = Collections.Spread.Cons(Input: (0.45, 0) as Vector2, `Input 2`: (0.8, 0.1) as Vector2, `Input 3`: (0.95, 0.35) as Vector2, `Input 4`: (0.95, 0.65) as Vector2, `Input 5`: (0.8, 0.9) as Vector2, `Input 6`: (0.45, 1) as Vector2, `Input 7`: (0.1, 0.9) as Vector2, `Input 8`: (-0.05, 0.65) as Vector2, `Input 9`: (-0.05, 0.35) as Vector2, `Input 10`: (0.1, 0.1) as Vector2, `Input 11`: (0.45, 0) as Vector2)
+        node list2 = Collections.Spread.Cons(Input: (0, 0) as Vector2, `Input 2`: (0, 1) as Vector2, `Input 3`: (0.65, 1) as Vector2, `Input 4`: (0.9, 0.85) as Vector2, `Input 5`: (0.9, 0.65) as Vector2, `Input 6`: (0.65, 0.5) as Vector2, `Input 7`: (0, 0.5) as Vector2)
+        node list3 = Collections.Spread.Cons(Input: (0.9, 1) as Vector2, `Input 2`: (0, 1) as Vector2, `Input 3`: (0, 0) as Vector2, `Input 4`: (0.9, 0) as Vector2)
+        node list4 = Collections.Spread.Cons(Input: (0, 0.5) as Vector2, `Input 2`: (0.7, 0.5) as Vector2)
+        node list5 = Collections.Spread.Cons(Input: (0, 0) as Vector2, `Input 2`: (0, 1) as Vector2, `Input 3`: (0.9, 0) as Vector2, `Input 4`: (0.9, 1) as Vector2)
+        node list6 = Collections.Spread.Cons(Input: list.Result, `Input 2`: list2.Result, `Input 3`: list3.Result, `Input 4`: list4.Result, `Input 5`: list5.Result)
+        node list7 = Collections.Spread.Cons(Input: (0, 0) as Vector2, `Input 2`: (0, 1) as Vector2, `Input 3`: (0.65, 1) as Vector2, `Input 4`: (0.85, 0.88) as Vector2, `Input 5`: (0.85, 0.62) as Vector2, `Input 6`: (0.65, 0.5) as Vector2, `Input 7`: (0, 0.5) as Vector2, `Input 8`: (0.65, 0.5) as Vector2, `Input 9`: (0.9, 0.38) as Vector2, `Input 10`: (0.9, 0.12) as Vector2, `Input 11`: (0.65, 0) as Vector2, `Input 12`: (0, 0) as Vector2)
+        node list8 = Collections.Spread.Cons(Input: (0, 0) as Vector2, `Input 2`: (0.45, 1) as Vector2, `Input 3`: (0.9, 0) as Vector2)
+        node list9 = Collections.Spread.Cons(Input: (0.2, 0.35) as Vector2, `Input 2`: (0.7, 0.35) as Vector2)
+        node list10 = Collections.Spread.Cons(Input: (0.45, 0.5) as Vector2, `Input 2`: (0.9, 0) as Vector2)
+        node list11 = Collections.Spread.Cons(Input: list7.Result, `Input 2`: list8.Result, `Input 3`: list9.Result, `Input 4`: list2.Result, `Input 5`: list10.Result)
+        node list12 = Collections.Spread.Cons(Input: (0, 0) as Vector2, `Input 2`: (0, 1) as Vector2, `Input 3`: (0.5, 1) as Vector2, `Input 4`: (0.9, 0.75) as Vector2, `Input 5`: (0.9, 0.25) as Vector2, `Input 6`: (0.5, 0) as Vector2, `Input 7`: (0, 0) as Vector2)
+        node list13 = Collections.Spread.Cons(Input: list5.Result, `Input 2`: list.Result, `Input 3`: list12.Result, `Input 4`: list3.Result, `Input 5`: list4.Result)
+        node list14 = Collections.Spread.Cons(Input: (0, 0.85) as Vector2, `Input 2`: (0.2, 1) as Vector2, `Input 3`: (0.7, 1) as Vector2, `Input 4`: (0.9, 0.85) as Vector2, `Input 5`: (0.9, 0.65) as Vector2, `Input 6`: (0, 0) as Vector2, `Input 7`: (0.95, 0) as Vector2)
+        node list15 = Collections.Spread.Cons(Input: (0.7, 0) as Vector2, `Input 2`: (0.7, 1) as Vector2, `Input 3`: (0, 0.3) as Vector2, `Input 4`: (1, 0.3) as Vector2)
+        node list16 = Collections.Spread.Cons(Input: (0, 1) as Vector2, `Input 2`: (0, 0) as Vector2)
+        node list17 = Collections.Spread.Cons(Input: (0, 0.55) as Vector2, `Input 2`: (0.2, 0.65) as Vector2, `Input 3`: (0.6, 0.65) as Vector2, `Input 4`: (0.8, 0.5) as Vector2, `Input 5`: (0.8, 0) as Vector2)
+        node list18 = Collections.Spread.Cons(Input: list14.Result, `Input 2`: list15.Result, `Input 3`: list16.Result, `Input 4`: list17.Result)
+        node shapes = Control.Switch(Index: which, Input: list6.Result, `Input 2`: list11.Result, `Input 3`: list13.Result, `Input 4`: list18.Result)
+        node list19 = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 1 as float, `Input 3`: 2 as float, `Input 4`: 2 as float, `Input 5`: 3 as float)
+        node list20 = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 1 as float, `Input 3`: 1 as float, `Input 4`: 2 as float, `Input 5`: 2 as float)
+        node list21 = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 1 as float, `Input 3`: 2 as float, `Input 4`: 3 as float, `Input 5`: 3 as float)
+        node list22 = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 1 as float, `Input 3`: 2 as float, `Input 4`: 2 as float)
+        node columns = Control.Switch(Index: which, Input: list19.Result, `Input 2`: list20.Result, `Input 3`: list21.Result, `Input 4`: list22.Result)
+        node sizes = Collections.Spread.Cons(Input: 0.4 as float, `Input 2`: 0.46 as float, `Input 3`: 0.4 as float, `Input 4`: 0.46 as float)
+        node size = Collections.Spread.GetSlice(Input: sizes.Result, Index: which)
+        node letters = Collections.Spread.Cons(Input: 4 as float, `Input 2`: 3 as float, `Input 3`: 4 as float, `Input 4`: 3 as float)
+        node slice = Collections.Spread.GetSlice(Input: letters.Result, Index: which)
+        node product = Primitive.Float32.`*`(Input: slice.Result, `Input 2`: 1.25 as float)
+        node diff = Primitive.Float32.`-`(Input: product, `Input 2`: 0.35 as float)
+        node product2 = Primitive.Float32.`*`(Input: diff, `Input 2`: size.Result, `Input 3`: 0.5 as float)
+        node left = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: product2)
+        placed = foreach [shape in shapes, column in columns] {
+                node product3 = Primitive.Float32.`*`(Input: size.Result, `Input 2`: 0.5 as float)
+                node sum = Primitive.Float32.`+`(Input: -0.15 as float, `Input 2`: product3)
+                node letter = Main.Letter(Shape: shape, Column: column, Size: size.Result, Left: left, Base: sum)
+                yield result = letter.Points
+        }
+        node skipn = Collections.Spread.Skip(Input: placed.result, Count: 0 as int)
+        node names = Collections.Spread.Cons(Input: "OPEN", `Input 2`: "BAR", `Input 3`: "NODE", `Input 4`: "24h")
+        node slice2 = Collections.Spread.GetSlice(Input: names.Result, Index: which)
+        Strokes = skipn
+        Name = slice2.Result
+    }
+
+    static operation Letter(Shape as Spread<Vector2>, Column as float, Size as float, Left as float, Base as float) -> (Points as Spread<Vector2>) {
+        all = foreach input in Shape {
+                node product = Primitive.Float32.`*`(Input: Column, `Input 2`: 1.25 as float)
+                node pXY = `2D`.Vector2.`Vector (Split)`(Input: input)
+                node sum = Primitive.Float32.`+`(Input: product, `Input 2`: pXY.X)
+                node product3 = Primitive.Float32.`*`(Input: pXY.Y, `Input 2`: Size)
+                node diff = Primitive.Float32.`-`(Input: Base, `Input 2`: product3)
+                node product2 = Primitive.Float32.`*`(Input: sum, `Input 2`: Size)
+                node sum2 = Primitive.Float32.`+`(Input: Left, `Input 2`: product2)
+                node point = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: diff)
+                yield result = point
+        }
+        node skipn = Collections.Spread.Skip(Input: all.result, Count: 0 as int)
+        Points = skipn
+    }
+
+    static operation ArcLengths(Line as Spread<Vector2>) -> (Lengths as Spread<float>, Total as float) {
+        node skipn = Collections.Spread.Skip(Input: Line, Count: 1 as int)
+        acc acc1 as float
+        segs = foreach [input2 in Line, input in skipn] {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: input2)
+                node length = `2D`.Vector2.Length(Input: diff)
+                node sum = Primitive.Float32.`+`(Input: acc1, `Input 2`: length.Result)
+                acc1 = sum
+                yield result = sum
+        }
+        node list = Collections.Spread.Cons(Input: 0 as float)
+        node count = Collections.Spread.Count(Input: Line)
+        node taken = Collections.Spread.Take(Input: list.Result, Count: count.Count)
+        node all = Collections.Spread.Concat(Input: taken, `Input 2`: segs.result)
+        Lengths = all
+        Total = acc1
+    }
+
+    // Chaikin: jede Ecke abschneiden.  C#: 0.75 p[i] + 0.25 p[i+1],  0.25 p[i] + 0.75 p[i+1]
+    static operation Chaikin(Line as Spread<Vector2>) -> (Points as Spread<Vector2>) {
+        node skipn = Collections.Spread.Skip(Input: Line, Count: 1 as int)
+        cut = foreach [input in Line, input2 in skipn] {
+                node between = `2D`.Vector2.Lerp(Input: input, `Input 2`: input2, Scalar: 0.25 as float)
+                node between2 = `2D`.Vector2.Lerp(Input: input, `Input 2`: input2, Scalar: 0.75 as float)
+                node list = Collections.Spread.Cons(Input: between, `Input 2`: between2)
+                yield result = list.Result
+        }
+        node cuts = Collections.Spread.Flatten(Input: cut.result)
+        node skipn2 = Collections.Spread.Skip(Input: cuts, Count: 1 as int)
+        node count = Collections.Spread.Count(Input: cuts)
+        node diff = Primitive.Integer32.`-`(Input: count.Count, `Input 2`: 2 as int)
+        node maximum = Math.Max(Input: diff, `Input 2`: 0 as int)
+        node inner = Collections.Spread.Take(Input: skipn2, Count: maximum)
+        node taken = Collections.Spread.Take(Input: Line, Count: 1 as int)
+        node takelastn = Collections.Spread.TakeLast(Input: Line, Count: 1 as int)
+        node all = Collections.Spread.Concat(Input: taken, `Input 2`: inner, `Input 3`: takelastn)
+        Points = all
+    }
+
+    static operation Resample(Line as Spread<Vector2>, Step as float) -> (Points as Spread<Vector2>) {
+        node skipn = Collections.Spread.Skip(Input: Line, Count: 1 as int)
+        segs2 = foreach [input2 in Line, input in skipn] {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: input2)
+                node length = `2D`.Vector2.Length(Input: diff)
+                node ratio = Primitive.Float32.`/`(Input: length.Result, `Input 2`: Step)
+                node toInt = Primitive.Float32.ToInt32(Input: ratio)
+                node sum = Primitive.Integer32.`+`(Input: toInt.Result, `Input 2`: 1 as int)
+                node amount = Math.Max(Input: sum, `Input 2`: 1 as int)
+                steps = repeat amount {
+                    on Update(Index) {
+                        node sum2 = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                        node float = Primitive.Integer32.ToFloat32(Input: sum2)
+                        node float2 = Primitive.Integer32.ToFloat32(Input: amount)
+                        node ratio2 = Primitive.Float32.`/`(Input: float.Result, `Input 2`: float2.Result)
+                        node between = `2D`.Vector2.Lerp(Input: input2, `Input 2`: input, Scalar: ratio2)
+                        yield result2 = between
+                    }
+                }
+                yield result = steps.result2
+        }
+        node flat = Collections.Spread.Flatten(Input: segs2.result)
+        node taken = Collections.Spread.Take(Input: Line, Count: 1 as int)
+        node all = Collections.Spread.Concat(Input: taken, `Input 2`: flat)
+        Points = all
+    }
+
+    // Halbkreis um das Röhrenende.
+    static operation Prefix(Line as Spread<Vector2>, Lengths as Spread<float>, Length as float) -> (Points as Spread<Vector2>, Tip as Vector2) {
+        node count = Collections.Spread.Count(Input: Line)
+        node diff = Primitive.Integer32.`-`(Input: count.Count, `Input 2`: 1 as int)
+        acc acc1 as int
+        walk = foreach input in Lengths {
+                node isUnder = input < Length
+                node b2i = Primitive.Boolean.ToInt32(Input: isUnder.Result)
+                node sum = Primitive.Integer32.`+`(Input: acc1, `Input 2`: b2i.Result)
+                acc1 = sum
+        }
+        node minimum = Math.Min(Input: acc1, `Input 2`: diff)
+        node k = Math.Max(Input: minimum, `Input 2`: 1 as int)
+        node diff2 = Primitive.Integer32.`-`(Input: k, `Input 2`: 1 as int)
+        node from_ = Collections.Spread.GetSlice(Input: Lengths, Index: diff2)
+        node b = Collections.Spread.GetSlice(Input: Line, Index: k)
+        node a = Collections.Spread.GetSlice(Input: Line, Index: diff2)
+        node diff3 = Primitive.Float32.`-`(Input: Length, `Input 2`: from_.Result)
+        node to_ = Collections.Spread.GetSlice(Input: Lengths, Index: k)
+        node diff4 = Primitive.Float32.`-`(Input: to_.Result, `Input 2`: from_.Result)
+        node maximum = Math.Max(Input: diff4, `Input 2`: 0.000001 as float)
+        node ratio = Primitive.Float32.`/`(Input: diff3, `Input 2`: maximum)
+        node part = Math.Ranges.Clamp(Input: ratio, Minimum: 0 as float, Maximum: 1 as float)
+        node tip2 = `2D`.Vector2.Lerp(Input: a.Result, `Input 2`: b.Result, Scalar: part)
+        node list = Collections.Spread.Cons(Input: tip2)
+        node taken = Collections.Spread.Take(Input: Line, Count: k)
+        node all = Collections.Spread.Concat(Input: taken, `Input 2`: list.Result)
+        Points = all
+        Tip = tip2
+    }
+
+    static operation TubeGlass(Core as Spread<Vector2>) -> (Outline as Spread<Vector2>) {
+        node n = Collections.Spread.Count(Input: Core)
+        node diff = Primitive.Integer32.`-`(Input: n.Count, `Input 2`: 1 as int)
+        node maximum = Math.Max(Input: diff, `Input 2`: 0 as int)
+        node taken2 = Collections.Spread.Take(Input: Core, Count: maximum)
+        node taken = Collections.Spread.Take(Input: Core, Count: 1 as int)
+        node before = Collections.Spread.Concat(Input: taken, `Input 2`: taken2)
+        node skipn = Collections.Spread.Skip(Input: Core, Count: 1 as int)
+        node takelastn = Collections.Spread.TakeLast(Input: Core, Count: 1 as int)
+        node after = Collections.Spread.Concat(Input: skipn, `Input 2`: takelastn)
+        sides = foreach [input in Core, input2 in before, input3 in after] {
+                node d = `2D`.Vector2.`-`(Input: input3, `Input 2`: input2)
+                node dXY = `2D`.Vector2.`Vector (Split)`(Input: d)
+                node diff2 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: dXY.Y)
+                node point = `2D`.Vector2.`Vector (Join)`(X: diff2, Y: dXY.X)
+                node length = `2D`.Vector2.Length(Input: d)
+                node maximum2 = Math.Max(Input: length.Result, `Input 2`: 0.000001 as float)
+                node inverse = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: maximum2)
+                node normal = `2D`.Vector2.`* (Scale)`(Input: point, Scalar: inverse)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: normal, Scalar: 0.012 as float)
+                node sum = `2D`.Vector2.`+`(Input: input, `Input 2`: scaled)
+                node diff3 = `2D`.Vector2.`-`(Input: input, `Input 2`: scaled)
+                yield result = normal
+                yield result2 = sum
+                yield result3 = diff3
+        }
+        node taken3 = Collections.Spread.Take(Input: sides.result2, Count: 1 as int)
+        node lastPoint = Collections.Spread.TakeLast(Input: Core, Count: 1 as int)
+        node slice = Collections.Spread.GetSlice(Input: lastPoint, Index: 0 as int)
+        node lastNormal = Collections.Spread.TakeLast(Input: sides.result, Count: 1 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: lastNormal, Index: 0 as int)
+        node endCap = Main.RoundEnd(Centre: slice.Result, Normal: slice2.Result)
+        node reversen = Collections.Spread.Reverse(Input: sides.result3)
+        node slice3 = Collections.Spread.GetSlice(Input: Core, Index: 0 as int)
+        node firstNormal = Collections.Spread.GetSlice(Input: sides.result, Index: 0 as int)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: firstNormal.Result, Scalar: -1 as float)
+        node startCap = Main.RoundEnd(Centre: slice3.Result, Normal: scaled2)
+        node all = Collections.Spread.Concat(Input: sides.result2, `Input 2`: endCap.Points, `Input 3`: reversen, `Input 4`: startCap.Points, `Input 5`: taken3)
+        Outline = all
+    }
+
+    static operation RoundEnd(Centre as Vector2, Normal as Vector2) -> (Points as Spread<Vector2>) {
+        node turn = `2D`.Angle(Input: Normal)
+        arc = repeat 5 {
+            on Update(Index) {
+                node sum = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                node toFloat = Primitive.Integer32.ToFloat32(Input: sum)
+                node ratio = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 12 as float)
+                node diff = Primitive.Float32.`-`(Input: turn.Result, `Input 2`: ratio)
+                node way = Main.Direction(Angle: diff)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: 0.012 as float)
+                node sum2 = `2D`.Vector2.`+`(Input: Centre, `Input 2`: scaled)
+                yield result = sum2
+            }
+        }
+        Points = arc.result
+    }
+
+    // Spiegelung im nassen Pflaster: gestaucht auf 0,6, seitlich gewellt, in Stücke zerschnitten.
+
+    // 0 aus, 1 zittert, 2 an. Nur nervöse Röhren würfeln 6- bis 16-mal je Sekunde.
+    static operation TubeState(Number as int, Time as float, Flicker as float, Seed as int) -> (State as int) {
+        node product = Primitive.Integer32.`*`(Input: Number, `Input 2`: 17 as int)
+        node sum = Primitive.Integer32.`+`(Input: product, `Input 2`: 3 as int)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: sum)
+        node toFloat2 = Primitive.Integer32.ToFloat32(Input: Seed)
+        node temper = Main.Hash01(Number: toFloat.Result, Seed: toFloat2.Result)
+        node sum5 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 5 as int)
+        node toFloat5 = Primitive.Integer32.ToFloat32(Input: sum5)
+        node product3 = Primitive.Float32.`*`(Input: 10 as float, `Input 2`: Flicker)
+        node sum3 = Primitive.Float32.`+`(Input: 6 as float, `Input 2`: product3)
+        node product4 = Primitive.Float32.`*`(Input: Time, `Input 2`: sum3)
+        node floor = Math.Floor(Input: product4)
+        node toFloat3 = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node slot = Primitive.Float32.ToInt32(Input: toFloat3.Result)
+        node product5 = Primitive.Integer32.`*`(Input: slot.Result, `Input 2`: 31 as int)
+        node product6 = Primitive.Integer32.`*`(Input: Number, `Input 2`: 977 as int)
+        node sum4 = Primitive.Integer32.`+`(Input: product5, `Input 2`: product6)
+        node toFloat4 = Primitive.Integer32.ToFloat32(Input: sum4)
+        node roll = Main.Hash01(Number: toFloat4.Result, Seed: toFloat5.Result)
+        node product2 = Primitive.Float32.`*`(Input: 0.75 as float, `Input 2`: Flicker)
+        node sum2 = Primitive.Float32.`+`(Input: 0.25 as float, `Input 2`: product2)
+        node nervous = temper.Value < sum2
+        node product7 = Primitive.Float32.`*`(Input: 0.45 as float, `Input 2`: Flicker)
+        node off = Primitive.Float32.`+`(Input: 0.04 as float, `Input 2`: product7)
+        node isUnder = roll.Value < off
+        node product8 = Primitive.Float32.`*`(Input: 0.25 as float, `Input 2`: Flicker)
+        node shaky = Primitive.Float32.`+`(Input: off, `Input 2`: 0.12 as float, `Input 3`: product8)
+        node isUnder2 = roll.Value < shaky
+        node choice = Control.`Switch (Boolean)`(Condition: isUnder2.Result, Input: 2 as int, `Input 2`: 1 as int)
+        node rolled = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: choice, `Input 2`: 0 as int)
+        node choice2 = Control.`Switch (Boolean)`(Condition: nervous.Result, Input: 2 as int, `Input 2`: rolled)
+        State = choice2
+    }
+
+    static operation Holders(Core as Spread<Vector2>, Lengths as Spread<float>, Total as float) -> (Lines as Spread<Spread<Vector2>>) {
+        node isOver = Math.`>`(Input: Total, `Input 2`: 0.09 as float)
+        node diff = Primitive.Float32.`-`(Input: Total, `Input 2`: 0.09 as float)
+        node ratio = Primitive.Float32.`/`(Input: diff, `Input 2`: 0.15 as float)
+        node toInt = Primitive.Float32.ToInt32(Input: ratio)
+        node sum = Primitive.Integer32.`+`(Input: toInt.Result, `Input 2`: 1 as int)
+        node many = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: 0 as int, `Input 2`: sum)
+        clips = repeat many {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.15 as float)
+                node sum2 = Primitive.Float32.`+`(Input: 0.07 as float, `Input 2`: product)
+                node mark = Main.Holder(Core: Core, Lengths: Lengths, Reach: sum2)
+                yield result = mark.Line
+            }
+        }
+        node skipn = Collections.Spread.Skip(Input: clips.result, Count: 0 as int)
+        Lines = skipn
+    }
+
+    static operation Reflect(Core as Spread<Vector2>, Lengths as Spread<float>, Number as int, Time as float, Seed as int) -> (Lines as Spread<Spread<Vector2>>) {
+        node product = Primitive.Float32.`*`(Input: Time, `Input 2`: 2 as float)
+        node floor = Math.Floor(Input: product)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node shimmer = Primitive.Float32.ToInt32(Input: toFloat.Result)
+        water = foreach [input in Core, input2 in Lengths] {
+                node pXY = `2D`.Vector2.`Vector (Split)`(Input: input)
+                node product8 = Primitive.Float32.`*`(Input: pXY.X, `Input 2`: 9 as float)
+                node product9 = Primitive.Float32.`*`(Input: Time, `Input 2`: 1.3 as float)
+                node point2 = `2D`.Vector2.`Vector (Join)`(X: product8, Y: product9)
+                node noise2 = Math.Noise.SimplexNoise(Input: point2, Octaves: 1, Frequency: 1, Persistance: 0.5)
+                node lift = Primitive.Float32.`*`(Input: noise2, `Input 2`: 0.004 as float)
+                node depth = Primitive.Float32.`-`(Input: 0.35 as float, `Input 2`: pXY.Y)
+                node product2 = Primitive.Float32.`*`(Input: depth, `Input 2`: 0.6 as float)
+                node y = Primitive.Float32.`+`(Input: 0.35 as float, `Input 2`: product2)
+                node sum7 = Primitive.Float32.`+`(Input: y, `Input 2`: lift)
+                node product5 = Primitive.Float32.`*`(Input: pXY.Y, `Input 2`: 22 as float)
+                node product6 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.9 as float)
+                node point = `2D`.Vector2.`Vector (Join)`(X: product5, Y: product6)
+                node noise = Math.Noise.SimplexNoise(Input: point, Octaves: 1, Frequency: 1, Persistance: 0.5)
+                node product7 = Primitive.Float32.`*`(Input: 0.014 as float, `Input 2`: depth)
+                node sum5 = Primitive.Float32.`+`(Input: 0.01 as float, `Input 2`: product7)
+                node wave = Primitive.Float32.`*`(Input: noise, `Input 2`: sum5)
+                node sum6 = Primitive.Float32.`+`(Input: pXY.X, `Input 2`: wave)
+                node point3 = `2D`.Vector2.`Vector (Join)`(X: sum6, Y: sum7)
+                node isOver = Math.`>`(Input: depth, `Input 2`: 0.02 as float)
+                node ratio = Primitive.Float32.`/`(Input: input2, `Input 2`: 0.07 as float)
+                node toInt = Primitive.Float32.ToInt32(Input: ratio)
+                node product3 = Primitive.Integer32.`*`(Input: Number, `Input 2`: 53 as int)
+                node sum = Primitive.Integer32.`+`(Input: toInt.Result, `Input 2`: product3)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: sum)
+                node sum2 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 7 as int)
+                node toFloat3 = Primitive.Integer32.ToFloat32(Input: sum2)
+                node chunk = Main.Hash01(Number: toFloat2.Result, Seed: toFloat3.Result)
+                node isAtLeast = Math.`>=`(Input: chunk.Value, `Input 2`: 0.28 as float)
+                node both = isOver.Result AND isAtLeast.Result
+                node ratio2 = Primitive.Float32.`/`(Input: y, `Input 2`: 0.045 as float)
+                node floor2 = Math.Floor(Input: ratio2)
+                node toFloat4 = Primitive.Integer32.ToFloat32(Input: floor2.Result)
+                node toInt2 = Primitive.Float32.ToInt32(Input: toFloat4.Result)
+                node product4 = Primitive.Integer32.`*`(Input: shimmer.Result, `Input 2`: 131 as int)
+                node sum3 = Primitive.Integer32.`+`(Input: toInt2.Result, `Input 2`: product4)
+                node toFloat5 = Primitive.Integer32.ToFloat32(Input: sum3)
+                node sum4 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 11 as int)
+                node toFloat6 = Primitive.Integer32.ToFloat32(Input: sum4)
+                node row = Main.Hash01(Number: toFloat5.Result, Seed: toFloat6.Result)
+                node isAtLeast2 = Math.`>=`(Input: row.Value, `Input 2`: 0.15 as float)
+                node both2 = both AND isAtLeast2.Result
+                yield result = point3
+                yield result2 = both2
+        }
+        node runs = Main.Runs(Points: water.result, Keep: water.result2)
+        Lines = runs.Lines
+    }
+
+    static operation Runs(Points as Spread<Vector2>, Keep as Spread<bool>) -> (Lines as Spread<Spread<Vector2>>) {
+        node list = Collections.Spread.Cons(Input: (0, 0) as Vector2)
+        node all = Collections.Spread.Concat(Input: Points, `Input 2`: list.Result)
+        node list2 = Collections.Spread.Cons(Input: False)
+        node all2 = Collections.Spread.Concat(Input: Keep, `Input 2`: list2.Result)
+        acc acc1 as Spread<Spread<Vector2>>
+        acc acc2 as Spread<Vector2>
+        scan = foreach [item in all, input in all2] {
+                node notIt = NOT input
+                node grown = Collections.Spread.Add(Input: acc2, Item: item)
+                node count2 = Collections.Spread.Count(Input: grown)
+                node choice = Control.`Switch (Boolean)`(Condition: input, Input: 0 as int, `Input 2`: count2.Count)
+                node taken2 = Collections.Spread.Take(Input: grown, Count: choice)
+                node count = Collections.Spread.Count(Input: acc2)
+                node isAtLeast = Math.`>=`(Input: count.Count, `Input 2`: 2 as int)
+                node done = notIt AND isAtLeast.Result
+                node b2i = Primitive.Boolean.ToInt32(Input: done)
+                node list3 = Collections.Spread.Cons(Input: acc2)
+                node taken = Collections.Spread.Take(Input: list3.Result, Count: b2i.Result)
+                node all3 = Collections.Spread.Concat(Input: acc1, `Input 2`: taken)
+                acc1 = all3
+                acc2 = taken2
+        }
+        Lines = acc1
+    }
+
+    // Neun Reihen Backstein: Lagerfugen, versetzte Stoßfugen, einzelne schraffierte Steine.
+    static operation Bricks(Seed as int) -> (Lines as Spread<Spread<Vector2>>) {
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Seed)
+        node first = Main.Hash01(Number: 1 as float, Seed: toFloat.Result)
+        rows = repeat 9 {
+            on Update(Index) {
+                node product = Primitive.Float32.`*`(Input: first.Value, `Input 2`: 0.3 as float)
+                node made = Main.BrickRow(Row: Index, Stagger: product, Seed: Seed)
+                yield result = made.Lines
+            }
+        }
+        node flat = Collections.Spread.Flatten(Input: rows.result)
+        Lines = flat
+    }
+
+    // Pflaster in Perspektive, Fluchtpunkt bei y = -0,4.  C#: s = (y - vp) / (horizon - vp)
+    static operation BrickRow(Row as int, Stagger as float, Seed as int) -> (Lines as Spread<Spread<Vector2>>) {
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Row)
+        node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.12 as float)
+        node top = Primitive.Float32.`+`(Input: -0.72 as float, `Input 2`: product)
+        node bottom = Primitive.Float32.`+`(Input: top, `Input 2`: 0.12 as float)
+        node wrapped = Primitive.Integer32.MOD(Input: Row, `Input 2`: 2 as int)
+        node isEqual = Math.`=`(Input: wrapped, `Input 2`: 0 as int)
+        node choice = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: 0.15 as float, `Input 2`: 0 as float)
+        node offset = Primitive.Float32.`+`(Input: choice, `Input 2`: Stagger)
+        node ratio = Primitive.Float32.`/`(Input: offset, `Input 2`: 0.3 as float)
+        node floor = Math.Floor(Input: ratio)
+        node toFloat2 = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node product2 = Primitive.Float32.`*`(Input: toFloat2.Result, `Input 2`: 0.3 as float)
+        node diff = Primitive.Float32.`-`(Input: offset, `Input 2`: product2)
+        node start = Primitive.Float32.`+`(Input: -1.65 as float, `Input 2`: diff)
+        joints = repeat 11 {
+            on Update(Index) {
+                node toFloat3 = Primitive.Integer32.ToFloat32(Input: Index)
+                node product3 = Primitive.Float32.`*`(Input: toFloat3.Result, `Input 2`: 0.3 as float)
+                node x = Primitive.Float32.`+`(Input: start, `Input 2`: product3)
+                node sum = Primitive.Float32.`+`(Input: x, `Input 2`: 1.35 as float)
+                node ratio2 = Primitive.Float32.`/`(Input: sum, `Input 2`: 0.3 as float)
+                node sum2 = Primitive.Float32.`+`(Input: ratio2, `Input 2`: 0.5 as float)
+                node floor2 = Math.Floor(Input: sum2)
+                node toFloat4 = Primitive.Integer32.ToFloat32(Input: floor2.Result)
+                node toInt = Primitive.Float32.ToInt32(Input: toFloat4.Result)
+                node product4 = Primitive.Integer32.`*`(Input: Row, `Input 2`: 41 as int)
+                node stone = Primitive.Integer32.`+`(Input: product4, `Input 2`: toInt.Result)
+                node toFloat5 = Primitive.Integer32.ToFloat32(Input: stone)
+                node sum3 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 21 as int)
+                node toFloat6 = Primitive.Integer32.ToFloat32(Input: sum3)
+                node joint = Main.Hash01(Number: toFloat5.Result, Seed: toFloat6.Result)
+                node isUnder3 = Math.`<`(Input: joint.Value, `Input 2`: 0.9 as float)
+                node isAtLeast = Math.`>=`(Input: x, `Input 2`: -1.35 as float)
+                node isAtMost = Math.`<=`(Input: x, `Input 2`: 1.35 as float)
+                node inside = isAtLeast.Result AND isAtMost.Result
+                node both2 = inside AND isUnder3.Result
+                node sum4 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 22 as int)
+                node toFloat7 = Primitive.Integer32.ToFloat32(Input: sum4)
+                node dark = Main.Hash01(Number: toFloat5.Result, Seed: toFloat7.Result)
+                node isUnder = Math.`<`(Input: dark.Value, `Input 2`: 0.22 as float)
+                node both = inside AND isUnder.Result
+                node sum5 = Primitive.Float32.`+`(Input: x, `Input 2`: 0.15 as float)
+                node isUnder2 = Math.`<`(Input: sum5, `Input 2`: 1.3 as float)
+                node hatched = both AND isUnder2.Result
+                node b2i2 = Primitive.Boolean.ToInt32(Input: hatched)
+                node sum6 = Primitive.Float32.`+`(Input: x, `Input 2`: 0.1 as float)
+                node diff2 = Primitive.Float32.`-`(Input: bottom, `Input 2`: 0.02 as float)
+                node point3 = `2D`.Vector2.`Vector (Join)`(X: sum6, Y: diff2)
+                node sum7 = Primitive.Float32.`+`(Input: x, `Input 2`: 0.2 as float)
+                node sum8 = Primitive.Float32.`+`(Input: top, `Input 2`: 0.02 as float)
+                node point4 = `2D`.Vector2.`Vector (Join)`(X: sum7, Y: sum8)
+                node list3 = Collections.Spread.Cons(Input: point3, `Input 2`: point4)
+                node list4 = Collections.Spread.Cons(Input: list3.Result)
+                node taken2 = Collections.Spread.Take(Input: list4.Result, Count: b2i2.Result)
+                node b2i = Primitive.Boolean.ToInt32(Input: both2)
+                node point = `2D`.Vector2.`Vector (Join)`(X: x, Y: top)
+                node point2 = `2D`.Vector2.`Vector (Join)`(X: x, Y: bottom)
+                node list = Collections.Spread.Cons(Input: point, `Input 2`: point2)
+                node list2 = Collections.Spread.Cons(Input: list.Result)
+                node taken = Collections.Spread.Take(Input: list2.Result, Count: b2i.Result)
+                yield result = taken
+                yield result2 = taken2
+            }
+        }
+        node flat = Collections.Spread.Flatten(Input: joints.result)
+        node point5 = `2D`.Vector2.`Vector (Join)`(X: -1.35 as float, Y: top)
+        node point6 = `2D`.Vector2.`Vector (Join)`(X: 1.35 as float, Y: top)
+        node list5 = Collections.Spread.Cons(Input: point5, `Input 2`: point6)
+        node list6 = Collections.Spread.Cons(Input: list5.Result)
+        node flat2 = Collections.Spread.Flatten(Input: joints.result2)
+        node all = Collections.Spread.Concat(Input: list6.Result, `Input 2`: flat, `Input 3`: flat2)
+        Lines = all
+    }
+
+    static operation Paving(Seed as int) -> (Lines as Spread<Spread<Vector2>>) {
+        node offsets = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 0.05 as float, `Input 3`: 0.12 as float, `Input 4`: 0.21 as float, `Input 5`: 0.33 as float, `Input 6`: 0.43 as float)
+        node taken = Collections.Spread.Take(Input: offsets.Result, Count: 5 as int)
+        node skipn = Collections.Spread.Skip(Input: offsets.Result, Count: 1 as int)
+        bands = foreach [input2 in taken, input22 in skipn] {
+            on Update(Index) {
+                node sum = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                node sum2 = Primitive.Float32.`+`(Input: 0.35 as float, `Input 2`: input2)
+                node sum3 = Primitive.Float32.`+`(Input: 0.35 as float, `Input 2`: input22)
+                node made = Main.PavingRow(Row: sum, Near: sum2, Far: sum3, Seed: Seed)
+                yield result = made.Lines
+            }
+        }
+        node flat = Collections.Spread.Flatten(Input: bands.result)
+        node list = Collections.Spread.Cons(Input: (-1.35, 0.35) as Vector2, `Input 2`: (1.35, 0.35) as Vector2)
+        node list2 = Collections.Spread.Cons(Input: list.Result)
+        node all = Collections.Spread.Concat(Input: list2.Result, `Input 2`: flat)
+        Lines = all
+    }
+
+    static operation PavingRow(Row as int, Near as float, Far as float, Seed as int) -> (Lines as Spread<Spread<Vector2>>) {
+        node wrapped = Primitive.Integer32.MOD(Input: Row, `Input 2`: 2 as int)
+        node isEqual = Math.`=`(Input: wrapped, `Input 2`: 0 as int)
+        node shift = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: 0 as float, `Input 2`: 0.5 as float)
+        node sum = Primitive.Float32.`+`(Input: Near, `Input 2`: 0.4 as float)
+        node a = Primitive.Float32.`/`(Input: sum, `Input 2`: 0.75 as float)
+        node sum2 = Primitive.Float32.`+`(Input: Far, `Input 2`: 0.4 as float)
+        node b = Primitive.Float32.`/`(Input: sum2, `Input 2`: 0.75 as float)
+        joints2 = repeat 17 {
+            on Update(Index) {
+                node diff = Primitive.Integer32.`-`(Input: Index, `Input 2`: 8 as int)
+                node toFloat = Primitive.Integer32.ToFloat32(Input: diff)
+                node sum3 = Primitive.Float32.`+`(Input: toFloat.Result, `Input 2`: shift)
+                node x = Primitive.Float32.`*`(Input: sum3, `Input 2`: 0.24 as float)
+                node product2 = Primitive.Float32.`*`(Input: x, `Input 2`: a)
+                node size = Math.Abs(Input: product2)
+                node isAtMost = Math.`<=`(Input: size, `Input 2`: 1.35 as float)
+                node product3 = Primitive.Float32.`*`(Input: x, `Input 2`: b)
+                node size2 = Math.Abs(Input: product3)
+                node isAtMost2 = Math.`<=`(Input: size2, `Input 2`: 1.35 as float)
+                node both = isAtMost.Result AND isAtMost2.Result
+                node point2 = `2D`.Vector2.`Vector (Join)`(X: product3, Y: Far)
+                node point = `2D`.Vector2.`Vector (Join)`(X: product2, Y: Near)
+                node list = Collections.Spread.Cons(Input: point, `Input 2`: point2)
+                node list2 = Collections.Spread.Cons(Input: list.Result)
+                node product = Primitive.Integer32.`*`(Input: Row, `Input 2`: 29 as int)
+                node sum4 = Primitive.Integer32.`+`(Input: product, `Input 2`: Index)
+                node diff2 = Primitive.Integer32.`-`(Input: sum4, `Input 2`: 8 as int)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: diff2)
+                node sum5 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 31 as int)
+                node toFloat3 = Primitive.Integer32.ToFloat32(Input: sum5)
+                node roll = Main.Hash01(Number: toFloat2.Result, Seed: toFloat3.Result)
+                node isUnder = Math.`<`(Input: roll.Value, `Input 2`: 0.9 as float)
+                node visible = both AND isUnder.Result
+                node b2i = Primitive.Boolean.ToInt32(Input: visible)
+                node taken = Collections.Spread.Take(Input: list2.Result, Count: b2i.Result)
+                yield result = taken
+            }
+        }
+        node flat = Collections.Spread.Flatten(Input: joints2.result)
+        node point3 = `2D`.Vector2.`Vector (Join)`(X: -1.35 as float, Y: Far)
+        node point4 = `2D`.Vector2.`Vector (Join)`(X: 1.35 as float, Y: Far)
+        node list3 = Collections.Spread.Cons(Input: point3, `Input 2`: point4)
+        node list4 = Collections.Spread.Cons(Input: list3.Result)
+        node all = Collections.Spread.Concat(Input: list4.Result, `Input 2`: flat)
+        Lines = all
+    }
+
+    static operation Holder(Core as Spread<Vector2>, Lengths as Spread<float>, Reach as float) -> (Line as Spread<Vector2>) {
+        node count = Collections.Spread.Count(Input: Core)
+        node diff = Primitive.Integer32.`-`(Input: count.Count, `Input 2`: 1 as int)
+        acc acc1 as int
+        walk2 = foreach input in Lengths {
+                node isUnder = input < Reach
+                node b2i = Primitive.Boolean.ToInt32(Input: isUnder.Result)
+                node sum = Primitive.Integer32.`+`(Input: acc1, `Input 2`: b2i.Result)
+                acc1 = sum
+        }
+        node minimum = Math.Min(Input: acc1, `Input 2`: diff)
+        node k = Math.Max(Input: minimum, `Input 2`: 1 as int)
+        node slice = Collections.Spread.GetSlice(Input: Core, Index: k)
+        node diff2 = Primitive.Integer32.`-`(Input: k, `Input 2`: 1 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: Core, Index: diff2)
+        node d = `2D`.Vector2.`-`(Input: slice.Result, `Input 2`: slice2.Result)
+        node dXY = `2D`.Vector2.`Vector (Split)`(Input: d)
+        node diff3 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: dXY.Y)
+        node point = `2D`.Vector2.`Vector (Join)`(X: diff3, Y: dXY.X)
+        node length = `2D`.Vector2.Length(Input: d)
+        node maximum = Math.Max(Input: length.Result, `Input 2`: 0.000001 as float)
+        node inverse = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: maximum)
+        node normal = `2D`.Vector2.`* (Scale)`(Input: point, Scalar: inverse)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: normal, Scalar: 0.032 as float)
+        node diff4 = `2D`.Vector2.`-`(Input: slice.Result, `Input 2`: scaled)
+        node sum2 = `2D`.Vector2.`+`(Input: slice.Result, `Input 2`: scaled)
+        node list = Collections.Spread.Cons(Input: diff4, `Input 2`: sum2)
+        Line = list.Result
+    }
+
+    layout {
+        pad `comment#1`  650,0  valuebox[stringtype=Comment]
+        pad `comment#2`  210,50,420,34  valuebox[stringtype=Comment]
+        operation Words  650,50,2453,1070 {
+            input Preset  2004,80
+            node maximum  2002,136
+            node which  2080,190
+            node list19  2630,190
+            node list20  2760,190
+            node list21  2890,190
+            node list22  3020,190
+            node names  2162,226
+            node slice2  2060,230
+            node sizes  2462,276
+            output Name  2048,294
+            node list7  670,300
+            node list8  940,300
+            node list9  1030,300
+            node list10  1112,300
+            node list2  1330,300
+            node list3  1240,340
+            node list5  1528,340
+            node list12  1640,340
+            node list  1810,340
+            node list4  2058,340
+            node letters  2882,356
+            node list14  1808,364
+            node list15  1978,364
+            node list16  2088,364
+            node list17  2168,364
+            node list11  1350,424
+            node list6  1528,424
+            node list13  1668,424
+            node list18  2018,424
+            node slice  1860,480
+            node product  1860,540
+            node diff  2254,600
+            node size  2360,600
+            node product2  2254,660
+            node shapes  1588,724
+            node left  2232,724
+            node columns  2690,724
+            region placed  2242,784,161,200 {
+                border `shape@top`  2262,790
+                border `column@top`  2282,790
+                node product3  2360,818
+                node sum  2340,878
+                node letter  2260,938
+                border `result@bottom`  2262,978
+            }
+            node skipn  2292,1024
+            output Strokes  2294,1084
+        }
+        pad `comment#3`  3120,50  valuebox[stringtype=Comment]
+        pad `comment#4`  210,430  valuebox[stringtype=Comment]
+        process Day25  460,430
+        pad `comment#5`  200,470,240,34  valuebox[stringtype=Comment]
+        pad `comment#6`  220,510  valuebox[stringtype=Comment]
+        process PenControl  460,530
+        pad `comment#7`  200,550,240,34  valuebox[stringtype=Comment]
+        record Tube  460,630
+        process SignWriter  460,730
+        process Lamps  460,830
+        process Alley  460,930
+        process NeonInkDraw  460,1030
+        process PenTrail  460,1130
+        pad `comment#8`  650,1130  valuebox[stringtype=Comment]
+        process WordPlayer  460,1230
+        process StrokePlay  460,1330
+        operation Letter  630,1330,330,540 {
+            input Column  688,1364
+            input Shape  788,1364
+            region all  708,1414,171,320 {
+                border `input@top`  776,1420
+                node product  726,1448
+                node pXY  794,1448
+                node sum  746,1508
+                node product3  836,1508
+                node product2  746,1568
+                node diff  816,1568
+                node sum2  736,1628
+                node point  736,1688
+                border `result@bottom`  746,1728
+            }
+            input Size  890,1450
+            input Base  890,1540
+            input Left  650,1600
+            node skipn  708,1774
+            output Points  710,1834
+        }
+        operation ArcLengths  1200,1410,345,480 {
+            input Line  1340,1440
+            node skipn  1258,1494
+            node count  1388,1494
+            node list  1478,1494
+            region segs  1218,1554,120,200 {
+                border `input2@top`  1277,1560
+                border `input@top`  1257,1560
+                border `acc1@top`  1215,1560
+                node diff  1255,1588
+                node length  1255,1648
+                node sum  1235,1708
+                border `acc1@bottom`  1237,1748
+                border `result@bottom`  1265,1748
+            }
+            node taken  1488,1554
+            output Total  1220,1794
+            node all  1338,1794
+            output Lengths  1340,1854
+        }
+        process BendTube  460,1430
+        process TubeWall  460,1530
+        process SignTrail  460,1630
+        process PenDot  460,1730
+        process SignWords  460,1830
+        pad `comment#9`  220,1940,420,34  valuebox[stringtype=Comment]
+        operation Chaikin  660,1940,436,720 {
+            input Line  868,1974
+            node skipn  808,2024
+            region cut  808,2084,161,140 {
+                border `input@top`  866,2090
+                border `input2@top`  896,2090
+                node between  826,2118
+                node between2  916,2118
+                node list  846,2178
+                border `result@bottom`  848,2218
+            }
+            node cuts  838,2264
+            node count  938,2324
+            node diff  964,2384
+            node skipn2  858,2444
+            node maximum  964,2444
+            node taken  678,2504
+            node inner  934,2504
+            node takelastn  1018,2504
+            node all  954,2564
+            output Points  956,2624
+        }
+        operation Resample  690,2700,502,1070 {
+            input Line  778,2734
+            node skipn  788,2784
+            region segs2  808,2844,366,728 {
+                border `input2@top`  786,2850
+                border `input@top`  756,2850
+                node diff  826,2878
+                node length  866,2938
+                node ratio  886,2998
+                node toInt  906,3058
+                node sum  906,3118
+                node amount  906,3178
+                region steps  906,3238,250,310 {
+                    input Index  954,3272
+                    node sum2  952,3322
+                    node float2  1074,3322
+                    node float  964,3382
+                    node ratio2  984,3442
+                    node between  924,3502
+                    border `result2@bottom`  926,3542
+                }
+                border `result@bottom`  908,3566
+            }
+            input Step  750,2970
+            node taken  708,3614
+            node flat  798,3614
+            node all  758,3674
+            output Points  760,3734
+        }
+        pad `comment#10`  460,3780  valuebox[stringtype=Comment]
+        operation Prefix  460,3830,555,1100 {
+            input Length  478,3864
+            input Lengths  650,3890
+            input Line  488,3894
+            node count  588,3944
+            region walk  748,3944,120,200 {
+                border `input@top`  798,3950
+                border `acc1@top`  766,3950
+                node isUnder  796,3978
+                node b2i  796,4038
+                node sum  766,4098
+                border `acc1@bottom`  746,4138
+            }
+            node diff  618,4004
+            node minimum  688,4184
+            node k  688,4244
+            node diff2  688,4304
+            node from_  648,4364
+            node to_  748,4364
+            node diff4  698,4424
+            node diff3  518,4484
+            node maximum  668,4484
+            node ratio  628,4544
+            node b  528,4604
+            node part  628,4604
+            node a  848,4604
+            node tip2  548,4664
+            output Tip  550,4724
+            node list  720,4774
+            node taken  958,4774
+            node all  740,4834
+            output Points  742,4894
+        }
+        operation TubeGlass  1150,3840,616,1140 {
+            input Core  1298,3874
+            node n  1248,3924
+            node skipn  1336,3924
+            node takelastn  1418,3924
+            node lastPoint  1518,3924
+            node diff  1248,3984
+            node maximum  1278,4044
+            node taken  1168,4104
+            node taken2  1258,4104
+            node before  1238,4164
+            node after  1328,4164
+            region sides  1298,4224,205,440 {
+                border `input@top`  1336,4230
+                border `input2@top`  1438,4230
+                border `input3@top`  1418,4230
+                node d  1416,4258
+                node dXY  1346,4318
+                node length  1436,4318
+                node diff2  1336,4378
+                node maximum2  1436,4378
+                node point  1336,4438
+                node inverse  1426,4438
+                node normal  1376,4498
+                node scaled  1366,4558
+                node sum  1316,4618
+                node diff3  1386,4618
+                border `result@bottom`  1426,4658
+                border `result2@bottom`  1318,4658
+                border `result3@bottom`  1388,4658
+            }
+            node lastNormal  1348,4704
+            node firstNormal  1458,4704
+            node slice2  1348,4764
+            node scaled2  1518,4764
+            node slice  1588,4764
+            node slice3  1688,4764
+            node taken3  1248,4824
+            node endCap  1328,4824
+            node startCap  1548,4824
+            node reversen  1648,4824
+            node all  1308,4884
+            output Outline  1310,4944
+        }
+        operation RoundEnd  430,5000,254,710 {
+            input Normal  578,5030
+            node turn  576,5084
+            region arc  526,5144,140,490 {
+                input Index  584,5178
+                node sum  582,5228
+                node toFloat  582,5288
+                node ratio  582,5348
+                node diff  564,5408
+                node way  564,5468
+                node scaled  564,5528
+                node sum2  544,5588
+                border `result@bottom`  546,5628
+            }
+            input Centre  450,5560
+            output Points  578,5674
+        }
+        pad `comment#11`  1110,5010,420,34  valuebox[stringtype=Comment]
+        pad `comment#12`  790,5050,296,34  valuebox[stringtype=Comment]
+        operation TubeState  1110,5050,616,1042 {
+            input Seed  1268,5084
+            input Number  1358,5104
+            input Flicker  1638,5104
+            node product  1198,5154
+            node sum5  1266,5154
+            node product3  1448,5154
+            node product2  1520,5190
+            node product7  1588,5204
+            node sum  1128,5214
+            node sum3  1378,5214
+            node off  1514,5270
+            node product8  1616,5270
+            input Time  1240,5280
+            node toFloat  1128,5336
+            node product4  1238,5336
+            node toFloat2  1338,5336
+            node floor  1228,5396
+            node temper  1318,5396
+            node sum2  1446,5396
+            node toFloat3  1268,5456
+            node slot  1298,5516
+            node product5  1318,5576
+            node product6  1518,5576
+            node sum4  1358,5636
+            node toFloat5  1266,5696
+            node toFloat4  1398,5696
+            node roll  1458,5756
+            node shaky  1578,5756
+            node isUnder2  1558,5816
+            node isUnder  1448,5876
+            node choice  1518,5876
+            node nervous  1348,5936
+            node rolled  1418,5936
+            node choice2  1378,5996
+            output State  1380,6056
+        }
+        operation Holders  690,6120,348,830 {
+            input Total  808,6154
+            node diff  838,6204
+            node ratio  808,6264
+            node toInt  808,6324
+            node isOver  738,6384
+            node sum  808,6384
+            node many  768,6444
+            region clips  768,6504,170,310 {
+                input Index  856,6538
+                node toFloat  854,6588
+                node product  854,6648
+                node sum2  836,6708
+                node mark  786,6768
+                border `result@bottom`  796,6808
+            }
+            input Core  710,6740
+            input Lengths  950,6740
+            node skipn  768,6854
+            output Lines  770,6914
+        }
+        operation Reflect  160,7030,810,1300 {
+            input Time  640,7060
+            node product  650,7130
+            node floor  670,7190
+            node toFloat  670,7250
+            node shimmer  670,7310
+            input Core  200,7340
+            input Number  500,7340
+            input Lengths  710,7340
+            region water  178,7394,711,797 {
+                border `input@top`  198,7400
+                border `input2@top`  498,7400
+                node pXY  196,7428
+                node product9  286,7428
+                node product3  396,7428
+                node product6  466,7428
+                node ratio  536,7428
+                node sum2  706,7428
+                node sum4  776,7428
+                node product4  846,7428
+                node product8  196,7488
+                node depth  336,7488
+                node product5  406,7488
+                node toInt  606,7488
+                node toFloat3  706,7488
+                node toFloat6  816,7488
+                node point2  196,7548
+                node product2  306,7548
+                node product7  376,7548
+                node isOver  446,7548
+                node point  516,7548
+                node sum  606,7548
+                node noise2  196,7608
+                node y  326,7608
+                node sum5  396,7608
+                node noise  466,7608
+                node toFloat2  596,7608
+                node lift  236,7668
+                node ratio2  316,7668
+                node wave  436,7668
+                node chunk  506,7668
+                node sum7  246,7728
+                node floor2  316,7728
+                node sum6  416,7728
+                node isAtLeast  506,7728
+                node toFloat4  276,7788
+                node point3  386,7788
+                node both  486,7788
+                node toInt2  396,7848
+                node sum3  416,7908
+                node toFloat5  416,7968
+                node row  456,8028
+                node isAtLeast2  496,8088
+                node both2  536,8148
+                border `result@bottom`  368,8185
+                border `result2@bottom`  526,8185
+            }
+            input Seed  900,7400
+            node runs  668,8234
+            output Lines  670,8294
+        }
+        pad `comment#13`  1280,8270,240,34  valuebox[stringtype=Comment]
+        operation Runs  660,8330,480,672 {
+            node list  830,8360
+            node list2  950,8360
+            input Points  790,8430
+            input Keep  880,8430
+            node all  788,8482
+            node all2  878,8482
+            region scan  678,8542,444,380 {
+                border `item@top`  867,8548
+                border `input@top`  706,8548
+                border `acc1@top`  906,8548
+                border `acc2@top`  826,8548
+                node notIt  716,8576
+                node grown  836,8576
+                node count  926,8576
+                node list3  1066,8576
+                node count2  836,8636
+                node isAtLeast  926,8636
+                node choice  696,8696
+                node done  846,8696
+                node taken2  746,8756
+                node b2i  916,8756
+                node taken  946,8816
+                node all3  906,8876
+                border `acc1@bottom`  886,8916
+                border `acc2@bottom`  786,8916
+            }
+            output Lines  880,8966
+        }
+        operation Bricks  1280,8330,280,480 {
+            input Seed  1490,8360
+            node toFloat  1358,8414
+            node first  1358,8474
+            region rows  1298,8534,141,140 {
+                node product  1396,8568
+                input Index  1316,8578
+                node made  1356,8628
+                border `result@bottom`  1358,8668
+            }
+            node flat  1398,8714
+            output Lines  1400,8774
+        }
+        pad `comment#14`  -20,8730,356,34  valuebox[stringtype=Comment]
+        operation BrickRow  -20,8790,890,2066 {
+            input Row  310,8820
+            node wrapped  200,8880
+            node toFloat  750,8890
+            node isEqual  200,8940
+            node product  750,8950
+            node top  730,9010
+            node choice  190,9060
+            input Stagger  312,9060
+            node offset  290,9120
+            node bottom  470,9130
+            node point5  610,9146
+            node point6  700,9146
+            node ratio  200,9200
+            node list5  630,9206
+            node floor  140,9260
+            node toFloat2  80,9320
+            node product2  80,9380
+            input Seed  620,9420
+            node diff  100,9440
+            node start  0,9500
+            region joints  88,9504,764,1090 {
+                input Index  396,9538
+                node toFloat3  394,9588
+                node product4  506,9588
+                node sum3  576,9588
+                node sum4  646,9588
+                node diff2  716,9588
+                node sum8  786,9588
+                node product3  436,9648
+                node toFloat6  546,9648
+                node toFloat7  746,9648
+                node x  446,9708
+                node sum  266,9768
+                node isAtLeast  336,9768
+                node isAtMost  406,9768
+                node sum5  476,9768
+                node sum6  546,9768
+                node sum7  616,9768
+                node point  686,9768
+                node point2  776,9768
+                node inside  106,9828
+                node isUnder2  256,9828
+                node ratio2  326,9828
+                node list  546,9828
+                node point3  626,9828
+                node point4  716,9828
+                node list2  266,9888
+                node sum2  366,9888
+                node list3  646,9888
+                node floor2  406,9948
+                node list4  666,9948
+                node toFloat4  456,10008
+                node toInt  516,10068
+                node stone  596,10128
+                node toFloat5  596,10188
+                node joint  336,10248
+                node dark  676,10248
+                node isUnder3  376,10308
+                node isUnder  616,10308
+                node both2  346,10368
+                node both  526,10368
+                node b2i  366,10428
+                node hatched  566,10428
+                node taken  336,10488
+                node b2i2  626,10488
+                node taken2  796,10548
+                border `result@bottom`  338,10588
+                border `result2@bottom`  798,10588
+            }
+            node list6  478,10700
+            node flat  558,10700
+            node flat2  658,10700
+            node all  558,10760
+            output Lines  560,10820
+        }
+        operation Paving  400,10930,405,540 {
+            node offsets  578,10964
+            node list  728,10964
+            node taken  548,11024
+            node skipn  628,11024
+            input Seed  478,11034
+            region bands  418,11084,180,190 {
+                border `input2@top`  508,11090
+                border `input22@top`  568,11090
+                input Index  446,11118
+                node sum  436,11168
+                node sum2  486,11168
+                node sum3  556,11168
+                node made  466,11228
+                border `result@bottom`  468,11268
+            }
+            node flat  648,11314
+            node list2  748,11314
+            node all  628,11374
+            output Lines  630,11434
+        }
+        operation PavingRow  870,11360,800,1210 {
+            input Row  888,11394
+            input Near  1018,11394
+            input Far  1298,11394
+            node wrapped  938,11464
+            node sum  1038,11464
+            node sum2  1108,11464
+            node point3  1178,11464
+            node point4  1268,11464
+            node isEqual  938,11524
+            node list3  1168,11524
+            node shift  958,11584
+            node a  1048,11584
+            node b  1248,11584
+            region joints2  1028,11644,560,730 {
+                input Index  1236,11678
+                node diff  1176,11728
+                node product  1346,11728
+                node sum5  1506,11728
+                node toFloat  1136,11788
+                node sum4  1346,11788
+                node toFloat3  1506,11788
+                node sum3  1116,11848
+                node diff2  1366,11848
+                node x  1116,11908
+                node toFloat2  1366,11908
+                node product2  1096,11968
+                node product3  1236,11968
+                node roll  1366,11968
+                node size  1046,12028
+                node point  1146,12028
+                node size2  1236,12028
+                node point2  1316,12028
+                node isUnder  1406,12028
+                node isAtMost  1076,12088
+                node list  1146,12088
+                node isAtMost2  1226,12088
+                node list2  1076,12148
+                node both  1156,12148
+                node visible  1166,12208
+                node b2i  1166,12268
+                node taken  1116,12328
+                border `result@bottom`  1118,12368
+            }
+            input Seed  1600,11700
+            node list4  1108,12414
+            node flat  1188,12414
+            node all  1168,12474
+            output Lines  1170,12534
+        }
+        operation Holder  580,12720,706,1150 {
+            input Lengths  1118,12754
+            input Reach  1210,12800
+            region walk2  1088,12804,120,200 {
+                border `input@top`  1138,12810
+                border `acc1@top`  1106,12810
+                node isUnder  1136,12838
+                node b2i  1136,12898
+                node sum  1106,12958
+                border `acc1@bottom`  1086,12998
+            }
+            input Core  968,12824
+            node count  990,12880
+            node diff  1010,12940
+            node minimum  1038,13044
+            node k  1018,13104
+            node diff2  938,13234
+            node slice  635,13294
+            node slice2  883,13294
+            node d  743,13354
+            node dXY  693,13414
+            node length  783,13414
+            node diff3  663,13474
+            node maximum  763,13474
+            node point  663,13534
+            node inverse  753,13534
+            node normal  683,13594
+            node scaled  683,13654
+            node sum2  603,13714
+            node diff4  673,13714
+            node list  643,13774
+            output Line  645,13834
+        }
+    }
+}
+
+process Main.Day25 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        // 25 · NEON – ein gezeichnetes Wort wird zur Leuchtschrift
+        // Storyboard: Backsteinwand, nasses Pflaster. Eine Hand zeichnet einen Strich → er wird zur Röhre mit Halterungen und grauem Schein → er spiegelt sich in Wellen → eine Röhre zittert und fällt aus. Die Vitrine schreibt OPEN, BAR, NODE, 24h.
+        // Liest sich von oben nach unten: Stift → Schrift sammeln → Röhren zum Leben bringen → Wand → zeichnen.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad.
+        node clock = Main.Clock[]
+        // Maus gedrückt oder A gehalten zeichnet. Y wählt ein Wort, B nimmt die letzte Röhre weg, X wischt alles.
+        node control = Main.PenControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, `Right Trigger`: padValue.`Right Trigger`, A: padValue.A, B: padValue.B, Menu: padValue.Menu, Y: padValue.Y, X: padValue.X, Dt: clock.Dt]
+        // Aus Strichen werden Röhren (Record Tube). Beispielwörter werden Strich für Strich nachgezeichnet.
+        node clockSign = Main.Clock[]
+        node sign = Main.SignWriter[Pen: control.Pen, `Pen Down`: control.`Pen Down`, Clear: control.Clear, Undo: control.Undo, Preset: control.Preset, Dt: clockSign.Dt]
+        // Jede Röhre flackert für sich und spiegelt sich. Die Wand steht fest.
+        node clockLit = Main.Clock[]
+        node lit = Main.Lamps[Flicker: control.Flicker, Seed: control.Seed, Tubes: sign.Tubes, Time: clockLit.Time]
+        node street = Main.Alley[Seed: control.Seed]
+        // Wand, Pflaster, Spiegelung, Schein, Glas, Stift.
+        node clockDraw = Main.Clock[]
+        node draw = Main.NeonInkDraw[Trail: sign.Trail, Tip: sign.Tip, Radius: sign.Radius, Status: sign.Status, Glows: lit.Glows, Outlines: lit.Outlines, Cores: lit.Cores, Mounts: lit.Mounts, Reflections: lit.Reflections, Wall: street.Wall, Ground: street.Ground, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 25 / 30 : Neon", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        Layer = group
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1299,115  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  392,228
+        input `Hand@Update`#2  586,228
+        node mouse  390,252,160,19
+        node padValue  584,252,572,19
+        frame `frame#2`  10,331,1299,166  name=`2 · Stift`  color=7
+        pad `comment control`  20,377,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  991,377,62,19
+        node control  435,416,590,19
+        output `Rumble@Update`  1099,463
+        frame `frame#3`  10,531,1299,140  name=`3 · Schrift`  color=9
+        pad `comment clockSign`  20,577,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clockSign  712,587,65,19
+        node sign  442,626,305,19
+        frame `frame#4`  10,705,1299,130  name=`4 · Licht`  color=5
+        pad `comment clockLit`  20,751,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node clockLit  925,751,65,19
+        node lit  800,790,130,19
+        node street  1016,790,60,19
+        frame `frame#5`  10,869,1299,221  name=`5 · Zeichnen`  color=2
+        pad `comment clockDraw`  20,915,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1181,915
+        node clockDraw  1098,939,65,19
+        node shown  1179,939,65,19
+        node draw  517,978,646,19
+        node help  1204,978,76,19
+        node group  517,1017,720,19
+        output `Layer@Update`  519,1056
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.PenControl {
+    processNode
+    field Pen as Vector2
+    field Lead as bool
+    field `Last Mouse` as Vector2
+    field Seen as bool
+    field Preset as int
+    field Seed as int
+    field Help as bool
+    field `Show Time` as float
+    field `Rumble Left` as float
+    operation Create() {
+        data PenStart = (0, -0.15) as Vector2
+        this.Pen = PenStart
+        data LeadStart = True as bool
+        this.Lead = LeadStart
+        data PresetStart = -1 as int
+        this.Preset = PresetStart
+        data SeedStart = 25 as int
+        this.Seed = SeedStart
+        // PenControl – wo der Stift ist und was die Tasten tun
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, `Right Trigger` as float, A as bool, B as bool, Menu as bool, Y as bool, X as bool, Dt as float) -> (Pen as Vector2, `Pen Down` as bool, Clear as bool, Undo as bool, Preset as int, Flicker as float, Seed as int, Hud as string, Rumble as Vector2) {
+        // Nach 8 s ohne Eingabe kommt alle 12 s das nächste Wort, das erste sofort.
+        // C#:
+        // time = idle.Active ? ShowTime + Dt : 0;
+        // due = idle.Active && (ShowTime == 0 || floor(time / 12) > floor(ShowTime / 12));
+        // preset = Preset + b2i(pressY.UpEdge) + (due ? 1 : 0);
+        node either = A OR B
+        node either2 = either OR X
+        node either3 = either2 OR Y
+        node either4 = either3 OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: `Right Trigger`, `Any Button`: either4, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        node length2 = `2D`.Vector2.Length(Input: `Left Stick`)
+        node isOver3 = Math.`>`(Input: length2.Result, `Input 2`: 0.15 as float)
+        node length3 = `2D`.Vector2.Length(Input: `Right Stick`)
+        node isOver4 = Math.`>`(Input: length3.Result, `Input 2`: 0.15 as float)
+        node sticks = isOver3.Result OR isOver4.Result
+        node byPad = sticks OR A
+        node leftStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node diff2 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: leftStickXY.Y)
+        node point = `2D`.Vector2.`Vector (Join)`(X: leftStickXY.X, Y: diff2)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: point, Scalar: 1.1 as float)
+        node rightStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node diff3 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: rightStickXY.Y)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: rightStickXY.X, Y: diff3)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: point2, Scalar: 0.35 as float)
+        node push = `2D`.Vector2.`+`(Input: scaled, `Input 2`: scaled2)
+        // X löscht und mauert die Wand neu.
+        // C#:
+        // flicker = 0.15 + 0.85 * clamp(RightTrigger, 0, 1);
+        // seed = Seed + (X ? 1 : 0);
+        // rumbleLeft = X ? 0.2 : max(RumbleLeft - Dt, 0);
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "FLICKER " + flicker.ToString("0.00") + "   SEED " + str(seed);
+        // Hud = help ? long : line;
+        // Rumble = rumbleLeft > 0 ? (0, 0.12) : (0, 0);
+        node clamped3 = Math.Ranges.Clamp(Input: `Right Trigger`, Minimum: 0 as float, Maximum: 1 as float)
+        node product = Primitive.Float32.`*`(Input: 0.85 as float, `Input 2`: clamped3)
+        node flicker2 = Primitive.Float32.`+`(Input: 0.15 as float, `Input 2`: product)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: flicker2, Format: 0.00)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node b2i3 = Primitive.Boolean.ToInt32(Input: X)
+        node seed2 = Primitive.Integer32.`+`(Input: this.Seed, `Input 2`: b2i3.Result)
+        node str = Primitive.Object.ToString(Input: seed2)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "FLICKER ", `Input 3`: fmt.Result, `Input 4`: "   SEED ", `Input 5`: str.Result)
+        // Wer zuletzt bewegt, führt: Maus oder Stick (links grob, rechts fein).
+        // C#:
+        // moved = Seen && length(Mouse - LastMouse) > 0.002;
+        // sticks = length(LeftStick) > 0.15 || length(RightStick) > 0.15;
+        // byPad = sticks || A;
+        // lead = True if MouseDown || moved else (False if byPad else Lead);
+        // push = (LeftStick.X, -LeftStick.Y) * 1.1 + (RightStick.X, -RightStick.Y) * 0.35;
+        // walked = Pen + push * Dt;
+        // free = lead ? Mouse : walked;
+        // pen = (clamp(free.X, -1.3, 1.3), clamp(free.Y, -0.74, 0.3));
+        // down = lead ? MouseDown : A;
+        node diff = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: this.`Last Mouse`)
+        node length = `2D`.Vector2.Length(Input: diff)
+        node isOver2 = Math.`>`(Input: length.Result, `Input 2`: 0.002 as float)
+        node moved = this.Seen AND isOver2.Result
+        node either6 = `Mouse Down` OR moved
+        node choice = Control.`Switch (Boolean)`(Condition: byPad, Input: this.Lead, `Input 2`: False)
+        node lead = Control.`Switch (Boolean)`(Condition: either6, Input: choice, `Input 2`: True)
+        node scaled3 = `2D`.Vector2.`* (Scale)`(Input: push, Scalar: Dt)
+        node walked = `2D`.Vector2.`+`(Input: this.Pen, `Input 2`: scaled3)
+        node free = Control.`Switch (Boolean)`(Condition: lead, Input: walked, `Input 2`: Mouse)
+        node sum = Primitive.Float32.`+`(Input: this.`Show Time`, `Input 2`: Dt)
+        node time = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 0 as float, `Input 2`: sum)
+        node ratio = Primitive.Float32.`/`(Input: time, `Input 2`: 12 as float)
+        node floor = Math.Floor(Input: ratio)
+        node ratio2 = Primitive.Float32.`/`(Input: this.`Show Time`, `Input 2`: 12 as float)
+        node floor2 = Math.Floor(Input: ratio2)
+        node isOver = floor.Result > floor2.Result
+        node isEqual = Math.`=`(Input: this.`Show Time`, `Input 2`: 0 as float)
+        node either5 = isEqual.Result OR isOver.Result
+        node due = idle.Active AND either5
+        node b2i2 = Primitive.Boolean.ToInt32(Input: due)
+        node pressY = Control.TogEdge[Value: Y]
+        node b2i = Primitive.Boolean.ToInt32(Input: pressY.`Up Edge`)
+        node preset2 = Primitive.Integer32.`+`(Input: this.Preset, `Input 2`: b2i.Result, `Input 3`: b2i2.Result)
+        this.Preset = preset2
+        this.`Show Time` = time
+        node diff4 = Primitive.Float32.`-`(Input: this.`Rumble Left`, `Input 2`: Dt)
+        node maximum = Math.Max(Input: diff4, `Input 2`: 0 as float)
+        node rumbleLeft = Control.`Switch (Boolean)`(Condition: X, Input: maximum, `Input 2`: 0.2 as float)
+        this.Seed = seed2
+        node isOver5 = Math.`>`(Input: rumbleLeft, `Input 2`: 0 as float)
+        node choice3 = Control.`Switch (Boolean)`(Condition: isOver5.Result, Input: (0, 0) as Vector2, `Input 2`: (0, 0.12) as Vector2)
+        this.`Rumble Left` = rumbleLeft
+        node freeXY = `2D`.Vector2.`Vector (Split)`(Input: free)
+        node clamped = Math.Ranges.Clamp(Input: freeXY.X, Minimum: -1.3 as float, Maximum: 1.3 as float)
+        node clamped2 = Math.Ranges.Clamp(Input: freeXY.Y, Minimum: -0.74 as float, Maximum: 0.3 as float)
+        node pen2 = `2D`.Vector2.`Vector (Join)`(X: clamped, Y: clamped2)
+        this.Pen = pen2
+        node down = Control.`Switch (Boolean)`(Condition: lead, Input: A, `Input 2`: `Mouse Down`)
+        this.Lead = lead
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nMOUSE HOLD OR A HOLD = DRAW   L-STICK PEN   R-STICK FINE   B UNDO   X CLEAR   Y WORD   RT FLICKER   MENU HELP")
+        node help = this.Help XOR Menu
+        node choice2 = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        this.`Last Mouse` = Mouse
+        data SeenValue = True as bool
+        this.Seen = SeenValue
+        Pen = pen2
+        `Pen Down` = down
+        Clear = X
+        Undo = B
+        Preset = preset2
+        Flicker = flicker2
+        Seed = seed2
+        Hud = choice2
+        Rumble = choice3
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment HelpStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,3340,665  name=`1 Vitrine`  color=3
+        pad `comment either`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        pad HelpStart  433,155,35,15  comment=HelpStart
+        input `X@Update`#2  606,155
+        input `A@Update`#2  1026,155
+        input `B@Update`  1086,155
+        pad SeedStart  2373,155,35,15  comment=SeedStart
+        pad LeadStart  2588,155,35,15  comment=LeadStart
+        input `Mouse@Update`#2  2844,155
+        input `B@Update`#2  2929,155
+        pad PenStart  3045,155,35,15  comment=PenStart
+        pad PresetStart  3267,155,35,15  comment=PresetStart
+        output `Clear@Update`  606,179
+        node either  1024,179,65,19
+        pad `this.Last Mouse`  2844,179
+        output `Undo@Update`  2929,179
+        pad `this.Help`  435,184
+        pad `this.Seed`  2375,184
+        pad `this.Lead`  2590,184
+        pad `this.Pen`  3047,184
+        pad `this.Preset`  3269,184
+        input `X@Update`  1128,194
+        node either2  1024,218,107,19
+        input `Y@Update`  1170,233
+        node either3  1024,257,150,19
+        input `Menu@Update`  1213,272
+        node either4  1024,296,192,19
+        input `Left Stick@Update`  702,311
+        input `Right Stick@Update`  801,311
+        input `Right Trigger@Update`  906,311
+        input `Mouse@Update`  1274,311
+        input `Mouse Down@Update`  1341,311
+        input `Dt@Update`  1440,311
+        node idle  700,335,720,19
+        pad `this.Show Time`  2047,337
+        input `Dt@Update`#2  2107,337
+        node sum  2045,361,65,19
+        node time  1940,400,110,19
+        pad `this.Show Time`#2  2232,429
+        pad `this.Show Time`#3  2036,433
+        node ratio  1940,453,65,19
+        node ratio2  2230,453,65,19
+        node floor  1940,492,65,19
+        node floor2  2230,492,65,19
+        pad `this.Show Time`#4  1852,507
+        node isEqual  1850,531,65,19
+        node isOver  1940,531,295,19
+        node either5  1850,570,96,19
+        input `Y@Update`#2  1656,585
+        node pressY  1654,609,65,19
+        node due  1745,609,110,19
+        node b2i  1654,648,65,19
+        node b2i2  1745,648,65,19
+        pad `this.Preset`#2  1565,663
+        node preset2  1563,687,187,19
+        output `Preset@Update`  1603,720
+        pad `this.Preset`#3  1565,740
+        frame `frame#2`  10,808,3340,555  name=`2 Stift`  color=7
+        pad `comment diff`  20,854,300,311  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse@Update`#3  1282,854
+        pad `this.Last Mouse`#2  1433,854
+        input `Left Stick@Update`#2  1462,854
+        input `Right Stick@Update`#2  1563,854
+        input `Left Stick@Update`#3  2197,854
+        input `Right Stick@Update`#3  2353,854
+        node diff  1280,878,156,19
+        node length2  1460,878,65,19
+        node length3  1561,878,65,19
+        node leftStickXY  2195,878,100,19
+        node rightStickXY  2351,878,100,19
+        node length  1280,917,65,19
+        node isOver3  1460,917,65,19
+        node isOver4  1561,917,65,19
+        node diff2  2230,917,65,19
+        node diff3  2386,917,65,19
+        node isOver2  1280,956,65,19
+        node sticks  1460,956,106,19
+        node point  2165,956,70,19
+        node point2  2321,956,70,19
+        pad `this.Seen`  1222,971
+        input `A@Update`  1668,971
+        node moved  1220,995,65,19
+        node byPad  1460,995,211,19
+        node scaled  2165,995,65,19
+        node scaled2  2321,995,65,19
+        input `Mouse Down@Update`#2  1078,1010
+        pad `this.Lead`#2  1756,1010
+        node either6  1076,1034,149,19
+        node choice  1460,1034,593,19
+        node push  2165,1034,161,19
+        input `Dt@Update`#3  2467,1049
+        node lead  1076,1073,720,19
+        node scaled3  2165,1073,305,19
+        pad `this.Pen`#2  2107,1088
+        input `A@Update`#3  799,1104
+        input `Mouse Down@Update`#3  841,1104
+        pad `this.Lead`#3  1141,1106
+        node walked  2105,1112,65,19
+        input `Mouse@Update`#4  3136,1127
+        node down  755,1128,90,19
+        node free  1076,1151,2063,19
+        output `Pen Down@Update`  757,1167
+        node freeXY  1076,1190,150,19
+        node clamped  995,1237,65,19
+        node clamped2  1221,1237,65,19
+        node pen2  995,1276,231,19
+        output `Pen@Update`  1035,1309
+        pad `this.Pen`#3  997,1329
+        frame `frame#3`  10,1397,3340,391  name=`3 Text und Rumble`  color=9
+        pad `comment clamped3`  20,1443,300,224  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Help`#2  435,1443
+        input `Menu@Update`#2  495,1443
+        input `Right Trigger@Update`#2  903,1443
+        input `X@Update`#3  1126,1443
+        pad `this.Rumble Left`  1369,1443
+        input `Dt@Update`#4  1429,1443
+        pad SeenValue  1581,1443,35,15  comment=SeenValue
+        node help  433,1467,65,19
+        node clamped3  901,1467,65,19
+        node b2i3  1124,1467,65,19
+        node diff4  1367,1467,65,19
+        pad `this.Seen`#2  1583,1472
+        pad `this.Seed`#2  1066,1482
+        pad `this.Help`#3  498,1500
+        node product  841,1506,65,19
+        node seed2  1064,1506,65,19
+        node maximum  1367,1506,65,19
+        input `X@Update`#4  1237,1521
+        pad `this.Seed`#3  1128,1539
+        output `Seed@Update`  1154,1539
+        node flicker2  781,1545,65,19
+        node rumbleLeft  1235,1545,268,19
+        output `Flicker@Update`  821,1578
+        pad `this.Rumble Left`#2  1344,1578
+        node mode  700,1598,65,19
+        node fmt  781,1598,65,19
+        node str  1064,1598,65,19
+        node isOver5  1235,1598,65,19
+        node line  700,1637,369,19
+        node choice3  1235,1637,65,19
+        node long  700,1676,65,19
+        output `Rumble@Update`  1237,1676
+        node choice2  433,1715,271,19
+        output `Hud@Update`  435,1754
+        link `Clear@Update` <- `X@Update`#2
+        link `either.Input` <- `A@Update`#2
+        link `this.Last Mouse` <- `Mouse@Update`#2
+        link `Undo@Update` <- `B@Update`#2
+        link `this.Help` <- HelpStart
+        link `this.Seed` <- SeedStart
+        link `this.Lead` <- LeadStart
+        link `this.Pen` <- PenStart
+        link `this.Preset` <- PresetStart
+        link `sum.Input` <- `this.Show Time`
+        link `sum.Input 2` <- `Dt@Update`#2
+        link `this.Show Time`#3 <- time
+        link `ratio2.Input` <- `this.Show Time`#2
+        link `isEqual.Input` <- `this.Show Time`#4
+        link `pressY.Value` <- `Y@Update`#2
+        link `preset2.Input` <- `this.Preset`#2
+        link `this.Preset`#3 <- preset2
+        link `diff.Input` <- `Mouse@Update`#3
+        link `diff.Input 2` <- `this.Last Mouse`#2
+        link `length2.Input` <- `Left Stick@Update`#2
+        link `length3.Input` <- `Right Stick@Update`#2
+        link `leftStickXY.Input` <- `Left Stick@Update`#3
+        link `rightStickXY.Input` <- `Right Stick@Update`#3
+        link `moved.Input` <- `this.Seen`
+        link `either6.Input` <- `Mouse Down@Update`#2
+        link `choice.Input` <- `this.Lead`#2
+        link `scaled3.Scalar` <- `Dt@Update`#3
+        link `this.Lead`#3 <- lead
+        link `walked.Input` <- `this.Pen`#2
+        link `down.Input` <- `A@Update`#3
+        link `down.Input 2` <- `Mouse Down@Update`#3
+        link `free.Input 2` <- `Mouse@Update`#4
+        link `this.Pen`#3 <- pen2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `clamped3.Input` <- `Right Trigger@Update`#2
+        link `b2i3.Input` <- `X@Update`#3
+        link `diff4.Input` <- `this.Rumble Left`
+        link `diff4.Input 2` <- `Dt@Update`#4
+        link `this.Seen`#2 <- SeenValue
+        link `this.Help`#3 <- help
+        link `seed2.Input` <- `this.Seed`#2
+        link `this.Seed`#3 <- seed2
+        link `rumbleLeft.Condition` <- `X@Update`#4
+        link `this.Rumble Left`#2 <- rumbleLeft
+    }
+}
+
+record Main.Tube {
+    field Core as Spread<Vector2>
+    field Lengths as Spread<float>
+    field Outline as Spread<Vector2>
+    field Mounts as Spread<Spread<Vector2>>
+    field Number as int
+    operation Create(Core as Spread<Vector2>, Number as int) {
+        node arc = Main.ArcLengths(Line: Core)
+        node holders = Main.Holders(Core: Core, Lengths: arc.Lengths, Total: arc.Total)
+        this.Mounts = holders.Lines
+        this.Lengths = arc.Lengths
+        // Tube – eine Glasröhre
+        // Wird einmal beim Loslassen gebaut: Mittellinie, Bogenlängen, Umriss mit runden Enden, Halterungen.
+        node glass = Main.TubeGlass(Core: Core)
+        this.Outline = glass.Outline
+        this.Core = Core
+        this.Number = Number
+    }
+    operation Split() -> (Core as Spread<Vector2>, Lengths as Spread<float>, Outline as Spread<Vector2>, Mounts as Spread<Spread<Vector2>>, Number as int) {
+        Core = this.Core
+        Lengths = this.Lengths
+        Outline = this.Outline
+        Mounts = this.Mounts
+        Number = this.Number
+    }
+
+    layout {
+        manualsignatures[Create]
+        pad `comment glass`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Core`  85,129
+        pad `this.Number`  222,129
+        input `Core@Create`#2  359,129
+        input `Core@Create`#3  502,129
+        pad `this.Mounts`  657,129
+        input `Core@Create`  938,129
+        pad `this.Outline`  1180,129
+        input `Number@Create`  1336,129
+        pad `this.Lengths`  1492,129
+        output `Core@Split`  85,153
+        output `Number@Split`  222,153
+        pad `this.Core`#2  359,153
+        node glass  500,153,65,19
+        output `Mounts@Split`  657,153
+        node arc  936,153,100,19
+        output `Outline@Split`  1180,153
+        pad `this.Number`#2  1336,153
+        output `Lengths@Split`  1492,153
+        input `Core@Create`#4  807,182
+        pad `this.Lengths`#2  1020,186
+        pad `this.Outline`#2  502,192
+        node holders  805,206,268,19
+        pad `this.Mounts`#2  807,245
+        link `Core@Split` <- `this.Core`
+        link `Number@Split` <- `this.Number`
+        link `this.Core`#2 <- `Core@Create`#2
+        link `glass.Core` <- `Core@Create`#3
+        link `Mounts@Split` <- `this.Mounts`
+        link `Outline@Split` <- `this.Outline`
+        link `this.Number`#2 <- `Number@Create`
+        link `Lengths@Split` <- `this.Lengths`
+        link `this.Lengths`#2 <- `arc.Lengths`
+        link `this.Outline`#2 <- `glass.Outline`
+        link `holders.Core` <- `Core@Create`#4
+        link `this.Mounts`#2 <- `holders.Lines`
+    }
+}
+
+process Main.SignWriter {
+    processNode
+    operation Create() {
+    }
+    operation Update(Pen as Vector2, `Pen Down` as bool, Clear as bool, Undo as bool, Preset as int, Dt as float) -> (Tubes, Trail as Spread<Vector2>, Tip as Vector2, Radius as float, Status as string) {
+        // SignWriter – sammelt Striche und schreibt Wörter
+        node pen2 = Main.PenTrail[Pen: Pen, `Pen Down`: `Pen Down`]
+        // Der Stift sammelt Punkte. Der Wortschreiber zeichnet ein Wort Strich für Strich nach, bis jemand selbst schreibt.
+        node wipe = Control.TogEdge[Value: Clear]
+        node either = pen2.Started OR wipe.`Up Edge`
+        node words = Main.WordPlayer[Preset: Preset, Stop: either, Dt: Dt]
+        // Spur, Spitze und eine Zeile Stand.
+        // C#:
+        // Tip = words.Replaying ? words.Tip : Pen;
+        node sign_ = Main.SignTrail[Points: pen2.Points, `Pen Down`: `Pen Down`, Trail: words.Trail]
+        // Losgelassen oder fertig nachgezeichnet: Aus dem Strich wird eine Röhre an der Wand.
+        node bend = Main.BendTube[`Hand Points`: pen2.Points, Released: pen2.Released, Stroke: words.Stroke, Finished: words.Finished]
+        node dot = Main.PenDot[Pen: Pen, `Pen Down`: `Pen Down`, Replaying: words.Replaying, Dt: Dt]
+        node either2 = wipe.`Up Edge` OR words.Fresh
+        node back = Control.TogEdge[Value: Undo]
+        node wall = Main.TubeWall[Points: bend.Points, Commit: bend.Commit, Clear: either2, Undo: back.`Up Edge`]
+        node count = Collections.Spread.Count(Input: wall.Tubes)
+        node note_ = Main.SignWords[Many: count.Count, `Pen Down`: `Pen Down`, Replaying: words.Replaying, Name: words.Name]
+        node choice = Control.`Switch (Boolean)`(Condition: words.Replaying, Input: Pen, `Input 2`: words.Tip)
+        Tubes = wall.Tubes
+        Trail = sign_.Trail
+        Tip = choice
+        Radius = dot.Radius
+        Status = note_.Status
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment pen2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1591,219  name=`1 Zwei Schreiber`  color=3
+        pad `comment wipe`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Pen@Update`  674,155
+        input `Pen Down@Update`  734,155
+        node pen2  672,179,65,19
+        input `Clear@Update`  1466,181
+        node wipe  1464,205,65,19
+        node either  1404,244,65,19
+        input `Preset@Update`  1267,259
+        input `Dt@Update`  1545,259
+        node words  1265,283,283,19
+        frame `frame#2`  10,362,1591,176  name=`2 Röhre`  color=7
+        pad `comment bend`  20,408,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Undo@Update`  944,408
+        node bend  692,425,125,19
+        node either2  852,432,65,19
+        node back  942,432,65,19
+        node wall  652,471,295,19
+        output `Tubes@Update`  692,504
+        frame `frame#3`  10,572,1591,158  name=`3 Anzeige`  color=9
+        pad `comment sign_`  20,618,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Pen Down@Update`#2  500,618
+        node count  652,618,65,19
+        input `Pen@Update`#2  997,618
+        input `Pen Down@Update`#3  1095,618
+        input `Dt@Update`#2  1292,618
+        input `Pen@Update`#3  1435,618
+        input `Pen Down@Update`#4  752,633
+        node sign_  400,642,202,19
+        node dot  995,642,300,19
+        node choice  1369,642,133,19
+        node note_  652,657,300,19
+        output `Trail@Update`  402,681
+        output `Radius@Update`  997,681
+        output `Tip@Update`  1371,681
+        output `Status@Update`  654,696
+        link `sign_.Pen Down` <- `Pen Down@Update`#2
+        link `dot.Dt` <- `Dt@Update`#2
+        link `dot.Pen` <- `Pen@Update`#2
+        link `dot.Pen Down` <- `Pen Down@Update`#3
+        link `choice.Input` <- `Pen@Update`#3
+        link `note_.Pen Down` <- `Pen Down@Update`#4
+    }
+}
+
+process Main.Lamps {
+    processNode
+    // Lamps – Flackern und Spiegelung
+    operation Create() {
+    }
+    operation Update(Flicker as float, Seed as int, Tubes, Time as float) -> (Glows as Spread<Spread<Vector2>>, Outlines as Spread<Spread<Vector2>>, Cores as Spread<Spread<Vector2>>, Mounts as Spread<Spread<Vector2>>, Reflections as Spread<Spread<Vector2>>) {
+        node product2 = Primitive.Float32.`*`(Input: 0.22 as float, `Input 2`: Flicker, `Input 3`: Flicker)
+        // 2 = an mit Schein, 1 = zittert ohne Schein, 0 = aus. Manchmal fällt die ganze Schrift kurz aus.
+        // C#:
+        // blackout = dice.Value < 0.22 * Flicker * Flicker;
+        // foreach (one: Tube in Tubes)
+        //    t = Tube.Split(one);
+        //    state = blackout ? 0 : mood.State;
+        // Glows = flatten(all.Glows);
+        // Outlines = skip(all.Outlines, 0);
+        // Cores = flatten(all.Cores);
+        // Mounts = flatten(all.Mounts);
+        // Reflections = flatten(all.Reflections);
+        node product = Primitive.Float32.`*`(Input: Time, `Input 2`: 3 as float)
+        node floor = Math.Floor(Input: product)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node toInt = Primitive.Float32.ToInt32(Input: toFloat.Result)
+        node toFloat2 = Primitive.Integer32.ToFloat32(Input: toInt.Result)
+        node sum = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 99 as int)
+        node toFloat3 = Primitive.Integer32.ToFloat32(Input: sum)
+        node dice = Main.Hash01(Number: toFloat2.Result, Seed: toFloat3.Result)
+        node blackout = dice.Value < product2
+        all = foreach input in Tubes {
+                node t = Main.Tube.Split(Input: input)
+                node mirror = Main.Reflect(Core: t.Core, Lengths: t.Lengths, Number: t.Number, Time: Time, Seed: Seed)
+                node mood = Main.TubeState(Number: t.Number, Time: Time, Flicker: Flicker, Seed: Seed)
+                node state = Control.`Switch (Boolean)`(Condition: blackout.Result, Input: mood.State, `Input 2`: 0 as int)
+                node isAtLeast = Math.`>=`(Input: state, `Input 2`: 1 as int)
+                node b2i = Primitive.Boolean.ToInt32(Input: isAtLeast.Result)
+                node list = Collections.Spread.Cons(Input: t.Core)
+                node taken = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+                node isEqual = Math.`=`(Input: state, `Input 2`: 2 as int)
+                node b2i2 = Primitive.Boolean.ToInt32(Input: isEqual.Result)
+                node taken2 = Collections.Spread.Take(Input: list.Result, Count: b2i2.Result)
+                node count = Collections.Spread.Count(Input: mirror.Lines)
+                node choice = Control.`Switch (Boolean)`(Condition: isAtLeast.Result, Input: 0 as int, `Input 2`: count.Count)
+                node taken3 = Collections.Spread.Take(Input: mirror.Lines, Count: choice)
+                yield result = t.Outline
+                yield result2 = t.Mounts
+                yield result3 = taken
+                yield result4 = taken2
+                yield result5 = taken3
+        }
+        node skipn = Collections.Spread.Skip(Input: all.result, Count: 0 as int)
+        node flat3 = Collections.Spread.Flatten(Input: all.result2)
+        node flat = Collections.Spread.Flatten(Input: all.result4)
+        node flat2 = Collections.Spread.Flatten(Input: all.result3)
+        node flat4 = Collections.Spread.Flatten(Input: all.result5)
+        Glows = flat
+        Outlines = skipn
+        Cores = flat2
+        Mounts = flat3
+        Reflections = flat4
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2378,756  name=`Zustand je Röhre`  color=3
+        pad `comment product`  20,155,300,242  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`  1628,155
+        node product  1626,179,65,19
+        node floor  1626,218,65,19
+        node toFloat  1626,257,65,19
+        input `Seed@Update`#2  1709,272
+        node toInt  1626,296,65,19
+        node sum  1707,296,65,19
+        node toFloat2  1626,335,65,19
+        node toFloat3  1707,335,65,19
+        input `Flicker@Update`  1870,350
+        input `Flicker@Update`#2  1951,350
+        node dice  1626,374,86,19
+        node product2  1788,374,165,19
+        node blackout  1626,413,167,19
+        input `Tubes@Update`  519,424
+        input `Time@Update`#2  1057,424
+        input `Seed@Update`#3  1118,424
+        input `Time@Update`#3  2123,424
+        input `Flicker@Update`#3  2203,424
+        input `Seed@Update`  2283,424
+        region all  390,448,1968,322 {
+            border `input@top`  519,454
+            node t  517,478,65,19
+            node mood  2041,543,245,19
+            node mirror  871,582,250,19
+            node state  1626,582,720,19
+            node isAtLeast  1436,636,65,19
+            node isEqual  762,647,65,19
+            node count  1527,647,65,19
+            node list  671,664,65,19
+            node b2i2  762,686,65,19
+            node b2i  1267,686,65,19
+            node choice  1436,686,96,19
+            node taken2  671,725,96,19
+            node taken  1207,725,65,19
+            node taken3  1376,725,65,19
+            border `result@bottom`  409,764
+            border `result2@bottom`  564,764
+            border `result3@bottom`  1209,764
+            border `result4@bottom`  673,764
+            border `result5@bottom`  1378,764
+            link `mood.Flicker` <- `Flicker@Update`#3
+            link `mood.Time` <- `Time@Update`#3
+            link `mirror.Seed` <- `Seed@Update`#3
+            link `mirror.Time` <- `Time@Update`#2
+        }
+        node skipn  407,792,65,19
+        node flat3  562,792,65,19
+        node flat  671,792,65,19
+        node flat2  1207,792,65,19
+        node flat4  1376,792,65,19
+        output `Outlines@Update`  409,831
+        output `Mounts@Update`  564,831
+        output `Glows@Update`  673,831
+        output `Cores@Update`  1209,831
+        output `Reflections@Update`  1378,831
+        link `sum.Input` <- `Seed@Update`#2
+        link `product2.Input 3` <- `Flicker@Update`#2
+    }
+}
+
+process Main.Alley {
+    processNode
+    operation Create() {
+    }
+    operation Update(Seed as int) -> (Wall as Spread<Spread<Vector2>>, Ground as Spread<Spread<Vector2>>) {
+        // Alley – Backsteine und Pflaster
+
+        // Hängt nur vom Seed ab und wird nur dann neu gemauert.
+        region built = Primitive.Cache[] with seed = Seed {
+                node bricks = Main.Bricks(Seed: seed)
+                node paving = Main.Paving(Seed: seed)
+                out lines = bricks.Lines
+                out lines2 = paving.Lines
+        }
+        Wall = built.lines
+        Ground = built.lines2
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,750,208  name=Hintergrund  color=3
+        pad `comment built`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  514,155
+        region built  390,179,199,82 {
+            border `seed@top`  514,185
+            node paving  409,216,65,19
+            node bricks  512,216,65,19
+            border `lines@bottom`  514,255
+            border `lines2@bottom`  411,255
+        }
+        output `Ground@Update`  411,283
+        output `Wall@Update`  514,283
+    }
+}
+
+process Main.NeonInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Trail as Spread<Vector2>, Tip as Vector2, Radius as float, Status as string, Glows as Spread<Spread<Vector2>>, Outlines as Spread<Spread<Vector2>>, Cores as Spread<Spread<Vector2>>, Mounts as Spread<Spread<Vector2>>, Reflections as Spread<Spread<Vector2>>, Wall as Spread<Spread<Vector2>>, Ground as Spread<Spread<Vector2>>, Seed) -> (Layer) {
+        // Die laufende Spur, ein schwarzer Punkt, eine Zeile.
+        node pencil = Main.InkPaint[Width: 0.005 as float, Deviation: 0.0012 as float, Seed: Seed]
+        node trail2 = Graphics.Skia.Layers.Polygon[Points: Trail, Closed: False, Paint: pencil.Paint]
+        node edge = Main.InkPaint[Width: 0.004 as float, Deviation: 0.0007 as float, Seed: Seed]
+        node glass = Main.InkPath[Lines: Outlines, Closed: True, Paint: edge.Paint]
+        bodies = foreach points in Outlines {
+                node fill = Graphics.Skia.Paint.Fill[Color: (1, 1, 1, 1) as RGBA]
+                node polygon2 = Graphics.Skia.Layers.Polygon[Points: points, Closed: True, Paint: fill]
+                yield result = polygon2
+        }
+        node groups2 = Graphics.Skia.`Group (Spectral)`[Input: bodies.result]
+        // NeonInkDraw – Schein ist ein breiter grauer Strich
+
+        // Wand fein, Pflaster etwas stärker, Spiegelung darüber.
+        node brick = Main.InkPaint[Width: 0.002 as float, Deviation: 0.0009 as float, Seed: Seed]
+        node wallLayer = Main.InkPath[Lines: Wall, Closed: False, Paint: brick.Paint]
+        node stone = Main.InkPaint[Width: 0.0026 as float, Deviation: 0.001 as float, Seed: Seed]
+        node groundLayer = Main.InkPath[Lines: Ground, Closed: False, Paint: stone.Paint]
+        node water = Main.InkPaint[Width: 0.0028 as float, Deviation: 0.0008 as float, Seed: Seed]
+        node mirror = Main.InkPath[Lines: Reflections, Closed: False, Paint: water.Paint]
+        // Schein, dann weißes Glas, Umriss, Mittellinie, Halterungen.
+        // C#:
+        // foreach (line in Glows)
+        // foreach (shape in Outlines)
+        node halo = Graphics.Skia.Paint.Stroke[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA, `Stroke Width`: 0.065 as float]
+        glows2 = foreach points2 in Glows {
+                node polygon = Graphics.Skia.Layers.Polygon[Points: points2, Closed: False, Paint: halo]
+                yield result2 = polygon
+        }
+        node groups = Graphics.Skia.`Group (Spectral)`[Input: glows2.result2]
+        node back = Graphics.Skia.Group[Input: wallLayer.Layer, `Input 2`: groundLayer.Layer, `Input 3`: mirror.Layer, `Input 4`: groups, `Input 5`: groups2]
+        node core = Main.InkPaint[Width: 0.0023 as float, Deviation: 0.0007 as float, Seed: Seed]
+        node wire = Main.InkPath[Lines: Cores, Closed: False, Paint: core.Paint]
+        node holder = Main.InkPaint[Width: 0.0045 as float, Deviation: 0.0007 as float, Seed: Seed]
+        node clips = Main.InkPath[Lines: Mounts, Closed: False, Paint: holder.Paint]
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node pen = Graphics.Skia.Layers.Circle[Position: Tip, Radius: Radius, Paint: fill2]
+        node fill3 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill3, `Family Name`: "Ink Free", Size: 0.034 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node status2 = Graphics.Skia.Layers.Text.Text[Position: (0, -0.86) as Vector2, Size: (0.001, 0.001), Text: Status, Paint: font]
+        node group = Graphics.Skia.Group[Input: back, `Input 2`: glass.Layer, `Input 3`: wire.Layer, `Input 4`: clips.Layer, `Input 5`: trail2, `Input 6`: pen, `Input 7`: status2]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2748,154  name=`1 Hintergrund`  color=3
+        pad `comment brick`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`#2  522,155
+        input `Seed@Update`#3  734,155
+        input `Seed@Update`#4  964,155
+        node brick  460,179,65,19
+        node stone  672,179,65,19
+        node water  902,179,65,19
+        input `Wall@Update`  399,194
+        input `Ground@Update`  598,194
+        input `Reflections@Update`  797,194
+        node wallLayer  397,218,68,19
+        node groundLayer  596,218,81,19
+        node mirror  795,218,112,19
+        frame `frame#2`  10,297,2748,277  name=`2 Röhre`  color=7
+        pad `comment halo`  20,343,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node halo  1064,343,105,19
+        input `Outlines@Update`  1195,343
+        input `Glows@Update`  996,354
+        region bodies  1174,367,213,114 {
+            border `points@top`  1195,373
+            node fill  1281,397,65,19
+            node polygon2  1193,436,182,19
+            border `result@bottom`  1195,475
+        }
+        region glows2  975,378,175,75 {
+            border `points2@top`  996,384
+            node polygon  994,408,144,19
+            border `result2@bottom`  996,447
+        }
+        input `Seed@Update`  1541,466
+        input `Seed@Update`#5  1734,466
+        input `Seed@Update`#6  1933,466
+        node edge  1479,490,65,19
+        node core  1672,490,65,19
+        node holder  1871,490,65,19
+        input `Outlines@Update`#2  1393,505
+        input `Cores@Update`  1604,505
+        input `Mounts@Update`  1797,505
+        node glass  1391,529,93,19
+        node wire  1602,529,74,19
+        node clips  1795,529,81,19
+        frame `frame#3`  10,608,2748,236  name=`3 Stift und Stand`  color=9
+        pad `comment pencil`  20,654,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node fill3  2564,654,65,19
+        input `Seed@Update`#7  1954,669
+        node groups  994,693,65,19
+        node groups2  1193,693,65,19
+        node pencil  1892,693,65,19
+        node fill2  2180,693,65,19
+        node font  2564,693,165,19
+        input `Trail@Update`  1824,708
+        input `Tip@Update`  2017,708
+        input `Radius@Update`  2072,708
+        input `Status@Update`  2490,708
+        node back  397,732,720,19
+        node trail2  1822,732,144,19
+        node pen  2015,732,225,19
+        node status2  2260,732,384,19
+        node group  397,771,720,19
+        output `Layer@Update`  399,810
+        link `brick.Seed` <- `Seed@Update`#2
+        link `stone.Seed` <- `Seed@Update`#3
+        link `water.Seed` <- `Seed@Update`#4
+        link `core.Seed` <- `Seed@Update`#5
+        link `holder.Seed` <- `Seed@Update`#6
+        link `glass.Lines` <- `Outlines@Update`#2
+        link `pencil.Seed` <- `Seed@Update`#7
+    }
+}
+
+process Main.PenTrail {
+    processNode
+    field Raw as Spread<Vector2>
+    field `Was Down` as bool
+    operation Create() {
+    }
+    operation Update(Pen as Vector2, `Pen Down` as bool) -> (Points as Spread<Vector2>, Started as bool, Released as bool) {
+        // Ein neuer Strich beginnt leer.
+        // C#:
+        // last = takelast(Raw, 1);
+        // far = started || length(Pen - last[0]) >= 0.006;
+        // kept = started ? take(Raw, 0 : count(Raw));
+        // collected = concat(kept, take([Pen], b2i(PenDown && far)));
+        node last = Collections.Spread.TakeLast(Input: this.Raw, Count: 1 as int)
+        node slice = Collections.Spread.GetSlice(Input: last, Index: 0 as int)
+        node diff = `2D`.Vector2.`-`(Input: Pen, `Input 2`: slice.Result)
+        node length = `2D`.Vector2.Length(Input: diff)
+        node isAtLeast = Math.`>=`(Input: length.Result, `Input 2`: 0.006 as float)
+        // C#:
+        // started = PenDown && !WasDown;
+        // Released = WasDown && !PenDown;
+        node notIt = NOT this.`Was Down`
+        node started2 = `Pen Down` AND notIt
+        node far = started2 OR isAtLeast.Result
+        // PenTrail – beim Zeichnen Punkte sammeln, alle 0,006
+        node notIt2 = NOT `Pen Down`
+        node both = this.`Was Down` AND notIt2
+        node both2 = `Pen Down` AND far
+        node b2i = Primitive.Boolean.ToInt32(Input: both2)
+        node list = Collections.Spread.Cons(Input: Pen)
+        node taken = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+        node count = Collections.Spread.Count(Input: this.Raw)
+        node choice = Control.`Switch (Boolean)`(Condition: started2, Input: count.Count, `Input 2`: 0 as int)
+        node kept = Collections.Spread.Take(Input: this.Raw, Count: choice)
+        node collected = Collections.Spread.Concat(Input: kept, `Input 2`: taken)
+        this.Raw = collected
+        this.`Was Down` = `Pen Down`
+        Points = collected
+        Started = started2
+        Released = both
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment notIt2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1060,182  name=`1 Angesetzt oder losgelassen?`  color=3
+        pad `comment notIt`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Pen Down@Update`  520,155
+        input `Pen Down@Update`#2  695,155
+        pad `this.Was Down`  977,155
+        node notIt2  518,179,65,19
+        pad `this.Was Down`#2  695,179
+        node notIt  975,179,65,19
+        pad `this.Was Down`#3  460,194
+        input `Pen Down@Update`#3  820,194
+        node both  458,218,65,19
+        node started2  818,218,162,19
+        output `Started@Update`  858,251
+        output `Released@Update`  460,257
+        frame `frame#2`  10,325,1060,508  name=`2 Punkte`  color=7
+        pad `comment last`  20,371,300,155  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Raw`  974,371
+        node last  972,395,65,19
+        node slice  972,434,65,19
+        input `Pen@Update`  880,449
+        node diff  878,473,99,19
+        node length  878,512,65,19
+        node isAtLeast  878,551,65,19
+        node far  818,590,65,19
+        pad `this.Raw`#2  556,605
+        input `Pen Down@Update`#4  725,605
+        node count  554,629,65,19
+        node both2  723,629,100,19
+        input `Pen@Update`#2  644,644
+        node choice  487,668,139,19
+        node list  642,668,65,19
+        node b2i  723,668,65,19
+        pad `this.Raw`#3  429,683
+        node kept  427,707,65,19
+        node taken  642,707,86,19
+        node collected  427,746,220,19
+        output `Points@Update`  467,779
+        pad `this.Raw`#4  429,799
+        link `this.Was Down`#2 <- `Pen Down@Update`#2
+        link `notIt.Input` <- `this.Was Down`
+        link `both.Input` <- `this.Was Down`#3
+        link `started2.Input` <- `Pen Down@Update`#3
+        link `last.Input` <- `this.Raw`
+        link `count.Input` <- `this.Raw`#2
+        link `both2.Input` <- `Pen Down@Update`#4
+        link `list.Input` <- `Pen@Update`#2
+        link `kept.Input` <- `this.Raw`#3
+        link `this.Raw`#4 <- collected
+    }
+}
+
+process Main.WordPlayer {
+    processNode
+    field Queue as Spread<Spread<Vector2>>
+    field `Queue Index` as int
+    field Drawn as float
+    field Pause as float
+    field `Word Name` as string
+    field `Last Preset` as int
+    // WordPlayer – zeichnet ein Wort nach
+    operation Create() {
+        data Last_PresetStart = -1 as int
+        this.`Last Preset` = Last_PresetStart
+    }
+    operation Update(Preset as int, Stop as bool, Dt as float) -> (Fresh as bool, Replaying as bool, Finished as bool, Stroke as Spread<Vector2>, Trail as Spread<Vector2>, Tip as Vector2, Name as string) {
+        // Ändert sich der Zähler, kommt das Wort in die Warteschlange. Stop leert sie.
+        // C#:
+        // fresh = Preset != LastPreset && Preset >= 0;
+        // queued = fresh ? chosen.Strokes : Queue;
+        // queue = Stop ? take(queued, 0 : count(queued));
+        // name = chosen.Name if fresh else ("" if Stop else WordName);
+        node isOther = Preset != this.`Last Preset`
+        node isAtLeast = Math.`>=`(Input: Preset, `Input 2`: 0 as int)
+        node fresh2 = isOther.Result AND isAtLeast.Result
+        node chosen = Main.Words(Preset: Preset)
+        node queued = Control.`Switch (Boolean)`(Condition: fresh2, Input: this.Queue, `Input 2`: chosen.Strokes)
+        node choice2 = Control.`Switch (Boolean)`(Condition: Stop, Input: this.`Word Name`, `Input 2`: "")
+        node name2 = Control.`Switch (Boolean)`(Condition: fresh2, Input: choice2, `Input 2`: chosen.Name)
+        node count = Collections.Spread.Count(Input: queued)
+        node choice = Control.`Switch (Boolean)`(Condition: Stop, Input: count.Count, `Input 2`: 0 as int)
+        node queue = Collections.Spread.Take(Input: queued, Count: choice)
+        node count2 = Collections.Spread.Count(Input: queue)
+        // C#:
+        // at = fresh ? 0 : QueueIndex;
+        // replaying = at < count(queue);
+        // current = flatten(take(skip(queue, at), 1));
+        node atValue = Control.`Switch (Boolean)`(Condition: fresh2, Input: this.`Queue Index`, `Input 2`: 0 as int)
+        node replaying2 = atValue < count2.Count
+        node skipn = Collections.Spread.Skip(Input: queue, Count: atValue)
+        node taken = Collections.Spread.Take(Input: skipn, Count: 1 as int)
+        node current = Collections.Spread.Flatten(Input: taken)
+        // StrokePlay fährt den Strich ab.
+        // C#:
+        // QueueIndex = at + b2i(play.Finished);
+        node choice3 = Control.`Switch (Boolean)`(Condition: fresh2, Input: this.Drawn, `Input 2`: 0 as float)
+        node choice4 = Control.`Switch (Boolean)`(Condition: fresh2, Input: this.Pause, `Input 2`: 0.25 as float)
+        node play = Main.StrokePlay[Stroke: current, Replaying: replaying2.Result, Drawn: choice3, Pause: choice4, Dt: Dt]
+        node b2i = Primitive.Boolean.ToInt32(Input: play.Finished)
+        node sum = Primitive.Integer32.`+`(Input: atValue, `Input 2`: b2i.Result)
+        this.`Queue Index` = sum
+        this.Drawn = play.Drawn
+        this.Pause = play.Pause
+        this.Queue = queue
+        this.`Word Name` = name2
+        this.`Last Preset` = Preset
+        Fresh = fresh2
+        Replaying = replaying2.Result
+        Finished = play.Finished
+        Stroke = current
+        Trail = play.Trail
+        Tip = play.Tip
+        Name = name2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2199,371  name=`1 Neues Wort`  color=3
+        pad `comment isOther`  20,155,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input `Preset@Update`#2  479,155
+        input `Preset@Update`  1348,155
+        pad `this.Last Preset`  1512,155
+        input `Preset@Update`#3  1540,155
+        pad Last_PresetStart  2095,155,35,15  comment=Last_PresetStart
+        pad `this.Last Preset`#2  479,179
+        node isOther  1346,179,168,19
+        node isAtLeast  1538,179,65,19
+        input `Preset@Update`#4  1020,182
+        pad `this.Last Preset`#3  2097,184
+        node chosen  1018,206,220,19
+        input `Stop@Update`#2  1655,208
+        pad `this.Word Name`  1793,208
+        node fresh2  1346,218,197,19
+        node choice2  1653,232,281,19
+        output `Fresh@Update`  1386,251
+        pad `this.Queue`  725,259
+        node name2  1346,271,619,19
+        node queued  643,283,164,19
+        output `Name@Update`  1386,304
+        pad `this.Word Name`#2  1348,324
+        node count  906,336,65,19
+        input `Stop@Update`  834,351
+        node choice  832,375,151,19
+        node queue  643,414,194,19
+        pad `this.Queue`#2  714,447
+        frame `frame#2`  10,514,2199,263  name=`2 Welcher Strich?`  color=7
+        pad `comment atValue`  20,560,300,85  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Queue Index`  953,561
+        node atValue  833,585,240,19
+        node count2  1099,585,65,19
+        node replaying2  833,624,271,19
+        node skipn  643,634,65,19
+        output `Replaying@Update`  873,657
+        node taken  643,673,65,19
+        node current  643,712,65,19
+        output `Stroke@Update`  683,745
+        frame `frame#3`  10,812,2199,274  name=`3 Nachzeichnen`  color=9
+        pad `comment choice3`  20,858,300,68  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Drawn`  1105,859
+        pad `this.Pause`  1295,859
+        node choice3  1023,883,164,19
+        node choice4  1213,883,164,19
+        input `Dt@Update`  1405,898
+        node play  643,922,765,19
+        output `Finished@Update`  683,955
+        node b2i  537,975,65,19
+        pad `this.Drawn`#2  835,975
+        output `Tip@Update`  1679,975
+        output `Trail@Update`  1581,978
+        pad `this.Pause`#2  1523,982
+        node sum  477,1014,65,19
+        pad `this.Queue Index`#2  479,1053
+        link `this.Last Preset`#2 <- `Preset@Update`#2
+        link `isOther.Input 2` <- `this.Last Preset`
+        link `isAtLeast.Input` <- `Preset@Update`#3
+        link `this.Last Preset`#3 <- Last_PresetStart
+        link `chosen.Preset` <- `Preset@Update`#4
+        link `choice2.Condition` <- `Stop@Update`#2
+        link `choice2.Input` <- `this.Word Name`
+        link `queued.Input` <- `this.Queue`
+        link `this.Word Name`#2 <- name2
+        link `this.Queue`#2 <- queue
+        link `atValue.Input` <- `this.Queue Index`
+        link `choice3.Input` <- `this.Drawn`
+        link `choice4.Input` <- `this.Pause`
+        link `this.Drawn`#2 <- `play.Drawn`
+        link `this.Pause`#2 <- `play.Pause`
+        link `this.Queue Index`#2 <- sum
+    }
+}
+
+process Main.StrokePlay {
+    processNode
+    operation Create() {
+    }
+    operation Update(Stroke as Spread<Vector2>, Replaying as bool, Drawn as float, Pause as float, Dt as float) -> (Finished as bool, Drawn as float, Pause as float, Trail as Spread<Vector2>, Tip as Vector2) {
+        node arc = Main.ArcLengths(Line: Stroke)
+        // StrokePlay – 1,5 Einheiten je Sekunde, zwischen zwei Strichen 0,12 s Pause
+
+        // C#:
+        // writing = Replaying && !(Pause > 0);
+        // drawn = writing ? Drawn + 1.5 * Dt : Drawn;
+        // finished = writing && drawn >= arc.Total;
+        // Drawn = finished ? 0 : drawn;
+        // Pause = finished ? 0.12 : max(Pause - Dt, 0);
+        node isOver = Math.`>`(Input: Pause, `Input 2`: 0 as float)
+        node notIt = NOT isOver.Result
+        node writing = Replaying AND notIt
+        node product = Primitive.Float32.`*`(Input: 1.5 as float, `Input 2`: Dt)
+        node sum = Primitive.Float32.`+`(Input: Drawn, `Input 2`: product)
+        node drawn2 = Control.`Switch (Boolean)`(Condition: writing, Input: Drawn, `Input 2`: sum)
+        // C#:
+        // Trail = writing ? prefix.Points : [];
+        // start = Stroke[0];
+        // Tip = writing ? prefix.Tip : start;
+        node prefix = Main.Prefix(Line: Stroke, Lengths: arc.Lengths, Length: drawn2)
+        node isAtLeast = drawn2 >= arc.Total
+        node diff = Primitive.Float32.`-`(Input: Pause, `Input 2`: Dt)
+        node maximum = Math.Max(Input: diff, `Input 2`: 0 as float)
+        node finished2 = writing AND isAtLeast.Result
+        node choice2 = Control.`Switch (Boolean)`(Condition: finished2, Input: maximum, `Input 2`: 0.12 as float)
+        node choice = Control.`Switch (Boolean)`(Condition: finished2, Input: drawn2, `Input 2`: 0 as float)
+        node empty = Collections.Spread.Empty()
+        node choice3 = Control.`Switch (Boolean)`(Condition: writing, Input: empty.Empty, `Input 2`: prefix.Points)
+        node start = Collections.Spread.GetSlice(Input: Stroke, Index: 0 as int)
+        node choice4 = Control.`Switch (Boolean)`(Condition: writing, Input: start.Result, `Input 2`: prefix.Tip)
+        Finished = finished2
+        Drawn = choice
+        Pause = choice2
+        Trail = choice3
+        Tip = choice4
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1647,427  name=`1 Wie weit?`  color=3
+        pad `comment isOver`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Pause@Update`  734,155
+        node isOver  732,179,65,19
+        node notIt  732,218,65,19
+        input `Dt@Update`  1601,220
+        input `Replaying@Update`  639,233
+        node product  1539,244,65,19
+        node writing  637,257,100,19
+        input `Drawn@Update`  1472,259
+        node sum  1470,283,74,19
+        input `Stroke@Update`#2  830,292
+        input `Drawn@Update`#2  1402,298
+        node arc  828,316,65,19
+        node drawn2  1331,322,144,19
+        input `Pause@Update`#2  969,362
+        input `Dt@Update`#2  1036,362
+        node isAtLeast  1173,372,65,19
+        node diff  967,386,72,19
+        node finished2  1113,411,65,19
+        node maximum  967,425,65,19
+        output `Finished@Update`  1153,444
+        node choice2  937,464,65,19
+        node choice  1291,464,85,19
+        output `Pause@Update`  939,503
+        output `Drawn@Update`  1293,503
+        frame `frame#2`  10,570,1647,192  name=`2 Bis dahin gezeichnet`  color=7
+        pad `comment prefix`  20,616,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Stroke@Update`#3  666,617
+        input `Stroke@Update`  747,617
+        node start  664,641,65,19
+        node prefix  745,641,171,19
+        node empty  491,652,65,19
+        node choice4  637,680,279,19
+        node choice3  400,691,187,19
+        output `Tip@Update`  639,719
+        output `Trail@Update`  402,730
+        link `arc.Line` <- `Stroke@Update`#2
+        link `drawn2.Input` <- `Drawn@Update`#2
+        link `diff.Input` <- `Pause@Update`#2
+        link `diff.Input 2` <- `Dt@Update`#2
+        link `start.Input` <- `Stroke@Update`#3
+    }
+}
+
+process Main.BendTube {
+    processNode
+    operation Create() {
+    }
+    operation Update(`Hand Points` as Spread<Vector2>, Released as bool, Stroke as Spread<Vector2>, Finished as bool) -> (Points as Spread<Vector2>, Commit as bool) {
+        // BendTube – Ecken dreimal abschneiden (Chaikin), dann alle 0,01 abtasten. Nachgezeichnete Buchstaben nur zweimal.
+
+        // C#:
+        // source = Released ? HandPoints : flatten(take([Stroke], (Finished ? 1 : 0)));
+        // Commit = size.Total >= 0.03;
+        node list = Collections.Spread.Cons(Input: Stroke)
+        node b2i = Primitive.Boolean.ToInt32(Input: Finished)
+        node taken = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+        node flat = Collections.Spread.Flatten(Input: taken)
+        node source = Control.`Switch (Boolean)`(Condition: Released, Input: flat, `Input 2`: `Hand Points`)
+        // C#:
+        // rounded = Released ? third.Points : second.Points;
+        node first = Main.Chaikin(Line: source)
+        node second = Main.Chaikin(Line: first.Points)
+        node third = Main.Chaikin(Line: second.Points)
+        node rounded = Control.`Switch (Boolean)`(Condition: Released, Input: second.Points, `Input 2`: third.Points)
+        node size = Main.ArcLengths(Line: source)
+        node isAtLeast = Math.`>=`(Input: size.Total, `Input 2`: 0.03 as float)
+        node even = Main.Resample(Line: rounded, Step: 0.01 as float)
+        Points = even.Points
+        Commit = isAtLeast.Result
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,129,998,348  name=`1 Welcher Strich?`  color=3
+        pad `comment list`  20,175,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Stroke@Update`  728,175
+        input `Finished@Update`  809,175
+        node list  726,199,65,19
+        node b2i  807,199,65,19
+        node taken  726,238,86,19
+        node flat  726,277,65,19
+        input `Released@Update`  561,292
+        input `Hand Points@Update`  896,292
+        node source  559,316,340,19
+        node size  400,366,65,19
+        node isAtLeast  460,405,65,19
+        output `Commit@Update`  462,444
+        frame `frame#2`  10,511,998,283  name=`2 Biegen`  color=7
+        pad `comment first`  20,557,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node first  559,558,65,19
+        node second  559,597,65,19
+        node third  654,645,65,19
+        input `Released@Update`#2  466,660
+        node rounded  464,684,196,19
+        node even  464,723,65,19
+        output `Points@Update`  466,762
+        link `rounded.Condition` <- `Released@Update`#2
+    }
+}
+
+process Main.TubeWall {
+    processNode
+    field Tubes
+    field `Next Number` as int
+    operation Create() {
+        data Next_NumberStart = 1 as int
+        this.`Next Number` = Next_NumberStart
+    }
+    operation Update(Points as Spread<Vector2>, Commit as bool, Clear as bool, Undo as bool) -> (Tubes) {
+        node made = Main.Tube.Create(Core: Points, Number: this.`Next Number`)
+        node list = Collections.Spread.Cons(Input: made)
+        node b2i = Primitive.Boolean.ToInt32(Input: Commit)
+        node taken = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+        node sum = Primitive.Integer32.`+`(Input: this.`Next Number`, `Input 2`: b2i.Result)
+        this.`Next Number` = sum
+        // TubeWall – die letzten 20 Röhren an der Wand
+        node count = Collections.Spread.Count(Input: this.Tubes)
+        node b2i2 = Primitive.Boolean.ToInt32(Input: Undo)
+        node diff = Primitive.Integer32.`-`(Input: count.Count, `Input 2`: b2i2.Result)
+        node choice = Control.`Switch (Boolean)`(Condition: Clear, Input: diff, `Input 2`: 0 as int)
+        node standing = Collections.Spread.Take(Input: this.Tubes, Count: choice)
+        node all = Collections.Spread.Concat(Input: standing, `Input 2`: taken)
+        node tubes2 = Collections.Spread.TakeLast(Input: all, Count: 20 as int)
+        this.Tubes = tubes2
+        Tubes = tubes2
+    }
+
+    layout {
+        pad `comment count`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `this.Tubes`  270,109
+        input `Undo@Update`  352,109
+        input `Commit@Update`  625,109
+        pad Next_NumberStart  1004,109,35,15  comment=Next_NumberStart
+        node count  268,133,65,19
+        node b2i2  350,133,65,19
+        node b2i  623,133,65,19
+        pad `this.Next Number`  1006,138
+        input `Points@Update`  432,148
+        pad `this.Next Number`#2  596,148
+        pad `this.Next Number`#3  811,161
+        node diff  268,172,86,19
+        node made  430,172,168,19
+        node sum  809,185,65,19
+        input `Clear@Update`  152,187
+        node choice  150,211,243,19
+        node list  430,211,65,19
+        pad `this.Next Number`#4  811,224
+        pad `this.Tubes`#2  92,226
+        node standing  90,250,65,19
+        node taken  430,250,197,19
+        node all  90,289,346,19
+        node tubes2  90,328,65,19
+        output `Tubes@Update`  130,361
+        pad `this.Tubes`#3  92,381
+        link `count.Input` <- `this.Tubes`
+        link `this.Next Number` <- Next_NumberStart
+        link `made.Number` <- `this.Next Number`#2
+        link `sum.Input` <- `this.Next Number`#3
+        link `this.Next Number`#4 <- sum
+        link `standing.Input` <- `this.Tubes`#2
+        link `this.Tubes`#3 <- tubes2
+    }
+}
+
+process Main.SignTrail {
+    processNode
+    operation Create() {
+    }
+    operation Update(Points as Spread<Vector2>, `Pen Down` as bool, Trail as Spread<Vector2>) -> (Trail as Spread<Vector2>) {
+        // SignTrail – die Spur von Wort und Stift
+        node count = Collections.Spread.Count(Input: Points)
+        node choice = Control.`Switch (Boolean)`(Condition: `Pen Down`, Input: 0 as int, `Input 2`: count.Count)
+        node taken = Collections.Spread.Take(Input: Points, Count: choice)
+        node all = Collections.Spread.Concat(Input: Trail, `Input 2`: taken)
+        Trail = all
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment count`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Points@Update`  276,109
+        node count  274,133,65,19
+        input `Pen Down@Update`  187,148
+        node choice  185,172,93,19
+        input `Points@Update`#2  112,187
+        node taken  110,211,81,19
+        input `Trail@Update`  42,226
+        node all  40,250,74,19
+        output `Trail@Update`  42,289
+        link `taken.Input` <- `Points@Update`#2
+    }
+}
+
+process Main.PenDot {
+    processNode
+    field `Last Pen` as Vector2
+    field Still as float
+    operation Create() {
+        data StillStart = 100 as float
+        this.Still = StillStart
+    }
+    operation Update(Pen as Vector2, `Pen Down` as bool, Replaying as bool, Dt as float) -> (Radius as float) {
+        // PenDot – der Punkt an der Spitze, nach 4 s ohne Bewegung verschwindet er
+        node diff = `2D`.Vector2.`-`(Input: Pen, `Input 2`: this.`Last Pen`)
+        node length = `2D`.Vector2.Length(Input: diff)
+        node isOver = Math.`>`(Input: length.Result, `Input 2`: 0.002 as float)
+        node either = `Pen Down` OR isOver.Result
+        node either2 = `Pen Down` OR Replaying
+        node sum = Primitive.Float32.`+`(Input: this.Still, `Input 2`: Dt)
+        node still = Control.`Switch (Boolean)`(Condition: either, Input: sum, `Input 2`: 0 as float)
+        node isUnder = Math.`<`(Input: still, `Input 2`: 4 as float)
+        node choice = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: 0 as float, `Input 2`: 0.01 as float)
+        node choice2 = Control.`Switch (Boolean)`(Condition: either2, Input: choice, `Input 2`: 0.014 as float)
+        this.Still = still
+        this.`Last Pen` = Pen
+        Radius = choice2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment diff`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Pen@Update`#2  110,109
+        input `Pen@Update`  455,109
+        pad `this.Last Pen`  580,109
+        pad StillStart  1037,109,35,15  comment=StillStart
+        pad `this.Last Pen`#2  110,133
+        node diff  453,133,130,19
+        pad `this.Still`  1039,138
+        node length  453,172,65,19
+        node isOver  453,211,65,19
+        input `Pen Down@Update`  366,226
+        pad `this.Still`#2  659,226
+        input `Dt@Update`  719,226
+        node either  364,250,93,19
+        node sum  657,250,65,19
+        node still  364,289,589,19
+        pad `this.Still`#3  435,322
+        node isUnder  364,342,65,19
+        input `Pen Down@Update`#2  185,357
+        input `Replaying@Update`  272,357
+        node either2  183,381,91,19
+        node choice  364,381,65,19
+        node choice2  183,420,367,19
+        output `Radius@Update`  185,459
+        link `this.Last Pen`#2 <- `Pen@Update`#2
+        link `diff.Input 2` <- `this.Last Pen`
+        link `this.Still` <- StillStart
+        link `sum.Input` <- `this.Still`#2
+        link `this.Still`#3 <- still
+        link `either2.Input` <- `Pen Down@Update`#2
+    }
+}
+
+process Main.SignWords {
+    processNode
+    operation Create() {
+    }
+    operation Update(Many as int, `Pen Down` as bool, Replaying as bool, Name as string) -> (Status as string) {
+        node str = Primitive.Object.ToString(Input: Many)
+        node many2 = Primitive.String.`+`(Input: str.Result, `Input 2`: " TUBES")
+        // SignWords – eine Zeile Stand
+        node isEqual = Math.`=`(Input: Many, `Input 2`: 0 as int)
+        node notIt = NOT `Pen Down`
+        node both = isEqual.Result AND notIt
+        node word = Control.`Switch (Boolean)`(Condition: both, Input: many2, `Input 2`: "DRAW A WORD")
+        node choice = Control.`Switch (Boolean)`(Condition: Replaying, Input: word, `Input 2`: Name)
+        Status = choice
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment isEqual`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Many@Update`#2  137,109
+        input `Pen Down@Update`  218,109
+        input `Many@Update`  306,109
+        node isEqual  135,133,65,19
+        node notIt  216,133,65,19
+        node str  304,133,65,19
+        node both  135,172,86,19
+        node many2  304,172,65,19
+        node word  135,211,344,19
+        input `Replaying@Update`  42,226
+        input `Name@Update`  494,226
+        node choice  40,250,458,19
+        output `Status@Update`  42,289
+        link `isEqual.Input` <- `Many@Update`#2
+    }
+}
+

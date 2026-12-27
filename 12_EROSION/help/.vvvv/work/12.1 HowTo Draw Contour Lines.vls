@@ -1,0 +1,63 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Draw Contour Lines
+
+    // Day 12 of Nodevember26, one trick in one small patch.
+    // Try it: change 4 to 8: more lines. Change 0.15: thinner lines.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Count the height in steps and light only the start of every step. The 10 keeps it above zero.
+        node pts = Collections.Spread.`RandomSpread (2d)`[Size: (3.4, 2) as Vector2, Count: 12000 as int]
+        f1 = foreach input in pts {
+                node h = `2D`.Vector2.Simplex(Input: input)
+                data Value1 = 4 as float
+                node big = h.Result * Value1
+                data Value2 = 10 as float
+                node steps = big + Value2
+                node fr = Math.Frac(Input: steps)
+                data Value3 = 0.15 as float
+                node on1 = fr.`Fractional Part` < Value3
+                node c = Graphics.Skia.Layers.Circle[Position: input, Radius: 0.008 as float, Enabled: on1.Result]
+                yield result = c
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Hiking maps.
+        // - Rings in wood.
+        // - Showing any invisible field, like heat or sound.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "12.1 HowTo Draw Contour Lines"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,680  name=`1 Logic (copy)`  color=3
+        pad `comment pts`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node pts  60,250,85,19
+        region f1  16,305,344,475 {
+            border `input@top`  30,311
+            node h  90,345,52,19
+            pad Value1  90,390,35,15  comment=Value1
+            node big  90,435,25,19
+            pad Value2  90,480,35,15  comment=Value2
+            node steps  90,525,25,19
+            node fr  90,570,35,19
+            pad Value3  90,615,35,15  comment=Value3
+            node on1  90,660,25,19
+            node c  90,705,45,19
+            border `result@bottom`  92,774
+        }
+        frame `frame#2`  30,860,760,220  name=`2 Draw, Group, Renderer`  color=7
+        node pic1  60,910,44,19
+        node group  60,965,44,19
+        node renderer  60,1020,57,19
+        pad `comment renderer`  40,1105,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

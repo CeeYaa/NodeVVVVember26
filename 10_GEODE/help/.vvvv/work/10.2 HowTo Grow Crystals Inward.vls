@@ -1,0 +1,51 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Grow Crystals Inward
+
+    // A point times 0.7 always points to the middle.
+    // Try it: change 0.7: longer or shorter needles.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Scaling a point toward zero aims it at the centre.
+        node rnd = Collections.Spread.RandomSpread[Count: 60 as int]
+        data Length = (0.7, 0.7) as Vector2
+        f1 = foreach angle in rnd {
+                node p = `2D`.FromPolar(Angle: angle, Radius: 0.8 as float)
+                node e = p * Length
+                node l = Graphics.Skia.Layers.Line[`Point A`: p, `Point B`: e]
+                yield result = l
+        }
+        node pic = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        // COPY frame 1 into your own patch. Works for:
+        // - Speed lines and impact bursts.
+        // - Ticks around a dial.
+        // - Fur or grass around a circle.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "10.2 HowTo Grow Crystals Inward"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,420  name=`1 Logic (copy)`  color=3
+        pad `comment rnd`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node rnd  60,250
+        pad Length  330,250  comment=Length
+        region f1  60,325,300,225 {
+            border `angle@top`  100,339
+            node p  90,365
+            node e  90,410
+            node l  90,455
+            border `result@bottom`  100,536
+        }
+        frame `frame#2`  30,600,760,150  name=`2 Draw, Group, Renderer`  color=7
+        node pic  60,650
+        node renderer  60,705
+        pad `comment renderer`  40,850,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

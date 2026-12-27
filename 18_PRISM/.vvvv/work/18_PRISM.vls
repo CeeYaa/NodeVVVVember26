@@ -1,0 +1,1827 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Alle fünf Level als Tabelle. Winkel in Umdrehungen (Grad / 360). Kind 1 = Prisma, 2 = Spiegel. First und Amount sagen, welche Zeilen zum Level gehören.
+
+    // Das Glas, das der Maus am nächsten liegt.
+
+    // Eckpunkte auf einem Kreis. Prisma: 3 Ecken im Abstand 1/3 Umdrehung. Spiegel: 2 Enden im Abstand 1/2, der dritte Punkt fällt auf den ersten.
+    static operation LevelTable(Level as int) -> (Name as string, Source as Vector2, Direction as Vector2, Centers as Spread<Vector2>, Sizes as Spread<float>, Angles as Spread<float>, Kinds as Spread<int>, Wall as Spread<Vector2>, Targets as Spread<Vector3>, Bands as Spread<int>, `Letter Places` as Spread<Vector2>) {
+        node firstGlass = Collections.Spread.Cons(Input: 0 as int, `Input 2`: 1 as int, `Input 3`: 2 as int, `Input 4`: 4 as int, `Input 5`: 6 as int)
+        node g = Collections.Spread.GetSlice(Input: firstGlass.Result, Index: Level)
+        node centers2 = Collections.Spread.Cons(Input: (-0.35, 0.3) as Vector2, `Input 2`: (0, 0.253) as Vector2, `Input 3`: (-0.55, 0.3) as Vector2, `Input 4`: (0.334, -0.387) as Vector2, `Input 5`: (0.291, 0.043) as Vector2, `Input 6`: (-0.6, 0.5) as Vector2, `Input 7`: (-0.66, 0.358) as Vector2, `Input 8`: (-0.013, 0.089) as Vector2, `Input 9`: (0.852, 0.257) as Vector2)
+        node skipn = Collections.Spread.Skip(Input: centers2.Result, Count: g.Result)
+        node glassAmount = Collections.Spread.Cons(Input: 1 as int, `Input 2`: 1 as int, `Input 3`: 2 as int, `Input 4`: 2 as int, `Input 5`: 3 as int)
+        node n = Collections.Spread.GetSlice(Input: glassAmount.Result, Index: Level)
+        node taken = Collections.Spread.Take(Input: skipn, Count: n.Result)
+        node sizes2 = Collections.Spread.Cons(Input: 0.42 as float, `Input 2`: 0.42 as float, `Input 3`: 0.36 as float, `Input 4`: 0.36 as float, `Input 5`: 0.38 as float, `Input 6`: 0.2 as float, `Input 7`: 0.3 as float, `Input 8`: 0.3 as float, `Input 9`: 0.26 as float)
+        node skipn2 = Collections.Spread.Skip(Input: sizes2.Result, Count: g.Result)
+        node taken2 = Collections.Spread.Take(Input: skipn2, Count: n.Result)
+        node angles2 = Collections.Spread.Cons(Input: 0.3222 as float, `Input 2`: 0.2778 as float, `Input 3`: 0.3278 as float, `Input 4`: 0.2167 as float, `Input 5`: 0.1667 as float, `Input 6`: 0.2778 as float, `Input 7`: 0.0806 as float, `Input 8`: 0.1167 as float, `Input 9`: 0.175 as float)
+        node skipn3 = Collections.Spread.Skip(Input: angles2.Result, Count: g.Result)
+        node taken3 = Collections.Spread.Take(Input: skipn3, Count: n.Result)
+        node kinds2 = Collections.Spread.Cons(Input: 1 as int, `Input 2`: 1 as int, `Input 3`: 1 as int, `Input 4`: 1 as int, `Input 5`: 1 as int, `Input 6`: 2 as int, `Input 7`: 1 as int, `Input 8`: 1 as int, `Input 9`: 1 as int)
+        node skipn4 = Collections.Spread.Skip(Input: kinds2.Result, Count: g.Result)
+        node taken4 = Collections.Spread.Take(Input: skipn4, Count: n.Result)
+        node firstTarget = Collections.Spread.Cons(Input: 0 as int, `Input 2`: 1 as int, `Input 3`: 3 as int, `Input 4`: 5 as int, `Input 5`: 8 as int)
+        node t = Collections.Spread.GetSlice(Input: firstTarget.Result, Index: Level)
+        node targets2 = Collections.Spread.Cons(Input: (0.78, -0.58, 0.08) as Vector3, `Input 2`: (0.66, -0.53, 0.07) as Vector3, `Input 3`: (0.385, -0.64, 0.07) as Vector3, `Input 4`: (1.15, -0.4, 0.065) as Vector3, `Input 5`: (1.15, -0.65, 0.065) as Vector3, `Input 6`: (-0.35, 0.36, 0.065) as Vector3, `Input 7`: (0.91, -0.01, 0.065) as Vector3, `Input 8`: (1.03, 0.24, 0.065) as Vector3, `Input 9`: (1.27, 0.28, 0.05) as Vector3, `Input 10`: (1.11, -0.02, 0.05) as Vector3, `Input 11`: (0.77, -0.15, 0.05) as Vector3)
+        node skipn5 = Collections.Spread.Skip(Input: targets2.Result, Count: t.Result)
+        node targetAmount = Collections.Spread.Cons(Input: 1 as int, `Input 2`: 2 as int, `Input 3`: 2 as int, `Input 4`: 3 as int, `Input 5`: 3 as int)
+        node m = Collections.Spread.GetSlice(Input: targetAmount.Result, Index: Level)
+        node taken5 = Collections.Spread.Take(Input: skipn5, Count: m.Result)
+        node bands2 = Collections.Spread.Cons(Input: 1 as int, `Input 2`: 0 as int, `Input 3`: 2 as int, `Input 4`: 1 as int, `Input 5`: 2 as int, `Input 6`: 3 as int, `Input 7`: 0 as int, `Input 8`: 2 as int, `Input 9`: 0 as int, `Input 10`: 1 as int, `Input 11`: 2 as int)
+        node skipn6 = Collections.Spread.Skip(Input: bands2.Result, Count: t.Result)
+        node taken6 = Collections.Spread.Take(Input: skipn6, Count: m.Result)
+        node letters = Collections.Spread.Cons(Input: (0.87, -0.49) as Vector2, `Input 2`: (0.75, -0.44) as Vector2, `Input 3`: (0.5, -0.62) as Vector2, `Input 4`: (1.15, -0.515) as Vector2, `Input 5`: (1.15, -0.765) as Vector2, `Input 6`: (-0.35, 0.245) as Vector2, `Input 7`: (0.91, -0.125) as Vector2, `Input 8`: (1.03, 0.355) as Vector2, `Input 9`: (1.34, 0.21) as Vector2, `Input 10`: (1.11, -0.12) as Vector2, `Input 11`: (0.77, -0.25) as Vector2)
+        node skipn7 = Collections.Spread.Skip(Input: letters.Result, Count: t.Result)
+        node taken7 = Collections.Spread.Take(Input: skipn7, Count: m.Result)
+        node isEqual = Math.`=`(Input: Level, `Input 2`: 3 as int)
+        node away = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: 9 as float, `Input 2`: 0 as float)
+        node sum = Primitive.Float32.`+`(Input: 0 as float, `Input 2`: away)
+        node point = `2D`.Vector2.`Vector (Join)`(X: sum, Y: 0.45 as float)
+        node sum2 = Primitive.Float32.`+`(Input: 0.16 as float, `Input 2`: away)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: 0.45 as float)
+        node point3 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: 0.8 as float)
+        node point4 = `2D`.Vector2.`Vector (Join)`(X: sum, Y: 0.8 as float)
+        node list = Collections.Spread.Cons(Input: point, `Input 2`: point2, `Input 3`: point3, `Input 4`: point4)
+        node names = Collections.Spread.Cons(Input: "NEWTON'S BENCH", `Input 2`: "TWO COLOURS", `Input 3`: "SECOND PRISM", `Input 4`: "BENT LIGHT", `Input 5`: "THE GRAND SPLIT")
+        node slice = Collections.Spread.GetSlice(Input: names.Result, Index: Level)
+        node sources = Collections.Spread.Cons(Input: (-1.25, 0.3) as Vector2, `Input 2`: (-0.85, 0.55) as Vector2, `Input 3`: (-1, 0.3) as Vector2, `Input 4`: (-1.3, 0.5) as Vector2, `Input 5`: (-1.35, 0.45) as Vector2)
+        node slice2 = Collections.Spread.GetSlice(Input: sources.Result, Index: Level)
+        node directions = Collections.Spread.Cons(Input: (1, 0) as Vector2, `Input 2`: (0.944, -0.33) as Vector2, `Input 3`: (1, 0) as Vector2, `Input 4`: (1, 0) as Vector2, `Input 5`: (1, 0) as Vector2)
+        node slice3 = Collections.Spread.GetSlice(Input: directions.Result, Index: Level)
+        Name = slice.Result
+        Source = slice2.Result
+        Direction = slice3.Result
+        Centers = taken
+        Sizes = taken2
+        Angles = taken3
+        Kinds = taken4
+        Wall = list.Result
+        Targets = taken5
+        Bands = taken6
+        `Letter Places` = taken7
+    }
+
+    static operation GlassShapes(Centers as Spread<Vector2>, Sizes as Spread<float>, Kinds as Spread<int>, Angles as Spread<float>) -> (Outlines as Spread<Spread<Vector2>>, Glass as Spread<Spread<Vector2>>, Mirrors as Spread<Spread<Vector2>>) {
+        data Away = (99, 99) as Vector2
+        shapes = foreach [input in Centers, scalar in Sizes, input2 in Kinds, input3 in Angles] {
+                node isGlass = Math.`=`(Input: input2, `Input 2`: 1 as int)
+                node corner = Control.`Switch (Boolean)`(Condition: isGlass.Result, Input: 0.5 as float, `Input 2`: 0.33333 as float)
+                ring = repeat 3 {
+                    on Update(Index) {
+                        node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                        node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: corner)
+                        node sum = Primitive.Float32.`+`(Input: input3, `Input 2`: product)
+                        node way = Main.Direction(Angle: sum)
+                        node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: scalar)
+                        node point = `2D`.Vector2.`+`(Input: input, `Input 2`: scaled)
+                        node choice = Control.`Switch (Boolean)`(Condition: isGlass.Result, Input: Away, `Input 2`: point)
+                        node choice2 = Control.`Switch (Boolean)`(Condition: isGlass.Result, Input: point, `Input 2`: Away)
+                        yield result4 = point
+                        yield result5 = choice
+                        yield result6 = choice2
+                    }
+                }
+                yield result = ring.result4
+                yield result2 = ring.result5
+                yield result3 = ring.result6
+        }
+        Outlines = shapes.result
+        Glass = shapes.result2
+        Mirrors = shapes.result3
+    }
+
+    static operation Nearest(Places as Spread<Vector2>, Aim as Vector2) -> (Index as int) {
+        data bestStart = 99 as float
+        acc acc1 = bestStart
+        acc acc2 as int
+        scan = foreach input in Places {
+            on Update(Index) {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: Aim)
+                node distance = `2D`.Vector2.Length(Input: diff)
+                node closer = distance.Result < acc1
+                node choice2 = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc2, `Input 2`: Index)
+                node choice = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc1, `Input 2`: distance.Result)
+                acc1 = choice
+                acc2 = choice2
+            }
+        }
+        Index = acc2
+    }
+
+    // Kanten: erst der Fensterrahmen, dann die Wand, dann alle Gläser und Spiegel.
+
+    // Wie weit ist es bis zur Kante A–B? 99 heißt: vorbei.  C#: t = cross(A - P, E) / cross(D, E);  s = cross(A - P, D) / cross(D, E)
+
+    // Brechung nach Snellius. Eta = Verhältnis der Brechzahlen. Ist k negativ, spiegelt das Glas alles zurück (Totalreflexion).
+    static operation CollectEdges(Outlines as Spread<Spread<Vector2>>, Sorts as Spread<int>, Wall as Spread<Vector2>) -> (Starts as Spread<Vector2>, Ends as Spread<Vector2>, Kinds as Spread<int>) {
+        glass = foreach [input in Outlines, input2 in Sorts] {
+                edge = foreach item in input {
+                    on Update(Index) {
+                        node sum = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                        node wrapped = Primitive.Integer32.MOD(Input: sum, `Input 2`: 3 as int)
+                        node slice = Collections.Spread.GetSlice(Input: input, Index: wrapped)
+                        node sum2 = Primitive.Integer32.`+`(Input: input2, `Input 2`: 0 as int)
+                        yield result3 = slice.Result
+                        yield result4 = sum2
+                    }
+                }
+                yield result = edge.result3
+                yield result2 = edge.result4
+        }
+        node flat2 = Collections.Spread.Flatten(Input: glass.result)
+        node frameValue = Collections.Spread.Cons(Input: (-1.5, -0.9) as Vector2, `Input 2`: (1.5, -0.9) as Vector2, `Input 3`: (1.5, 0.9) as Vector2, `Input 4`: (-1.5, 0.9) as Vector2)
+        node all = Collections.Spread.Concat(Input: frameValue.Result, `Input 2`: Wall)
+        solid = foreach item2 in all {
+            on Update(Index) {
+                data KindValue = 0 as int
+                node whole = Primitive.Integer32.DIV(Input: Index, `Input 2`: 4 as int)
+                node offset = Primitive.Integer32.`*`(Input: whole, `Input 2`: 4 as int)
+                node sum3 = Primitive.Integer32.`+`(Input: Index, `Input 2`: 1 as int)
+                node wrapped2 = Primitive.Integer32.MOD(Input: sum3, `Input 2`: 4 as int)
+                node sum4 = Primitive.Integer32.`+`(Input: offset, `Input 2`: wrapped2)
+                node all2 = Collections.Spread.Concat(Input: frameValue.Result, `Input 2`: Wall)
+                node slice2 = Collections.Spread.GetSlice(Input: all2, Index: sum4)
+                yield result5 = slice2.Result
+                yield result6 = KindValue
+            }
+        }
+        node all4 = Collections.Spread.Concat(Input: solid.result5, `Input 2`: flat2)
+        node flat = Collections.Spread.Flatten(Input: Outlines)
+        node all3 = Collections.Spread.Concat(Input: frameValue.Result, `Input 2`: Wall, `Input 3`: flat)
+        node flat3 = Collections.Spread.Flatten(Input: glass.result2)
+        node all5 = Collections.Spread.Concat(Input: solid.result6, `Input 2`: flat3)
+        Starts = all3
+        Ends = all4
+        Kinds = all5
+    }
+
+    static operation HitEdge(From as Vector2, Direction as Vector2, A as Vector2, B as Vector2) -> (Distance as float) {
+        node toA = `2D`.Vector2.`-`(Input: A, `Input 2`: From)
+        node edge = `2D`.Vector2.`-`(Input: B, `Input 2`: A)
+        node edgeXY = `2D`.Vector2.`Vector (Split)`(Input: edge)
+        node directionXY = `2D`.Vector2.`Vector (Split)`(Input: Direction)
+        node product2 = Primitive.Float32.`*`(Input: directionXY.Y, `Input 2`: edgeXY.X)
+        node product = Primitive.Float32.`*`(Input: directionXY.X, `Input 2`: edgeXY.Y)
+        node toAXY = `2D`.Vector2.`Vector (Split)`(Input: toA)
+        node product3 = Primitive.Float32.`*`(Input: toAXY.X, `Input 2`: edgeXY.Y)
+        node product4 = Primitive.Float32.`*`(Input: toAXY.Y, `Input 2`: edgeXY.X)
+        node diff = Primitive.Float32.`-`(Input: product3, `Input 2`: product4)
+        node den = Primitive.Float32.`-`(Input: product, `Input 2`: product2)
+        node size = Math.Abs(Input: den)
+        node isUnder = Math.`<`(Input: size, `Input 2`: 0.000001 as float)
+        node safe = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: den, `Input 2`: 1 as float)
+        node t = Primitive.Float32.`/`(Input: diff, `Input 2`: safe)
+        node isOver = Math.`>`(Input: size, `Input 2`: 0.000001 as float)
+        node isOver2 = Math.`>`(Input: t, `Input 2`: 0.0001 as float)
+        node both = isOver.Result AND isOver2.Result
+        node product5 = Primitive.Float32.`*`(Input: toAXY.X, `Input 2`: directionXY.Y)
+        node product6 = Primitive.Float32.`*`(Input: toAXY.Y, `Input 2`: directionXY.X)
+        node diff2 = Primitive.Float32.`-`(Input: product5, `Input 2`: product6)
+        node s = Primitive.Float32.`/`(Input: diff2, `Input 2`: safe)
+        node isAtLeast = Math.`>=`(Input: s, `Input 2`: 0 as float)
+        node both2 = both AND isAtLeast.Result
+        node isAtMost = Math.`<=`(Input: s, `Input 2`: 1 as float)
+        node hit = both2 AND isAtMost.Result
+        node choice = Control.`Switch (Boolean)`(Condition: hit, Input: 99 as float, `Input 2`: t)
+        Distance = choice
+    }
+
+    static operation Bend(Direction as Vector2, Edge as Vector2, Kind as int, Index as float) -> (`Direction Out` as Vector2) {
+        node edgeXY = `2D`.Vector2.`Vector (Split)`(Input: Edge)
+        node length = `2D`.Vector2.Length(Input: Edge)
+        node size = Math.Max(Input: length.Result, `Input 2`: 0.00001 as float)
+        node ratio = Primitive.Float32.`/`(Input: edgeXY.Y, `Input 2`: size)
+        node ratio2 = Primitive.Float32.`/`(Input: edgeXY.X, `Input 2`: size)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: ratio2)
+        node outward = `2D`.Vector2.`Vector (Join)`(X: ratio, Y: diff)
+        node facing = `2D`.Vector2.Dot(Input: Direction, `Input 2`: outward)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: outward, Scalar: -1 as float)
+        node entering = Math.`<`(Input: facing.Result, `Input 2`: 0 as float)
+        node normal = Control.`Switch (Boolean)`(Condition: entering.Result, Input: scaled, `Input 2`: outward)
+        node cosine = Math.Abs(Input: facing.Result)
+        node product = Primitive.Float32.`*`(Input: cosine, `Input 2`: cosine)
+        node diff2 = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: product)
+        node ratio3 = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: Index)
+        node eta = Control.`Switch (Boolean)`(Condition: entering.Result, Input: Index, `Input 2`: ratio3)
+        node product2 = Primitive.Float32.`*`(Input: eta, `Input 2`: eta, `Input 3`: diff2)
+        node scaled3 = `2D`.Vector2.`* (Scale)`(Input: Direction, Scalar: eta)
+        node product4 = Primitive.Float32.`*`(Input: eta, `Input 2`: cosine)
+        node k = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: product2)
+        node maximum = Math.Max(Input: k, `Input 2`: 0 as float)
+        node sqrt = Math.Sqrt(Input: maximum)
+        node diff3 = Primitive.Float32.`-`(Input: product4, `Input 2`: sqrt)
+        node scaled4 = `2D`.Vector2.`* (Scale)`(Input: normal, Scalar: diff3)
+        node broken = `2D`.Vector2.`+`(Input: scaled3, `Input 2`: scaled4)
+        node product3 = Primitive.Float32.`*`(Input: 2 as float, `Input 2`: cosine)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: normal, Scalar: product3)
+        node mirrored = `2D`.Vector2.`+`(Input: Direction, `Input 2`: scaled2)
+        node isEqual = Math.`=`(Input: Kind, `Input 2`: 2 as int)
+        node isUnder = Math.`<`(Input: k, `Input 2`: 0 as float)
+        node either = isEqual.Result OR isUnder.Result
+        node choice = Control.`Switch (Boolean)`(Condition: either, Input: broken, `Input 2`: mirrored)
+        `Direction Out` = choice
+    }
+
+    // Ein Strahl: 16-mal die nächste Kante suchen, dorthin gehen, abbiegen. An Rahmen und Wand (Kind 0) endet er.
+    static operation TraceRay(Density as float, Source as Vector2, Direction as Vector2, Starts as Spread<Vector2>, Ends as Spread<Vector2>, Kinds as Spread<int>) -> (Path as Spread<Vector2>) {
+        data aliveStart = True as bool
+        acc acc1 = Source
+        acc acc2 = Direction
+        acc acc3 = aliveStart
+        path2 = repeat 16 {
+            on Update(Index) {
+                data bestStart = 99 as float
+                acc acc4 = bestStart
+                acc acc5 as Vector2
+                acc acc6 as int
+                scan2 = foreach [a in Starts, b in Ends, input2 in Kinds] {
+                        node hit = Main.HitEdge(From: acc1, Direction: acc2, A: a, B: b)
+                        node diff = `2D`.Vector2.`-`(Input: b, `Input 2`: a)
+                        node closer = hit.Distance < acc4
+                        node choice2 = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc5, `Input 2`: diff)
+                        node choice = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc4, `Input 2`: hit.Distance)
+                        node choice3 = Control.`Switch (Boolean)`(Condition: closer.Result, Input: acc6, `Input 2`: input2)
+                        acc4 = choice
+                        acc5 = choice2
+                        acc6 = choice3
+                }
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: acc2, Scalar: acc4)
+                node bent = Main.Bend(Direction: acc2, Edge: acc5, Kind: acc6, Index: Density)
+                node isOver = Math.`>`(Input: acc6, `Input 2`: 0 as int)
+                node both = acc3 AND isOver.Result
+                node sum = `2D`.Vector2.`+`(Input: acc1, `Input 2`: scaled)
+                node moved = Control.`Switch (Boolean)`(Condition: acc3, Input: acc1, `Input 2`: sum)
+                acc1 = moved
+                acc2 = bent.`Direction Out`
+                acc3 = both
+                yield result = moved
+            }
+        }
+        node list = Collections.Spread.Cons(Input: Source)
+        node all = Collections.Spread.Concat(Input: list.Result, `Input 2`: path2.result)
+        Path = all
+    }
+
+    // Kürzester Abstand eines Punkts zum ganzen Strahlweg.  C#: u = clamp(dot(P - A, E) / dot(E, E), 0, 1)
+
+    // Trifft jedes Ziel seine Farbe? Band 0, 1, 2 = Rot, Grün, Blau. Band 3 = alle drei zugleich (weiß).
+    static operation PathDistance(Path as Spread<Vector2>, Point as Vector2) -> (Distance as float) {
+        node skipn = Collections.Spread.Skip(Input: Path, Count: 1 as int)
+        data nearestStart = 99 as float
+        acc acc1 = nearestStart
+        scan3 = foreach [input2 in Path, input in skipn] {
+                node edge = `2D`.Vector2.`-`(Input: input, `Input 2`: input2)
+                node diff = `2D`.Vector2.`-`(Input: Point, `Input 2`: input2)
+                node dot = `2D`.Vector2.Dot(Input: diff, `Input 2`: edge)
+                node dot2 = `2D`.Vector2.Dot(Input: edge, `Input 2`: edge)
+                node maximum = Math.Max(Input: dot2.Result, `Input 2`: 0.0000001 as float)
+                node along = Primitive.Float32.`/`(Input: dot.Result, `Input 2`: maximum)
+                node clamped = Math.Ranges.Clamp(Input: along, Minimum: 0 as float, Maximum: 1 as float)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: edge, Scalar: clamped)
+                node foot = `2D`.Vector2.`+`(Input: input2, `Input 2`: scaled)
+                node diff2 = `2D`.Vector2.`-`(Input: Point, `Input 2`: foot)
+                node length = `2D`.Vector2.Length(Input: diff2)
+                node minimum = Math.Min(Input: acc1, `Input 2`: length.Result)
+                acc1 = minimum
+        }
+        Distance = acc1
+    }
+
+    static operation CheckTargets(Targets as Spread<Vector3>, Bands as Spread<int>, Red as Spread<Vector2>, Green as Spread<Vector2>, Blue as Spread<Vector2>) -> (`All Hit` as bool, Hits as Spread<Vector2>, Letters as Spread<string>) {
+        node words = Collections.Spread.Cons(Input: "R", `Input 2`: "G", `Input 3`: "B", `Input 4`: "W")
+        data allStart = True as bool
+        data Away = (99, 99) as Vector2
+        acc acc1 = allStart
+        goals = foreach [input in Targets, index in Bands] {
+                node goalXY = `3D`.Vector3.`Vector (Split)`(Input: input)
+                node spot = `2D`.Vector2.`Vector (Join)`(X: goalXY.X, Y: goalXY.Y)
+                node r = Main.PathDistance(Path: Red, Point: spot)
+                node g = Main.PathDistance(Path: Green, Point: spot)
+                node b = Main.PathDistance(Path: Blue, Point: spot)
+                node maximum = Math.Max(Input: g.Distance, `Input 2`: b.Distance)
+                node white = Math.Max(Input: r.Distance, `Input 2`: maximum)
+                node gap = Control.Switch(Index: index, Input: r.Distance, `Input 2`: g.Distance, `Input 3`: b.Distance, `Input 4`: white)
+                node slice = Collections.Spread.GetSlice(Input: words.Result, Index: index)
+                node hit = gap <= goalXY.Z
+                node both = acc1 AND hit.Result
+                node choice = Control.`Switch (Boolean)`(Condition: hit.Result, Input: Away, `Input 2`: spot)
+                acc1 = both
+                yield result = choice
+                yield result2 = slice.Result
+        }
+        `All Hit` = acc1
+        Hits = goals.result
+        Letters = goals.result2
+    }
+
+    // Rahmen um das gewählte Teil: Dreieck etwas größer, um den Spiegel ein schmales Rechteck.
+    static operation SelectMark(Center as Vector2, Size as float, Kind as int, Turn as float) -> (Points as Spread<Vector2>) {
+        triangle = repeat 3 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node ratio = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 3 as float)
+                node sum = Primitive.Float32.`+`(Input: Turn, `Input 2`: ratio)
+                node way = Main.Direction(Angle: sum)
+                node product = Primitive.Float32.`*`(Input: Size, `Input 2`: 1.22 as float)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: product)
+                node sum2 = `2D`.Vector2.`+`(Input: Center, `Input 2`: scaled)
+                yield result = sum2
+            }
+        }
+        node isEqual = Math.`=`(Input: Kind, `Input 2`: 1 as int)
+        node along = Main.Direction(Angle: Turn)
+        node sum4 = Primitive.Float32.`+`(Input: Size, `Input 2`: 0.05 as float)
+        node e = `2D`.Vector2.`* (Scale)`(Input: along.Vector, Scalar: sum4)
+        node sum3 = Primitive.Float32.`+`(Input: Turn, `Input 2`: 0.25 as float)
+        node across = Main.Direction(Angle: sum3)
+        node n = `2D`.Vector2.`* (Scale)`(Input: across.Vector, Scalar: 0.05 as float)
+        node sum5 = `2D`.Vector2.`+`(Input: Center, `Input 2`: e, `Input 3`: n)
+        node diff = `2D`.Vector2.`-`(Input: Center, `Input 2`: e)
+        node sum6 = `2D`.Vector2.`+`(Input: diff, `Input 2`: n)
+        node diff2 = `2D`.Vector2.`-`(Input: diff, `Input 2`: n)
+        node sum7 = `2D`.Vector2.`+`(Input: Center, `Input 2`: e)
+        node diff3 = `2D`.Vector2.`-`(Input: sum7, `Input 2`: n)
+        node box = Collections.Spread.Cons(Input: sum5, `Input 2`: sum6, `Input 3`: diff2, `Input 4`: diff3)
+        node choice = Control.`Switch (Boolean)`(Condition: isEqual.Result, Input: box.Result, `Input 2`: triangle.result)
+        Points = choice
+    }
+
+    layout {
+        pad `comment#1`  640,-10,420,34  valuebox[stringtype=Comment]
+        process Day18  100,0
+        pad `comment#2`  420,50  valuebox[stringtype=Comment]
+        operation LevelTable  640,50,2873,1080 {
+            node isEqual  3332,82
+            input Level  1300,144
+            node away  3332,146
+            node names  655,190
+            node firstTarget  2395,190
+            node firstGlass  1333,194
+            node targetAmount  2563,194
+            node sources  827,240
+            node slice  655,254
+            node g  1365,254
+            node t  1905,254
+            node directions  999,286
+            node bands2  2927,290
+            node sum  3265,290
+            node sum2  3405,290
+            node glassAmount  1137,300
+            node slice2  755,304
+            node kinds2  1557,310
+            node letters  2127,310
+            output Name  657,314
+            node n  1265,314
+            node skipn4  1475,314
+            node m  1945,314
+            node skipn7  2045,314
+            node slice3  907,350
+            output Source  745,364
+            node point  3175,370
+            node point4  3265,370
+            node point2  3355,370
+            node point3  3445,370
+            node taken4  1385,374
+            node taken7  2025,374
+            node centers2  1599,386
+            node targets2  2647,390
+            output Direction  897,410
+            node skipn6  1925,414
+            node list  3305,430
+            output Kinds  1395,434
+            output `Letter Places`  2027,434
+            node taken6  1925,474
+            output Wall  3307,490
+            node skipn  1537,510
+            node skipn5  1795,514
+            output Bands  1917,534
+            node taken  1287,570
+            node taken5  1795,574
+            node sizes2  867,616
+            node skipn2  1075,620
+            output Centers  1245,634
+            output Targets  1775,634
+            node taken2  1065,680
+            output Sizes  1057,740
+            node angles2  1881,802
+            node skipn3  1881,926
+            node taken3  1829,990
+            output Angles  1817,1094
+        }
+        pad `comment#3`  3530,50,420,34  valuebox[stringtype=Comment]
+        process PrismControl  470,360
+        operation GlassShapes  1030,440,412,830 {
+            input Kinds  1050,470
+            input Sizes  1118,474
+            input Centers  1198,474
+            input Angles  1298,474
+            region shapes  1138,524,286,668 {
+                border `input@top`  1186,530
+                border `scalar@top`  1172,530
+                border `input2@top`  1158,530
+                border `input3@top`  1246,530
+                node isGlass  1156,558
+                node corner  1176,618
+                region ring  1176,678,230,490 {
+                    input Index  1324,712
+                    node toFloat  1322,762
+                    node product  1322,822
+                    node sum  1304,882
+                    node way  1304,942
+                    node scaled  1304,1002
+                    node point  1284,1062
+                    node choice  1194,1122
+                    node choice2  1284,1122
+                    border `result4@bottom`  1344,1162
+                    border `result5@bottom`  1196,1162
+                    border `result6@bottom`  1266,1162
+                }
+                border `result@bottom`  1206,1186
+                border `result2@bottom`  1178,1186
+                border `result3@bottom`  1146,1186
+            }
+            pad Away  1070,1080  comment=Away
+            output Outlines  1048,1234
+            output Glass  1148,1234
+            output Mirrors  1238,1234
+        }
+        process PrismPuzzle  470,460
+        process TurnGlass  470,560
+        process PrismInkDraw  470,660
+        process ThreeRays  100,760
+        operation Nearest  550,780,404,420 {
+            input Places  760,810
+            input Aim  698,814
+            pad bestStart  570,840  comment=bestStart
+            region scan  688,864,248,260 {
+                border `input@top`  738,870
+                border `acc1@top`  676,870
+                border `acc2@top`  906,870
+                node diff  736,898
+                node distance  736,958
+                node closer  716,1018
+                input Index  826,1028
+                node choice  706,1078
+                node choice2  816,1078
+                border `acc1@bottom`  708,1118
+                border `acc2@bottom`  856,1118
+            }
+            output Index  790,1164
+        }
+        process PuzzleWords  100,860
+        record Puzzle  100,960
+        process ChooseLevel  100,1060
+        process TurnBench  100,1160
+        process BenchMark  100,1260
+        process PuzzleLight  100,1360
+        process PuzzleGoals  100,1460
+        pad `comment#4`  670,1460  valuebox[stringtype=Comment]
+        pad `comment#5`  310,1510,341,34  valuebox[stringtype=Comment]
+        operation CollectEdges  670,1510,780,1070 {
+            input Outlines  918,1544
+            input Sorts  890,1570
+            region glass  688,1624,257,308 {
+                border `input@top`  707,1630
+                border `input2@top`  737,1630
+                region edge  705,1658,221,250 {
+                    border `item@top`  723,1664
+                    input Index  783,1692
+                    node sum2  883,1692
+                    node sum  781,1742
+                    node wrapped  781,1802
+                    node slice  723,1862
+                    border `result3@bottom`  725,1902
+                    border `result4@bottom`  885,1902
+                }
+                border `result@bottom`  697,1926
+                border `result2@bottom`  727,1926
+            }
+            node flat  994,1890
+            node frameValue  1130,1890
+            input Wall  1058,1904
+            node all3  1202,1966
+            node all  1020,1970
+            node flat3  768,1974
+            output Starts  1368,2030
+            region solid  996,2034,273,310 {
+                border `item2@top`  1012,2040
+                pad KindValue  1012,2068  comment=KindValue
+                input Index  1192,2068
+                node all2  1062,2118
+                node whole  1152,2118
+                node sum3  1232,2118
+                node offset  1142,2178
+                node wrapped2  1212,2178
+                node sum4  1172,2238
+                node slice2  1122,2298
+                border `result5@bottom`  1124,2338
+                border `result6@bottom`  1012,2338
+            }
+            node flat2  688,2050
+            node all5  966,2384
+            output Kinds  976,2444
+            node all4  906,2484
+            output Ends  916,2544
+        }
+        pad `comment#6`  1470,1510,420,34  valuebox[stringtype=Comment]
+        process PuzzleSigns  100,1560
+        operation HitEdge  470,2640,421,1098 {
+            input Direction  740,2670
+            input B  582,2810
+            input A  688,2814
+            node edge  580,2870
+            input From  710,2870
+            node toA  688,2922
+            node edgeXY  598,2982
+            node toAXY  688,2982
+            node directionXY  778,2982
+            node product  488,3042
+            node product3  558,3042
+            node product2  628,3042
+            node product4  698,3042
+            node product5  778,3042
+            node product6  848,3042
+            node den  608,3102
+            node size  628,3162
+            node isUnder  628,3222
+            node diff  528,3282
+            node safe  598,3282
+            node diff2  758,3282
+            node t  568,3342
+            node s  698,3342
+            node isOver2  598,3402
+            node isOver  818,3402
+            node both  608,3462
+            node isAtLeast  688,3462
+            node both2  628,3522
+            node isAtMost  748,3522
+            node hit  628,3582
+            node choice  588,3642
+            output Distance  590,3702
+        }
+        operation Bend  1060,2700,539,1210 {
+            input Kind  1502,2730
+            input Edge  1108,2804
+            input Index  1378,2804
+            node length  1168,2854
+            input Direction  1358,2884
+            node edgeXY  1078,2914
+            node size  1198,2914
+            node ratio2  1248,2974
+            node ratio  1158,3034
+            node diff  1228,3034
+            node outward  1228,3094
+            node facing  1288,3154
+            node entering  1278,3214
+            node cosine  1348,3214
+            node ratio3  1428,3214
+            node scaled  1498,3214
+            node product  1148,3274
+            node eta  1218,3274
+            node normal  1318,3274
+            node product3  1408,3274
+            node diff2  1188,3334
+            node scaled2  1398,3334
+            node product2  1218,3394
+            node isUnder  1400,3450
+            node isEqual  1500,3450
+            node k  1238,3454
+            node maximum  1238,3514
+            node product4  1228,3574
+            node sqrt  1298,3574
+            node diff3  1428,3634
+            node scaled3  1088,3694
+            node scaled4  1388,3694
+            node broken  1308,3754
+            node either  1410,3754
+            node mirrored  1518,3754
+            node choice  1474,3814
+            output `Direction Out`  1476,3874
+        }
+        pad `comment#7`  200,3940,420,34  valuebox[stringtype=Comment]
+        operation TraceRay  200,4000,1080,720 {
+            input Direction  488,4034
+            input Source  1198,4034
+            pad aliveStart  220,4060  comment=aliveStart
+            region path2  338,4084,484,500 {
+                border `acc1@top`  411,4090
+                border `acc2@top`  455,4090
+                border `acc3@top`  441,4090
+                pad bestStart  471,4118  comment=bestStart
+                input Index  493,4140
+                region scan2  469,4178,328,200 {
+                    border `a@top`  647,4184
+                    border `b@top`  661,4184
+                    border `input2@top`  691,4184
+                    border `acc4@top`  537,4184
+                    border `acc5@top`  767,4184
+                    border `acc6@top`  677,4184
+                    node hit  577,4212
+                    node diff  687,4212
+                    node closer  567,4272
+                    node choice  487,4332
+                    node choice3  617,4332
+                    node choice2  707,4332
+                    border `acc4@bottom`  547,4372
+                    border `acc5@bottom`  757,4372
+                    border `acc6@bottom`  667,4372
+                }
+                node scaled  421,4418
+                node bent  489,4418
+                node isOver  601,4418
+                node sum  391,4478
+                node both  471,4478
+                node moved  351,4538
+                border `acc1@bottom`  311,4578
+                border `acc2@bottom`  571,4578
+                border `acc3@bottom`  461,4578
+                border `result@bottom`  361,4578
+            }
+            node list  1196,4084
+            input Starts  830,4100
+            input Ends  830,4150
+            input Kinds  830,4170
+            input Density  260,4390
+            node all  1198,4624
+            output Path  1200,4684
+        }
+        pad `comment#8`  420,4750,297,34  valuebox[stringtype=Comment]
+        pad `comment#9`  -20,4810,420,34  valuebox[stringtype=Comment]
+        operation PathDistance  420,4810,426,860 {
+            input Path  748,4844
+            node skipn  740,4910
+            pad nearestStart  440,4950  comment=nearestStart
+            region scan3  558,4974,201,620 {
+                border `input2@top`  656,4980
+                border `input@top`  670,4980
+                border `acc1@top`  586,4980
+                node diff  586,5008
+                node edge  656,5008
+                node dot  586,5068
+                node dot2  666,5068
+                node maximum  656,5128
+                node along  616,5188
+                node clamped  616,5248
+                node scaled  576,5308
+                node foot  716,5368
+                node diff2  676,5428
+                node length  656,5488
+                node minimum  596,5548
+                border `acc1@bottom`  566,5588
+            }
+            input Point  770,4980
+            output Distance  560,5634
+        }
+        operation CheckTargets  830,5750,604,670 {
+            node words  1138,5784
+            input Targets  1048,5794
+            input Bands  1238,5794
+            pad allStart  850,5820  comment=allStart
+            region goals  972,5844,386,500 {
+                border `input@top`  1042,5850
+                border `index@top`  1110,5850
+                border `acc1@top`  990,5850
+                node goalXY  1040,5878
+                node slice  1138,5878
+                node spot  1240,5938
+                node r  990,5998
+                node g  1130,5998
+                node b  1260,5998
+                node maximum  1170,6058
+                node white  1140,6118
+                node gap  1100,6178
+                node hit  1060,6238
+                node both  1000,6298
+                node choice  1160,6298
+                border `acc1@bottom`  990,6338
+                border `result@bottom`  1170,6338
+                border `result2@bottom`  1110,6338
+            }
+            input Green  904,5950
+            input Red  914,5970
+            input Blue  1364,5970
+            pad Away  910,6260  comment=Away
+            output `All Hit`  974,6384
+            output Hits  1064,6384
+            output Letters  1134,6384
+        }
+        pad `comment#10`  210,6480,420,34  valuebox[stringtype=Comment]
+        operation SelectMark  650,6480,581,686 {
+            input Size  868,6514
+            input Turn  898,6544
+            region triangle  668,6594,201,430 {
+                input Index  681,6628
+                node toFloat  679,6678
+                node product  821,6678
+                node ratio  701,6738
+                node sum  701,6798
+                node way  721,6858
+                node scaled  761,6918
+                node sum2  721,6978
+                border `result@bottom`  723,7018
+            }
+            node along  928,6594
+            node sum3  1038,6594
+            node sum4  1108,6594
+            node e  1008,6654
+            node across  1078,6654
+            input Center  930,6660
+            node diff  958,6714
+            node sum7  1038,6714
+            node n  1108,6714
+            node sum6  958,6774
+            node diff2  1028,6774
+            node diff3  1098,6774
+            node sum5  1168,6774
+            input Kind  1012,6900
+            node box  898,6956
+            node isEqual  1010,6956
+            node choice  958,7070
+            output Points  968,7130
+        }
+    }
+}
+
+process Main.Day18 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        // 18 · PRISM – ein Licht-Rätsel mit Prismen und Spiegeln
+        // Storyboard: Ein weißer Strahl trifft auf Glas → er bricht in drei Linien: dick = Rot, mittel = Grün, dünn = Blau → drehen, bis jede Linie ihren Ring trifft → nächstes Level.
+        // Liest sich von oben nach unten: Eingabe → Steuerung → Rätsel (Winkel, Kanten, Strahlen, Ziele) → Zeichnung.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad. Rumble kommt vom letzten Bild.
+        node clock = Main.Clock[]
+        // PrismControl macht aus Tasten Drehungen. PrismPuzzle merkt sich Level und Winkel und verfolgt das Licht.
+        node control = Main.PrismControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, Stick: padValue.`Left Stick`, `Right Trigger`: padValue.`Right Trigger`, A: padValue.A, B: padValue.B, Menu: padValue.Menu, `Right Shoulder`: padValue.`Right Shoulder`, X: padValue.X, `Left Shoulder`: padValue.`Left Shoulder`, `Left Trigger`: padValue.`Left Trigger`, Dt: clock.Dt]
+        node clockPuzzle = Main.Clock[]
+        node puzzle = Main.PrismPuzzle[Step: control.Step, Turn: control.Turn, Aim: control.Aim, Drag: control.Drag, Next: control.Next, Back: control.Back, Reset: control.Reset, Dt: clockPuzzle.Dt]
+        // Tische, Glas, Strahlen, Ziele, Hilfe.
+        node clockDraw = Main.Clock[]
+        node draw = Main.PrismInkDraw[Glass: puzzle.Glass, Mirrors: puzzle.Mirrors, Walls: puzzle.Walls, Mark: puzzle.Mark, Red: puzzle.Red, Green: puzzle.Green, Blue: puzzle.Blue, Targets: puzzle.Targets, Letters: puzzle.Letters, `Letter Places`: puzzle.`Letter Places`, Hits: puzzle.Hits, Source: puzzle.Source, Status: puzzle.Status, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 18 / 30 : Prism", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        Layer = group
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,85  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,164,1356,122  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,210,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  576,217
+        input `Hand@Update`#2  752,217
+        node mouse  574,241,160,19
+        node padValue  750,241,572,19
+        frame `frame#2`  10,320,1356,182  name=`2 · Steuerung und Rätsel`  color=7
+        pad `comment control`  20,366,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1097,366,62,19
+        node control  640,405,490,19
+        node clockPuzzle  1175,418,65,19
+        output `Rumble@Update`  1286,455
+        node puzzle  400,457,810,19
+        frame `frame#3`  10,536,1356,221  name=`3 · Zeichnen`  color=9
+        pad `comment clockDraw`  20,582,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1152,582
+        node clockDraw  1069,606,65,19
+        node shown  1150,606,65,19
+        node draw  565,645,569,19
+        node help  1175,645,76,19
+        node group  565,684,720,19
+        output `Layer@Update`  567,723
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.PrismControl {
+    processNode
+    field Help as bool
+    field Bump as float
+    // PrismControl – Tasten werden zu Drehungen
+    operation Create() {
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, Stick as Vector2, `Right Trigger` as float, A as bool, B as bool, Menu as bool, `Right Shoulder` as bool, X as bool, `Left Shoulder` as bool, `Left Trigger` as float, Dt as float) -> (Step as int, Turn as float, Aim as Vector2, Drag as bool, Next as bool, Back as bool, Reset as bool, Hud as string, Rumble as Vector2) {
+        node sum = Primitive.Float32.`+`(Input: `Left Trigger`, `Input 2`: `Right Trigger`)
+        // Nach 8 s ohne Eingabe dreht sich das gewählte Glas von selbst. Alle 10 s ist das nächste dran.
+        // C#:
+        // anyButton = A || B || X || Menu || LeftShoulder || RightShoulder;
+        // walk = idle.Active && beat.UpEdge && idle.Time > 1;
+        node either = A OR B
+        node either2 = either OR X
+        node either3 = either2 OR Menu
+        node either4 = either3 OR `Left Shoulder`
+        node anyButton = either4 OR `Right Shoulder`
+        node idle = Main.Showcase[`Left Stick`: Stick, `Right Stick`: (0, 0) as Vector2, Trigger: sum, `Any Button`: anyButton, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        // Turn in Umdrehungen je Bild. Tempo = v · |v|: Ein kleiner Ausschlag dreht ganz fein, ein voller 90° je Sekunde.
+        // C#:
+        // speed = clamp(Stick.X + RightTrigger - LeftTrigger, -1, 1);
+        // byHand = speed * abs(speed) * 0.25 * Dt;
+        // slow = 0.02 * Dt;
+        // Turn = idle.Active ? slow : byHand;
+        node stickXY = `2D`.Vector2.`Vector (Split)`(Input: Stick)
+        node sum2 = Primitive.Float32.`+`(Input: stickXY.X, `Input 2`: `Right Trigger`)
+        node diff = Primitive.Float32.`-`(Input: sum2, `Input 2`: `Left Trigger`)
+        node speed = Math.Ranges.Clamp(Input: diff, Minimum: -1 as float, Maximum: 1 as float)
+        node size = Math.Abs(Input: speed)
+        node byHand = Primitive.Float32.`*`(Input: speed, `Input 2`: size, `Input 3`: 0.25 as float, `Input 4`: Dt)
+        // A gibt einen kräftigen, 0,2 s langen Stoß.
+        // C#:
+        // bump = A ? 0.2 : max(Bump - Dt, 0);
+        // Rumble = bump > 0 ? (0.7, 0.7) : (0, 0);
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "R = THICK   G = MEDIUM   B = THIN   W = ALL THREE AT ONCE";
+        // Hud = help ? long : line;
+        node diff2 = Primitive.Float32.`-`(Input: this.Bump, `Input 2`: Dt)
+        node maximum = Math.Max(Input: diff2, `Input 2`: 0 as float)
+        node bump = Control.`Switch (Boolean)`(Condition: A, Input: maximum, `Input 2`: 0.2 as float)
+        node isOver2 = Math.`>`(Input: bump, `Input 2`: 0 as float)
+        node choice2 = Control.`Switch (Boolean)`(Condition: isOver2.Result, Input: (0, 0) as Vector2, `Input 2`: (0.7, 0.7) as Vector2)
+        this.Bump = bump
+        node help = this.Help XOR Menu
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "R = THICK   G = MEDIUM   B = THIN   W = ALL THREE AT ONCE")
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nLB RB SELECT   L-STICK OR LT RT ROTATE   A NEXT LEVEL (WHEN SOLVED)   B RESET   X PREVIOUS   MOUSE DRAG TURNS THE NEAREST   MENU HELP")
+        node choice3 = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        node ratio = Primitive.Float32.`/`(Input: idle.Time, `Input 2`: 10 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node isUnder = Math.`<`(Input: frac.`Fractional Part`, `Input 2`: 0.5 as float)
+        node beat = Control.TogEdge[Value: isUnder.Result]
+        node both = idle.Active AND beat.`Up Edge`
+        node isOver = Math.`>`(Input: idle.Time, `Input 2`: 1 as float)
+        node walk = both AND isOver.Result
+        // LB und RB wechseln das Glas. A geht weiter, wenn das Level gelöst ist. B stellt zurück, X geht zurück.
+        node either5 = `Right Shoulder` OR walk
+        node choose = Main.Step(Plus: either5, Minus: `Left Shoulder`)
+        node slow = Primitive.Float32.`*`(Input: 0.02 as float, `Input 2`: Dt)
+        node choice = Control.`Switch (Boolean)`(Condition: idle.Active, Input: byHand, `Input 2`: slow)
+        this.Help = help
+        Step = choose.Value
+        Turn = choice
+        Aim = Mouse
+        Drag = `Mouse Down`
+        Next = A
+        Back = X
+        Reset = B
+        Hud = choice3
+        Rumble = choice2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2225,570  name=`1 Vitrine`  color=3
+        pad `comment either`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `A@Update`#2  390,155
+        input `Mouse@Update`#2  469,155
+        input `X@Update`#2  555,155
+        input `B@Update`#2  634,155
+        input `A@Update`#3  1023,155
+        input `B@Update`  1083,155
+        input `Mouse Down@Update`#2  2004,155
+        pad HelpStart  2164,155,35,15  comment=HelpStart
+        output `Next@Update`  390,179
+        output `Aim@Update`  469,179
+        output `Back@Update`  555,179
+        output `Reset@Update`  634,179
+        node either  1021,179,65,19
+        output `Drag@Update`  2004,179
+        pad `this.Help`  2166,184
+        input `X@Update`  1125,194
+        node either2  1021,218,107,19
+        input `Menu@Update`  1168,233
+        node either3  1021,257,150,19
+        input `Left Shoulder@Update`  1229,272
+        node either4  1021,296,211,19
+        input `Left Trigger@Update`  791,311
+        input `Right Trigger@Update`  903,311
+        input `Right Shoulder@Update`  1347,311
+        node sum  789,335,117,19
+        node anyButton  1021,335,329,19
+        input `Stick@Update`  721,350
+        input `Mouse@Update`  1471,350
+        input `Mouse Down@Update`  1539,350
+        input `Dt@Update`  1638,350
+        node idle  719,374,720,19
+        node ratio  1754,439,65,19
+        node frac  1754,478,65,19
+        node isUnder  1814,517,65,19
+        node beat  1814,556,65,19
+        node both  1714,595,105,19
+        node isOver  1905,595,65,19
+        node walk  1714,634,196,19
+        frame `frame#2`  10,713,2225,377  name=`2 Drehen`  color=7
+        pad `comment stickXY`  20,759,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Stick@Update`#2  913,759
+        node stickXY  911,783,65,19
+        input `Right Trigger@Update`#2  992,798
+        node sum2  911,822,84,19
+        input `Left Trigger@Update`#2  1110,837
+        node diff  911,861,202,19
+        node speed  911,900,65,19
+        node size  911,939,65,19
+        input `Dt@Update`#2  1221,954
+        input `Dt@Update`#3  1332,954
+        node byHand  756,978,468,19
+        node slow  1270,978,65,19
+        node choice  719,1017,556,19
+        output `Turn@Update`  721,1056
+        frame `frame#3`  10,1124,2225,182  name=`3 Auswahl und Level`  color=9
+        pad `comment either5`  20,1170,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Shoulder@Update`#2  1583,1170
+        node either5  1581,1194,138,19
+        input `Left Shoulder@Update`#2  1741,1209
+        node choose  1581,1233,163,19
+        output `Step@Update`  1583,1272
+        frame `frame#4`  10,1340,2225,313  name=`4 Text und Rumble`  color=5
+        pad `comment diff2`  20,1386,300,172  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Help`#2  435,1386
+        input `Menu@Update`#2  495,1386
+        node mode  700,1386,65,19
+        pad `this.Bump`  888,1386
+        input `Dt@Update`#4  948,1386
+        node help  433,1410,65,19
+        node diff2  886,1410,65,19
+        node line  700,1425,65,19
+        pad `this.Help`#3  498,1443
+        node maximum  886,1449,65,19
+        node long  700,1464,65,19
+        input `A@Update`  801,1464
+        node bump  799,1488,180,19
+        node choice3  433,1503,271,19
+        pad `this.Bump`#2  863,1521
+        node isOver2  799,1541,65,19
+        output `Hud@Update`  435,1542
+        node choice2  799,1580,65,19
+        output `Rumble@Update`  801,1619
+        link `Next@Update` <- `A@Update`#2
+        link `Aim@Update` <- `Mouse@Update`#2
+        link `Back@Update` <- `X@Update`#2
+        link `Reset@Update` <- `B@Update`#2
+        link `either.Input` <- `A@Update`#3
+        link `Drag@Update` <- `Mouse Down@Update`#2
+        link `this.Help` <- HelpStart
+        link `stickXY.Input` <- `Stick@Update`#2
+        link `sum2.Input 2` <- `Right Trigger@Update`#2
+        link `diff.Input 2` <- `Left Trigger@Update`#2
+        link `byHand.Input 4` <- `Dt@Update`#2
+        link `slow.Input 2` <- `Dt@Update`#3
+        link `either5.Input` <- `Right Shoulder@Update`#2
+        link `choose.Minus` <- `Left Shoulder@Update`#2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `diff2.Input` <- `this.Bump`
+        link `diff2.Input 2` <- `Dt@Update`#4
+        link `this.Help`#3 <- help
+        link `this.Bump`#2 <- bump
+    }
+}
+
+process Main.PrismPuzzle {
+    processNode
+    field `Solved For` as float
+    operation Create() {
+    }
+    operation Update(Step as int, Turn as float, Aim as Vector2, Drag as bool, Next as bool, Back as bool, Reset as bool, Dt as float) -> (Glass as Spread<Spread<Vector2>>, Mirrors as Spread<Spread<Vector2>>, Walls as Spread<Spread<Vector2>>, Mark as Spread<Vector2>, Red as Spread<Vector2>, Green as Spread<Vector2>, Blue as Spread<Vector2>, Targets as Spread<Vector3>, Letters as Spread<string>, `Letter Places` as Spread<Vector2>, Hits as Spread<Vector2>, Source as Vector2, Status as string) {
+        // PrismPuzzle – Aufgabe wählen, Gläser drehen, Licht verfolgen, Ziele prüfen
+
+        // Die Aufgabe läuft als Bündel Puzzle durch alle Schritte. Weiter geht es erst, wenn sie gelöst ist.
+        node choose = Main.ChooseLevel[Next: Next, Back: Back, Drag: Drag, Reset: Reset, `Solved For`: this.`Solved For`]
+        // Stick und Maus ändern nur das gewählte Glas.
+        node bench = Main.TurnBench[Puzzle: choose.Puzzle, Load: choose.Load, Step: Step, Turn: Turn, Aim: Aim, Drag: Drag]
+        // Drei Strahlen, die an Glas, Spiegel und Wand abbiegen.
+        node light = Main.PuzzleLight[Puzzle: choose.Puzzle, Angles: bench.Angles]
+        // Gelöst ist das Level, wenn alle Ringe leuchten.
+        node goals = Main.PuzzleGoals[Puzzle: choose.Puzzle, Red: light.Red, Green: light.Green, Blue: light.Blue, Level: choose.Level, Load: choose.Load, Dt: Dt]
+        this.`Solved For` = goals.`Solved For`
+        // Was sich im Level nicht bewegt.
+        node signs = Main.PuzzleSigns[Puzzle: choose.Puzzle]
+        Glass = light.Glass
+        Mirrors = light.Mirrors
+        Walls = signs.Walls
+        Mark = bench.Mark
+        Red = light.Red
+        Green = light.Green
+        Blue = light.Blue
+        Targets = signs.Targets
+        Letters = goals.Letters
+        `Letter Places` = signs.`Letter Places`
+        Hits = goals.Hits
+        Source = signs.Source
+        Status = goals.Status
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1028,140  name=`1 Welches Level?`  color=3
+        pad `comment choose`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Next@Update`  392,180
+        input `Back@Update`  453,180
+        input `Drag@Update`  514,180
+        input `Reset@Update`  576,180
+        pad `this.Solved For`  726,180
+        node choose  390,204,339,19
+        frame `frame#2`  10,283,1028,151  name=`2 Gläser drehen`  color=7
+        pad `comment bench`  20,329,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Step@Update`  694,329
+        input `Turn@Update`  756,329
+        input `Aim@Update`  817,329
+        input `Drag@Update`#2  878,329
+        node bench  570,353,311,19
+        output `Mark@Update`  969,401
+        frame `frame#3`  10,468,1028,133  name=`3 Licht`  color=9
+        pad `comment light`  20,514,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node light  510,515,65,19
+        output `Red@Update`  580,548
+        output `Green@Update`  640,548
+        output `Blue@Update`  712,548
+        output `Mirrors@Update`  402,568
+        output `Glass@Update`  512,568
+        frame `frame#4`  10,635,1028,155  name=`4 Getroffen?`  color=5
+        pad `comment goals`  20,681,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`  843,682
+        node goals  601,706,245,19
+        pad `this.Solved For`#2  763,745
+        output `Status@Update`  922,753
+        output `Hits@Update`  512,756
+        output `Letters@Update`  402,757
+        frame `frame#5`  10,824,1028,132  name=`5 Aufgabe zeichnen`  color=2
+        pad `comment signs`  20,870,300,33  valuebox[fontsize=9,stringtype=Comment]
+        node signs  400,871,65,19
+        output `Source@Update`  402,910
+        output `Walls@Update`  511,918
+        output `Targets@Update`  608,921
+        output `Letter Places@Update`  719,923
+        link `choose.Solved For` <- `this.Solved For`
+        link `bench.Drag` <- `Drag@Update`#2
+        link `this.Solved For`#2 <- `goals.Solved For`
+    }
+}
+
+process Main.TurnGlass {
+    processNode
+    field `Last Aim` as Vector2
+    // TurnGlass – ein Glas auswählen und drehen
+    operation Create() {
+    }
+    operation Update(Centers as Spread<Vector2>, Angles as Spread<float>, Selected as int, Step as int, Turn as float, Aim as Vector2, Drag as bool) -> (Angles as Spread<float>, Selected as int) {
+        node near = Main.Nearest(Places: Centers, Aim: Aim)
+        node grab = Control.TogEdge[Value: Drag]
+        // Tasten gehen reihum. Ein Klick nimmt das nächste Glas.
+        // C#:
+        // amount = count(Centers);
+        // walked = (Selected + Step + amount) % amount;
+        // chosen = grab.UpEdge ? near.Index : walked;
+        node amount = Collections.Spread.Count(Input: Centers)
+        node sum = Primitive.Integer32.`+`(Input: Selected, `Input 2`: Step, `Input 3`: amount.Count)
+        node walked = Primitive.Integer32.MOD(Input: sum, `Input 2`: amount.Count)
+        node chosen = Control.`Switch (Boolean)`(Condition: grab.`Up Edge`, Input: walked, `Input 2`: near.Index)
+        // Winkel in Umdrehungen. frac(x + 0,5) - 0,5 nimmt immer den kurzen Weg.
+        // C#:
+        // center = Centers[chosen];
+        // change = angle(Aim - center) - angle(LastAim - center);
+        // short = frac(change + 0.5) - 0.5;
+        // byMouse = Drag && !grab.UpEdge ? short : 0;
+        // turned = frac(Angles[chosen] + Turn + byMouse);
+        // Angles = setslice(Angles, turned, chosen);
+        node center = Collections.Spread.GetSlice(Input: Centers, Index: chosen)
+        node diff = `2D`.Vector2.`-`(Input: Aim, `Input 2`: center.Result)
+        node notIt = NOT grab.`Up Edge`
+        node both = Drag AND notIt
+        node angle = `2D`.Angle(Input: diff)
+        node diff2 = `2D`.Vector2.`-`(Input: this.`Last Aim`, `Input 2`: center.Result)
+        node angle2 = `2D`.Angle(Input: diff2)
+        node change = Primitive.Float32.`-`(Input: angle.Result, `Input 2`: angle2.Result)
+        node sum2 = Primitive.Float32.`+`(Input: change, `Input 2`: 0.5 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: sum2)
+        node short = Primitive.Float32.`-`(Input: frac.`Fractional Part`, `Input 2`: 0.5 as float)
+        node byMouse = Control.`Switch (Boolean)`(Condition: both, Input: 0 as float, `Input 2`: short)
+        node slice = Collections.Spread.GetSlice(Input: Angles, Index: chosen)
+        node sum3 = Primitive.Float32.`+`(Input: slice.Result, `Input 2`: Turn, `Input 3`: byMouse)
+        node turned = Primitive.Float32.FracSawtooth(Input: sum3)
+        node written = Collections.Spread.SetSlice(Input: Angles, Value: turned.`Fractional Part`, Index: chosen)
+        this.`Last Aim` = Aim
+        Angles = written
+        Selected = chosen
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1465,260  name=`1 Auswählen`  color=3
+        pad `comment amount`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Aim@Update`#2  933,155
+        input `Centers@Update`#2  1251,155
+        pad `this.Last Aim`  933,179
+        node amount  1249,179,65,19
+        input `Selected@Update`  1048,201
+        input `Step@Update`  1134,201
+        node sum  1046,225,178,19
+        input `Drag@Update`  766,226
+        input `Centers@Update`  1333,240
+        input `Aim@Update`  1413,240
+        node grab  764,250,65,19
+        node walked  1046,264,208,19
+        node near  1331,264,85,19
+        node chosen  1016,303,320,19
+        output `Selected@Update`  1056,336
+        frame `frame#2`  10,403,1465,543  name=`2 Drehen`  color=7
+        pad `comment center`  20,449,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input `Centers@Update`#3  1072,450
+        node center  1070,474,97,19
+        input `Aim@Update`#3  847,500
+        pad `this.Last Aim`#2  1012,500
+        node diff  845,524,72,19
+        node diff2  1010,524,65,19
+        node angle  845,563,65,19
+        node angle2  1010,563,65,19
+        node change  845,602,170,19
+        node sum2  845,641,65,19
+        node notIt  764,680,65,19
+        node frac  845,680,65,19
+        input `Drag@Update`#2  695,695
+        node both  693,719,75,19
+        node short  905,719,65,19
+        input `Angles@Update`  468,734
+        node slice  466,758,91,19
+        node byMouse  693,758,216,19
+        input `Turn@Update`  582,773
+        node sum3  466,797,233,19
+        node turned  466,836,65,19
+        input `Angles@Update`#2  392,851
+        node written  390,875,817,19
+        output `Angles@Update`  392,914
+        link `this.Last Aim` <- `Aim@Update`#2
+        link `amount.Input` <- `Centers@Update`#2
+        link `center.Input` <- `Centers@Update`#3
+        link `diff.Input` <- `Aim@Update`#3
+        link `diff2.Input` <- `this.Last Aim`#2
+        link `both.Input` <- `Drag@Update`#2
+        link `written.Input` <- `Angles@Update`#2
+    }
+}
+
+process Main.PrismInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Glass as Spread<Spread<Vector2>>, Mirrors as Spread<Spread<Vector2>>, Walls as Spread<Spread<Vector2>>, Mark as Spread<Vector2>, Red as Spread<Vector2>, Green as Spread<Vector2>, Blue as Spread<Vector2>, Targets as Spread<Vector3>, Letters as Spread<string>, `Letter Places` as Spread<Vector2>, Hits as Spread<Vector2>, Source as Vector2, Status as string, Seed) -> (Layer) {
+        // Flaches Grau als Schatten, weißes Glas mit Kontur. Der dünne Rahmen zeigt das gewählte Glas.
+        node gray = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        // PrismInkDraw – Farbe wird zu Strichstärke
+        node glassGray = Main.InkPath[Lines: Glass, Closed: True, Paint: gray]
+        node walls2 = Main.InkPath[Lines: Walls, Closed: True, Paint: gray]
+        node translate = `2D`.Transform.Translate(Translation: (0.025, 0.025) as Vector2)
+        node shadow = Graphics.Skia.Transform.Transform[Input: glassGray.Layer, Transformation: translate]
+        node fill = Graphics.Skia.Paint.Fill[Color: (1, 1, 1, 1) as RGBA]
+        node glassFill = Main.InkPath[Lines: Glass, Closed: True, Paint: fill]
+        node medium = Main.InkPaint[Width: 0.006 as float, Deviation: 0.0014 as float, Seed: Seed]
+        node glassEdge = Main.InkPath[Lines: Glass, Closed: True, Paint: medium.Paint]
+        node fine = Main.InkPaint[Width: 0.003 as float, Deviation: 0.001 as float, Seed: Seed]
+        node mark2 = Graphics.Skia.Layers.Polygon[Points: Mark, Closed: True, Paint: fine.Paint]
+        node thick = Main.InkPaint[Width: 0.012 as float, Deviation: 0.0016 as float, Seed: Seed]
+        node mirrors2 = Main.InkPath[Lines: Mirrors, Closed: True, Paint: thick.Paint]
+        node table = Graphics.Skia.Group[Input: walls2.Layer, `Input 2`: shadow, `Input 3`: glassFill.Layer, `Input 4`: glassEdge.Layer, `Input 5`: mark2, `Input 6`: mirrors2.Layer]
+        // Rot dick, Grün mittel, Blau dünn. Vor dem Glas liegen alle drei übereinander: weißes Licht.
+        node red2 = Graphics.Skia.Layers.Polygon[Points: Red, Closed: False, Paint: thick.Paint]
+        node green2 = Graphics.Skia.Layers.Polygon[Points: Green, Closed: False, Paint: medium.Paint]
+        node blue2 = Graphics.Skia.Layers.Polygon[Points: Blue, Closed: False, Paint: fine.Paint]
+        node halo = Graphics.Skia.Layers.Circle[Position: Source, Radius: 0.055 as float, Paint: gray]
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node lamp = Graphics.Skia.Layers.Circle[Position: Source, Radius: 0.025 as float, Paint: fill2]
+        node light = Graphics.Skia.Group[Input: red2, `Input 2`: green2, `Input 3`: blue2, `Input 4`: halo, `Input 5`: lamp]
+        // Ring mit Buchstabe. Getroffen heißt: schwarzer Punkt in der Mitte.
+        // C#:
+        // foreach (goal in Targets)
+        rings = foreach input in Targets {
+                node goalXY = `3D`.Vector3.`Vector (Split)`(Input: input)
+                node point = `2D`.Vector2.`Vector (Join)`(X: goalXY.X, Y: goalXY.Y)
+                node circle = Graphics.Skia.Layers.Circle[Position: point, Radius: goalXY.Z, Paint: fine.Paint]
+                yield result = circle
+        }
+        node groups = Graphics.Skia.`Group (Spectral)`[Input: rings.result]
+        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node hits2 = Graphics.Skia.Layers.Points[Points: Hits, Size: 0.05 as float, Paint: stroke]
+        node letters2 = Main.Labels[Positions: `Letter Places`, Texts: Letters, Size: 0.045 as float]
+        node goals = Graphics.Skia.Group[Input: groups, `Input 2`: hits2, `Input 3`: letters2.Layer]
+        // Unten rechts steht, welcher Strich welche Farbe ist.
+        node legendR = Graphics.Skia.Layers.Line[`Point A`: (1, 0.64) as Vector2, `Point B`: (1.13, 0.64) as Vector2, Paint: thick.Paint]
+        node legendG = Graphics.Skia.Layers.Line[`Point A`: (1, 0.71) as Vector2, `Point B`: (1.13, 0.71) as Vector2, Paint: medium.Paint]
+        node legendB = Graphics.Skia.Layers.Line[`Point A`: (1, 0.78) as Vector2, `Point B`: (1.13, 0.78) as Vector2, Paint: fine.Paint]
+        node list = Collections.Spread.Cons(Input: (1.25, 0.64) as Vector2, `Input 2`: (1.25, 0.71) as Vector2, `Input 3`: (1.25, 0.78) as Vector2)
+        node list2 = Collections.Spread.Cons(Input: "RED", `Input 2`: "GREEN", `Input 3`: "BLUE")
+        node words = Main.Labels[Positions: list.Result, Texts: list2.Result, Size: 0.032 as float]
+        node fill3 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill3, `Family Name`: "Ink Free", Size: 0.034 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node status2 = Graphics.Skia.Layers.Text.Text[Position: (0, -0.86) as Vector2, Size: (0.001, 0.001), Text: Status, Paint: font]
+        node legend = Graphics.Skia.Group[Input: legendR, `Input 2`: legendG, `Input 3`: legendB, `Input 4`: words.Layer, `Input 5`: status2]
+        node group = Graphics.Skia.Group[Input: table, `Input 2`: light, `Input 3`: goals, `Input 4`: legend]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment glassGray`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2980,234  name=`1 Glas, Spiegel, Wand`  color=3
+        pad `comment gray`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node gray  1472,155,65,19
+        input `Seed@Update`#2  2081,170
+        input `Seed@Update`  2204,170
+        input `Seed@Update`#3  1958,176
+        node medium  2019,194,65,19
+        node fine  2142,194,65,19
+        input `Glass@Update`  590,196
+        node thick  1896,200,65,19
+        node glassGray  588,220,84,19
+        node translate  697,220,65,19
+        node fill  848,220,65,19
+        input `Walls@Update`  399,235
+        input `Glass@Update`#2  780,235
+        input `Glass@Update`#3  970,235
+        input `Mark@Update`  1161,235
+        input `Mirrors@Update`  1352,235
+        node walls2  397,259,84,19
+        node shadow  588,259,114,19
+        node glassFill  778,259,74,19
+        node glassEdge  968,259,84,19
+        node mark2  1159,259,151,19
+        node mirrors2  1350,259,97,19
+        node table  397,298,720,19
+        frame `frame#2`  10,377,2980,169  name=`2 Strahlen`  color=7
+        pad `comment red2`  20,423,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node fill2  1645,423,65,19
+        input `Red@Update`  851,438
+        input `Green@Update`  1031,438
+        input `Blue@Update`  1211,438
+        input `Source@Update`#2  1391,438
+        input `Source@Update`  1571,438
+        node red2  849,462,139,19
+        node green2  1029,462,164,19
+        node blue2  1209,462,151,19
+        node halo  1389,462,115,19
+        node lamp  1569,462,106,19
+        node light  849,501,720,19
+        frame `frame#3`  10,580,2980,362  name=`3 Ziele`  color=9
+        pad `comment rings`  20,626,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Targets@Update`  922,626
+        region rings  867,650,329,160 {
+            border `input@top`  922,656
+            node goalXY  920,680,100,19
+            node point  886,726,86,19
+            node circle  886,765,298,19
+            border `result@bottom`  888,804
+        }
+        node stroke  1263,819,105,19
+        input `Hits@Update`  1202,834
+        input `Letter Places@Update`  1516,834
+        input `Letters@Update`  1634,834
+        node groups  886,858,65,19
+        node hits2  1200,858,89,19
+        node letters2  1514,858,359,19
+        node goals  886,897,720,19
+        frame `frame#4`  10,976,2980,275  name=`4 Legende und Stand`  color=5
+        pad `comment legendR`  20,1022,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node fill3  2795,1022,65,19
+        node list  2183,1061,80,19
+        node list2  2279,1061,80,19
+        node font  2795,1061,165,19
+        input `Status@Update`  2722,1076
+        node legendR  1856,1100,65,19
+        node legendG  1979,1100,65,19
+        node legendB  2102,1100,65,19
+        node words  2183,1100,293,19
+        node status2  2492,1100,384,19
+        node legend  1856,1139,720,19
+        node group  397,1178,720,19
+        output `Layer@Update`  399,1217
+        link `medium.Seed` <- `Seed@Update`#2
+        link `thick.Seed` <- `Seed@Update`#3
+        link `glassFill.Lines` <- `Glass@Update`#2
+        link `glassEdge.Lines` <- `Glass@Update`#3
+        link `halo.Position` <- `Source@Update`#2
+    }
+}
+
+process Main.ThreeRays {
+    processNode
+    operation Create() {
+    }
+    operation Update(Source as Vector2, Direction as Vector2, Starts as Spread<Vector2>, Ends as Spread<Vector2>, Kinds as Spread<int>) -> (Red as Spread<Vector2>, Green as Spread<Vector2>, Blue as Spread<Vector2>) {
+        node blue2 = Main.TraceRay(Density: 1.64 as float, Source: Source, Direction: Direction, Starts: Starts, Ends: Ends, Kinds: Kinds)
+        // ThreeRays – Rot, Grün und Blau: derselbe Weg dreimal mit anderer Brechzahl
+        node red2 = Main.TraceRay(Density: 1.42 as float, Source: Source, Direction: Direction, Starts: Starts, Ends: Ends, Kinds: Kinds)
+        node green2 = Main.TraceRay(Density: 1.52 as float, Source: Source, Direction: Direction, Starts: Starts, Ends: Ends, Kinds: Kinds)
+        Red = red2.Path
+        Green = green2.Path
+        Blue = blue2.Path
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment red2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Source@Update`#2  135,109
+        input `Direction@Update`  227,109
+        input `Starts@Update`  320,109
+        input `Ends@Update`  413,109
+        input `Kinds@Update`  506,109
+        input `Source@Update`#3  686,109
+        input `Direction@Update`#2  778,109
+        input `Starts@Update`#2  871,109
+        input `Ends@Update`#2  964,109
+        input `Kinds@Update`#2  1056,109
+        input `Source@Update`  1237,109
+        input `Direction@Update`#3  1329,109
+        input `Starts@Update`#3  1422,109
+        input `Ends@Update`#3  1515,109
+        input `Kinds@Update`#3  1608,109
+        node red2  40,133,468,19
+        node green2  591,133,468,19
+        node blue2  1142,133,468,19
+        output `Red@Update`  42,172
+        output `Green@Update`  593,172
+        output `Blue@Update`  1144,172
+        link `red2.Source` <- `Source@Update`#2
+        link `green2.Direction` <- `Direction@Update`#2
+        link `green2.Ends` <- `Ends@Update`#2
+        link `green2.Kinds` <- `Kinds@Update`#2
+        link `green2.Source` <- `Source@Update`#3
+        link `green2.Starts` <- `Starts@Update`#2
+        link `blue2.Direction` <- `Direction@Update`#3
+        link `blue2.Ends` <- `Ends@Update`#3
+        link `blue2.Kinds` <- `Kinds@Update`#3
+        link `blue2.Starts` <- `Starts@Update`#3
+    }
+}
+
+process Main.PuzzleWords {
+    processNode
+    operation Create() {
+    }
+    operation Update(Level as int, Name as string, Solved as bool) -> (Status as string) {
+        // PuzzleWords – eine Zeile Stand
+        node sum = Primitive.Integer32.`+`(Input: Level, `Input 2`: 1 as int)
+        node str = Primitive.Object.ToString(Input: sum)
+        node choice = Control.`Switch (Boolean)`(Condition: Solved, Input: Name, `Input 2`: "SOLVED  ·  A = NEXT")
+        node sum2 = Primitive.String.`+`(Input: "LEVEL ", `Input 2`: str.Result, `Input 3`: " / 5  ·  ", `Input 4`: choice)
+        Status = sum2
+    }
+
+    layout {
+        pad `comment sum`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Level@Update`  82,109
+        node sum  80,133,65,19
+        input `Solved@Update`  164,148
+        input `Name@Update`  237,148
+        node str  80,172,65,19
+        node choice  162,172,153,19
+        node sum2  40,211,126,19
+        output `Status@Update`  42,250
+    }
+}
+
+record Main.Puzzle {
+    field Name as string
+    field Source as Vector2
+    field Direction as Vector2
+    field Centers as Spread<Vector2>
+    field Sizes as Spread<float>
+    field Angles as Spread<float>
+    field Kinds as Spread<int>
+    field Wall as Spread<Vector2>
+    field Targets as Spread<Vector3>
+    field Bands as Spread<int>
+    field `Letter Places` as Spread<Vector2>
+    // Puzzle – eine Aufgabe als Bündel: Lichtquelle, Gläser, Wand und Ziele
+    operation Create(Name as string, Source as Vector2, Direction as Vector2, Centers as Spread<Vector2>, Sizes as Spread<float>, Angles as Spread<float>, Kinds as Spread<int>, Wall as Spread<Vector2>, Targets as Spread<Vector3>, Bands as Spread<int>, `Letter Places` as Spread<Vector2>) {
+        this.Name = Name
+        this.Source = Source
+        this.Direction = Direction
+        this.Centers = Centers
+        this.Sizes = Sizes
+        this.Angles = Angles
+        this.Kinds = Kinds
+        this.Wall = Wall
+        this.Targets = Targets
+        this.Bands = Bands
+        this.`Letter Places` = `Letter Places`
+    }
+    operation Split() -> (Name as string, Source as Vector2, Direction as Vector2, Centers as Spread<Vector2>, Sizes as Spread<float>, Angles as Spread<float>, Kinds as Spread<int>, Wall as Spread<Vector2>, Targets as Spread<Vector3>, Bands as Spread<int>, `Letter Places` as Spread<Vector2>) {
+        Name = this.Name
+        Source = this.Source
+        Direction = this.Direction
+        Centers = this.Centers
+        Sizes = this.Sizes
+        Angles = this.Angles
+        Kinds = this.Kinds
+        Wall = this.Wall
+        Targets = this.Targets
+        Bands = this.Bands
+        `Letter Places` = this.`Letter Places`
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Targets@Create`  104,109
+        pad `this.Sizes`  254,109
+        pad `this.Letter Places`  441,109
+        pad `this.Targets`  641,109
+        input `Direction@Create`  816,109
+        input `Centers@Create`  991,109
+        input `Source@Create`  1147,109
+        pad `this.Bands`  1290,109
+        input `Angles@Create`  1433,109
+        input `Sizes@Create`  1576,109
+        pad `this.Angles`  1720,109
+        pad `this.Source`  1869,109
+        pad `this.Centers`  2025,109
+        input `Wall@Create`  2169,109
+        pad `this.Direction`  2324,109
+        input `Kinds@Create`  2487,109
+        pad `this.Wall`  2617,109
+        pad `this.Kinds`  2748,109
+        input `Bands@Create`  2885,109
+        input `Name@Create`  3016,109
+        pad `this.Name`  3140,109
+        input `Letter Places@Create`  3321,109
+        pad `this.Targets`#2  104,133
+        output `Sizes@Split`  254,133
+        output `Letter Places@Split`  441,133
+        output `Targets@Split`  641,133
+        pad `this.Direction`#2  816,133
+        pad `this.Centers`#2  991,133
+        pad `this.Source`#2  1147,133
+        output `Bands@Split`  1290,133
+        pad `this.Angles`#2  1433,133
+        pad `this.Sizes`#2  1576,133
+        output `Angles@Split`  1720,133
+        output `Source@Split`  1869,133
+        output `Centers@Split`  2025,133
+        pad `this.Wall`#2  2169,133
+        output `Direction@Split`  2324,133
+        pad `this.Kinds`#2  2487,133
+        output `Wall@Split`  2617,133
+        output `Kinds@Split`  2748,133
+        pad `this.Bands`#2  2885,133
+        pad `this.Name`#2  3016,133
+        output `Name@Split`  3140,133
+        pad `this.Letter Places`#2  3321,133
+        link `this.Targets`#2 <- `Targets@Create`
+        link `Sizes@Split` <- `this.Sizes`
+        link `Letter Places@Split` <- `this.Letter Places`
+        link `Targets@Split` <- `this.Targets`
+        link `this.Direction`#2 <- `Direction@Create`
+        link `this.Centers`#2 <- `Centers@Create`
+        link `this.Source`#2 <- `Source@Create`
+        link `Bands@Split` <- `this.Bands`
+        link `this.Angles`#2 <- `Angles@Create`
+        link `this.Sizes`#2 <- `Sizes@Create`
+        link `Angles@Split` <- `this.Angles`
+        link `Source@Split` <- `this.Source`
+        link `Centers@Split` <- `this.Centers`
+        link `this.Wall`#2 <- `Wall@Create`
+        link `Direction@Split` <- `this.Direction`
+        link `this.Kinds`#2 <- `Kinds@Create`
+        link `Wall@Split` <- `this.Wall`
+        link `Kinds@Split` <- `this.Kinds`
+        link `this.Bands`#2 <- `Bands@Create`
+        link `this.Name`#2 <- `Name@Create`
+        link `Name@Split` <- `this.Name`
+        link `this.Letter Places`#2 <- `Letter Places@Create`
+    }
+}
+
+process Main.ChooseLevel {
+    processNode
+    field Level as int
+    operation Create() {
+    }
+    operation Update(Next as bool, Back as bool, Drag as bool, Reset as bool, `Solved For` as float) -> (Puzzle, Level as int, Load as bool) {
+        // ChooseLevel – merkt sich das Level und schlägt die Aufgabe nach
+        node isOver2 = Math.`>`(Input: `Solved For`, `Input 2`: 0 as float)
+        node both = Next AND isOver2.Result
+        node isOver = Math.`>`(Input: `Solved For`, `Input 2`: 0.8 as float)
+        // A oder ein Klick gehen weiter, sobald alle Ziele getroffen sind.
+        // C#:
+        // byClick = grab.UpEdge && SolvedFor > 0.8;
+        // forward = (Next && SolvedFor > 0) || byClick;
+        // level = (Level + move.Value + 5) % 5;
+        node grab = Control.TogEdge[Value: Drag]
+        node byClick = grab.`Up Edge` AND isOver.Result
+        node forward1 = both OR byClick
+        node move = Main.Step(Plus: forward1, Minus: Back)
+        node sum = Primitive.Integer32.`+`(Input: this.Level, `Input 2`: move.Value, `Input 3`: 5 as int)
+        node level2 = Primitive.Integer32.MOD(Input: sum, `Input 2`: 5 as int)
+        // Bei neuem Level oder Reset stehen die Gläser wieder am Anfang.
+        // C#:
+        // Load = fresh.Result || Reset;
+        node fresh = Control.Changed[Value: level2]
+        node either = fresh.Result OR Reset
+        node table = Main.LevelTable(Level: level2)
+        node createValue = Main.Puzzle.Create(Name: table.Name, Source: table.Source, Direction: table.Direction, Centers: table.Centers, Sizes: table.Sizes, Angles: table.Angles, Kinds: table.Kinds, Wall: table.Wall, Targets: table.Targets, Bands: table.Bands, `Letter Places`: table.`Letter Places`)
+        this.Level = level2
+        Puzzle = createValue
+        Level = level2
+        Load = either
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment isOver2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,876,332  name=`1 Weiter oder zurück?`  color=3
+        pad `comment grab`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Solved For@Update`#2  535,155
+        input `Drag@Update`  636,155
+        input `Solved For@Update`  717,155
+        node isOver2  533,179,65,19
+        node grab  634,179,65,19
+        node isOver  715,179,65,19
+        input `Next@Update`  472,194
+        node both  470,218,68,19
+        node byClick  634,218,86,19
+        node forward1  470,257,169,19
+        input `Back@Update`  816,272
+        node move  470,296,349,19
+        pad `this.Level`  442,311
+        node sum  440,335,65,19
+        node level2  440,374,65,19
+        pad `this.Level`#2  510,407
+        output `Level@Update`  536,407
+        frame `frame#2`  10,475,876,158  name=`2 Neu laden?`  color=7
+        pad `comment fresh`  20,521,300,85  valuebox[fontsize=9,stringtype=Comment]
+        node fresh  400,521,65,19
+        input `Reset@Update`  481,536
+        node either  400,560,84,19
+        output `Load@Update`  402,599
+        frame `frame#3`  10,667,876,170  name=`3 Aufgabe`  color=9
+        node table  600,713,65,19
+        node createValue  400,764,456,19
+        output `Puzzle@Update`  402,803
+        link `isOver2.Input` <- `Solved For@Update`#2
+        link `sum.Input` <- `this.Level`
+        link `this.Level`#2 <- level2
+    }
+}
+
+process Main.TurnBench {
+    processNode
+    field Angles as Spread<float>
+    field Selected as int
+    operation Create() {
+    }
+    operation Update(Puzzle, Load as bool, Step as int, Turn as float, Aim as Vector2, Drag as bool) -> (Angles as Spread<float>, Mark as Spread<Vector2>) {
+        // Beim Ziehen zählt, um wie viel sich die Richtung zur Maus geändert hat.
+        // C#:
+        // task = Puzzle.Split(Puzzle);
+        // load = Load || count(Angles) == 0;
+        // angles = load ? task.Angles : turned.Angles;
+        // selected = load ? 0 : turned.Selected;
+        node task = Main.Puzzle.Split(Input: Puzzle)
+        node turned = Main.TurnGlass[Centers: task.Centers, Angles: this.Angles, Selected: this.Selected, Step: Step, Turn: Turn, Aim: Aim, Drag: Drag]
+        // TurnBench – merkt sich die Winkel der Gläser und welches gewählt ist
+        node count = Collections.Spread.Count(Input: this.Angles)
+        node isEqual = Math.`=`(Input: count.Count, `Input 2`: 0 as int)
+        node load2 = Load OR isEqual.Result
+        node angles2 = Control.`Switch (Boolean)`(Condition: load2, Input: turned.Angles, `Input 2`: task.Angles)
+        node selected = Control.`Switch (Boolean)`(Condition: load2, Input: turned.Selected, `Input 2`: 0 as int)
+        node mark2 = Main.BenchMark[Puzzle: Puzzle, Angles: angles2, Selected: selected]
+        this.Angles = angles2
+        this.Selected = selected
+        Angles = angles2
+        Mark = mark2.Points
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment count`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1597,274  name=`1 Drehen`  color=3
+        pad `comment task`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Angles`  511,155
+        node count  509,179,65,19
+        input `Puzzle@Update`  733,185
+        node task  731,209,100,19
+        node isEqual  509,218,65,19
+        input `Load@Update`  392,233
+        pad `this.Angles`#2  985,234
+        pad `this.Selected`  1082,234
+        input `Step@Update`  1109,234
+        input `Turn@Update`  1170,234
+        input `Aim@Update`  1232,234
+        input `Drag@Update`  1286,234
+        node load2  390,257,124,19
+        node turned  897,258,392,19
+        node angles2  624,309,160,19
+        node selected  857,316,720,19
+        pad `this.Angles`#3  701,342
+        output `Angles@Update`  727,342
+        pad `this.Selected`#2  947,349
+        frame `frame#2`  10,417,1597,143  name=`2 Rahmen um das gewählte Glas`  color=7
+        input `Puzzle@Update`#2  392,430
+        node mark2  390,487,472,19
+        output `Mark@Update`  392,526
+        link `count.Input` <- `this.Angles`
+        link `turned.Angles` <- `this.Angles`#2
+        link `turned.Selected` <- `this.Selected`
+        link `this.Angles`#3 <- angles2
+        link `this.Selected`#2 <- selected
+        link `mark2.Puzzle` <- `Puzzle@Update`#2
+    }
+}
+
+process Main.BenchMark {
+    processNode
+    operation Create() {
+    }
+    operation Update(Puzzle, Angles as Spread<float>, Selected as int) -> (Points as Spread<Vector2>) {
+        // BenchMark – der dünne Umriss um das gewählte Glas
+        node task = Main.Puzzle.Split(Input: Puzzle)
+        node slice = Collections.Spread.GetSlice(Input: task.Centers, Index: Selected)
+        node slice4 = Collections.Spread.GetSlice(Input: Angles, Index: Selected)
+        node slice2 = Collections.Spread.GetSlice(Input: task.Sizes, Index: Selected)
+        node slice3 = Collections.Spread.GetSlice(Input: task.Kinds, Index: Selected)
+        node selectMark = Main.SelectMark(Center: slice.Result, Size: slice2.Result, Kind: slice3.Result, Turn: slice4.Result)
+        Points = selectMark.Points
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment task`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Puzzle@Update`  200,109
+        node task  198,133,65,19
+        input `Selected@Update`  112,159
+        input `Selected@Update`#2  284,159
+        input `Selected@Update`#3  457,159
+        input `Angles@Update`  569,159
+        input `Selected@Update`#4  643,159
+        node slice  50,183,65,19
+        node slice2  222,183,65,19
+        node slice3  395,183,65,19
+        node slice4  567,183,79,19
+        node selectMark  50,222,522,19
+        output `Points@Update`  52,261
+        link `slice2.Index` <- `Selected@Update`#2
+        link `slice3.Index` <- `Selected@Update`#3
+        link `slice4.Index` <- `Selected@Update`#4
+    }
+}
+
+process Main.PuzzleLight {
+    processNode
+    operation Create() {
+    }
+    operation Update(Puzzle, Angles as Spread<float>) -> (Glass as Spread<Spread<Vector2>>, Mirrors as Spread<Spread<Vector2>>, Red as Spread<Vector2>, Green as Spread<Vector2>, Blue as Spread<Vector2>) {
+        // PuzzleLight – Kanten sammeln und drei Strahlen verfolgen
+
+        // Alles, was Licht aufhält, ist eine Liste von Kanten: Rahmen und Wand (0), Glas (1), Spiegel (2).
+        // C#:
+        // task = Puzzle.Split(Puzzle);
+        // wall = Puzzle.Split(Puzzle);
+        node task = Main.Puzzle.Split(Input: Puzzle)
+        node shapes = Main.GlassShapes(Centers: task.Centers, Sizes: task.Sizes, Kinds: task.Kinds, Angles: Angles)
+        node wall = Main.Puzzle.Split(Input: Puzzle)
+        node edges = Main.CollectEdges(Outlines: shapes.Outlines, Sorts: wall.Kinds, Wall: wall.Wall)
+        // Rot biegt am wenigsten ab, Blau am stärksten. Die Spreizung ist übertrieben.
+        // C#:
+        // lamp = Puzzle.Split(Puzzle);
+        node lamp = Main.Puzzle.Split(Input: Puzzle)
+        node light = Main.ThreeRays[Source: lamp.Source, Direction: lamp.Direction, Starts: edges.Starts, Ends: edges.Ends, Kinds: edges.Kinds]
+        Glass = shapes.Glass
+        Mirrors = shapes.Mirrors
+        Red = light.Red
+        Green = light.Green
+        Blue = light.Blue
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1209,224  name=`1 Kanten`  color=3
+        pad `comment task`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input `Puzzle@Update`  462,155
+        node task  460,179,150,19
+        input `Angles@Update`  756,203
+        input `Puzzle@Update`#2  994,218
+        node shapes  400,227,359,19
+        node wall  992,242,65,19
+        output `Mirrors@Update`  756,266
+        output `Glass@Update`  866,281
+        node edges  962,289,137,19
+        frame `frame#2`  10,367,1209,208  name=`2 Drei Strahlen`  color=7
+        pad `comment lamp`  20,413,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Puzzle@Update`#3  803,414
+        node lamp  801,438,150,19
+        node light  815,485,284,19
+        output `Green@Update`  956,524
+        output `Blue@Update`  1151,531
+        output `Red@Update`  402,542
+        link `wall.Input` <- `Puzzle@Update`#2
+        link `lamp.Input` <- `Puzzle@Update`#3
+    }
+}
+
+process Main.PuzzleGoals {
+    processNode
+    field `Solved For` as float
+    operation Create() {
+    }
+    operation Update(Puzzle, Red as Spread<Vector2>, Green as Spread<Vector2>, Blue as Spread<Vector2>, Level as int, Load as bool, Dt as float) -> (Letters as Spread<string>, Hits as Spread<Vector2>, `Solved For` as float, Status as string) {
+        // PuzzleGoals – jeder Ring prüft seine Farbe
+
+        // C#:
+        // task = Puzzle.Split(Puzzle);
+        node task = Main.Puzzle.Split(Input: Puzzle)
+        node goals = Main.CheckTargets(Targets: task.Targets, Bands: task.Bands, Red: Red, Green: Green, Blue: Blue)
+        // C#:
+        // solvedFor = goals.AllHit ? SolvedFor + Dt : 0;
+        // kept = Load ? 0 : solvedFor;
+        node sum = Primitive.Float32.`+`(Input: this.`Solved For`, `Input 2`: Dt)
+        node solvedFor2 = Control.`Switch (Boolean)`(Condition: goals.`All Hit`, Input: 0 as float, `Input 2`: sum)
+        node kept = Control.`Switch (Boolean)`(Condition: Load, Input: solvedFor2, `Input 2`: 0 as float)
+        this.`Solved For` = kept
+        // C#:
+        // name = Puzzle.Split(Puzzle);
+        node name = Main.Puzzle.Split(Input: Puzzle)
+        node note_ = Main.PuzzleWords[Level: Level, Name: name.Name, Solved: goals.`All Hit`]
+        Letters = goals.Letters
+        Hits = goals.Hits
+        `Solved For` = kept
+        Status = note_.Status
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1097,202  name=`1 Getroffen?`  color=3
+        pad `comment task`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Puzzle@Update`  452,155
+        node task  450,179,150,19
+        input `Red@Update`  703,202
+        input `Green@Update`  770,202
+        input `Blue@Update`  838,202
+        node goals  566,226,275,19
+        output `Letters@Update`  1020,276
+        output `Hits@Update`  929,277
+        frame `frame#2`  10,345,1097,234  name=`2 Seit wann gelöst?`  color=7
+        pad `comment sum`  20,391,300,85  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Solved For`  878,391
+        input `Dt@Update`  938,391
+        node sum  876,415,65,19
+        node solvedFor2  765,454,116,19
+        input `Load@Update`  694,469
+        node kept  692,493,151,19
+        output `Solved For@Update`  732,526
+        pad `this.Solved For`#2  694,546
+        frame `frame#3`  10,614,1097,182  name=`3 Stand`  color=9
+        input `Puzzle@Update`#2  480,630
+        pad `comment name`  20,660,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node name  478,684,65,19
+        input `Level@Update`  392,699
+        node note_  390,723,181,19
+        output `Status@Update`  392,762
+        link `sum.Input` <- `this.Solved For`
+        link `this.Solved For`#2 <- kept
+        link `name.Input` <- `Puzzle@Update`#2
+    }
+}
+
+process Main.PuzzleSigns {
+    processNode
+    operation Create() {
+    }
+    operation Update(Puzzle) -> (Source as Vector2, Walls as Spread<Spread<Vector2>>, Targets as Spread<Vector3>, `Letter Places` as Spread<Vector2>) {
+        // PuzzleSigns – Lichtquelle, Wand, Ringe und Buchstaben der Aufgabe
+        node task = Main.Puzzle.Split(Input: Puzzle)
+        node list = Collections.Spread.Cons(Input: task.Wall)
+        Source = task.Source
+        Walls = list.Result
+        Targets = task.Targets
+        `Letter Places` = task.`Letter Places`
+    }
+
+    layout {
+        pad `comment task`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Puzzle@Update`  146,109
+        node task  144,133,65,19
+        node list  186,172,65,19
+        output `Source@Update`  52,181
+        output `Targets@Update`  297,181
+        output `Letter Places@Update`  407,184
+        output `Walls@Update`  188,211
+    }
+}
+

@@ -1,0 +1,59 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Fold a Square into Itself
+
+    // Day 30 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.125 to 0.1: a spiral.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Scale by 0.7071 and turn by an eighth. The corners touch the outer square.
+        node ids = Collections.Spread.LinearSpread[Center: 4.5 as float, Width: 10 as float, Count: 10 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        f1 = foreach exponent in ids {
+                node s = Math.Pow(Input: 0.7071 as float, Exponent: exponent)
+                data Value1 = 0.125 as float
+                node rot = exponent * Value1
+                node sq = Graphics.Skia.Layers.Rectangle[Size: (1.7, 1.7) as Vector2, Paint: pen]
+                node sc = `2D`.Vector2.`Vector (Join)`(X: s, Y: s)
+                node t = Graphics.Skia.Transform.TransformSRT[Input: sq, Scaling: sc, Rotation: rot]
+                yield result = t
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Origami patterns.
+        // - Logos and windows.
+        // - Any picture inside a picture.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "30.2 HowTo Fold a Square into Itself"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,545  name=`1 Logic (copy)`  color=3
+        pad `comment ids`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node ids  60,250,75,19
+        region f1  56,305,304,340 {
+            border `exponent@top`  70,311
+            node s  90,345,35,19
+            pad Value1  90,390,35,15  comment=Value1
+            node rot  90,435,25,19
+            node sc  90,480,46,19
+            node sq  90,525,61,19
+            node t  90,570,80,19
+            border `result@bottom`  92,639
+        }
+        frame `frame#2`  30,725,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,775,45,19
+        node pic1  60,830,44,19
+        node group  60,885,44,19
+        node renderer  60,940,57,19
+        pad `comment renderer`  40,1025,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

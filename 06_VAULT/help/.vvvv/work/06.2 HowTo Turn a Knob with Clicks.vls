@@ -1,0 +1,52 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Turn a Knob with Clicks
+
+    // Smooth turning becomes click, click, click.
+    // Try it: change 12: more or fewer detents.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Round plus Changed finds the moment a new step starts.
+        node lfo = Animation.LFO[Period: 10 as float]
+        data Detents = 12 as float
+        node big = lfo.Phase * Detents
+        node num = Math.Round(Input: big)
+        node ch = Control.Changed[Value: num.Result]
+        node flash = Control.MonoFlop[Set: ch.Result, Time: 0.15 as float]
+        node shape = Graphics.Skia.Layers.Circle[Enabled: flash.Value]
+        node ringpen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.01 as float]
+        node ring = Graphics.Skia.Layers.Circle[Radius: 0.7 as float, Paint: ringpen]
+        node pic = Graphics.Skia.Group[Input: shape, `Input 2`: ring]
+        // COPY frame 1 into your own patch. Works for:
+        // - Haptic or sound ticks on a slider.
+        // - Step sounds while scrolling.
+        // - Trigger something every N units.
+        node renderer = Graphics.Skia.Renderer[Input: pic, Title: "06.2 HowTo Turn a Knob with Clicks"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,30  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,475  name=`1 Logic (copy)`  color=3
+        pad `comment lfo`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node lfo  60,250
+        pad Detents  330,250  comment=Detents
+        node big  60,325
+        node num  60,400
+        node ch  60,475
+        node flash  60,550
+        frame `frame#2`  30,655,760,315  name=`2 Draw, Group, Renderer`  color=7
+        node shape  60,705
+        node ringpen  60,760
+        node ring  60,815
+        node pic  60,870
+        node renderer  60,925
+        pad `comment renderer`  40,1070,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+

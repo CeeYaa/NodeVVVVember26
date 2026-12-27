@@ -1,0 +1,61 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+
+application {
+    // HowTo Bend Light Through Water
+
+    // Day 17 of Nodevember26, one trick in one small patch.
+    // Try it: change 0.15: deeper water.
+    operation Create() {
+    }
+    operation Update() {
+        // LEARN
+        // Every ray is pushed by the slope of the wave. Where rays meet it gets bright.
+        node xs = Collections.Spread.LinearSpread[Center: 0 as float, Width: 3 as float, Count: 120 as int]
+        node pen = Graphics.Skia.Paint.Stroke[`Stroke Width`: 0.006 as float]
+        f1 = foreach phase in xs {
+                node w = Math.SineWave(Phase: phase)
+                data Value1 = 0.15 as float
+                node push = w * Value1
+                node x2 = phase + push
+                node b = `2D`.Vector2.`Vector (Join)`(X: x2, Y: 0.7 as float)
+                node a = `2D`.Vector2.`Vector (Join)`(X: phase, Y: -0.7 as float)
+                node l = Graphics.Skia.Layers.Line[`Point A`: a, `Point B`: b, Paint: pen]
+                yield result = l
+        }
+        node pic1 = Graphics.Skia.`Group (Spectral)`[Input: f1.result]
+        node group = Graphics.Skia.Group[Input: pic1]
+        // COPY frame 1 into your own patch. Works for:
+        // - Light in a pool.
+        // - Lenses.
+        // - Crowds that gather at doors.
+        node renderer = Graphics.Skia.Renderer[Input: group, Title: "17.1 HowTo Bend Light Through Water"]
+    }
+
+    layout {
+        pad `comment#1`  40,30,760,33  valuebox[fontsize=16,stringtype=Comment]
+        pad `comment#2`  40,68,760,48  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  30,150,760,590  name=`1 Logic (copy)`  color=3
+        pad `comment xs`  60,185,700,48  valuebox[fontsize=9,stringtype=Comment]
+        node xs  60,250,75,19
+        region f1  36,305,324,385 {
+            border `phase@top`  50,311
+            node w  90,345,58,19
+            pad Value1  90,390,35,15  comment=Value1
+            node push  90,435,25,19
+            node x2  90,480,25,19
+            node a  90,525,46,19
+            node b  90,570,46,19
+            node l  90,615,45,19
+            border `result@bottom`  92,684
+        }
+        frame `frame#2`  30,770,760,275  name=`2 Draw, Group, Renderer`  color=7
+        node pen  60,820,45,19
+        node pic1  60,875,44,19
+        node group  60,930,44,19
+        node renderer  60,985,57,19
+        pad `comment renderer`  40,1070,760,92  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+
