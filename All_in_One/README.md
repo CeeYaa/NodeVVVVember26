@@ -1,6 +1,6 @@
 # All in One
 
-**All 30 days in one app.** Open [`NODEVVVVEMBER26.vl`](NODEVVVVEMBER26.vl). It needs the folders of all days.
+**All 30 days in one app.** Double-click [`NODEVVVVEMBER26.bat`](NODEVVVVEMBER26.bat), or open [`NODEVVVVEMBER26.vl`](NODEVVVVEMBER26.vl) in vvvv. It needs the folders of all days.
 
 ![Menu](images/menu.jpg)
 
@@ -27,6 +27,7 @@ The settings are saved in your user folder, in `NodeVVVVember26_settings.txt`. D
 | File | What it is |
 |---|---|
 | [`Manual.md`](Manual.md) | how the app is put together, step by step |
+| `NODEVVVVEMBER26.bat` | starts vvvv with the app. Double-click it |
 | `NODEVVVVEMBER26.vl` | the app: which picture is on, and when |
 | `Rooms.vl` | one room per day. Only the day on screen is calculated |
 | `Menu.vl` | the menus made of nodes |

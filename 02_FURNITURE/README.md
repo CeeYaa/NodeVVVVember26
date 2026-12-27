@@ -32,7 +32,7 @@ After 12 seconds without input the scene plays by itself. Any input brings it ba
 
 1. Install [vvvv gamma](https://visualprogramming.net) 8.1 or newer (free for non-commercial use).
 2. Download the **whole repository**. This folder needs its neighbour `00_Common`.
-3. Open **`Play02.vl`** in vvvv. The window opens by itself.
+3. Double-click **`Play02.bat`**, or open `Play02.vl` in vvvv. The window opens by itself, the first start takes about a minute.
 
 `VL.Markov` 0.0.1, `VL.Flex` and `VL.Flex.Skia` 0.5.3 and `BepuPhysics` 2.5.0-beta.25. vvvv installs them by itself when you open the patch. `VL.Stride.BepuPhysics` is already in [`00_Common/vl-libs`](../00_Common/vl-libs).
 
@@ -124,7 +124,8 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | File | What it is |
 |---|---|
 | [`Manual.md`](Manual.md) | how to build this day, step by step, like a brick set |
-| [`Play02.vl`](Play02.vl) | the window. Open this one |
+| [`Play02.bat`](Play02.bat) | starts vvvv with this day. Double-click it |
+| [`Play02.vl`](Play02.vl) | the window. Open this one if vvvv is already running |
 | [`02_FURNITURE.vl`](02_FURNITURE.vl) | the scene itself, all nodes |
 | [`02_FURNITURE.vls`](02_FURNITURE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |

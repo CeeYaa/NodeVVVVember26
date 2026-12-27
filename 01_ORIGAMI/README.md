@@ -29,7 +29,7 @@ After 12 seconds without input the scene plays by itself. Any input brings it ba
 
 1. Install [vvvv gamma](https://visualprogramming.net) 8.1 or newer (free for non-commercial use).
 2. Download the **whole repository**. This folder needs its neighbour `00_Common`.
-3. Open **`Play01.vl`** in vvvv. The window opens by itself.
+3. Double-click **`Play01.bat`**, or open `Play01.vl` in vvvv. The window opens by itself, the first start takes about a minute.
 
 `VL.Triangle` 1.0.8-alpha. vvvv installs it by itself when you open the patch.
 
@@ -121,7 +121,8 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | File | What it is |
 |---|---|
 | [`Manual.md`](Manual.md) | how to build this day, step by step, like a brick set |
-| [`Play01.vl`](Play01.vl) | the window. Open this one |
+| [`Play01.bat`](Play01.bat) | starts vvvv with this day. Double-click it |
+| [`Play01.vl`](Play01.vl) | the window. Open this one if vvvv is already running |
 | [`01_ORIGAMI.vl`](01_ORIGAMI.vl) | the scene itself, all nodes |
 | [`01_ORIGAMI.vls`](01_ORIGAMI.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |

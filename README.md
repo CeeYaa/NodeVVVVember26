@@ -44,11 +44,20 @@ A cabinet of curiosities, drawn with black ink on white paper. Every scene is a 
 
 1. **Install vvvv gamma 8.1 or newer** from [visualprogramming.net](https://visualprogramming.net). It runs on Windows 10 and 11 and is free for non-commercial use.
 2. **Download this whole repository:** green button *Code* › *Download ZIP*, then unzip it. Or `git clone`.
-3. **Open a file called `Play…`**, for example `01_ORIGAMI/Play01.vl`. The window opens by itself.
+3. **Double-click a file called `Play….bat`**, for example `01_ORIGAMI/Play01.bat`. vvvv starts and the window opens by itself.
 
-Want all 30 days in one app, with menu and screensaver? Open [`All_in_One/NODEVVVVEMBER26.vl`](All_in_One).
+Is vvvv already open? Then you can open `Play01.vl` in it instead.
+
+Want all 30 days in one app, with menu and screensaver? Double-click `NODEVVVVEMBER26.bat` in [`All_in_One`](All_in_One).
 
 The first start takes longer and needs the internet for days 01 and 02 and for All in One: vvvv downloads a few packages.
+
+### What the `.bat` files do
+
+- They look for vvvv in its standard folder `C:\Program Files\vvvv` and take the first they find: 8.2 stable, 8.2 preview, 8.1 stable, then 8.3 to 8.5.
+- They hand the packages in `00_Common/vl-libs` to vvvv as a NuGet package folder (`--package-repositories`).
+- Is vvvv installed somewhere else? Type this in a command window, then open a new Explorer window: `setx VVVV_EXE "D:\path\to\vvvv.exe"`
+- Windows may warn you about a downloaded `.bat` file. The code is short, read it first: [`tools/start.bat`](tools/start.bat).
 
 ## What you need
 
@@ -101,14 +110,15 @@ The mouse works in most scenes. The page of each day says how.
 | [`00_Common`](00_Common) | what all days share. **Every day needs this folder** |
 | [`EXPORT.md`](EXPORT.md) | how to make a program (`.exe`) out of a day |
 | [`STEAMOS.md`](STEAMOS.md) | how to start it on a Steam Deck |
-| [`tools`](tools) | the export script and what is needed for SteamOS |
+| [`tools`](tools) | the start script, the export script and what is needed for SteamOS |
 | `project.vl.json` | tells vvvv where the included packages are |
 
 In every day folder:
 
 | File | What it is |
 |---|---|
-| `PlayNN.vl` | the window. **Open this one** |
+| `PlayNN.bat` | starts vvvv with this day. **Double-click this one** |
+| `PlayNN.vl` | the window, to open in vvvv |
 | `NN_NAME.vl` | the scene itself |
 | `NN_NAME.vls` | the same patch as text |
 | `README.md` | the report: controls, how it works, what went wrong |

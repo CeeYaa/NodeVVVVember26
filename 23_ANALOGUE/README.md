@@ -28,7 +28,7 @@ After 8 seconds without input the scene plays by itself.
 
 1. Install [vvvv gamma](https://visualprogramming.net) 8.1 or newer (free for non-commercial use).
 2. Download the **whole repository**. This folder needs its neighbour `00_Common`.
-3. Open **`Play23.vl`** in vvvv. The window opens by itself.
+3. Double-click **`Play23.bat`**, or open `Play23.vl` in vvvv. The window opens by itself, the first start takes about a minute.
 
 No extra packages. The gamepad package is already in [`00_Common/vl-libs`](../00_Common/vl-libs).
 
@@ -73,7 +73,8 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | File | What it is |
 |---|---|
 | [`Manual.md`](Manual.md) | how to build this day, step by step, like a brick set |
-| [`Play23.vl`](Play23.vl) | the window. Open this one |
+| [`Play23.bat`](Play23.bat) | starts vvvv with this day. Double-click it |
+| [`Play23.vl`](Play23.vl) | the window. Open this one if vvvv is already running |
 | [`23_ANALOGUE.vl`](23_ANALOGUE.vl) | the scene itself, all nodes |
 | [`23_ANALOGUE.vls`](23_ANALOGUE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
