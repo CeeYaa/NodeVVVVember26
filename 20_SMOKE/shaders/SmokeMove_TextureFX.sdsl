@@ -1,0 +1,61 @@
+// Nodevember26 · Tag 20 Smoke, Schritt 1: Luft und Rauch wandern mit der Luft, dann wirken Auftrieb, Luftzug, Rühren und Wirbel.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 20: Luft und Rauch bewegen, Kraefte anwenden")]
+[OutputFormat("R32G32B32A32_Float")]
+shader SmokeMove_TextureFX : SmokeBase
+{
+    float Dt = 0.016;
+    float Time = 0;
+    // Luftzug und Rühren mit der Maus, in Bildeinheiten.
+    float2 Draft = float2(0, 0);
+    float2 Stir = float2(0, 0);
+    float2 StirSpeed = float2(0, 0);
+    // Glut: Ort und Rauch pro Sekunde.
+    float2 Ember = float2(0.08, 0.4);
+    float Source = 8;
+    int Air = 20;
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = streams.TexCoord;
+        float2 place = ToWorld(uv);
+
+        // Wo war diese Luft einen Schritt früher? Dort den Wert holen.
+        float2 was = ToUV(place - tex0col.xy * Dt);
+        float4 s = Texture0.SampleLevel(LinearSampler, was, 0);
+        float2 v = s.xy;
+        float smoke = s.z;
+
+        // Höhe über der Glut 0..1: Oben zerfällt der glatte Faden in Wirbel.
+        float high = smoothstep(0.12, 0.7, Ember.y - place.y);
+
+        // Auftrieb: Rauch ist warm und steigt (y zeigt nach unten).
+        v.y -= 3.0 * min(smoke, 1.5) * Dt;
+        // Luftzug mit Böen.
+        v += Draft * 0.36 * (0.65 + 0.7 * Noise(place * 2 + float2(Time * 0.45, -Time * 0.2) + Air)) * Dt;
+        // Rühren: In der Nähe der Maus übernimmt die Luft ihr Tempo.
+        float2 d = (place - Stir) / 0.1;
+        v = lerp(v, StirSpeed, exp(-dot(d, d)) * saturate(9 * Dt) * step(0.0001, dot(StirSpeed, StirSpeed)));
+        // Wirbelfeld: Ableitung eines Rauschens, um 90 Grad gedreht. So entsteht Drehung, aber kein Druck.
+        float2 q = place * 4.5 + float2(Air, Time * 0.35);
+        float e = 0.08;
+        float2 curl = float2(Noise(q + float2(0, e)) - Noise(q - float2(0, e)), Noise(q - float2(e, 0)) - Noise(q + float2(e, 0))) / (2 * e);
+        v += curl * 1.5 * high * saturate(smoke * 12) * Dt;
+        // Kleine Wirbel verstärken, die das Raster sonst verschluckt.
+        float2 rise = float2(abs(Spin(uv, 1, 0)) - abs(Spin(uv, -1, 0)), abs(Spin(uv, 0, 1)) - abs(Spin(uv, 0, -1)));
+        rise /= length(rise) + 1e-5;
+        v += float2(rise.y, -rise.x) * Spin(uv, 0, 0) * 12 * (0.15 + 0.85 * high) * Dt;
+        // Pendeln an der Glut, dann Reibung.
+        float2 g = (place - Ember) / 0.05;
+        float glow = exp(-dot(g, g));
+        v.x += (Noise(float2(Time * 1.9, Air)) - 0.5) * 2.4 * glow * Dt;
+        v *= exp(-(0.4 + 0.3 * high) * Dt);
+
+        // Glut gibt Rauch ab. Oben und an den Seiten löst er sich auf.
+        float2 m = (place - Ember) / 0.022;
+        smoke += Source * exp(-dot(m, m)) * Dt;
+        float away = max(smoothstep(-0.6, -0.8, place.y), smoothstep(1.1, 1.3, abs(place.x)));
+        smoke *= exp(-(0.35 + 6 * away) * Dt);
+        return float4(clamp(v, -5, 5), clamp(smoke, 0, 4), tex0col.w);
+    }
+};

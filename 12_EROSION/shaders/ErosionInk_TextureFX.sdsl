@@ -1,0 +1,80 @@
+// Nodevember26 · Tag 12 Erosion: Tusche-Look der Karte (docs/STYLE.md).
+// Texture0 = Zustand aus ErosionStep (x Höhe, y Wasser, z Wasserspur, w Durchfluss).
+// Drei Dinge, sonst nichts:
+//   Wasser       = Tusche schwarz: Bäche, Flüsse, Seen (alles, wo Wasser tiefer als Water Level steht oder lief)
+//   nasser Boden = flaches Hellgrau unter dem Regen (dünner Wasserfilm)
+//   Höhenlinien  = zitternde Linien in Dunkelgrau, die Küste doppelt so kräftig
+// Die Karte sitzt verkleinert (Map Scale) in der Bildmitte. Ausgabegröße und -format im Patch (1280 x 800, UNorm).
+[Category("Filter")]
+[Summary("Nodevember26 Tag 12: Hoehenlinien, Wasser und Baeche der Erosion im Tusche-Look")]
+shader ErosionInk_TextureFX : FilterBase
+{
+    float4 InkColor = float4(0.0706, 0.0706, 0.0706, 1);
+    float4 PaperColor = float4(1, 1, 1, 1);
+    float4 GrayColor = float4(0.8667, 0.8667, 0.8667, 1);
+    float4 ContourColor = float4(0.3, 0.3, 0.3, 1);
+
+    // Größe der Karte im Bild. Muss zu ErosionLogic.Map Scale passen.
+    float MapScale = 0.88;
+    // Zahl der Höhenlinien über die volle Höhe 0..1, Strichstärke in Pixeln.
+    float Levels = 8;
+    float LineWidth = 1.6;
+    // Nasser Boden ab dieser Wassertiefe hellgrau, Wasser (Bach, Fluss, See) ab dieser Tiefe schwarz.
+    float WetLevel = 0.002;
+    float WaterLevel = 0.02;
+    // Zittern in Pixeln, Time für das "Kochen" der Linien.
+    float Wobble = 1.6;
+    float Time = 0;
+
+    float Hash(float2 p)
+    {
+        return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+    }
+
+    float Noise(float2 p)
+    {
+        float2 i = floor(p);
+        float2 f = frac(p);
+        f = f * f * (3 - 2 * f);
+        return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv0 = streams.TexCoord;
+        float2 opx = float2(abs(ddx(uv0.x)), abs(ddy(uv0.y)));   // ein Ausgabe-Pixel in uv
+
+        // Zittern: Abtastpunkt um weiches Rauschen verschieben.
+        float s = floor(Time * 6);
+        float2 q = uv0 * float2(opx.y / max(opx.x, 1e-6), 1) * 16;
+        float2 n = float2(Noise(q + s * 17.13), Noise(q + float2(31.7, 5.3) + s * 9.71)) - 0.5;
+        float2 uv = (uv0 + n * 2 * Wobble * opx - 0.5) / MapScale + 0.5;
+        if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1)
+            return float4(1, 1, 1, 1);
+
+        float4 st = Texture0.SampleLevel(LinearSampler, uv, 0);
+        float h = st.x;
+        float sea = 0.02;
+        if (h < sea)
+            return PaperColor;
+
+        // Nasser Boden hellgrau.
+        float wet = max(st.y, st.z);
+        float4 col = wet > WetLevel ? GrayColor : PaperColor;
+
+        // Höhenlinien dunkelgrau: Abstand zur nächsten Stufe in Pixeln; Küste (Stufe 0) doppelt so breit; extrem dicht = auslassen.
+        float f = (h - sea) * Levels;
+        float g = max(fwidth(f), 1e-5);
+        float wid = round(f) < 0.5 ? LineWidth * 2 : LineWidth;
+        float contour = (1 - smoothstep(wid * 0.5, wid * 0.5 + 1, abs(frac(f + 0.5) - 0.5) / g)) * (1 - smoothstep(0.5, 0.8, g));
+        col = lerp(col, ContourColor, contour);
+
+        // Wasser schwarz, mit weicher Kante über einen Pixel.
+        float water = smoothstep(-0.5, 0.5, (wet - WaterLevel) / max(fwidth(wet), 1e-7));
+        col = lerp(col, InkColor, water);
+        // Das Fenster zeigt die Textur als linear an und hellt sie auf; vorab ausgleichen, damit Tusche wirklich fast schwarz ist.
+        col.rgb = pow(col.rgb, 2.2);
+        col.a = 1;
+        return col;
+    }
+};

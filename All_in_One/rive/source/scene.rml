@@ -1,0 +1,47 @@
+<Rive version="1" kind="fragment">
+    <!-- Startmenü: fünf Looks aus einem Skript. vvvv bindet cursor, look, seed und schaltet auto aus. -->
+    <Artboard defaultStateMachineId="0:7" viewModelId="0:40" viewModelInstanceId="0:41" clip="true" width="1920" height="1200" styleId="0:5" name="Menu" id="0:2">
+        <Fill name="Paper" id="0:3">
+            <SolidColor colorValue="FFFFFFFF" name="White" id="0:4"/>
+        </Fill>
+        <LayoutComponentStyle name="Artboard Style" id="0:5"/>
+        <LayoutComponent width="1920" height="1200" styleId="0:11" name="Page" id="0:10">
+            <LayoutComponentStyle layoutWidthScaleType="1" layoutHeightScaleType="1" widthUnitsValue="3" heightUnitsValue="3" name="Page Style" id="0:11"/>
+            <ScriptedLayout scriptAssetId="0:80" name="Menus" id="0:12">
+                <ScriptInputNumber propertyValue="0" name="cursor" id="0:13">
+                    <DataBindContext sourcePathIds="0:40-0:42" propertyKey="243" id="0:23"/>
+                </ScriptInputNumber>
+                <ScriptInputNumber propertyValue="0" name="look" id="0:14">
+                    <DataBindContext sourcePathIds="0:40-0:43" propertyKey="243" id="0:24"/>
+                </ScriptInputNumber>
+                <ScriptInputNumber propertyValue="0" name="auto" id="0:15">
+                    <DataBindContext sourcePathIds="0:40-0:44" propertyKey="243" id="0:25"/>
+                </ScriptInputNumber>
+            </ScriptedLayout>
+        </LayoutComponent>
+        <StateMachine name="State Machine 1" id="0:7">
+            <StateMachineLayer name="Layer 1" id="0:8">
+                <AnyState x="0" y="-120" id="0:30"/>
+                <ExitState x="120" y="-120" id="0:31"/>
+                <EntryState id="0:32"><StateTransition stateToId="0:9" id="0:33"/></EntryState>
+                <AnimationState x="200" animationId="0:34" id="0:9"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="loop" duration="60" name="Idle" id="0:34"/>
+    </Artboard>
+
+    <ViewModel defaultInstanceId="0:41" name="Menu" id="0:40">
+        <ViewModelPropertyNumber name="cursor" id="0:42"/>
+        <ViewModelPropertyNumber name="look" id="0:43"/>
+        <ViewModelPropertyNumber name="auto" id="0:44"/>
+        <ViewModelInstance exports="true" name="Default" id="0:41">
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:42" id="0:45"/>
+            <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="0:43" id="0:46"/>
+            <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:44" id="0:47"/>
+        </ViewModelInstance>
+    </ViewModel>
+
+    <ScriptAsset file="signs.luau" name="signs" id="0:81"/>
+    <ScriptAsset file="hand.luau" name="hand" id="0:82"/>
+    <ScriptAsset file="menus.luau" name="menus" id="0:80"/>
+</Rive>

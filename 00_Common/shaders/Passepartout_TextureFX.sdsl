@@ -1,0 +1,19 @@
+// Nodevember26 App: setzt das 16:10-Bild der Tage mittig auf Papierweiß (Passepartout), für Fenster jeder Größe (UHD, 8K, 16:9).
+// Texture0 = Bild des Tages (Inhaltsgröße), Output Size = Fenstergröße (RenderSize.Window Size).
+// Content Rect = Lage des Bildes im Fenster in 0..1 (x, y, Breite, Höhe), aus RenderSize.
+[Category("Filter")]
+[Summary("Nodevember26: centers the day image on paper (passepartout) in a window of any size")]
+shader Passepartout_TextureFX : FilterBase
+{
+    float4 ContentRect = float4(0, 0, 1, 1);
+    float4 PaperColor = float4(1, 1, 1, 1);
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = (streams.TexCoord - ContentRect.xy) / max(ContentRect.zw, 0.0001);
+        if (uv.x < 0 || uv.y < 0 || uv.x > 1 || uv.y > 1)
+            return PaperColor;
+        float4 c = Texture0.SampleLevel(LinearSampler, uv, 0);
+        return float4(c.rgb, 1);
+    }
+};

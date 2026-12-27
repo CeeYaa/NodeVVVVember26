@@ -1,0 +1,17 @@
+// Nodevember26 · Tage 16 und 17: ein Stein drückt die Oberfläche. Glockenkurve um Place, Strength darf negativ sein.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 16/17: addiert eine Glockenkurve auf die Wasserhoehe")]
+[OutputFormat("R32G32B32A32_Float")]
+shader WaveDrop_TextureFX : FilterBase, InkTools
+{
+    float2 Place = float2(0, 0);
+    float Size = 0.03;
+    float Strength = 0;
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 d = (ToWorld(streams.TexCoord) - Place) / max(Size, 0.001);
+        tex0col.x += Strength * exp(-0.5 * dot(d, d));
+        return tex0col;
+    }
+};

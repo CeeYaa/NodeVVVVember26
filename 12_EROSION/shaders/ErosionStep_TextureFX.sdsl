@@ -1,0 +1,72 @@
+// Nodevember26 · Tag 12 Erosion: ein Simulationsschritt (Ping-Pong über Feedback [Stride.Textures.Utils]).
+// Zustand je Texel: x = Höhe, y = Wasser, z = Wasserspur (wo kürzlich Wasser stand, klingt langsam ab), w = Durchfluss.
+// 1. Regen fällt gleichmäßig in den Wolkenkreis.
+// 2. Wasser fließt zu den vier Nachbarn mit niedrigerer Oberfläche (Höhe + Wasser), am Rand ins Meer.
+// 3. Fließendes Wasser trägt Gelände ab: Durchfluss x Gefälle. Wo Wasser zusammenläuft, gräbt es Täler.
+// 4. Im Nassen kriecht der Hang etwas nach (glättet die Rinnen), Wasser verdunstet.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 12: ein Erosionsschritt, Regen unter der Wolke, Wasser fliesst bergab und graebt Taeler")]
+[OutputFormat("R32G32B32A32_Float")]
+shader ErosionStep_TextureFX : FilterBase
+{
+    // Wolke in Textur-Koordinaten (0..1), Radius in Höhen-Einheiten der Textur.
+    float2 Cloud = float2(0.5, 0.5);
+    float Radius = 0.12;
+    float Aspect = 1.6;
+    // Wasser je Schritt im Wolkenkreis; Wolkenbruch = zusätzliches Wasser in einem Frame.
+    float Rain = 0.0004;
+    float Burst = 0;
+    // Wie stark Wasser gräbt, wie schnell es verdunstet, wie stark der nasse Hang nachkriecht.
+    float Erode = 0.04;
+    float Evaporate = 0.012;
+    float Creep = 0.15;
+
+    float4 State(float2 uv)
+    {
+        return Texture0.SampleLevel(PointSampler, uv, 0);
+    }
+
+    // Wasserfluss von dieser Zelle zum Nachbarn (positiv = hinaus). Er wird auf beiden Seiten mit derselben Formel
+    // berechnet, darum geht kein Wasser verloren. Außerhalb der Textur liegt das Meer: dorthin nur hinaus.
+    float Outflow(float2 nuv, float4 c, out float hn)
+    {
+        bool inside = nuv.x > 0 && nuv.x < 1 && nuv.y > 0 && nuv.y < 1;
+        float4 n = inside ? State(nuv) : float4(0, 0, 0, 0);
+        hn = inside ? n.x : c.x;
+        float f = 0.22 * ((c.x + c.y) - (n.x + n.y));
+        return inside ? clamp(f, -0.25 * n.y, 0.25 * c.y) : clamp(f, 0, 0.25 * c.y);
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = streams.TexCoord;
+        float2 px = Texture0TexelSize;
+        float4 c = State(uv);
+
+        float hr, hl, hb, ht;
+        float fr = Outflow(uv + float2(px.x, 0), c, hr);
+        float fl = Outflow(uv - float2(px.x, 0), c, hl);
+        float fb = Outflow(uv + float2(0, px.y), c, hb);
+        float ft = Outflow(uv - float2(0, px.y), c, ht);
+
+        float h = c.x;
+        float w = c.y - (fr + fl + fb + ft);
+
+        // Durchfluss (geglättet, sonst entstehen Zacken im Gitter) x Gefälle = Abtrag. Das Material geht ins Meer.
+        float flow = lerp(c.w, abs(fr) + abs(fl) + abs(fb) + abs(ft), 0.1);
+        float slope = length(float2(hr - hl, hb - ht)) * 60;
+        h -= min(min(Erode * flow * slope, 0.0006), max(h, 0));
+
+        // Nasser Hang kriecht nach (Laplace der Höhe).
+        h += Creep * saturate(c.y * 40) * 0.25 * (hr + hl + hb + ht - 4 * c.x);
+
+        // Regen im Wolkenkreis, dann Verdunstung.
+        float inCloud = step(length((uv - Cloud) * float2(Aspect, 1)), Radius);
+        w = (w + inCloud * (Rain + Burst)) * (1 - Evaporate);
+
+        // Wasserspur: zeigt, wo Wasser gelaufen ist, und klingt nach dem Regen langsam ab.
+        float trace = max(c.z * 0.9995, w);
+
+        return float4(h, max(w, 0), trace, flow);
+    }
+};

@@ -1,0 +1,32 @@
+// Nodevember26 · Tag 17 Caustics: ein Schritt der Wellengleichung im rechteckigen Becken. Wind drückt an drei Rändern auf und ab.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 17: ein Schritt der Wellengleichung im Becken, mit Wind")]
+[OutputFormat("R32G32B32A32_Float")]
+shader PoolStep_TextureFX : WaveBase
+{
+    // Halbe Größe des Beckens und seine Mitte.
+    float2 Half = float2(1.16, 0.68);
+    float Time = 0;
+    // 0 = still, 1 = Wind.
+    float Wind = 1;
+
+    override float Wet(float2 place)
+    {
+        float2 d = abs(place - float2(0, 0.03));
+        return d.x < Half.x && d.y < Half.y ? 1 : 0;
+    }
+
+    // Eine Zelle breite Streifen am linken, rechten und oberen Rand schwingen mit eigenem Takt.
+    override float Push(float2 place, float height)
+    {
+        float2 d = place - float2(0, 0.03);
+        float t = Time * 6.2832;
+        float drift = 5 * Noise(float2((place.x + place.y) * 3, Time * 0.12));
+        float cell = 0.011;
+        if (Wind < 0.5) return height;
+        if (d.x < cell - Half.x) return 0.14 * sin(0.8 * t + drift);
+        if (d.x > Half.x - cell) return 0.11 * sin(1.15 * t + 1 + drift);
+        if (d.y < cell - Half.y) return 0.12 * sin(0.95 * t + 2 + drift);
+        return height;
+    }
+};

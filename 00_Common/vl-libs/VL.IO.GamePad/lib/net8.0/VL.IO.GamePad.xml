@@ -1,0 +1,373 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>VL.IO.GamePad</name>
+    </assembly>
+    <members>
+        <member name="T:VL.IO.GamePad.ButtonMapping">
+            <summary>Physical button Source arrives as logical button Target. Unmapped buttons pass through unchanged.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.ButtonMapping.#ctor(VL.IO.GamePad.GamePadButtons,VL.IO.GamePad.GamePadButtons)">
+            <summary>Physical button Source arrives as logical button Target. Unmapped buttons pass through unchanged.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadCalibration">
+            <summary>How raw controller values become usable signals. Create it, set properties, or let Calibrator measure it.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.LeftDeadZone">
+            <summary>Radial dead zone of the left stick, 0..1 of the raw range.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.RightDeadZone">
+            <summary>Radial dead zone of the right stick.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.TriggerDeadZone">
+            <summary>Trigger values below this count as 0; the rest is rescaled to 0..1.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.LeftCenter">
+            <summary>Raw position of the left stick at rest; subtracted before the dead zone.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.RightCenter">
+            <summary>Raw position of the right stick at rest.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.LeftRange">
+            <summary>Largest raw deflection the left stick reaches; values are divided by it.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.RightRange">
+            <summary>Largest raw deflection the right stick reaches.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.Curve">
+            <summary>Response exponent after the dead zone: 1 linear, 2 finer control near the center.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadCalibration.Mapping">
+            <summary>Button remapping, applied before everything else reads the buttons.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.Calibrator">
+            <summary>Holds a GamePadCalibration and measures it from the live controller:
+            Measure Center (hands off, 1 s) finds the rest position and suggests dead zones,
+            Measure Range (circle both sticks while on) finds how far they reach.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.Calibrator.Update(VL.IO.GamePad.GamePadCalibration@,System.String@,System.Boolean@,System.Single@,System.Single@,VL.IO.GamePad.GamePadConnection,System.Boolean,System.Boolean,System.Boolean,System.Single,System.Single,System.Single,System.Boolean,System.Boolean,System.Single,VL.Lib.Collections.Spread{VL.IO.GamePad.ButtonMapping},System.Boolean,System.String,System.Boolean,System.Boolean)">
+            <param name="calibration">Feed into GamePad. A new instance whenever something changes.</param>
+            <param name="status">What the calibrator did last.</param>
+            <param name="measuring">True while a measurement runs.</param>
+            <param name="suggestedLeftDeadZone">From the last center measurement: rest noise plus margin.</param>
+            <param name="suggestedRightDeadZone">Same for the right stick.</param>
+            <param name="connection">From XInput.</param>
+            <param name="measureCenter">Trigger: one second hands off measures the rest position.</param>
+            <param name="measureRange">While on, circle both sticks along the rim.</param>
+            <param name="useSuggestedDeadZones">Uses the measured dead zones instead of the pins below.</param>
+            <param name="leftDeadZone">Radial dead zone of the left stick.</param>
+            <param name="rightDeadZone">Radial dead zone of the right stick.</param>
+            <param name="triggerDeadZone">Trigger values below this count as 0.</param>
+            <param name="invertLeftY">Flips the left stick's y axis.</param>
+            <param name="invertRightY">Flips the right stick's y axis.</param>
+            <param name="curve">Response exponent; 1 linear.</param>
+            <param name="mapping">Button remapping, e.g. ButtonMapping (A → B) to swap a Nintendo-style layout.</param>
+            <param name="reset">Trigger: forgets the measured center and range.</param>
+            <param name="path">JSON file for Save and Load.</param>
+            <param name="save">Trigger: writes the calibration to Path.</param>
+            <param name="load">Trigger: reads measured center, range and mapping from Path.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadState">
+            <summary>Processed controller state of one frame. Read it with the getters or IsDown / WasPressed.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadState.Raw">
+            <summary>The unprocessed values the state was made from.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadState.LeftStick">
+            <summary>Left stick after center, range, dead zone and curve; -1..1, y up.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadState.Buttons">
+            <summary>Buttons held, after the mapping.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadState.Pressed">
+            <summary>Buttons that went down this frame.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadState.Released">
+            <summary>Buttons that went up this frame.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadState.DPad">
+            <summary>D-pad as a vector, y up.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadLayout">
+            <summary>Fixed order of the buttons in every spread the input nodes hand out.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.GamePadLayout.Buttons">
+            <summary>The buttons in the order of Button States.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.GamePadLayout.Labels">
+            <summary>Short labels in the order of Button States: A B X Y ↑ ↓ ← → LB RB L3 R3 View Menu.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePad">
+            <summary>Turns a connection and a calibration into the signals a scene needs.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.GamePad.Update(VL.IO.GamePad.GamePadState@,System.Boolean@,Stride.Core.Mathematics.Vector2@,Stride.Core.Mathematics.Vector2@,System.Single@,System.Single@,Stride.Core.Mathematics.Vector2@,VL.IO.GamePad.GamePadButtons@,VL.IO.GamePad.GamePadButtons@,VL.Lib.Collections.Spread{System.Boolean}@,Stride.Core.Mathematics.Vector2@,Stride.Core.Mathematics.Vector2@,VL.IO.GamePad.GamePadConnection,VL.IO.GamePad.GamePadCalibration)">
+            <param name="state">Everything in one object, for nodes further down (getters, IsDown, WasPressed).</param>
+            <param name="connected">True while a controller is there.</param>
+            <param name="leftStick">-1..1, y up, calibrated.</param>
+            <param name="rightStick">-1..1, y up, calibrated.</param>
+            <param name="leftTrigger">0..1, calibrated.</param>
+            <param name="rightTrigger">0..1, calibrated.</param>
+            <param name="dPad">D-pad as a vector, y up.</param>
+            <param name="buttons">Buttons held, after the mapping.</param>
+            <param name="pressed">Buttons that went down this frame.</param>
+            <param name="buttonStates">Held per button, order as GamePadLayout.Buttons.</param>
+            <param name="leftStickRaw">Left stick before calibration, for display and diagnosis.</param>
+            <param name="rightStickRaw">Right stick before calibration.</param>
+            <param name="connection">From XInput.</param>
+            <param name="calibration">From Calibrator; without one the XInput defaults apply.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadMode">
+            <summary>Which source GamePadDevice hands on.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.GamePadMode.Auto">
+            <summary>The controller that was used last.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.GamePadMode.XInput">
+            <summary>XInput only (Xbox pads, and every pad under Steam Input).</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.GamePadMode.SteamController">
+            <summary>Steam Controller (2026) read directly, without Steam.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.GamePadMode.HID">
+            <summary>HID pad: Switch Pro, Joy-Con or generic.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.GamePadMode.Dummy">
+            <summary>The connection on the Dummy input.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadDevice">
+            <summary>Connects to whatever game controller is there. Connection goes into GamePad, Calibrator and Rumble.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.GamePadDevice.Update(VL.IO.GamePad.GamePadConnection@,System.Boolean@,System.String@,System.String@,System.Boolean@,System.Boolean@,System.String@,VL.IO.GamePad.GamePadMode,System.Boolean,VL.IO.GamePad.GamePadConnection,System.Boolean)">
+            <param name="connection">The chosen controller; into GamePad, Calibrator and Rumble.</param>
+            <param name="connected">True while the chosen controller is there.</param>
+            <param name="source">XInput, SteamController, HID, Dummy or none.</param>
+            <param name="deviceName">Name of the chosen controller.</param>
+            <param name="onConnect">True in the frame a controller appears after there was none.</param>
+            <param name="onDisconnect">True in the frame the last one is gone.</param>
+            <param name="status">What each source sees, for diagnosis.</param>
+            <param name="mode">Auto follows the controller used last; the others force one source.</param>
+            <param name="useSteamController">Read the Steam Controller directly. While on, it no longer moves the mouse.</param>
+            <param name="dummy">Optional connection from DummyPad.</param>
+            <param name="dummyActive">From DummyPad.Active; in Auto the dummy takes over while it is used.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.HidLayout">
+            <summary>How the buttons of a HID pad are laid out.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.HidLayout.Auto">
+            <summary>Picks SwitchPro for Nintendo (VID 057E), otherwise Generic.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.HidLayout.SwitchPro">
+            <summary>Switch Pro as Windows shows it: B A Y X L R ZL ZR - + LS RS Home Capture. A/B/X/Y are mapped by
+            position (Switch B = bottom = XInput A), like Steam Input and SDL do.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.HidLayout.Generic">
+            <summary>Button 0..9 = A B X Y LB RB Back Start LS RS (Xbox order).</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.HID">
+            <summary>Reads a DirectInput/HID game controller and hands it out as a GamePadConnection. Switched off by default.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.HID.Update(VL.IO.GamePad.GamePadConnection@,System.Boolean@,System.String@,System.Int32@,System.Int32@,VL.Lib.Collections.Spread{System.Single}@,System.Int32@,System.Boolean@,System.Boolean@,System.Boolean,System.Int32,VL.IO.GamePad.HidLayout)">
+            <param name="connection">Same type as XInput.Connection; feed it into GamePad and Calibrator.
+            Slot is -1, so Rumble does nothing (HID has no rumble here).</param>
+            <param name="connected">True while a HID controller answers.</param>
+            <param name="deviceName">Friendly name, or the VID:PID.</param>
+            <param name="joystickId">winmm joystick id 0..15, -1 when none.</param>
+            <param name="rawButtons">Button bitmask as Windows reports it, bit 0 = button 1. Use it to check the layout.</param>
+            <param name="axes">X, Y, Z, R, U, V as 0..1 (0.5 = centre).</param>
+            <param name="pov">Hat in degrees (0 = up, clockwise), -1 when centred.</param>
+            <param name="onConnect">True in the frame a controller appears.</param>
+            <param name="onDisconnect">True in the frame it is gone.</param>
+            <param name="enabled">Off by default: nothing is polled and the connection stays disconnected.</param>
+            <param name="id">winmm joystick id 0..15; -1 takes the first one found (Nintendo preferred).</param>
+            <param name="layout">Button layout; Auto decides by VID.</param>
+        </member>
+        <member name="F:VL.IO.GamePad.Platform.Description">
+            <summary>"Wine 10.0" under Proton, "Windows 10.0.26300" otherwise.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.Platform.IsSteamOS">
+            <summary>True on SteamOS: the exe runs under Wine/Proton, or Steam says it is a Deck (SteamDeck=1).
+            A Windows exe started on a Windows PC, with or without Steam, is false.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.Platform.WatchedKeys">
+            <summary>Keys worth watching: what Steam Input layouts usually emit.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.Advanced.PlatformInfo">
+            <summary>What the program sees of its surroundings: Windows or Proton, started by Steam or not, and the keys
+            and mouse buttons that arrive (Steam Input can send trackpads and back buttons as those).</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.Advanced.PlatformInfo.Update(System.String@,System.Boolean@,System.Boolean@,VL.Lib.Collections.Spread{System.String}@,VL.Lib.Collections.Spread{System.String}@,Stride.Core.Mathematics.Vector2@,System.Single@)">
+            <param name="description">e.g. "Wine 10.0 (Proton), started by Steam (App 2643400161)".</param>
+            <param name="isWine">True under Proton/Wine.</param>
+            <param name="startedBySteam">True when Steam set SteamAppId, i.e. Steam Input is in the chain.</param>
+            <param name="keys">Watched keys held right now.</param>
+            <param name="mouseButtons">Mouse buttons held right now.</param>
+            <param name="cursor">Cursor position in screen pixels.</param>
+            <param name="fps">Update rate of this node, smoothed.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.Advanced.PlatformMode">
+            <summary>Which controller path the exe takes.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.Advanced.PlatformMode.Auto">
+            <summary>SteamOS if the exe runs under Proton/Wine (or SteamDeck=1), otherwise Controller.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.Advanced.PlatformMode.Controller">
+            <summary>Force the direct path: HID pad (Switch Pro etc.) on Windows.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.Advanced.PlatformMode.SteamOS">
+            <summary>Force the Steam Input path: XInput from the virtual pad.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.Advanced.SteamOsDetect">
+            <summary>Detects whether the exe runs on SteamOS. Feed it into SourceSelector.IsSteamOS:
+            false = Controller (HID), true = SteamOS (XInput via Steam Input).</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.Advanced.SteamOsDetect.Update(System.Boolean@,System.String@,System.String@,VL.IO.GamePad.Advanced.PlatformMode)">
+            <param name="mode">Auto detects; the other two override it for testing.</param>
+            <param name="isSteamOS">True when the SteamOS path applies. Wire to SourceSelector.IsSteamOS.</param>
+            <param name="platform">e.g. "SteamOS" or "Controller", for a HUD or log.</param>
+            <param name="description">Full platform text, e.g. "Wine 10.0 (Proton), started by Steam (App 123)".</param>
+        </member>
+        <member name="T:VL.IO.GamePad.SourceMode">
+            <summary>Which controller SourceSelector hands on.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.SourceMode.Auto">
+            <summary>Dummy while it is being used; otherwise XInput on SteamOS (Steam Input), HID elsewhere;
+            if that one is not connected, the other real one, and finally the dummy.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.SourceMode.XInput">
+            <summary>XInput; on SteamOS the virtual Steam Input pad.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.SourceMode.HID">
+            <summary>HID: Switch Pro, Joy-Con or a generic HID pad (USB or Bluetooth).</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.SourceMode.Dummy">
+            <summary>DummyPad: the mouse overlay.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.SourceSelector">
+            <summary>Picks one of three connections (XInput, HID, Dummy) and hands it to GamePad.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.SourceSelector.Update(VL.IO.GamePad.GamePadConnection@,System.String@,System.Int32@,VL.IO.GamePad.GamePadConnection,VL.IO.GamePad.GamePadConnection,VL.IO.GamePad.GamePadConnection,System.Boolean,System.Boolean,VL.IO.GamePad.SourceMode)">
+            <param name="connection">The chosen one; into GamePad and Rumble.</param>
+            <param name="source">Name of the chosen source, for a HUD or log.</param>
+            <param name="index">0 XInput, 1 HID, 2 Dummy, -1 none.</param>
+            <param name="xInput">From XInput.</param>
+            <param name="hid">From HID.</param>
+            <param name="dummy">From DummyPad.</param>
+            <param name="dummyActive">From DummyPad.Active; in Auto the dummy takes over while it is used.</param>
+            <param name="isSteamOS">From SteamOsDetect; decides the preferred real pad in Auto.</param>
+            <param name="mode">Auto, or force one source.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.SteamControllerButtons">
+            <summary>Raw button bits of the Steam Controller (2026), as the controller sends them (TritonButtons in SDL).</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.SteamController">
+            <summary>Reads a Steam Controller (2026) over the USB puck, Bluetooth or cable and hands it out as a GamePadConnection.
+            Switched off by default. While it runs, the controller no longer moves the mouse (lizard mode off); a few seconds
+            after the node is gone the controller's watchdog turns lizard mode back on.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.SteamController.Update(VL.IO.GamePad.GamePadConnection@,System.Boolean@,System.String@,System.Int32@,System.Int32@,Stride.Core.Mathematics.Vector2@,Stride.Core.Mathematics.Vector2@,System.Int32@,System.Boolean@,System.Boolean@,System.String@,System.Boolean,System.Int32,System.Single,System.Single)">
+            <param name="connection">Same type as XInput.Connection; feed it into GamePad and Calibrator.
+            Slot is -1; the Rumble node recognises it by name and forwards to this node (one frame later).</param>
+            <param name="connected">True while a Steam Controller sends state.</param>
+            <param name="deviceName">"Steam Controller (Puck 2)" etc.</param>
+            <param name="controllerIndex">Puck slot 0..3 (USB interface 2..5), 0 for cable/Bluetooth, -1 when none.</param>
+            <param name="rawButtons">All button bits incl. paddles L4/L5/R4/R5, Steam, Quick Access, pads, grips (SteamControllerButtons).</param>
+            <param name="leftPad">Left touchpad -1..1 (y up), zero when not touched.</param>
+            <param name="rightPad">Right touchpad -1..1 (y up), zero when not touched.</param>
+            <param name="battery">Battery 0..100, -1 unknown.</param>
+            <param name="onConnect">True in the frame a controller appears.</param>
+            <param name="onDisconnect">True in the frame it is gone.</param>
+            <param name="status">What the node sees: interfaces found, errors.</param>
+            <param name="enabled">Off by default: nothing is opened and the connection stays disconnected.</param>
+            <param name="index">Puck slot 0..3; -1 takes the first controller that sends state.</param>
+            <param name="rumbleLeft">Left motor 0..1 (optional; normally the Rumble node drives it).</param>
+            <param name="rumbleRight">Right motor 0..1 (optional; normally the Rumble node drives it).</param>
+        </member>
+        <member name="T:VL.IO.GamePad.SteamRumble">
+            <summary>Rumble requests from the Rumble node for a Steam Controller connection. Kept as a side channel so the patch
+            needs no link back into SteamController (that would close a cycle through GamePad and the day).</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.SteamPadReader">
+            <summary>One HID collection of a Steam Controller: a reader thread on its own handle, writes on a second handle
+            (a synchronous handle would block feature/output reports behind the pending read).</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.SteamPadReader.LizardOff">
+            <summary>Feature report 1: SET_SETTINGS_VALUES (0x87), one setting: LIZARD_MODE (9) = OFF (0).</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.SteamPadReader.Rumble(System.Single,System.Single)">
+            <summary>Output report 0x80 (haptic rumble): type, intensity, left {speed, gain}, right {speed, gain}.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.SteamHid">
+            <summary>Minimal Windows HID access: enumerate, open, read, write, feature reports.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadConnection">
+            <summary>One controller connection as seen by the program in this frame. Read it with the getters,
+            or pass it to GamePad, Calibrator and Rumble.</summary>
+            <param name="Slot">XInput slot 0..3, or -1 when no controller is there.</param>
+            <param name="Connected">True while a controller is in the slot.</param>
+            <param name="Raw">Unprocessed values of this frame.</param>
+        </member>
+        <member name="M:VL.IO.GamePad.GamePadConnection.#ctor(System.Int32,System.Boolean,VL.IO.GamePad.GamePadRaw)">
+            <summary>One controller connection as seen by the program in this frame. Read it with the getters,
+            or pass it to GamePad, Calibrator and Rumble.</summary>
+            <param name="Slot">XInput slot 0..3, or -1 when no controller is there.</param>
+            <param name="Connected">True while a controller is in the slot.</param>
+            <param name="Raw">Unprocessed values of this frame.</param>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadConnection.Slot">
+            <summary>XInput slot 0..3, or -1 when no controller is there.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadConnection.Connected">
+            <summary>True while a controller is in the slot.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadConnection.Raw">
+            <summary>Unprocessed values of this frame.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadConnection.DeviceName">
+            <summary>XInput device subtype, e.g. "GamePad". Steam Input's virtual pad reports itself as GamePad.</summary>
+        </member>
+        <member name="P:VL.IO.GamePad.GamePadConnection.Backend">
+            <summary>Which XInput DLL answered, e.g. "xinput1_4.dll".</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.XInput">
+            <summary>Connects to an XInput controller and hands out its raw state every frame.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.XInput.Update(VL.IO.GamePad.GamePadConnection@,System.Boolean@,System.Int32@,System.String@,VL.Lib.Collections.Spread{System.Boolean}@,System.Boolean@,System.Boolean@,System.String@,System.Int32)">
+            <param name="connection">The connection; feed it into GamePad, Calibrator and Rumble.</param>
+            <param name="connected">True while a controller is in the active slot.</param>
+            <param name="activeSlot">The slot in use, -1 when none.</param>
+            <param name="deviceName">XInput subtype of the active controller.</param>
+            <param name="slots">Per slot 0..3: is something connected.</param>
+            <param name="onConnect">True in the frame a controller appears.</param>
+            <param name="onDisconnect">True in the frame it is gone.</param>
+            <param name="backend">XInput DLL that was loaded, empty if none.</param>
+            <param name="slot">XInput slot 0..3; -1 takes the first connected one.</param>
+        </member>
+        <member name="M:VL.IO.GamePad.XInput.Touched(VL.IO.GamePad.GamePadRaw,VL.IO.GamePad.GamePadRaw)">
+            <summary>A new button press, or a stick/trigger pushed past half way (not just noise).</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.Rumble">
+            <summary>Drives the two rumble motors of a connection; stops them when the values drop to 0 or the node goes away.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.Rumble.Update(VL.IO.GamePad.GamePadConnection,System.Single,System.Single)">
+            <param name="connection">From XInput.</param>
+            <param name="left">Low-frequency motor 0..1.</param>
+            <param name="right">High-frequency motor 0..1.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.GamePadRaw">
+            <summary>Unprocessed state of one XInput slot: sticks -1..1 (y up), triggers 0..1, no dead zones.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.GamePadRaw.#ctor(System.Int32,System.Boolean,System.UInt32,VL.IO.GamePad.GamePadButtons,Stride.Core.Mathematics.Vector2,Stride.Core.Mathematics.Vector2,System.Single,System.Single,System.String)">
+            <summary>Unprocessed state of one XInput slot: sticks -1..1 (y up), triggers 0..1, no dead zones.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.XInputNative.LibraryName">
+            <summary>Name of the DLL that answered, or empty when no XInput is available.</summary>
+        </member>
+        <member name="T:VL.IO.GamePad.XInputPoller">
+            <summary>Polls the four XInput slots. Empty slots are polled only twice a second, because XInputGetState
+            on an empty slot is slow on Windows and would cost frame time every frame.</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.XInputPoller.FirstConnected">
+            <summary>First connected slot, or -1.</summary>
+        </member>
+    </members>
+</doc>

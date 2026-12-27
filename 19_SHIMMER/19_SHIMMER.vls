@@ -1,0 +1,1157 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Muster: 0 leer, 1 Welle, 2 Kreis, 3 Streifen. Ergebnis 1 = schwarz.
+    static operation PatternAt(Pattern as int, Place as Vector2) -> (Value as float) {
+        node placeXY = `2D`.Vector2.`Vector (Split)`(Input: Place)
+        node diff = Primitive.Float32.`-`(Input: placeXY.Y, `Input 2`: 0.03 as float)
+        node row = Primitive.Float32.`/`(Input: diff, `Input 2`: 0.058 as float)
+        node column = Primitive.Float32.`/`(Input: placeXY.X, `Input 2`: 0.058 as float)
+        node sum = Primitive.Float32.`+`(Input: column, `Input 2`: 21.5 as float)
+        node product = Primitive.Float32.`*`(Input: sum, `Input 2`: 0.04456 as float)
+        node sinValue = Math.SineWave(Phase: product)
+        node product2 = Primitive.Float32.`*`(Input: 4.5 as float, `Input 2`: sinValue)
+        node diff2 = Primitive.Float32.`-`(Input: row, `Input 2`: product2)
+        node size = Math.Abs(Input: diff2)
+        node wave = Math.`<`(Input: size, `Input 2`: 3.2 as float)
+        node b2f = Primitive.Boolean.ToFloat32(Input: wave.Result)
+        node point = `2D`.Vector2.`Vector (Join)`(X: column, Y: row)
+        node length = `2D`.Vector2.Length(Input: point)
+        node circle = Math.`<`(Input: length.Result, `Input 2`: 9.5 as float)
+        node b2f2 = Primitive.Boolean.ToFloat32(Input: circle.Result)
+        node sum2 = Primitive.Float32.`+`(Input: column, `Input 2`: row, `Input 3`: 34 as float)
+        node ratio = Primitive.Float32.`/`(Input: sum2, `Input 2`: 12 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node stripes = Math.`<`(Input: frac.`Fractional Part`, `Input 2`: 0.5 as float)
+        node b2f3 = Primitive.Boolean.ToFloat32(Input: stripes.Result)
+        node picked = Control.Switch(Index: Pattern, Input: 0 as float, `Input 2`: b2f.Result, `Input 3`: b2f2.Result, `Input 4`: b2f3.Result)
+        Value = picked
+    }
+
+    // Paillette von der Seite: Breite schrumpft auf fast 0 und wächst wieder.  C#: halfWidth = r * max(|cos(turn / 2)|, 0.08)
+    static operation Ellipse(Place as Vector2, Turn as float) -> (Points as Spread<Vector2>) {
+        node product = Primitive.Float32.`*`(Input: Turn, `Input 2`: 0.5 as float)
+        node cosValue = Math.CosineWave(Phase: product)
+        node size = Math.Abs(Input: cosValue)
+        node maximum = Math.Max(Input: size, `Input 2`: 0.08 as float)
+        node narrow = Primitive.Float32.`*`(Input: maximum, `Input 2`: 0.026 as float)
+        rim = repeat 14 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node angle = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 14 as float)
+                node cosValue2 = Math.CosineWave(Phase: angle)
+                node product2 = Primitive.Float32.`*`(Input: narrow, `Input 2`: cosValue2)
+                node sinValue = Math.SineWave(Phase: angle)
+                node product3 = Primitive.Float32.`*`(Input: 0.026 as float, `Input 2`: sinValue)
+                node point = `2D`.Vector2.`Vector (Join)`(X: product2, Y: product3)
+                node sum = `2D`.Vector2.`+`(Input: Place, `Input 2`: point)
+                yield result = sum
+            }
+        }
+        Points = rim.result
+    }
+
+    layout {
+        process Day19  100,0
+        pad `comment#2`  710,0,251,51  valuebox[stringtype=Comment]
+        pad `comment#1`  270,10,306,34  valuebox[stringtype=Comment]
+        operation PatternAt  270,70,381,780 {
+            input Place  500,100
+            node placeXY  498,154
+            node column  488,214
+            node diff  558,214
+            node sum  358,274
+            node row  548,274
+            node product  328,334
+            node point  398,334
+            node sum2  488,334
+            node sinValue  298,394
+            node length  398,394
+            node ratio  488,394
+            node product2  318,454
+            node circle  388,454
+            node frac  458,454
+            node stripes  478,514
+            node diff2  548,514
+            node size  548,574
+            node wave  520,634
+            node b2f2  288,694
+            node b2f  460,694
+            node b2f3  568,694
+            input Pattern  360,700
+            node picked  358,754
+            output Value  360,814
+        }
+        operation Ellipse  710,80,319,890 {
+            input Turn  738,110
+            node product  736,164
+            node cosValue  736,224
+            node size  736,284
+            node maximum  736,344
+            node narrow  736,404
+            region rim  796,464,215,430 {
+                input Index  874,498
+                node toFloat  872,548
+                node angle  872,608
+                node cosValue2  824,668
+                node sinValue  934,668
+                node product2  834,728
+                node product3  904,728
+                node point  834,788
+                node sum  814,848
+                border `result@bottom`  816,888
+            }
+            input Place  730,820
+            output Points  798,934
+        }
+        process ShimmerControl  100,270
+        process BrushHand  100,370
+        process Lamp  100,470
+        process SequinWall  100,570
+        process FlipShapes  100,670
+        process ShimmerInkDraw  100,770
+        process HangWall  100,870
+        process PatternWave  100,970
+        process TurnSequins  100,1070
+        process SequinLook  100,1170
+        process SequinCount  100,1270
+    }
+}
+
+process Main.Day19 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        // 19 · SHIMMER – eine Wand aus 1144 Wendepailletten
+        // Storyboard: Das Licht kippt, Glanz wandert über die Wand → eine Hand wischt nach unten, Pailletten klappen auf Schwarz → nach oben wischen löscht → X legt Welle, Kreis, Streifen als Welle über die Wand.
+        // Liest sich von oben nach unten: Eingabe → Hand und Licht → Wand → Zeichnung. Idee dahinter: Jede Paillette merkt sich nur eine Zahl, 0 = weiß, 1 = schwarz.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad. Rumble kommt vom letzten Bild.
+        node clock = Main.Clock[]
+        // ShimmerControl liefert Licht, Pinsel und Muster. SequinWall klappt die Pailletten.
+        node control = Main.ShimmerControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, A: padValue.A, Menu: padValue.Menu, Y: padValue.Y, X: padValue.X, Time: clock.Time, Dt: clock.Dt]
+        node clockWall = Main.Clock[]
+        node wall = Main.SequinWall[Tilt: control.Tilt, Brush: control.Brush, Sweep: control.Sweep, Pattern: control.Pattern, Dt: clockWall.Dt]
+        // Vier Punktwolken, die Klappenden einzeln, Pinselkreis, Hilfe.
+        node clockDraw = Main.Clock[]
+        node draw = Main.ShimmerInkDraw[Brush: control.Brush, White: wall.White, Black: wall.Black, Glint: wall.Glint, Sparkle: wall.Sparkle, `Flips White`: wall.`Flips White`, `Flips Black`: wall.`Flips Black`, Status: wall.Status, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 19 / 30 : Shimmer", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        Layer = group
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1621,122  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  392,235
+        input `Hand@Update`#2  708,235
+        node mouse  390,259,300,19
+        node padValue  706,259,572,19
+        frame `frame#2`  10,338,1621,187  name=`2 · Steuerung und Wand`  color=7
+        pad `comment control`  20,384,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1153,384,150,19
+        node control  488,432,846,19
+        node clockWall  1439,441,65,19
+        node wall  451,480,720,19
+        output `Rumble@Update`  1550,484
+        frame `frame#3`  10,559,1621,221  name=`3 · Zeichnen`  color=9
+        pad `comment clockDraw`  20,605,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1118,605
+        node clockDraw  1035,629,65,19
+        node shown  1116,629,65,19
+        node draw  731,668,369,19
+        node help  1140,668,76,19
+        node group  731,707,720,19
+        output `Layer@Update`  733,746
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.ShimmerControl {
+    processNode
+    field Pattern as int
+    field Help as bool
+    operation Create() {
+        data PatternStart = 1 as int
+        this.Pattern = PatternStart
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, A as bool, Menu as bool, Y as bool, X as bool, Time as float, Dt as float) -> (Tilt as Vector2, Brush as Vector2, Sweep as float, Pattern as int, Hud as string, Rumble as Vector2) {
+        // ShimmerControl – eine Lampe und eine Hand
+
+        // BrushHand führt den Pinsel und erkennt das Wischen. Lamp kippt das Licht.
+        node hand = Main.BrushHand[Stick: `Left Stick`, Mouse: Mouse, `Mouse Down`: `Mouse Down`, A: A, Dt: Dt]
+        // X blättert durch Welle, Kreis, Streifen. Y leert die Wand. In der Vitrine wechselt das Muster alle 6 s.
+        // C#:
+        // nextOne = Pattern % 3 + 1;
+        // turnPage = X || (idle.Active && beat.UpEdge);
+        // paged = turnPage ? nextOne : Pattern;
+        // pattern = Y ? 0 : paged;
+        node either = A OR X
+        node either2 = either OR Y
+        node either3 = either2 OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: 0 as float, `Any Button`: either3, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        node lamp = Main.Lamp[Stick: `Right Stick`, Time: Time, Dt: Dt]
+        node lampTiltXY = `2D`.Vector2.`Vector (Split)`(Input: lamp.Tilt)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: lampTiltXY.X, Format: 0.00)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node names = Collections.Spread.Cons(Input: "BLANK", `Input 2`: "WAVE", `Input 3`: "CIRCLE", `Input 4`: "STRIPES")
+        node ratio = Primitive.Float32.`/`(Input: idle.Time, `Input 2`: 6 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node isUnder = Math.`<`(Input: frac.`Fractional Part`, `Input 2`: 0.5 as float)
+        node beat = Control.TogEdge[Value: isUnder.Result]
+        node both = idle.Active AND beat.`Up Edge`
+        node turnPage = X OR both
+        node wrapped = Primitive.Integer32.MOD(Input: this.Pattern, `Input 2`: 3 as int)
+        node nextOne = Primitive.Integer32.`+`(Input: wrapped, `Input 2`: 1 as int)
+        node paged = Control.`Switch (Boolean)`(Condition: turnPage, Input: this.Pattern, `Input 2`: nextOne)
+        node pattern2 = Control.`Switch (Boolean)`(Condition: Y, Input: paged, `Input 2`: 0 as int)
+        node slice = Collections.Spread.GetSlice(Input: names.Result, Index: pattern2)
+        node fmt2 = Primitive.Float32.`ToString (Format)`(Input: lampTiltXY.Y, Format: 0.00)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "PATTERN ", `Input 3`: slice.Result, `Input 4`: "   TILT ", `Input 5`: fmt.Result, `Input 6`: "  ", `Input 7`: fmt2.Result)
+        this.Pattern = pattern2
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nR-STICK TILT   L-STICK BRUSH   A HOLD + MOVE = SWEEP (DOWN BLACK, UP WHITE)   X PATTERN   Y BLANK   MOUSE DRAG = SWEEP   MENU HELP")
+        // Zeile für die Hilfe unten links. Beim Wischen summt das Gamepad leise.
+        // C#:
+        // help = Help ^ Menu;
+        // names = ["BLANK", "WAVE", "CIRCLE", "STRIPES"];
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "PATTERN " + names[pattern] + "   TILT " + lamp.Tilt.X.ToString("0.00") + "  " + lamp.Tilt.Y.ToString("0.00");
+        // Hud = help ? long : line;
+        // Rumble = abs(hand.Sweep) > 0.5 ? (0.05, 0.12) : (0, 0);
+        node help = this.Help XOR Menu
+        node choice = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        node size = Math.Abs(Input: hand.Sweep)
+        node isOver = Math.`>`(Input: size, `Input 2`: 0.5 as float)
+        node choice2 = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: (0, 0) as Vector2, `Input 2`: (0.05, 0.12) as Vector2)
+        Tilt = lamp.Tilt
+        Brush = hand.Brush
+        Sweep = hand.Sweep
+        Pattern = pattern2
+        Hud = choice
+        Rumble = choice2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2343,157  name=`1 Hand und Lampe`  color=3
+        pad `comment hand`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick@Update`  392,155
+        input `Mouse@Update`  491,155
+        input `Mouse Down@Update`  590,155
+        input `A@Update`  689,155
+        input `Dt@Update`  788,155
+        pad PatternStart  917,155,35,15  comment=PatternStart
+        pad HelpStart  1152,155,35,15  comment=HelpStart
+        input `Right Stick@Update`  2086,155
+        input `Time@Update`  2191,155
+        input `Dt@Update`#2  2297,155
+        node hand  390,179,401,19
+        node lamp  2084,179,216,19
+        pad `this.Pattern`  919,184
+        pad `this.Help`  1154,184
+        output `Sweep@Update`  826,212
+        output `Tilt@Update`  2124,212
+        output `Brush@Update`  392,232
+        frame `frame#2`  10,300,2343,566  name=`2 Muster`  color=7
+        pad `comment either`  20,346,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `A@Update`#2  1355,346
+        input `X@Update`#2  1415,346
+        node either  1353,370,65,19
+        input `Y@Update`  1457,385
+        node either2  1353,409,107,19
+        input `Menu@Update`  1500,424
+        node either3  1353,448,150,19
+        input `Left Stick@Update`#2  1149,463
+        input `Right Stick@Update`#2  1248,463
+        input `Mouse@Update`#2  1561,463
+        input `Mouse Down@Update`#2  1628,463
+        input `Dt@Update`#3  1728,463
+        node idle  1147,487,680,19
+        node ratio  1484,526,65,19
+        node frac  1484,565,65,19
+        node isUnder  1544,604,65,19
+        node beat  1544,643,65,19
+        pad `this.Pattern`#2  1998,658
+        node both  1117,682,433,19
+        node wrapped  1996,682,65,19
+        input `X@Update`  1059,697
+        node turnPage  1057,721,65,19
+        node nextOne  1996,721,65,19
+        pad `this.Pattern`#3  1907,736
+        node paged  1057,760,944,19
+        input `Y@Update`#2  1015,775
+        node pattern2  1013,799,94,19
+        pad `this.Pattern`#4  1096,832
+        output `Pattern@Update`  1122,832
+        frame `frame#3`  10,900,2343,296  name=`3 Text`  color=9
+        pad `comment help`  20,946,300,224  valuebox[fontsize=9,stringtype=Comment]
+        node size  400,946,65,19
+        pad `this.Help`#2  544,946
+        input `Menu@Update`#2  604,946
+        node lampTiltXY  2084,946,65,19
+        node names  890,953,100,19
+        node help  542,970,65,19
+        node isOver  400,985,65,19
+        node mode  809,992,65,19
+        node slice  890,992,128,19
+        node fmt  2084,992,65,19
+        node fmt2  2175,992,65,19
+        pad `this.Help`#3  607,1003
+        node choice2  400,1024,65,19
+        node line  809,1031,720,19
+        output `Rumble@Update`  402,1063
+        node long  809,1070,65,19
+        node choice  542,1109,271,19
+        output `Hud@Update`  544,1148
+        link `lamp.Dt` <- `Dt@Update`#2
+        link `this.Pattern` <- PatternStart
+        link `this.Help` <- HelpStart
+        link `either.Input` <- `A@Update`#2
+        link `either.Input 2` <- `X@Update`#2
+        link `idle.Dt` <- `Dt@Update`#3
+        link `idle.Left Stick` <- `Left Stick@Update`#2
+        link `idle.Mouse` <- `Mouse@Update`#2
+        link `idle.Mouse Down` <- `Mouse Down@Update`#2
+        link `idle.Right Stick` <- `Right Stick@Update`#2
+        link `wrapped.Input` <- `this.Pattern`#2
+        link `paged.Input` <- `this.Pattern`#3
+        link `pattern2.Condition` <- `Y@Update`#2
+        link `this.Pattern`#4 <- pattern2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `this.Help`#3 <- help
+    }
+}
+
+process Main.BrushHand {
+    processNode
+    field Brush as Vector2
+    field Speed as Vector2
+    field LastMouse as Vector2
+    operation Create() {
+    }
+    operation Update(Stick as Vector2, Mouse as Vector2, `Mouse Down` as bool, A as bool, Dt as float) -> (Brush as Vector2, Sweep as float) {
+        // Der Stick schiebt den Pinsel, die Maus setzt ihn. Wer sich zuletzt bewegt, führt.
+        // C#:
+        // push = (Stick.X * 1.4, Stick.Y * -1.4);
+        // byPad = length(Stick) > 0.12;
+        // drag = Mouse - LastMouse;
+        // dragged = length(drag) > 0.0005 || MouseDown;
+        // followed = dragged ? Mouse : Brush;
+        // moved = byPad ? Brush + push * Dt : followed;
+        // brush = clamp(moved, (-1.35, -0.78), (1.35, 0.8));
+        node stickXY = `2D`.Vector2.`Vector (Split)`(Input: Stick)
+        node product = Primitive.Float32.`*`(Input: stickXY.X, `Input 2`: 1.4 as float)
+        node product2 = Primitive.Float32.`*`(Input: stickXY.Y, `Input 2`: -1.4 as float)
+        node push = `2D`.Vector2.`Vector (Join)`(X: product, Y: product2)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: push, Scalar: Dt)
+        // Sweep ist -1, 0 oder +1. Nach unten wischen macht schwarz, nach oben weiß. Seitlich geschieht nichts.
+        // C#:
+        // smooth = lerp(Speed, drag / max(Dt, 0.001), 0.4);
+        // speed = byPad ? push : smooth;
+        // size = length(speed);
+        // fast = size > 0.15 && abs(speed.Y) > 0.3 * size;
+        // wiping = fast && (A || MouseDown);
+        // side = speed.Y > 0 ? 1 : -1;
+        // Sweep = wiping ? side : 0;
+        node maximum = Math.Max(Input: Dt, `Input 2`: 0.001 as float)
+        node inverse = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: maximum)
+        // BrushHand – wo ist der Pinsel, und wischt er?
+        node drag = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: this.LastMouse)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: drag, Scalar: inverse)
+        node length2 = `2D`.Vector2.Length(Input: drag)
+        node isOver = Math.`>`(Input: length2.Result, `Input 2`: 0.0005 as float)
+        node dragged = isOver.Result OR `Mouse Down`
+        node followed = Control.`Switch (Boolean)`(Condition: dragged, Input: this.Brush, `Input 2`: Mouse)
+        node either = A OR `Mouse Down`
+        node length = `2D`.Vector2.Length(Input: Stick)
+        node byPad = Math.`>`(Input: length.Result, `Input 2`: 0.12 as float)
+        node smooth = `2D`.Vector2.Lerp(Input: this.Speed, `Input 2`: scaled2, Scalar: 0.4 as float)
+        node speed = Control.`Switch (Boolean)`(Condition: byPad.Result, Input: smooth, `Input 2`: push)
+        node size = `2D`.Vector2.Length(Input: speed)
+        node isOver2 = Math.`>`(Input: size.Result, `Input 2`: 0.15 as float)
+        node speedXY = `2D`.Vector2.`Vector (Split)`(Input: speed)
+        node size2 = Math.Abs(Input: speedXY.Y)
+        node product3 = Primitive.Float32.`*`(Input: 0.3 as float, `Input 2`: size.Result)
+        node isOver3 = size2 > product3
+        node fast = isOver2.Result AND isOver3.Result
+        node wiping = fast AND either
+        node sum = `2D`.Vector2.`+`(Input: this.Brush, `Input 2`: scaled)
+        node moved = Control.`Switch (Boolean)`(Condition: byPad.Result, Input: followed, `Input 2`: sum)
+        node brush2 = `2D`.Vector2.Clamp(Input: moved, Minimum: (-1.35, -0.78) as Vector2, Maximum: (1.35, 0.8) as Vector2)
+        this.Brush = brush2
+        node isOver4 = Math.`>`(Input: speedXY.Y, `Input 2`: 0 as float)
+        node side = Control.`Switch (Boolean)`(Condition: isOver4.Result, Input: -1 as float, `Input 2`: 1 as float)
+        node choice = Control.`Switch (Boolean)`(Condition: wiping, Input: 0 as float, `Input 2`: side)
+        this.Speed = speed
+        this.LastMouse = Mouse
+        Brush = brush2
+        Sweep = choice
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment drag`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1585,408  name=`1 Pinsel führen`  color=3
+        pad `comment stickXY`  20,155,300,207  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse@Update`#2  467,155
+        input `Mouse@Update`  554,155
+        pad `this.LastMouse`  698,155
+        input `Stick@Update`  1369,165
+        pad `this.LastMouse`#2  467,179
+        node drag  552,179,149,19
+        node stickXY  1367,189,65,19
+        node length2  932,235,65,19
+        node product  1367,235,65,19
+        node product2  1458,235,65,19
+        node isOver  932,274,65,19
+        node push  1367,274,96,19
+        input `Stick@Update`#2  745,279
+        input `Mouse Down@Update`  1013,289
+        input `Dt@Update`  1539,289
+        node length  743,303,65,19
+        node dragged  932,313,84,19
+        node scaled  1367,313,175,19
+        pad `this.Brush`  1163,328
+        input `Mouse@Update`#3  1190,328
+        pad `this.Brush`#2  1309,328
+        node byPad  743,342,65,19
+        node followed  932,352,262,19
+        node sum  1307,352,65,19
+        node moved  892,391,420,19
+        node brush2  892,430,65,19
+        output `Brush@Update`  932,463
+        pad `this.Brush`#3  894,483
+        frame `frame#2`  10,551,1585,565  name=`2 Wischen`  color=7
+        pad `comment maximum`  20,597,300,242  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`#2  1074,597
+        node maximum  1072,621,65,19
+        node inverse  1012,660,65,19
+        node scaled2  952,699,65,19
+        pad `this.Speed`  914,714
+        node smooth  912,738,83,19
+        node speed  833,777,334,19
+        pad `this.Speed`#2  904,810
+        node speedXY  833,830,65,19
+        node size  400,835,65,19
+        node size2  491,887,65,19
+        node product3  572,887,65,19
+        node isOver2  400,926,65,19
+        node isOver3  491,926,86,19
+        input `A@Update`  664,941
+        input `Mouse Down@Update`#2  724,941
+        node fast  400,965,96,19
+        node either  662,965,65,19
+        node isOver4  893,965,65,19
+        node wiping  400,1004,267,19
+        node side  893,1004,65,19
+        node choice  400,1043,498,19
+        output `Sweep@Update`  402,1082
+        link `this.LastMouse`#2 <- `Mouse@Update`#2
+        link `drag.Input 2` <- `this.LastMouse`
+        link `length.Input` <- `Stick@Update`#2
+        link `followed.Input` <- `this.Brush`
+        link `followed.Input 2` <- `Mouse@Update`#3
+        link `sum.Input` <- `this.Brush`#2
+        link `this.Brush`#3 <- brush2
+        link `maximum.Input` <- `Dt@Update`#2
+        link `smooth.Input` <- `this.Speed`
+        link `this.Speed`#2 <- speed
+        link `either.Input 2` <- `Mouse Down@Update`#2
+    }
+}
+
+process Main.Lamp {
+    processNode
+    field Tilt as Vector2
+    field Rest as float
+    operation Create() {
+        // Lamp – das Licht kippt mit dem Stick oder wandert allein
+        data RestStart = 10 as float
+        this.Rest = RestStart
+    }
+    operation Update(Stick as Vector2, Time as float, Dt as float) -> (Tilt as Vector2) {
+        // Nach 1,5 s ohne Stick wandert die Lampe auf einer langsamen Lissajous-Bahn.
+        // C#:
+        // lean = (Stick.X, -Stick.Y);
+        // held = length(Stick) > 0.1;
+        // rest = held ? 0 : Rest + Dt;
+        // drift = (sin(Time * 0.0589) * 0.85, sin(Time * 0.0366 + 0.159) * 0.7);
+        // alone = rest > 1.5 ? drift : Tilt;
+        // goal = held ? lean : alone;
+        node stickXY = `2D`.Vector2.`Vector (Split)`(Input: Stick)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: stickXY.Y)
+        node lean = `2D`.Vector2.`Vector (Join)`(X: stickXY.X, Y: diff)
+        node length = `2D`.Vector2.Length(Input: Stick)
+        node held = Math.`>`(Input: length.Result, `Input 2`: 0.1 as float)
+        node sum = Primitive.Float32.`+`(Input: this.Rest, `Input 2`: Dt)
+        node rest = Control.`Switch (Boolean)`(Condition: held.Result, Input: sum, `Input 2`: 0 as float)
+        node isOver = Math.`>`(Input: rest, `Input 2`: 1.5 as float)
+        node product = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.0589 as float)
+        node sinValue = Math.SineWave(Phase: product)
+        node product2 = Primitive.Float32.`*`(Input: sinValue, `Input 2`: 0.85 as float)
+        node product3 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.0366 as float)
+        node sum2 = Primitive.Float32.`+`(Input: product3, `Input 2`: 0.159 as float)
+        node sinValue2 = Math.SineWave(Phase: sum2)
+        node product4 = Primitive.Float32.`*`(Input: sinValue2, `Input 2`: 0.7 as float)
+        node drift = `2D`.Vector2.`Vector (Join)`(X: product2, Y: product4)
+        node alone = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: this.Tilt, `Input 2`: drift)
+        node goal = Control.`Switch (Boolean)`(Condition: held.Result, Input: alone, `Input 2`: lean)
+        // Ein Drittel Sekunde bis zum Ziel.
+        // C#:
+        // tilt = lerp(Tilt, goal, min(Dt * 3, 1));
+        node product5 = Primitive.Float32.`*`(Input: Dt, `Input 2`: 3 as float)
+        node minimum = Math.Min(Input: product5, `Input 2`: 1 as float)
+        node tilt2 = `2D`.Vector2.Lerp(Input: this.Tilt, `Input 2`: goal, Scalar: minimum)
+        this.Tilt = tilt2
+        this.Rest = rest
+        Tilt = tilt2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment RestStart`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,65,1256,349  name=`1 Wer führt?`  color=3
+        pad `comment stickXY`  20,111,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input `Stick@Update`#2  471,111
+        input `Time@Update`#2  899,111
+        pad RestStart  1195,111,35,15  comment=RestStart
+        node length  469,135,65,19
+        node product3  897,135,65,19
+        pad `this.Rest`  1197,140
+        input `Time@Update`  818,150
+        pad `this.Rest`#2  635,159
+        input `Dt@Update`#2  695,159
+        node held  469,174,65,19
+        node product  816,174,65,19
+        node sum2  897,174,65,19
+        node sum  633,183,65,19
+        node sinValue  816,213,65,19
+        node sinValue2  897,213,65,19
+        node rest  560,222,151,19
+        input `Stick@Update`  1020,228
+        node product2  816,252,65,19
+        node product4  897,252,65,19
+        node stickXY  1018,252,100,19
+        pad `this.Rest`#3  625,255
+        node isOver  560,291,65,19
+        node drift  816,291,86,19
+        node diff  1053,291,65,19
+        pad `this.Tilt`  789,306
+        node alone  560,330,261,19
+        node lean  988,330,70,19
+        node goal  469,369,524,19
+        frame `frame#2`  10,448,1256,235  name=`2 Weich folgen`  color=7
+        pad `comment product5`  20,494,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`  507,494
+        node product5  505,518,65,19
+        node minimum  505,557,65,19
+        pad `this.Tilt`#2  435,572
+        node tilt2  433,596,77,19
+        output `Tilt@Update`  473,629
+        pad `this.Tilt`#3  435,649
+        link `length.Input` <- `Stick@Update`#2
+        link `product3.Input` <- `Time@Update`#2
+        link `this.Rest` <- RestStart
+        link `sum.Input` <- `this.Rest`#2
+        link `sum.Input 2` <- `Dt@Update`#2
+        link `this.Rest`#3 <- rest
+        link `alone.Input` <- `this.Tilt`
+        link `tilt2.Input` <- `this.Tilt`#2
+        link `this.Tilt`#3 <- tilt2
+    }
+}
+
+process Main.SequinWall {
+    processNode
+    operation Create() {
+    }
+    operation Update(Tilt as Vector2, Brush as Vector2, Sweep as float, Pattern as int, Dt as float, `Brush Radius` as float = 0.09) -> (White as Spread<Vector2>, Black as Spread<Vector2>, Glint as Spread<Vector2>, Sparkle as Spread<Vector2>, `Flips White` as Spread<Spread<Vector2>>, `Flips Black` as Spread<Spread<Vector2>>, Status as string) {
+        // SequinWall – 1144 Pailletten merken sich Wunsch und Drehung
+
+        // HangWall hängt die Pailletten einmal auf. PatternWave startet bei jedem neuen Muster eine Welle von der Mitte nach außen.
+        node wall = Main.HangWall[]
+        node wave = Main.PatternWave[Pattern: Pattern, Dt: Dt]
+        // Welle und Pinsel ändern den Wunsch, die Drehung läuft ihm nach.
+        node step = Main.TurnSequins[Places: wall.Places, Pattern: Pattern, Age: wave.Age, Brush: Brush, `Brush Radius`: `Brush Radius`, Sweep: Sweep, Dt: Dt]
+        // Wer still steht, wird ein Punkt. Wer sich dreht, bekommt eine Ellipse.
+        node look = Main.SequinLook[Places: wall.Places, Leans: wall.Leans, Turns: step.Turns, Tilt: Tilt]
+        node flips = Main.FlipShapes[Places: wall.Places, Turns: step.Turns]
+        node total = Main.SequinCount[Wants: step.Wants]
+        White = look.White
+        Black = look.Black
+        Glint = look.Glint
+        Sparkle = look.Sparkle
+        `Flips White` = flips.White
+        `Flips Black` = flips.Black
+        Status = total.Status
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1208,140  name=`1 Wand und Welle`  color=3
+        pad `comment wall`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Pattern@Update`  787,180
+        input `Dt@Update`  867,180
+        node wall  390,204,220,19
+        node wave  785,204,85,19
+        frame `frame#2`  10,283,1208,122  name=`2 Jede Paillette`  color=7
+        pad `comment step`  20,329,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Pattern@Update`#2  698,336
+        input `Brush@Update`  812,336
+        input `Brush Radius@Update`  879,336
+        input `Sweep@Update`  991,336
+        input `Dt@Update`#2  1058,336
+        node step  668,360,394,19
+        frame `frame#3`  10,439,1208,154  name=`3 Aussehen`  color=9
+        pad `comment look`  20,485,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node flips  400,485,65,19
+        input `Tilt@Update`  1040,485
+        node look  918,509,125,19
+        output `Flips White@Update`  402,524
+        output `Flips Black@Update`  537,532
+        output `Glint@Update`  1000,548
+        output `Sparkle@Update`  1131,557
+        output `Black@Update`  822,558
+        output `White@Update`  725,560
+        frame `frame#4`  10,627,1208,119  name=`4 Zählen`  color=5
+        node total  668,674,65,19
+        output `Status@Update`  670,713
+        link `step.Dt` <- `Dt@Update`#2
+        link `step.Pattern` <- `Pattern@Update`#2
+    }
+}
+
+process Main.FlipShapes {
+    processNode
+    operation Create() {
+    }
+    operation Update(Places as Spread<Vector2>, Turns as Spread<float>) -> (White as Spread<Spread<Vector2>>, Black as Spread<Spread<Vector2>>) {
+        acc acc1 as Spread<Spread<Vector2>>
+        acc acc2 as Spread<Spread<Vector2>>
+        // FlipShapes – klappende Pailletten als schmale Ellipsen
+
+        // Eine Drehung zwischen 0 und 1 heißt: klappt gerade. Bis zur Hälfte sieht man die alte Seite.
+        // C#:
+        // foreach (place, turn in Places, Turns)
+        //    toWhite = turn > 0.01 && turn <= 0.5;
+        //    toBlack = turn > 0.5 && turn < 0.99;
+        //    if (toWhite)
+        //       nextWhite = add(white, shapeW.Points);
+        //    if (toBlack)
+        //       nextBlack = add(black, shapeB.Points);
+        scan = foreach [place in Places, input in Turns] {
+                node isOver = Math.`>`(Input: input, `Input 2`: 0.01 as float)
+                node isAtMost = Math.`<=`(Input: input, `Input 2`: 0.5 as float)
+                node toWhite = isOver.Result AND isAtMost.Result
+                acc acc3 = acc1
+                lightSide = if toWhite {
+                        node shapeW = Main.Ellipse(Place: place, Turn: input)
+                        node addn = Collections.Spread.Add(Input: acc1, Item: shapeW.Points)
+                        acc3 = addn
+                }
+                node isOver2 = Math.`>`(Input: input, `Input 2`: 0.5 as float)
+                node isUnder = Math.`<`(Input: input, `Input 2`: 0.99 as float)
+                node toBlack = isOver2.Result AND isUnder.Result
+                acc acc4 = acc2
+                darkSide = if toBlack {
+                        node shapeB = Main.Ellipse(Place: place, Turn: input)
+                        node addn2 = Collections.Spread.Add(Input: acc2, Item: shapeB.Points)
+                        acc4 = addn2
+                }
+                acc1 = acc3
+                acc2 = acc4
+        }
+        White = acc1
+        Black = acc2
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1429,387  name=`1 Nur die Bewegten`  color=3
+        pad `comment scan`  20,155,300,224  valuebox[fontsize=9,stringtype=Comment]
+        input `Turns@Update`  613,155
+        input `Places@Update`  1358,155
+        region scan  390,179,988,262 {
+            border `place@top`  1358,185
+            border `input@top`  613,185
+            border `acc1@top`  1144,185
+            border `acc2@top`  409,185
+            node isOver2  708,219,65,19
+            node isUnder  800,219,65,19
+            node isOver  908,225,65,19
+            node isAtMost  1000,225,65,19
+            node toBlack  708,258,96,19
+            node toWhite  908,264,96,19
+            region darkSide  432,293,196,114 {
+                border `acc4@top`  451,299
+                node shapeB  551,323,65,19
+                node addn2  491,362,65,19
+                border `acc4@bottom`  451,401
+            }
+            region lightSide  1126,299,196,114 {
+                border `acc3@top`  1144,305
+                node shapeW  1244,329,65,19
+                node addn  1184,368,65,19
+                border `acc3@bottom`  1144,407
+            }
+            border `acc1@bottom`  1110,435
+            border `acc2@bottom`  409,435
+        }
+        output `Black@Update`  409,463
+        output `White@Update`  1110,463
+    }
+}
+
+process Main.ShimmerInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Brush as Vector2, White as Spread<Vector2>, Black as Spread<Vector2>, Glint as Spread<Vector2>, Sparkle as Spread<Vector2>, `Flips White` as Spread<Spread<Vector2>>, `Flips Black` as Spread<Spread<Vector2>>, Status as string, Seed) -> (Layer) {
+        // Weiße Seite mit Kontur, schwarze Seite gefüllt.
+        node thin = Main.InkPaint[Width: 0.0028 as float, Deviation: 0.001 as float, Seed: Seed]
+        // Der Kreis zeigt, wo gewischt wird. Oben steht der Stand.
+        node brush2 = Graphics.Skia.Layers.Circle[Position: Brush, Radius: 0.09 as float, Paint: thin.Paint]
+        node whiteEdge = Main.InkPath[Lines: `Flips White`, Closed: True, Paint: thin.Paint]
+        node fill = Graphics.Skia.Paint.Fill[Color: (1, 1, 1, 1) as RGBA]
+        node whiteFill = Main.InkPath[Lines: `Flips White`, Closed: True, Paint: fill]
+        // Weiße: erst schwarzer Punkt, dann etwas kleiner Weiß darüber = Ring. Glanz ist flaches Grau, auf Weiß mit Funken.
+        node ink = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node rings = Graphics.Skia.Layers.Points[Points: White, Size: 0.06 as float, Paint: ink]
+        // ShimmerInkDraw – Tuschepunkte auf Papier
+        node paper = Graphics.Skia.Paint.Stroke[Color: (1, 1, 1, 1) as RGBA]
+        node discs = Graphics.Skia.Layers.Points[Points: White, Size: 0.052 as float, Paint: paper]
+        node blacks = Graphics.Skia.Layers.Points[Points: Black, Size: 0.052 as float, Paint: ink]
+        node gray = Graphics.Skia.Paint.Stroke[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node glints = Graphics.Skia.Layers.Points[Points: Glint, Size: 0.052 as float, Paint: gray]
+        node sparks = Graphics.Skia.Layers.Points[Points: Sparkle, Size: 0.0182 as float, Paint: ink]
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node blackFill = Main.InkPath[Lines: `Flips Black`, Closed: True, Paint: fill2]
+        node fill3 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill3, `Family Name`: "Ink Free", Size: 0.034 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node status2 = Graphics.Skia.Layers.Text.Text[Position: (0, -0.86) as Vector2, Size: (0.001, 0.001), Text: Status, Paint: font]
+        node group = Graphics.Skia.Group[Input: rings, `Input 2`: discs, `Input 3`: blacks, `Input 4`: glints, `Input 5`: sparks, `Input 6`: whiteFill.Layer, `Input 7`: whiteEdge.Layer, `Input 8`: blackFill.Layer, `Input 9`: brush2, `Input 10`: status2]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment paper`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2190,148  name=`1 Stille Pailletten`  color=3
+        pad `comment ink`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node ink  784,155,105,19
+        node paper  594,173,105,19
+        node gray  974,173,105,19
+        input `White@Update`  399,188
+        input `White@Update`#2  526,188
+        input `Black@Update`  716,188
+        input `Glint@Update`  907,188
+        input `Sparkle@Update`  1098,188
+        node rings  397,212,111,19
+        node discs  524,212,98,19
+        node blacks  714,212,98,19
+        node glints  905,212,98,19
+        node sparks  1096,212,128,19
+        frame `frame#2`  10,291,2190,154  name=`2 Klappende`  color=7
+        pad `comment thin`  20,337,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  1487,337
+        node fill  1237,361,65,19
+        node thin  1425,361,65,19
+        node fill2  1656,361,65,19
+        input `Flips White@Update`  1132,376
+        input `Flips White@Update`#2  1320,376
+        input `Flips Black@Update`  1550,376
+        node whiteFill  1130,400,112,19
+        node whiteEdge  1318,400,112,19
+        node blackFill  1548,400,112,19
+        frame `frame#3`  10,479,2190,235  name=`3 Pinsel und Zahl`  color=9
+        pad `comment brush2`  20,525,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node fill3  2006,525,65,19
+        node font  2006,564,165,19
+        input `Brush@Update`  1577,579
+        input `Status@Update`  1932,579
+        node brush2  1575,603,111,19
+        node status2  1702,603,384,19
+        node group  397,642,720,19
+        output `Layer@Update`  399,681
+        link `discs.Points` <- `White@Update`#2
+        link `whiteEdge.Lines` <- `Flips White@Update`#2
+    }
+}
+
+process Main.HangWall {
+    processNode
+    operation Create() {
+    }
+    operation Update() -> (Places as Spread<Vector2>, Leans as Spread<Vector2>) {
+        // HangWall – Ort und Neigung jeder Paillette
+        // Der Cache rechnet nur einmal. Zufall plus weiches Rauschen ergibt später wandernde Glanzbänder.
+        data rows = 26 as int
+        data columns = 44 as int
+        region wall = Primitive.Cache[] with [input = columns, input2 = rows] {
+                node product = Primitive.Integer32.`*`(Input: input, `Input 2`: input2)
+                sequins = repeat product {
+                    on Update(Index) {
+                        node wrapped = Primitive.Integer32.MOD(Input: Index, `Input 2`: input)
+                        node toFloat = Primitive.Integer32.ToFloat32(Input: wrapped)
+                        node diff = Primitive.Float32.`-`(Input: toFloat.Result, `Input 2`: 21.5 as float)
+                        node product2 = Primitive.Float32.`*`(Input: diff, `Input 2`: 0.058 as float)
+                        node whole = Primitive.Integer32.DIV(Input: sequins.Index, `Input 2`: input)
+                        node toFloat2 = Primitive.Integer32.ToFloat32(Input: whole)
+                        node diff2 = Primitive.Float32.`-`(Input: toFloat2.Result, `Input 2`: 12.5 as float)
+                        node product3 = Primitive.Float32.`*`(Input: diff2, `Input 2`: 0.058 as float)
+                        node sum = Primitive.Float32.`+`(Input: product3, `Input 2`: 0.03 as float)
+                        node place = `2D`.Vector2.`Vector (Join)`(X: product2, Y: sum)
+                        node scaled = `2D`.Vector2.`* (Scale)`(Input: place, Scalar: 2 as float)
+                        node noise = Math.Noise.SimplexNoise(Input: scaled, Octaves: 1, Frequency: 1, Persistance: 0.5)
+                        node sum2 = `2D`.Vector2.`+`(Input: scaled, `Input 2`: (9.1, 3.7) as Vector2)
+                        node noise2 = Math.Noise.SimplexNoise(Input: sum2, Octaves: 1, Frequency: 1, Persistance: 0.5)
+                        node soft = `2D`.Vector2.`Vector (Join)`(X: noise, Y: noise2)
+                        node toFloat3 = Primitive.Integer32.ToFloat32(Input: sequins.Index)
+                        node hashX = Main.Hash01(Number: toFloat3.Result, Seed: 19 as float)
+                        node hashY = Main.Hash01(Number: toFloat3.Result, Seed: 83 as float)
+                        node diff3 = Primitive.Float32.`-`(Input: hashX.Value, `Input 2`: 0.5 as float)
+                        node diff4 = Primitive.Float32.`-`(Input: hashY.Value, `Input 2`: 0.5 as float)
+                        node point = `2D`.Vector2.`Vector (Join)`(X: diff3, Y: diff4)
+                        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: point, Scalar: 0.5 as float)
+                        node scaled3 = `2D`.Vector2.`* (Scale)`(Input: soft, Scalar: 0.16 as float)
+                        node sum3 = `2D`.Vector2.`+`(Input: scaled2, `Input 2`: scaled3)
+                        yield result = place
+                        yield result2 = sum3
+                    }
+                }
+                out border = sequins.result
+                out border2 = sequins.result2
+        }
+        Places = wall.border
+        Leans = wall.border2
+    }
+
+    layout {
+        pad `comment rows`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        pad rows  119,129,35,15  comment=rows
+        pad columns  708,129,35,15  comment=columns
+        region wall  40,160,918,654 {
+            border `input@top`  710,166
+            border `input2@top`  121,166
+            node product  59,213,65,19
+            region sequins  250,248,696,537 {
+                input Index#2  852,278
+                node whole  850,302,84,19
+                input Index  637,317
+                node wrapped  635,341,78,19
+                node toFloat2  850,341,65,19
+                node toFloat  635,380,65,19
+                node diff2  850,380,65,19
+                node diff  635,419,65,19
+                node product3  850,419,65,19
+                node product2  635,458,65,19
+                node sum  850,458,65,19
+                node place  635,497,220,19
+                input Index#3  352,513
+                node toFloat3  350,537,65,19
+                node scaled  532,546,65,19
+                node hashX  269,585,65,19
+                node hashY  350,585,65,19
+                node sum2  532,585,65,19
+                node diff3  269,624,65,19
+                node diff4  350,624,65,19
+                node noise  441,624,65,19
+                node noise2  532,624,65,19
+                node point  269,663,86,19
+                node soft  441,663,96,19
+                node scaled2  269,702,65,19
+                node scaled3  441,702,65,19
+                node sum3  269,741,177,19
+                border `result@bottom`  637,780
+                border `result2@bottom`  271,780
+                link `whole.Input` <- Index#2
+                link `toFloat3.Input` <- Index#3
+            }
+            border `border@bottom`  637,808
+            border `border2@bottom`  271,808
+        }
+        output `Leans@Update`  271,836
+        output `Places@Update`  637,836
+    }
+}
+
+process Main.PatternWave {
+    processNode
+    field Age as float
+    operation Create() {
+    }
+    operation Update(Pattern as int, Dt as float) -> (Age as float) {
+        // PatternWave – wie lange das Muster schon läuft
+        node fresh = Control.Changed[Value: Pattern]
+        node sum = Primitive.Float32.`+`(Input: this.Age, `Input 2`: Dt)
+        node age2 = Control.`Switch (Boolean)`(Condition: fresh.Result, Input: sum, `Input 2`: 0 as float)
+        this.Age = age2
+        Age = age2
+    }
+
+    layout {
+        pad `comment fresh`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Pattern@Update`  79,109
+        pad `this.Age`  198,109
+        input `Dt@Update`  258,109
+        node fresh  77,133,65,19
+        node sum  196,133,65,19
+        node age2  77,172,243,19
+        output `Age@Update`  117,205
+        pad `this.Age`#2  79,225
+        link `sum.Input` <- `this.Age`
+        link `this.Age`#2 <- age2
+    }
+}
+
+process Main.TurnSequins {
+    processNode
+    field Wants as Spread<float>
+    field Turns as Spread<float>
+    operation Create() {
+    }
+    operation Update(Places as Spread<Vector2>, Pattern as int, Age as float, Brush as Vector2, `Brush Radius` as float, Sweep as float, Dt as float) -> (Wants as Spread<float>, Turns as Spread<float>) {
+        node count = Collections.Spread.Count(Input: this.Wants)
+        node started = Math.`>`(Input: count.Count, `Input 2`: 0 as int)
+        // TurnSequins – Wunsch und Drehung jeder Paillette
+        // Wunsch: Muster, wenn die Welle hier vorbeikommt. Pinsel, wenn er darüber wischt. Sonst bleibt alles. Die Drehung läuft dem Wunsch in 0,22 s nach.
+        node count2 = Collections.Spread.Count(Input: Places)
+        blank = repeat count2.Count {
+            on Update(Index) {
+                data ZerosValue = 0 as float
+                yield result = ZerosValue
+            }
+        }
+        node wants2 = Control.`Switch (Boolean)`(Condition: started.Result, Input: blank.result, `Input 2`: this.Wants)
+        node turns2 = Control.`Switch (Boolean)`(Condition: started.Result, Input: blank.result, `Input 2`: this.Turns)
+        step = foreach [input in Places, input2 in wants2, input22 in turns2] {
+                node length = `2D`.Vector2.Length(Input: input)
+                node arrival = Primitive.Float32.`*`(Input: length.Result, `Input 2`: 0.24 as float)
+                node diff = Primitive.Float32.`-`(Input: Age, `Input 2`: Dt)
+                node isAtLeast = arrival >= diff
+                node isUnder = arrival < Age
+                node wave = isAtLeast.Result AND isUnder.Result
+                node drawn = Main.PatternAt(Pattern: Pattern, Place: input)
+                node byWave = Control.`Switch (Boolean)`(Condition: wave, Input: input2, `Input 2`: drawn.Value)
+                node diff2 = `2D`.Vector2.`-`(Input: input, `Input 2`: Brush)
+                node length2 = `2D`.Vector2.Length(Input: diff2)
+                node isUnder2 = length2.Result < `Brush Radius`
+                node size = Math.Abs(Input: Sweep)
+                node isOver = Math.`>`(Input: size, `Input 2`: 0.5 as float)
+                node touched = isUnder2.Result AND isOver.Result
+                node maximum = Math.Max(Input: Sweep, `Input 2`: 0 as float)
+                node bySweep = Control.`Switch (Boolean)`(Condition: touched, Input: byWave, `Input 2`: maximum)
+                node most = Primitive.Float32.`/`(Input: Dt, `Input 2`: 0.22 as float)
+                node diff3 = Primitive.Float32.`-`(Input: bySweep, `Input 2`: input22)
+                node product = Primitive.Float32.`*`(Input: -1 as float, `Input 2`: most)
+                node clamped = Math.Ranges.Clamp(Input: diff3, Minimum: product, Maximum: most)
+                node sum = Primitive.Float32.`+`(Input: input22, `Input 2`: clamped)
+                yield result2 = bySweep
+                yield result3 = sum
+        }
+        this.Wants = step.result2
+        this.Turns = step.result3
+        Wants = step.result2
+        Turns = step.result3
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment count2`  20,45,720,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Places@Update`  42,147
+        pad `this.Wants`  1058,147
+        node count2  40,171,65,19
+        node count  1056,171,65,19
+        input `Brush@Update`  336,182
+        input `Brush Radius@Update`  404,182
+        input `Sweep@Update`  517,182
+        input `Age@Update`  668,182
+        input `Dt@Update`  728,182
+        input `Places@Update`#2  783,182
+        input `Age@Update`#2  862,182
+        region blank  120,206,1304,69 {
+            input Index  139,236
+            pad ZerosValue  1267,236,35,15  comment=ZerosValue
+            border `result@bottom`  1269,269
+        }
+        node started  1056,323,65,19
+        pad `this.Wants`#2  1479,364
+        pad `this.Turns`  1938,364
+        node wants2  1056,388,426,19
+        node turns2  1777,388,164,19
+        input `Pattern@Update`  1508,399
+        input `Sweep@Update`#2  1630,399
+        input `Dt@Update`#2  2157,399
+        region step  255,423,1977,424 {
+            border `input@top`  783,429
+            border `input2@top`  1058,429
+            border `input22@top`  1779,429
+            node length  781,453,65,19
+            node arrival  781,492,65,19
+            node diff2  274,503,65,19
+            node diff  666,503,65,19
+            node length2  274,542,65,19
+            node size  515,542,65,19
+            node isAtLeast  606,542,65,19
+            node isUnder  781,542,84,19
+            node isUnder2  274,581,132,19
+            node isOver  515,581,65,19
+            node wave  606,581,180,19
+            node drawn  1506,581,97,19
+            node touched  274,620,246,19
+            node byWave  606,620,905,19
+            node maximum  1628,620,65,19
+            node bySweep  274,659,1359,19
+            node most  2155,678,65,19
+            node diff3  1975,724,65,19
+            node product  2065,724,65,19
+            node clamped  1975,763,185,19
+            node sum  1777,802,203,19
+            border `result2@bottom`  276,841
+            border `result3@bottom`  1779,841
+            link `input@top` <- `Places@Update`#2
+            link `isUnder.Input 2` <- `Age@Update`#2
+            link `maximum.Input` <- `Sweep@Update`#2
+            link `most.Input` <- `Dt@Update`#2
+        }
+        output `Wants@Update`  314,865
+        output `Turns@Update`  1817,865
+        pad `this.Wants`#3  276,885
+        pad `this.Turns`#2  1779,885
+        link `count.Input` <- `this.Wants`
+        link `wants2.Input 2` <- `this.Wants`#2
+        link `turns2.Input 2` <- `this.Turns`
+        link `this.Wants`#3 <- `step.result2`
+        link `this.Turns`#2 <- `step.result3`
+    }
+}
+
+process Main.SequinLook {
+    processNode
+    operation Create() {
+    }
+    operation Update(Places as Spread<Vector2>, Leans as Spread<Vector2>, Turns as Spread<float>, Tilt as Vector2) -> (White as Spread<Vector2>, Black as Spread<Vector2>, Glint as Spread<Vector2>, Sparkle as Spread<Vector2>) {
+        node light = `2D`.Vector2.`* (Scale)`(Input: Tilt, Scalar: 0.3 as float)
+        data Away = (99, 99) as Vector2
+        // SequinLook – verteilt die Pailletten auf vier Punktwolken
+        // Was nicht passt, wird weit aus dem Bild geschoben. Passt die Neigung zum Licht, blitzt es.
+        look = foreach [input2 in Places, input in Leans, input3 in Turns] {
+                node miss = `2D`.Vector2.`-`(Input: input, `Input 2`: light)
+                node dot = `2D`.Vector2.Dot(Input: miss, `Input 2`: miss)
+                node glow = Math.`<`(Input: dot.Result, `Input 2`: 0.012 as float)
+                node dark = Math.`>`(Input: input3, `Input 2`: 0.5 as float)
+                node diff = Primitive.Float32.`-`(Input: input3, `Input 2`: 0.5 as float)
+                node size = Math.Abs(Input: diff)
+                node still = Math.`>`(Input: size, `Input 2`: 0.49 as float)
+                node notIt = NOT dark.Result
+                node notIt2 = NOT glow.Result
+                node both = still.Result AND notIt
+                node both2 = both AND notIt2
+                node choice = Control.`Switch (Boolean)`(Condition: both2, Input: Away, `Input 2`: input2)
+                node both3 = still.Result AND dark.Result
+                node both4 = both3 AND notIt2
+                node choice2 = Control.`Switch (Boolean)`(Condition: both4, Input: Away, `Input 2`: input2)
+                node both5 = still.Result AND glow.Result
+                node choice3 = Control.`Switch (Boolean)`(Condition: both5, Input: Away, `Input 2`: input2)
+                node both6 = both5 AND notIt
+                node choice4 = Control.`Switch (Boolean)`(Condition: both6, Input: Away, `Input 2`: input2)
+                yield result = choice
+                yield result2 = choice2
+                yield result3 = choice3
+                yield result4 = choice4
+        }
+        White = look.result
+        Black = look.result2
+        Glint = look.result3
+        Sparkle = look.result4
+    }
+
+    layout {
+        pad `comment look`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Tilt@Update`  892,129
+        node light  890,153,65,19
+        pad Away  1210,157,35,15  comment=Away
+        input `Turns@Update`  502,164
+        input `Leans@Update`  822,164
+        input `Places@Update`  1482,164
+        region look  40,188,1462,299 {
+            border `input2@top`  1482,194
+            border `input@top`  822,194
+            border `input3@top`  502,194
+            node miss  820,218,74,19
+            node diff  500,223,65,19
+            node dark  59,261,65,19
+            node size  500,262,65,19
+            node dot  760,265,65,19
+            node still  500,301,65,19
+            node glow  760,304,65,19
+            node notIt  669,325,65,19
+            node notIt2  760,343,65,19
+            node both3  168,364,65,19
+            node both  609,364,65,19
+            node both5  1078,364,65,19
+            node both4  168,403,105,19
+            node both2  609,403,156,19
+            node both6  1078,403,105,19
+            node choice2  168,442,285,19
+            node choice  609,442,416,19
+            node choice4  1078,442,269,19
+            node choice3  1400,442,85,19
+            border `result@bottom`  611,481
+            border `result2@bottom`  170,481
+            border `result3@bottom`  1402,481
+            border `result4@bottom`  1080,481
+        }
+        output `Black@Update`  170,509
+        output `White@Update`  611,509
+        output `Sparkle@Update`  1080,509
+        output `Glint@Update`  1402,509
+    }
+}
+
+process Main.SequinCount {
+    processNode
+    operation Create() {
+    }
+    operation Update(Wants as Spread<float>) -> (Status as string) {
+        // SequinCount – Summe der Wünsche = Zahl der schwarzen Pailletten
+        node black = Collections.Sequence.Sum(Input: Wants)
+        node dark = Math.Round(Input: black.Result)
+        node str = Primitive.Object.ToString(Input: dark.Result)
+        node diff = Primitive.Integer32.`-`(Input: 1144 as int, `Input 2`: dark.Result)
+        node str2 = Primitive.Object.ToString(Input: diff)
+        node sum = Primitive.String.`+`(Input: str.Result, `Input 2`: " BLACK  ·  ", `Input 3`: str2.Result, `Input 4`: " WHITE")
+        Status = sum
+    }
+
+    layout {
+        pad `comment black`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Wants@Update`  42,109
+        node black  40,133,65,19
+        node dark  40,172,65,19
+        node diff  121,221,65,19
+        node str  40,260,65,19
+        node str2  121,260,65,19
+        node sum  40,299,126,19
+        output `Status@Update`  42,338
+    }
+}
+

@@ -1,0 +1,34 @@
+// Nodevember26 · Tage 16 und 17: Wellengleichung auf der Grafikkarte. Zustand je Bildpunkt: x = Höhe jetzt, y = Höhe im Schritt davor.
+// Neu = 2 * jetzt - davor + c2 * (Summe der vier Nachbarn - 4 * jetzt). Wet() sagt, wo Wasser ist: PondStep und PoolStep überschreiben es.
+shader WaveBase : FilterBase, InkTools
+{
+    // (Tempo * Zeitschritt / Zellgröße) zum Quadrat, höchstens 0,5.
+    float Speed = 0.29;
+    // Was je Schritt übrig bleibt.
+    float Damping = 0.991;
+
+    // 0 = Land, 1 = Wasser, dazwischen wird gedämpft.
+    float Wet(float2 place)
+    {
+        return 1;
+    }
+
+    // Was der Rand selbst bewegt (Wind). Standard: nichts.
+    float Push(float2 place, float height)
+    {
+        return height;
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = streams.TexCoord;
+        float2 px = Texture0TexelSize;
+        float2 place = ToWorld(uv);
+        float wet = Wet(place);
+        float now = tex0col.x;
+        float sum = Texture0.SampleLevel(PointSampler, uv + float2(px.x, 0), 0).x + Texture0.SampleLevel(PointSampler, uv - float2(px.x, 0), 0).x
+                  + Texture0.SampleLevel(PointSampler, uv + float2(0, px.y), 0).x + Texture0.SampleLevel(PointSampler, uv - float2(0, px.y), 0).x;
+        float next = (2 * now - tex0col.y + Speed * (sum - 4 * now)) * Damping * wet;
+        return float4(Push(place, next), now * wet, 0, 1);
+    }
+};

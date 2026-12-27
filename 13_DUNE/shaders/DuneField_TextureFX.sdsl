@@ -1,0 +1,38 @@
+// Nodevember26 · Tag 13 Dune: das Dünenfeld als Bild. Je Bildpunkt: x = Höhe, y = Abstand längs des Winds in Dünen, z = Rippeln, w = Rand (negativ = innen).
+// Eine Düne ist ein schiefer Sägezahn: 3/4 des Wegs flach hinauf, 1/4 steil hinunter. Rauschen verbiegt die Kämme.
+[TextureSource]
+[Category("Source")]
+[Summary("Nodevember26 Tag 13: Duenenfeld aus verbogenen Saegezahnwellen")]
+[OutputSize(640, 400)]
+[OutputFormat("R32G32B32A32_Float")]
+shader DuneField_TextureFX : TextureFX, InkTools
+{
+    // Neuer Seed = neues Feld.
+    int Field = 13;
+    // Richtung, in die der Wind weht (Länge 1).
+    float2 Wind = float2(1, 0);
+    // Wie weit die Dünen schon gewandert sind. Rippeln laufen 7,5-mal so schnell.
+    float Drift = 0;
+
+    stage override float4 Shading()
+    {
+        float2 p = ToWorld(streams.TexCoord);
+        float2 o = Field * float2(7.31, 3.77);
+        float2 bend = float2(Fbm(p * 0.9 + o), Fbm(p * 0.9 + o + 31.7)) - 0.47;
+        float2 q = p + bend * 1.5;
+        float along = dot(q, Wind);
+        float across = dot(q, float2(-Wind.y, Wind.x));
+
+        float u = along / 0.3 - Drift + 1.1 * (Noise(float2(across * 1.6, 0.37) + o) - 0.5) + 0.5 * (Noise(float2(across * 4.3, 1.9) + o) - 0.5) + 0.8 * Fbm(p * 0.9 + o + 8);
+        float s = frac(u);
+        float profile = s < 0.75 ? s / 0.75 : (1 - s) / 0.25;
+        float high = profile * (0.35 + 0.9 * Fbm(p * 1.1 + o + 4));
+
+        float ripple = along * 11 - Drift * 7.5 + 1.6 * Noise(float2(across * 6, p.y * 2) + o);
+
+        // Abgerundetes Rechteck mit unruhigem Rand: Papier bleibt um das Feld.
+        float2 d = max(abs(p - float2(0, 0.04)) - float2(1.2, 0.58), 0);
+        float edge = length(d) + 0.12 * (Fbm(p * 3 + o + 41) - 0.47) - 0.12;
+        return float4(high, u, ripple, edge);
+    }
+};

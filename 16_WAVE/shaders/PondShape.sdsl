@@ -1,0 +1,12 @@
+// Nodevember26 · Tag 16: Umriss des Teichs. Rand() ist 0 in der Mitte und 1 am Ufer. Rechnen und Zeichnen benutzen dieselbe Form.
+shader PondShape : InkTools
+{
+    // Neuer Seed = neues Ufer.
+    int Pond = 16;
+
+    float Shore(float2 place)
+    {
+        float2 e = (place - float2(0, 0.03)) / float2(1.28, 0.74);
+        return length(e) + 0.09 * (Noise(place * 2.3 + float2(7, 3) + Pond * 13.7) - 0.5);
+    }
+};

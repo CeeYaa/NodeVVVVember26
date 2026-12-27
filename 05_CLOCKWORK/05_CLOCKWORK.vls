@@ -1,0 +1,1123 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions Nodevember.Days {
+    layout {
+        oldRegionBounds
+        process Day05  100,0
+        process ClockTime  500,300
+        process ClockFace  700,300
+        process GearTrain  900,300
+        process ClockControl  500,400
+        process ClockInkDraw  500,500
+        process DialPoint  500,600
+        process GearMesh  500,700
+        process GearOutline  500,800
+        process ToothPoint  500,900
+        process HourOfDay  500,1000
+        process SkyDays  500,1100
+        process SunAngle  500,1200
+        process MoonAngle  500,1300
+    }
+}
+
+process Nodevember.Days.Day05 {
+    processNode
+    // 05 · CLOCKWORK – Die astronomische Uhr aufziehen
+
+    // Storyboard: Prager-artige Uhr mit Sonne, Mond, Tierkreis und Zahnrädern. Der Stick dreht die
+    // Zeit, A springt auf jetzt, Zahnräder laufen mit. Alles als Nodes, kein C#.
+
+    // Day05 · CLOCKWORK · Wind the time.
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        node padInput = Main.Hand.Split(Input: Hand)
+        node clockControl = Nodevember.Days.ClockControl[`Left Stick`: padInput.`Left Stick`, `Right Stick`: padInput.`Right Stick`, A: padInput.A, Menu: padInput.Menu, Y: padInput.Y, X: padInput.X]
+        // ClockTime rechnet Uhrzeit, Sonnen-, Mond- und Tierkreiswinkel; ClockFace und GearTrain
+        // machen daraus Linien und Polygone.
+        node clockTime = Nodevember.Days.ClockTime[`Scrub Speed`: clockControl.`Scrub Speed`, Realtime: clockControl.Realtime, `Jump Now`: clockControl.`Jump Now`]
+        node clockFace = Nodevember.Days.ClockFace[`Time Of Day`: clockTime.`Time Of Day`, `Sun Angle`: clockTime.`Sun Angle`, `Moon Angle`: clockTime.`Moon Angle`, `Moon Phase`: clockTime.`Moon Phase`, `Zodiac Angle`: clockTime.`Zodiac Angle`]
+        node gearTrain = Nodevember.Days.GearTrain[`Drive Angle`: clockTime.`Drive Angle`]
+        // ClockInkDraw zeichnet Zifferblatt, Zeiger, Räder und Beschriftung im Tusche-Look.
+        node clockInkDraw = Nodevember.Days.ClockInkDraw[`Show Zodiac`: clockControl.`Show Zodiac`, `Shown Time`: clockTime.`Shown Time`, `Dial Center`: clockFace.`Dial Center`, `Ring Radii`: clockFace.`Ring Radii`, `Tick Starts`: clockFace.`Tick Starts`, `Tick Ends`: clockFace.`Tick Ends`, `Divider Starts`: clockFace.`Divider Starts`, `Divider Ends`: clockFace.`Divider Ends`, `Label Texts`: clockFace.`Label Texts`, `Label Positions`: clockFace.`Label Positions`, `Zodiac Mark`: clockFace.`Zodiac Mark`, `Hand Tip`: clockFace.`Hand Tip`, `Sun Center`: clockFace.`Sun Center`, `Sun Radius`: clockFace.`Sun Radius`, `Moon Center`: clockFace.`Moon Center`, `Moon Radius`: clockFace.`Moon Radius`, `Moon Cover`: clockFace.`Moon Cover`, `Hub Radius`: clockFace.`Hub Radius`, `Gear Polygons`: gearTrain.`Gear Polygons`]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node hudDraw = Main.HudDraw[Title: "05 · Clockwork", Visible: shown.Visible, Hud: clockControl.Hud]
+        node group = Graphics.Skia.Group[Input: clockInkDraw.Layer, `Input 2`: hudDraw.Layer]
+        // PadInput und Mouse; ClockControl liefert Drehgeschwindigkeit, Echtzeit, Sprung und HUD.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        Layer = group
+        Rumble = clockControl.Rumble
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        pad `comment#3`  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,220,1391,205  name=`1 · Eingabe`  color=3
+        pad `comment mouse`  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#2  392,266
+        input `Hand@Update`  812,266
+        node mouse  390,290,125,19
+        node padInput  810,290,425,19
+        node clockControl  660,345,606,19
+        output `Rumble@Update`  1321,391
+        frame `frame#2`  10,459,1391,142  name=`2 · Logik`  color=7
+        pad `comment clockTime`  20,505,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clockTime  780,505,125,19
+        node clockFace  740,557,305,19
+        node gearTrain  1120,557,61,19
+        frame `frame#3`  10,636,1391,221  name=`3 · Zeichnen`  color=9
+        pad `comment clockInkDraw`  20,682,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1149,682
+        node shown  1147,706,65,19
+        node clockInkDraw  400,745,720,19
+        node hudDraw  1176,745,67,19
+        node group  400,784,720,19
+        output `Layer@Update`  402,823
+        link `mouse.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Nodevember.Days.ClockTime {
+    processNode
+    field Offset
+    // ClockTime – Zeit und Himmel
+
+    // C#:  tod = (tod + dt * scrub / 24) mod 1;  sun = tod;  moon = sun - phase;
+    //      phase = (days / 29.53) mod 1 (synodischer Monat); Winkel in Zyklen (0..1)
+    operation Create() {
+    }
+    operation Update(`Scrub Speed` as float, Realtime as bool, `Jump Now` as bool) -> (`Time Of Day` as float, `Shown Time` as string, `Sun Angle` as float, `Moon Angle` as float, `Moon Phase` as float, `Zodiac Angle` as float, `Drive Angle` as float) {
+        node frameTime = Main.FrameTime[]
+        node scrubbed = Primitive.Float32.`*`(Input: `Scrub Speed`, `Input 2`: frameTime.Delta)
+        node hours = Primitive.Float32.`/`(Input: frameTime.Delta, `Input 2`: 3600)
+        node held = Control.`Switch (Boolean)`(Condition: Realtime, Input: hours, `Input 2`: 0 as float)
+        // In Stunden. Ohne Echtzeit bleibt die Uhr stehen, A springt auf jetzt.
+        // C#:  offset = (jump ? 0 : offset) + scrub * dt - (realtime ? 0 : dt / 3600)
+        node jump = Control.TogEdge[Value: `Jump Now`]
+        node kept = Control.`Switch (Boolean)`(Condition: jump.`Up Edge`, Input: this.Offset, `Input 2`: 0 as float)
+        node moved = Primitive.Float32.`+`(Input: kept, `Input 2`: scrubbed)
+        node offset = Primitive.Float32.`-`(Input: moved, `Input 2`: held)
+        this.Offset = offset
+        node offset64 = Primitive.Float32.ToFloat64(Input: offset)
+        node now = System.DateTime.Now()
+        node shown = System.DateTime.AddHours(Input: now.Now, Value: offset64.Result)
+        node text = System.DateTime.`ToString (Format)`(Input: shown, Format: "ddd dd.MM.yyyy  HH:mm:ss")
+        // Stunden und Minuten mit Bruchteil, das Antriebsrad macht eine Runde je Minute.
+        node clock = Nodevember.Days.HourOfDay[Time: shown]
+        // Tage seit 2000 in Weltzeit, daraus Sonne, Mond und Tierkreis.
+        node days = Nodevember.Days.SkyDays[Time: shown, Hours: clock.Hours]
+        node sky = Nodevember.Days.SunAngle[`Day Of Year`: days.`Day Of Year`, `Hours UTC`: days.`Hours UTC`]
+        node moon = Nodevember.Days.MoonAngle[Days: days.`Days Since 2000`, `Sun Angle`: sky.Sun]
+        node sinceSpring = Primitive.Float32.`-`(Input: days.`Day Of Year`, `Input 2`: 80)
+        node years = Primitive.Float32.`/`(Input: sinceSpring, `Input 2`: 365.2422)
+        node zodiac = Primitive.Float32.FracSawtooth(Input: years)
+        `Time Of Day` = clock.Hours
+        `Shown Time` = text.Result
+        `Sun Angle` = sky.Sun
+        `Moon Angle` = moon.Moon
+        `Moon Phase` = moon.Phase
+        `Zodiac Angle` = zodiac.`Fractional Part`
+        `Drive Angle` = clock.Minutes
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1320,400  name=`Versatz zur echten Zeit`  color=3
+        pad `comment jump`  20,225,300,91  valuebox[fontsize=9,stringtype=Comment]
+        node now  519,225,65,19
+        input `Jump Now@Update`  602,225
+        node frameTime  1017,225,65,19
+        node jump  600,249,65,19
+        pad `this.Offset`  746,264
+        input `Scrub Speed@Update`  911,264
+        node kept  600,288,293,19
+        node scrubbed  909,288,172,19
+        node hours  1196,288,65,19
+        input `Realtime@Update`  1100,303
+        node moved  600,327,314,19
+        node held  1098,327,202,19
+        node offset  600,366,503,19
+        pad `this.Offset`#2  677,399
+        node offset64  600,419,65,19
+        node shown  519,458,86,19
+        node text  400,507,65,19
+        output `Shown Time@Update`  402,546
+        frame `frame#2`  10,613,1320,132  name=Uhr  color=7
+        pad `comment clock`  20,659,300,56  valuebox[fontsize=9,stringtype=Comment]
+        node clock  574,660,150,19
+        output `Time Of Day@Update`  614,693
+        output `Drive Angle@Update`  721,713
+        frame `frame#3`  10,780,1320,236  name=Himmel  color=9
+        pad `comment days`  20,826,300,56  valuebox[fontsize=9,stringtype=Comment]
+        node days  519,827,65,19
+        node sinceSpring  519,866,65,19
+        node sky  781,880,65,19
+        node years  519,905,65,19
+        output `Sun Angle@Update`  821,913
+        node moon  721,933,65,19
+        node zodiac  519,944,65,19
+        output `Moon Angle@Update`  723,972
+        output `Zodiac Angle@Update`  581,983
+        output `Moon Phase@Update`  944,983
+        link `kept.Input` <- `this.Offset`
+        link `this.Offset`#2 <- offset
+    }
+}
+
+process Nodevember.Days.ClockFace {
+    processNode
+    // ClockFace – Zifferblatt
+
+    // Ringe, Teilstriche, Tierkreis-Sektoren und Zeigerenden.
+    // C#:  p = center + (cos 2pi a, sin 2pi a) * r   (SineWave nimmt Zyklen)
+    operation Create() {
+    }
+    operation Update(`Time Of Day` as float, `Sun Angle` as float, `Moon Angle` as float, `Moon Phase` as float, `Zodiac Angle` as float) -> (`Dial Center` as Vector2, `Ring Radii`, `Tick Starts`, `Tick Ends`, `Divider Starts`, `Divider Ends`, `Label Texts`, `Label Positions`, `Zodiac Mark` as Vector2, `Hand Tip` as Vector2, `Sun Center` as Vector2, `Sun Radius` as float, `Moon Center` as Vector2, `Moon Radius` as float, `Moon Cover` as Vector2, `Hub Radius` as float) {
+        // Alle Punkte auf Kreisen um die Mitte (0, -0.2), Winkel in Zyklen.
+        // C#:  hand = polar(frac(time / 24 + 0.5), 0.22)
+        node day = Primitive.Float32.`/`(Input: `Time Of Day`, `Input 2`: 24)
+        node noon = Primitive.Float32.`+`(Input: day, `Input 2`: 0.5)
+        node turn = Primitive.Float32.FracSawtooth(Input: noon)
+        node hand = Nodevember.Days.DialPoint[Angle: turn.`Fractional Part`, Radius: 0.22]
+        node sun = Nodevember.Days.DialPoint[Angle: `Sun Angle`, Radius: 0.31]
+        // Deckscheibe wandert von links nach rechts über den Mond.
+        // C#:  x = (0.5 - 0.5 * cos(phase)) * 0.068 * (phase < 0.5 ? -1 : 1)
+        node moon = Nodevember.Days.DialPoint[Angle: `Moon Angle`, Radius: 0.31]
+        node phase = Math.CosineWave(Phase: `Moon Phase`)
+        node halfPhase = Primitive.Float32.`*`(Input: phase, `Input 2`: 0.5)
+        node lit = Primitive.Float32.`-`(Input: 0.5, `Input 2`: halfPhase)
+        node growing = Primitive.Float32.`<`(Input: `Moon Phase`, `Input 2`: 0.5)
+        node side = Control.`Switch (Boolean)`(Condition: growing.Result, Input: 1 as float, `Input 2`: -1 as float)
+        node coverX = Primitive.Float32.`*`(Input: lit, `Input 2`: 0.068, `Input 3`: side)
+        node shift = `2D`.Vector2.`Vector (Join)`(X: coverX)
+        node cover = `2D`.Vector2.`+`(Input: moon.Point, `Input 2`: shift)
+        node zodiac = Nodevember.Days.DialPoint[Angle: `Zodiac Angle`, Radius: 0.535]
+        // Radien der Ringe, der Scheiben und die Namen.
+        node ringRadii = Collections.Spread.Cons(Input: 0.64 as float, `Input 2`: 0.6 as float, `Input 3`: 0.47 as float)
+        // 24 Striche, jeder sechste länger.
+        // C#:  inner = i % 6 == 0 ? 0.39 : 0.42;   outer = 0.47
+        ticks = repeat 24 {
+            on Update(Index) {
+                node i = Primitive.Integer32.ToFloat32(Input: Index)
+                node tickAngle = Primitive.Float32.`/`(Input: i.Result, `Input 2`: 24)
+                node rest = Primitive.Integer32.MOD(Input: ticks.Index, `Input 2`: 6)
+                node isSixth = Primitive.Integer32.`=`(Input: rest)
+                node long = Primitive.Boolean.ToFloat32(Input: isSixth.Result)
+                node extra = Primitive.Float32.`*`(Input: long.Result, `Input 2`: 0.03)
+                node innerRadius = Primitive.Float32.`-`(Input: 0.42, `Input 2`: extra)
+                node inner = Nodevember.Days.DialPoint[Angle: tickAngle, Radius: innerRadius]
+                node outer = Nodevember.Days.DialPoint[Angle: tickAngle, Radius: 0.47]
+                yield result = inner.Point
+                yield result2 = outer.Point
+            }
+        }
+        // 12 Felder, Name in der Feldmitte.
+        // C#:  middle = i / 12 + 1 / 24
+        sectors = repeat 12 {
+            on Update(Index) {
+                node k = Primitive.Integer32.ToFloat32(Input: Index)
+                node sectorAngle = Primitive.Float32.`/`(Input: k.Result, `Input 2`: 12)
+                node middle = Primitive.Float32.`+`(Input: sectorAngle, `Input 2`: 0.041667)
+                node label = Nodevember.Days.DialPoint[Angle: middle, Radius: 0.535]
+                node from = Nodevember.Days.DialPoint[Angle: sectorAngle, Radius: 0.47]
+                node to = Nodevember.Days.DialPoint[Angle: sectorAngle, Radius: 0.6]
+                yield result3 = from.Point
+                yield result4 = to.Point
+                yield result5 = label.Point
+            }
+        }
+        node names = Primitive.String.SplitToLines(Input: "ARI\nTAU\nGEM\nCAN\nLEO\nVIR\nLIB\nSCO\nSAG\nCAP\nAQU\nPIS" as string)
+        data center = (0, -0.2) as Vector2
+        `Dial Center` = center
+        `Ring Radii` = ringRadii.Result
+        `Tick Starts` = ticks.result
+        `Tick Ends` = ticks.result2
+        `Divider Starts` = sectors.result3
+        `Divider Ends` = sectors.result4
+        `Label Texts` = names
+        `Label Positions` = sectors.result5
+        `Zodiac Mark` = zodiac.Point
+        `Hand Tip` = hand.Point
+        `Sun Center` = sun.Point
+        data sunRadius = 0.045 as float
+        `Sun Radius` = sunRadius
+        `Moon Center` = moon.Point
+        data moonRadius = 0.034 as float
+        `Moon Radius` = moonRadius
+        `Moon Cover` = cover
+        data hubRadius = 0.022 as float
+        `Hub Radius` = hubRadius
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1245,260  name=`Zeiger, Sonne, Mond`  color=3
+        pad `comment day`  20,225,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Zodiac Angle@Update`  401,225
+        input `Sun Angle@Update`  533,225
+        input `Time Of Day@Update`  652,225
+        node zodiac  399,249,65,19
+        node sun  531,249,65,19
+        node day  650,249,65,19
+        output `Zodiac Mark@Update`  401,288
+        output `Sun Center@Update`  533,288
+        node noon  650,288,65,19
+        node turn  650,327,65,19
+        node hand  710,366,65,19
+        output `Hand Tip@Update`  712,405
+        frame `frame#2`  10,473,1245,338  name=`Mond und Phase`  color=7
+        pad `comment moon`  20,519,300,91  valuebox[fontsize=9,stringtype=Comment]
+        input `Moon Angle@Update`  401,519
+        input `Moon Phase@Update`  607,519
+        node moon  399,543,65,19
+        node phase  605,543,65,19
+        input `Moon Phase@Update`#2  708,558
+        output `Moon Center@Update`  439,576
+        node halfPhase  605,582,65,19
+        node growing  706,582,65,19
+        node lit  545,621,65,19
+        node side  706,621,65,19
+        node coverX  545,660,166,19
+        node shift  545,699,65,19
+        node cover  399,738,151,19
+        output `Moon Cover@Update`  401,777
+        frame `frame#3`  10,845,1245,396  name=Stundenstriche  color=9
+        pad `comment ticks`  20,891,300,56  valuebox[fontsize=9,stringtype=Comment]
+        region ticks  390,891,354,294 {
+            input Index#2  669,921
+            node rest  667,945,65,19
+            node isSixth  667,984,65,19
+            node long  667,1023,65,19
+            input Index  528,1028
+            node i  526,1052,65,19
+            node extra  667,1062,65,19
+            node tickAngle  526,1091,65,19
+            node innerRadius  607,1101,65,19
+            node outer  409,1140,65,19
+            node inner  526,1140,86,19
+            border `result@bottom`  528,1179
+            border `result2@bottom`  411,1179
+            link `rest.Input` <- Index#2
+        }
+        output `Tick Ends@Update`  411,1207
+        output `Tick Starts@Update`  528,1207
+        frame `frame#4`  10,1275,1245,318  name=Tierkreis  color=5
+        pad `comment sectors`  20,1321,300,56  valuebox[fontsize=9,stringtype=Comment]
+        region sectors  390,1321,392,216 {
+            input Index  547,1351
+            node k  545,1375,65,19
+            node sectorAngle  545,1414,65,19
+            node middle  545,1453,65,19
+            node to  409,1492,65,19
+            node label  545,1492,65,19
+            node from  705,1492,65,19
+            border `result3@bottom`  707,1531
+            border `result4@bottom`  411,1531
+            border `result5@bottom`  547,1531
+        }
+        output `Divider Ends@Update`  411,1559
+        output `Label Positions@Update`  547,1559
+        output `Divider Starts@Update`  707,1559
+        frame `frame#5`  10,1627,1245,123  name=`Feste Maße`  color=2
+        pad `comment ringRadii`  20,1673,300,39  valuebox[fontsize=9,stringtype=Comment]
+        node names  399,1673,65,19
+        pad sunRadius  524,1673,35,15  comment=sunRadius
+        pad center  697,1673,35,29  comment=center
+        pad hubRadius  850,1673,35,15  comment=hubRadius
+        node ringRadii  1022,1673,65,19
+        pad moonRadius  1141,1673,35,15  comment=moonRadius
+        output `Sun Radius@Update`  526,1702
+        output `Hub Radius@Update`  852,1702
+        output `Moon Radius@Update`  1143,1702
+        output `Label Texts@Update`  401,1712
+        output `Ring Radii@Update`  1024,1712
+        output `Dial Center@Update`  699,1716
+        link `growing.Input` <- `Moon Phase@Update`#2
+    }
+}
+
+process Nodevember.Days.GearTrain {
+    processNode
+    // GearTrain – Zahnräder
+
+    // Je Rad ein Polygon mit Zähnen; Winkel folgt dem Antrieb, Nachbarn drehen gegenläufig.
+    // C#:  w2 = -w1 * z1 / z2
+    operation Create() {
+    }
+    operation Update(`Drive Angle` as float) -> (`Gear Polygons`) {
+        node teeth = Collections.Spread.Cons(Input: 12 as int, `Input 2`: 48 as int, `Input 3`: 16 as int, `Input 4`: 60 as int, `Input 5`: 20 as int, `Input 6`: 40 as int, `Input 7`: 24 as int)
+        data firstTeeth = 12 as float
+        data firstX = 0 as float
+        data firstY = 0 as float
+        data firstAngle = 0 as float
+        acc acc1 = firstX
+        acc acc2 = firstY
+        acc acc3 = firstTeeth
+        acc acc4 = firstAngle
+        gears = repeat 7 {
+            on Update(Index) {
+                node z = Collections.Spread.GetSlice(Input: teeth.Result, Index: Index)
+                node count = Primitive.Integer32.ToFloat32(Input: z.Result)
+                node mesh = Nodevember.Days.GearMesh[Index: gears.Index, Teeth: count.Result, `Last X`: acc1, `Last Y`: acc2, `Last Teeth`: acc3, `Last Angle`: acc4, `Drive Angle`: `Drive Angle`]
+                node outline = Nodevember.Days.GearOutline[Teeth: count.Result, X: mesh.X, Y: mesh.Y, Angle: mesh.Angle]
+                acc1 = mesh.X
+                acc2 = mesh.Y
+                acc3 = count.Result
+                acc4 = mesh.Angle
+                yield result = outline.Points
+            }
+        }
+        `Gear Polygons` = gears.result
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        node teeth  720,173,160,19
+        pad firstTeeth  57,177,35,15  comment=firstTeeth
+        pad firstX  280,177,35,15  comment=firstX
+        pad firstY  1008,177,35,15  comment=firstY
+        pad firstAngle  1448,177,35,15  comment=firstAngle
+        input `Drive Angle@Update`  1223,184
+        region gears  40,208,1430,226 {
+            border `acc1@top`  282,214
+            border `acc2@top`  1010,214
+            border `acc3@top`  59,214
+            border `acc4@top`  1450,214
+            input Index  896,238
+            node z  720,262,179,19
+            node count  720,301,65,19
+            input Index#2  653,316
+            node mesh  651,340,575,19
+            node outline  541,388,685,19
+            border `acc1@bottom`  445,428
+            border `acc2@bottom`  1358,428
+            border `acc3@bottom`  59,428
+            border `acc4@bottom`  1450,428
+            border `result@bottom`  543,428
+            link `mesh.Index` <- Index#2
+        }
+        output `Gear Polygons@Update`  543,456
+    }
+}
+
+process Nodevember.Days.ClockControl {
+    processNode
+    // ClockControl – Bedienung
+
+    // Stick = Zeit vorwärts/rückwärts, A = jetzt, Y = Tierkreis, X = Echtzeit.
+    operation Create() {
+    }
+    operation Update(`Left Stick` as Vector2, `Right Stick` as Vector2, A as bool, Menu as bool, Y as bool, X as bool) -> (`Scrub Speed` as float, Realtime as bool, `Jump Now` as bool, `Show Zodiac` as bool, Hud as string, Rumble as Vector2) {
+        node vector = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node op3 = Primitive.Float32.`*`(Input: vector.X, `Input 2`: vector.X, `Input 3`: vector.X, `Input 4`: 24)
+        node vector2 = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node op4 = Primitive.Float32.`*`(Input: vector2.X, `Input 2`: 0.5)
+        node op5 = Primitive.Float32.`+`(Input: op3, `Input 2`: op4)
+        node toString = Primitive.Float32.`ToString (Format)`(Input: op5, Format: 0.0)
+        node togEdge = Control.TogEdge[Value: Y]
+        node xOR = Control.Toggle[Flip: togEdge.`Up Edge`]
+        node op8 = Primitive.String.`+`(Input: "time runs")
+        node op9 = Primitive.String.`+`(Input: "time stopped")
+        node switch = Control.`Switch (Boolean)`(Condition: xOR.Value, Input: op8, `Input 2`: op9)
+        node op10 = Primitive.String.`+`(Input: "scrub ", `Input 2`: toString.Result, `Input 3`: " h/s   ", `Input 4`: switch)
+        node nOT = NOT xOR.Value
+        node switch2 = Main.HudHelp[Text: op10, Help: "L-stick wind time   R-stick fine   A jump to now   Y stop / run   X zodiac   Menu help", Key: Menu]
+        node abs = Math.Abs(Input: vector.X)
+        node op12 = Primitive.Float32.`*`(Input: abs, `Input 2`: 0.15)
+        node vector3 = `2D`.Vector2.`Vector (Join)`(X: op12)
+        node togEdge3 = Control.TogEdge[Value: A]
+        node togEdge4 = Control.TogEdge[Value: X]
+        node xOR3 = Control.Toggle[Flip: togEdge4.`Up Edge`]
+        node nOT2 = NOT xOR3.Value
+        `Scrub Speed` = op5
+        Realtime = nOT
+        `Jump Now` = togEdge3.`Up Edge`
+        `Show Zodiac` = nOT2
+        Hud = switch2.Hud
+        Rumble = vector3
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick@Update`  375,162
+        input `Y@Update`  583,162
+        input `A@Update`  1022,162
+        input `X@Update`  1128,162
+        input `Right Stick@Update`  476,170
+        node vector  373,186,65,19
+        node togEdge  581,186,65,19
+        node togEdge3  1020,186,65,19
+        node togEdge4  1126,186,65,19
+        node vector2  474,194,65,19
+        node xOR  581,225,65,19
+        output `Jump Now@Update`  1022,225
+        node xOR3  1126,225,65,19
+        node op3  293,233,125,19
+        node op4  474,233,65,19
+        node abs  50,241,65,19
+        node nOT2  1126,264,65,19
+        node op5  293,272,186,19
+        node op12  50,280,65,19
+        node nOT  914,280,65,19
+        node op8  662,286,65,19
+        node op9  743,286,65,19
+        output `Show Zodiac@Update`  1128,303
+        output `Scrub Speed@Update`  333,305
+        node vector3  50,319,65,19
+        output `Realtime@Update`  916,319
+        node toString  293,325,65,19
+        node switch  581,325,167,19
+        output `Rumble@Update`  52,358
+        node op10  149,364,437,19
+        input `Menu@Update`  824,379
+        node switch2  149,403,678,19
+        output `Hud@Update`  151,442
+    }
+}
+
+process Nodevember.Days.ClockInkDraw {
+    processNode
+    // ClockInkDraw – Tusche
+
+    // Räder, Ringe, Zeiger, Ziffern; Mondphase als Kreisdeckung; alles mit Jitter.
+    operation Create() {
+    }
+    operation Update(`Show Zodiac` as bool = True, `Shown Time` as string, `Dial Center`, `Ring Radii`, `Tick Starts`, `Tick Ends`, `Divider Starts`, `Divider Ends`, `Label Texts`, `Label Positions`, `Zodiac Mark`, `Hand Tip`, `Sun Center`, `Sun Radius` as float = 0.045, `Moon Center`, `Moon Radius` as float = 0.034, `Moon Cover`, `Hub Radius` as float = 0.022, `Gear Polygons`, `Ink Width` as float = 0.006, `Label Size` as float = 0.045, `Shadow Offset` as float = 0.02, Wobble as float = 0.003, Boil as float = 6, `Gray Color` as RGBA = (0.8667, 0.8667, 0.8667, 1), `Paper Color` as RGBA = (1, 1, 1, 1)) -> (Layer) {
+        // Grauer Punkt = Sternzeichen von heute.
+        // Schalter: Show Zodiac
+        node markFill = Graphics.Skia.Paint.Fill[Color: `Gray Color`]
+        node mark = Graphics.Skia.Layers.Circle[Position: `Zodiac Mark`, Radius: 0.05, Paint: markFill]
+        node signPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.6, Wobble: Wobble, Boil: Boil]
+        node dividers = Main.InkLines[Starts: `Divider Starts`, Ends: `Divider Ends`, Paint: signPen.Paint]
+        node signs = Main.InkLabels[Texts: `Label Texts`, Positions: `Label Positions`, `Font Size`: `Label Size`]
+        node zodiac = Graphics.Skia.Group[Input: mark, Enabled: `Show Zodiac`, `Input 2`: dividers.Layer, `Input 3`: signs.Layer]
+        node sun = Main.ShadowDisc[Center: `Sun Center`, Radius: `Sun Radius`, Offset: `Shadow Offset`, Gray: `Gray Color`]
+        node haloRadius = Primitive.Float32.`*`(Input: `Sun Radius`, `Input 2`: 1.7)
+        node haloPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.6, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node halo = Graphics.Skia.Layers.Circle[Position: `Sun Center`, Radius: haloRadius, Paint: haloPen.Paint]
+        node hub = Main.ShadowDisc[Center: `Dial Center`, Radius: `Hub Radius`, Offset: `Shadow Offset`, Gray: `Gray Color`]
+        node ringPen = Main.InkPen[Width: `Ink Width`, Wobble: Wobble, Boil: Boil]
+        rings = foreach radius in `Ring Radii` {
+                node circle = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: radius, Paint: ringPen.Paint]
+                yield result = circle
+        }
+        node ringGroup = Graphics.Skia.`Group (Spectral)`[Input: rings.result]
+        // Räder dünn, Ringe normal, Striche dünn.
+        // Jeder Stift zittert für sich.
+        node thin = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.6, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node gears = Main.InkPolygons[Shapes: `Gear Polygons`, Closed: True, Paint: thin.Paint]
+        node tickPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.6, Wobble: Wobble, Boil: Boil]
+        node ticks = Main.InkLines[Starts: `Tick Starts`, Ends: `Tick Ends`, Paint: tickPen.Paint]
+        node back = Graphics.Skia.Group[Input: gears.Layer, `Input 2`: ringGroup, `Input 3`: ticks.Layer]
+        // Reihenfolge = Stapel: links unten im Bild, rechts oben.
+        node time = Main.InkText[Text: `Shown Time`, Position: (0, -0.92), `Font Size`: `Label Size`, `Size Scale`: 1.3, Box: (1.6, 0.1), Color: (0.47, 0.47, 0.47, 1)]
+        // Scheibe mit Schatten: grau versetzt, schwarz darüber.
+        // C#:  halo = sunRadius * 1.7
+        node handPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 2, Wobble: Wobble, Boil: Boil]
+        node hand = Graphics.Skia.Layers.Line[`Point A`: `Dial Center`, `Point B`: `Hand Tip`, Paint: handPen.Paint]
+        node sky = Graphics.Skia.Group[Input: hand, `Input 2`: sun.Layer, `Input 3`: halo, `Input 4`: hub.Layer]
+        // Weiße Scheibe deckt den Mond ab: so entsteht die Phase.
+        node moon = Main.ShadowDisc[Center: `Moon Center`, Radius: `Moon Radius`, Offset: `Shadow Offset`, Gray: `Gray Color`]
+        node coverFill = Graphics.Skia.Paint.Fill[Color: `Paper Color`]
+        node cover = Graphics.Skia.Layers.Circle[Position: `Moon Cover`, Radius: `Moon Radius`, Paint: coverFill]
+        node edgePen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.6, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node edge = Graphics.Skia.Layers.Circle[Position: `Moon Center`, Radius: `Moon Radius`, Paint: edgePen.Paint]
+        node moonGroup = Graphics.Skia.Group[Input: moon.Layer, `Input 2`: cover, `Input 3`: edge]
+        node all = Graphics.Skia.Group[Input: back, `Input 2`: zodiac, `Input 3`: sky, `Input 4`: moonGroup, `Input 5`: time.Layer]
+        Layer = all
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,2711,286  name=`Räder und Ringe`  color=3
+        pad `comment thin`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width@Update`  1362,208
+        input `Wobble@Update`#2  1455,208
+        input `Boil@Update`#2  1594,208
+        node ringPen  1360,232,237,19
+        input `Dial Center@Update`  1028,243
+        input `Ring Radii@Update`  1139,243
+        region rings  1007,267,481,75 {
+            border `radius@top`  1139,273
+            node circle  1026,297,450,19
+            border `result@bottom`  1028,336
+        }
+        input `Ink Width@Update`#2  519,301
+        input `Wobble@Update`  612,301
+        input `Boil@Update`  751,301
+        input `Ink Width@Update`#3  1868,301
+        input `Wobble@Update`#3  1961,301
+        input `Boil@Update`#3  2100,301
+        node thin  517,325,237,19
+        node tickPen  1866,325,237,19
+        input `Gear Polygons@Update`  399,340
+        input `Tick Starts@Update`  1657,340
+        input `Tick Ends@Update`  1763,340
+        node gears  397,364,125,19
+        node ringGroup  1026,364,65,19
+        node ticks  1655,364,216,19
+        node back  397,403,720,19
+        frame `frame#2`  10,482,2711,193  name=Tierkreis  color=7
+        pad `comment markFill`  20,528,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color@Update`  570,528
+        input `Ink Width@Update`#4  920,528
+        input `Wobble@Update`#4  1012,528
+        input `Boil@Update`#4  1152,528
+        node markFill  538,552,65,19
+        node signPen  918,552,237,19
+        input `Zodiac Mark@Update`  433,567
+        input `Divider Starts@Update`  671,567
+        input `Divider Ends@Update`  796,567
+        input `Label Texts@Update`  1215,567
+        input `Label Positions@Update`  1345,567
+        input `Label Size@Update`  1476,567
+        node mark  431,591,148,19
+        node dividers  669,591,253,19
+        node signs  1213,591,396,19
+        input `Show Zodiac@Update`  1625,606
+        node zodiac  431,630,720,19
+        frame `frame#3`  10,709,2711,193  name=`Zeiger, Sonne, Nabe`  color=9
+        pad `comment handPen`  20,755,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width@Update`#5  678,755
+        input `Wobble@Update`#5  770,755
+        input `Boil@Update`#5  910,755
+        input `Sun Radius@Update`#2  1764,755
+        input `Ink Width@Update`#6  1966,755
+        input `Wobble@Update`#6  2059,755
+        input `Boil@Update`#6  2198,755
+        node handPen  676,779,237,19
+        node haloRadius  1762,779,65,19
+        node haloPen  1964,779,237,19
+        input `Dial Center@Update`#2  467,794
+        input `Hand Tip@Update`  572,794
+        input `Sun Center@Update`  1065,794
+        input `Sun Radius@Update`  1183,794
+        input `Shadow Offset@Update`  1301,794
+        input `Gray Color@Update`#2  1419,794
+        input `Sun Center@Update`#2  1663,794
+        input `Dial Center@Update`#3  2262,794
+        input `Hub Radius@Update`  2380,794
+        input `Shadow Offset@Update`#2  2498,794
+        input `Gray Color@Update`#3  2616,794
+        node hand  465,818,321,19
+        node sun  1063,818,359,19
+        node halo  1661,818,409,19
+        node hub  2260,818,359,19
+        node sky  465,857,720,19
+        frame `frame#4`  10,936,2711,193  name=Mond  color=5
+        pad `comment moon`  20,982,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Paper Color@Update`  1283,982
+        input `Ink Width@Update`#7  1727,982
+        input `Wobble@Update`#7  1820,982
+        input `Boil@Update`#7  1959,982
+        node coverFill  1251,1006,65,19
+        node edgePen  1725,1006,237,19
+        input `Moon Center@Update`  501,1021
+        input `Moon Radius@Update`  619,1021
+        input `Shadow Offset@Update`#3  737,1021
+        input `Gray Color@Update`#4  855,1021
+        input `Moon Cover@Update`  956,1021
+        input `Moon Radius@Update`#2  1055,1021
+        input `Moon Center@Update`#2  1411,1021
+        input `Moon Radius@Update`#3  1516,1021
+        node moon  499,1045,359,19
+        node cover  954,1045,401,19
+        node edge  1409,1045,426,19
+        node moonGroup  499,1084,720,19
+        frame `frame#5`  10,1163,2711,182  name=`Uhrzeit und alles zusammen`  color=2
+        pad `comment time`  20,1209,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Shown Time@Update`  535,1209
+        input `Label Size@Update`#2  634,1209
+        node time  533,1233,252,19
+        node all  397,1272,209,19
+        output `Layer@Update`  399,1311
+        link `ringPen.Boil` <- `Boil@Update`#2
+        link `ringPen.Wobble` <- `Wobble@Update`#2
+        link `thin.Width` <- `Ink Width@Update`#2
+        link `tickPen.Boil` <- `Boil@Update`#3
+        link `tickPen.Width` <- `Ink Width@Update`#3
+        link `tickPen.Wobble` <- `Wobble@Update`#3
+        link `signPen.Boil` <- `Boil@Update`#4
+        link `signPen.Width` <- `Ink Width@Update`#4
+        link `signPen.Wobble` <- `Wobble@Update`#4
+        link `handPen.Boil` <- `Boil@Update`#5
+        link `handPen.Width` <- `Ink Width@Update`#5
+        link `handPen.Wobble` <- `Wobble@Update`#5
+        link `haloRadius.Input` <- `Sun Radius@Update`#2
+        link `haloPen.Boil` <- `Boil@Update`#6
+        link `haloPen.Width` <- `Ink Width@Update`#6
+        link `haloPen.Wobble` <- `Wobble@Update`#6
+        link `hand.Point A` <- `Dial Center@Update`#2
+        link `sun.Gray` <- `Gray Color@Update`#2
+        link `halo.Position` <- `Sun Center@Update`#2
+        link `hub.Center` <- `Dial Center@Update`#3
+        link `hub.Gray` <- `Gray Color@Update`#3
+        link `hub.Offset` <- `Shadow Offset@Update`#2
+        link `edgePen.Boil` <- `Boil@Update`#7
+        link `edgePen.Width` <- `Ink Width@Update`#7
+        link `edgePen.Wobble` <- `Wobble@Update`#7
+        link `moon.Gray` <- `Gray Color@Update`#4
+        link `moon.Offset` <- `Shadow Offset@Update`#3
+        link `cover.Radius` <- `Moon Radius@Update`#2
+        link `edge.Position` <- `Moon Center@Update`#2
+        link `edge.Radius` <- `Moon Radius@Update`#3
+        link `time.Font Size` <- `Label Size@Update`#2
+    }
+}
+
+process Nodevember.Days.DialPoint {
+    processNode
+    operation Create() {
+    }
+    operation Update(Angle as float, Radius as float) -> (Point as Vector2) {
+        // DialPoint – Punkt auf einem Kreis um die Mitte des Zifferblatts (0, -0.2)
+        node onDial = Main.PolarPoint[Angle: Angle, Radius: Radius, Center: (0, -0.2)]
+        Point = onDial.Point
+    }
+
+    layout {
+        pad `comment onDial`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Angle@Update`  42,109
+        input `Radius@Update`  110,109
+        node onDial  40,133,140,19
+        output `Point@Update`  42,172
+    }
+}
+
+process Nodevember.Days.GearMesh {
+    processNode
+    // GearMesh – setzt ein Rad neben seinen Vorgänger
+
+    // Rad 0 ist der Antrieb. Jedes weitere Rad berührt das vorige und dreht gegenläufig.
+    operation Create() {
+    }
+    operation Update(Index as int, Teeth as float, `Last X` as float, `Last Y` as float, `Last Teeth` as float, `Last Angle` as float, `Drive Angle` as float) -> (X as float, Y as float, Angle as float) {
+        node isFirst = Primitive.Integer32.`=`(Input: Index)
+        // Abstand = Summe der Radien, die Höhe wechselt leicht.
+        // C#:  x = lastX + (z1 + z2) * 0.013;   y = (i % 2) * (i % 3 == 0 ? 0.02 : -0.02)
+        node sumTeeth = Primitive.Float32.`+`(Input: `Last Teeth`, `Input 2`: Teeth)
+        node distance = Primitive.Float32.`*`(Input: sumTeeth, `Input 2`: 0.013)
+        node nextX = Primitive.Float32.`+`(Input: `Last X`, `Input 2`: distance)
+        node x = Control.`Switch (Boolean)`(Condition: isFirst.Result, Input: nextX, `Input 2`: 0 as float)
+        // Zahn greift in Lücke: Richtung zum Vorgänger einrechnen, halber Zahn Versatz.
+        // C#:  a = (z1 / z2 + 1) * dir - z1 / z2 * lastAngle + 0.5 / z2
+        node dx = Primitive.Float32.`-`(Input: x, `Input 2`: `Last X`)
+        node odd = Primitive.Integer32.MOD(Input: Index, `Input 2`: 2)
+        node isOdd = Primitive.Integer32.ToFloat32(Input: odd)
+        node third = Primitive.Integer32.MOD(Input: Index, `Input 2`: 3)
+        node isThird = Primitive.Integer32.`=`(Input: third)
+        node swing = Primitive.Boolean.ToFloat32(Input: isThird.Result)
+        node amount = Primitive.Float32.`*`(Input: swing.Result, `Input 2`: 0.04)
+        node height = Primitive.Float32.`-`(Input: amount, `Input 2`: 0.02)
+        node y = Primitive.Float32.`*`(Input: isOdd.Result, `Input 2`: height)
+        node dy = Primitive.Float32.`-`(Input: y, `Input 2`: `Last Y`)
+        node radians = Primitive.Float32.Atan2(Y: dy, X: dx)
+        node direction = Primitive.Float32.`/`(Input: radians, `Input 2`: 6.2831853)
+        node ratio = Primitive.Float32.`/`(Input: `Last Teeth`, `Input 2`: Teeth)
+        node ratioPlus = Primitive.Float32.`+`(Input: ratio, `Input 2`: 1)
+        node turned = Primitive.Float32.`*`(Input: ratioPlus, `Input 2`: direction)
+        node halfTooth = Primitive.Float32.`/`(Input: 0.5, `Input 2`: Teeth)
+        node driven = Primitive.Float32.`*`(Input: ratio, `Input 2`: `Last Angle`)
+        node back = Primitive.Float32.`-`(Input: turned, `Input 2`: driven)
+        node follow = Primitive.Float32.`+`(Input: back, `Input 2`: halfTooth)
+        node first = Primitive.Integer32.`=`(Input: Index)
+        node angle = Control.`Switch (Boolean)`(Condition: first.Result, Input: follow, `Input 2`: `Drive Angle`)
+        X = x
+        Y = y
+        Angle = angle
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,1463,332  name=Lage  color=3
+        pad `comment sumTeeth`  20,208,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Index@Update`#2  739,208
+        input `Last Teeth@Update`  977,208
+        input `Teeth@Update`#2  1076,208
+        node third  737,232,65,19
+        node sumTeeth  975,232,104,19
+        node isThird  737,271,65,19
+        node distance  975,271,65,19
+        input `Index@Update`  820,286
+        input `Last X@Update`  901,286
+        node swing  737,310,65,19
+        node isFirst  818,310,65,19
+        node nextX  899,310,81,19
+        input `Index@Update`#3  658,325
+        node odd  656,349,65,19
+        node amount  737,349,65,19
+        node x  818,349,167,19
+        output `X@Update`  858,382
+        node isOdd  656,388,65,19
+        node height  737,388,65,19
+        node y  656,427,86,19
+        output `Y@Update`  696,460
+        frame `frame#2`  10,528,1463,377  name=Winkel  color=7
+        pad `comment dx`  20,574,300,91  valuebox[fontsize=9,stringtype=Comment]
+        input `Last Y@Update`  718,574
+        input `Last X@Update`#2  880,574
+        input `Last Teeth@Update`#2  966,593
+        input `Teeth@Update`  1065,593
+        node dy  656,598,65,19
+        node dx  818,598,65,19
+        node ratio  964,617,104,19
+        node radians  656,637,167,19
+        node ratioPlus  481,676,65,19
+        node direction  656,676,65,19
+        input `Last Angle@Update`  1132,691
+        node turned  481,715,180,19
+        node driven  964,715,172,19
+        input `Teeth@Update`#3  1294,730
+        node back  481,754,488,19
+        node halfTooth  1232,754,65,19
+        input `Index@Update`#4  392,769
+        node first  390,793,65,19
+        node follow  481,793,756,19
+        input `Drive Angle@Update`  1361,808
+        node angle  390,832,974,19
+        output `Angle@Update`  392,871
+        link `third.Input` <- `Index@Update`#2
+        link `sumTeeth.Input 2` <- `Teeth@Update`#2
+        link `odd.Input` <- `Index@Update`#3
+        link `dx.Input 2` <- `Last X@Update`#2
+        link `ratio.Input` <- `Last Teeth@Update`#2
+        link `halfTooth.Input 2` <- `Teeth@Update`#3
+        link `first.Input` <- `Index@Update`#4
+    }
+}
+
+process Nodevember.Days.GearOutline {
+    processNode
+    // GearOutline – Umriss eines Zahnrads: sechs Punkte je Zahn
+
+    // C#:  a = (k / 6 + (k % 6) * 0.14) / teeth + angle;   r = teeth * 0.013 + {-0.0325, 0, 0.026}
+    operation Create() {
+    }
+    operation Update(Teeth as float, X as float, Y as float, Angle as float) -> (Points) {
+        node pitchRadius = Primitive.Float32.`*`(Input: Teeth, `Input 2`: 0.013)
+        node pointCount = Primitive.Float32.`*`(Input: Teeth, `Input 2`: 6)
+        node countInt = Primitive.Float32.ToInt32(Input: pointCount)
+        node steps = Collections.Spread.Cons(Input: -0.0325 as float, `Input 2`: 0 as float, `Input 3`: 0.026 as float)
+        node right = Primitive.Float32.`-`(Input: X, `Input 2`: 2.626)
+        node centerX = Primitive.Float32.`*`(Input: right, `Input 2`: 0.24)
+        node low = Primitive.Float32.`*`(Input: Y, `Input 2`: 0.24)
+        node centerY = Primitive.Float32.`+`(Input: low, `Input 2`: 0.72)
+        outline = repeat countInt.Result {
+            on Update(Index) {
+                node point = Nodevember.Days.ToothPoint[Steps: steps.Result, `Pitch Radius`: pitchRadius, `Center X`: centerX, `Center Y`: centerY, Index: Index, Teeth: Teeth, Angle: Angle]
+                yield result = point.Point
+            }
+        }
+        Points = outline.result
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Teeth@Update`#2  42,162
+        input `X@Update`  307,162
+        input `Y@Update`  388,162
+        node pointCount  40,186,65,19
+        node right  305,186,65,19
+        node low  386,186,65,19
+        input `Teeth@Update`  226,201
+        node countInt  40,225,65,19
+        node steps  143,225,65,19
+        node pitchRadius  224,225,65,19
+        node centerX  305,225,65,19
+        node centerY  386,225,65,19
+        input `Teeth@Update`#3  550,236
+        input `Angle@Update`  631,236
+        region outline  124,260,522,99 {
+            input Index  469,290
+            node point  143,314,491,19
+            border `result@bottom`  145,353
+            link `point.Teeth` <- `Teeth@Update`#3
+        }
+        output `Points@Update`  145,381
+        link `pointCount.Input` <- `Teeth@Update`#2
+    }
+}
+
+process Nodevember.Days.ToothPoint {
+    processNode
+    operation Create() {
+    }
+    operation Update(Steps as Spread<float>, `Pitch Radius` as float, `Center X` as float, `Center Y` as float, Index as int, Teeth as float, Angle as float) -> (Point as Vector2) {
+        // Fuß, Teilkreis, Kopf, Kopf, Teilkreis, Fuß.
+        // C#:  step = min(k % 6, 5 - k % 6, 2)
+        node k = Primitive.Integer32.MOD(Input: Index, `Input 2`: 6)
+        node mirror = Primitive.Integer32.`-`(Input: 5, `Input 2`: k)
+        node low = Math.Min(Input: k, `Input 2`: mirror)
+        node step = Math.Min(Input: low, `Input 2`: 2)
+        node offset = Collections.Spread.GetSlice(Input: Steps, Index: step)
+        // ToothPoint – ein Punkt des Zahnrad-Umrisses
+
+        // Punkt k im Zahn, 0.14 Zahnbreite je Schritt.
+        // C#:  a = (k / 6 + (k % 6) * 0.14) / teeth + angle
+        node tooth = Primitive.Integer32.DIV(Input: Index, `Input 2`: 6)
+        node toothF = Primitive.Integer32.ToFloat32(Input: tooth)
+        node corner = Primitive.Integer32.MOD(Input: Index, `Input 2`: 6)
+        node cornerF = Primitive.Integer32.ToFloat32(Input: corner)
+        node part = Primitive.Float32.`*`(Input: cornerF.Result, `Input 2`: 0.14)
+        node position = Primitive.Float32.`+`(Input: toothF.Result, `Input 2`: part)
+        node share = Primitive.Float32.`/`(Input: position, `Input 2`: Teeth)
+        node phase = Primitive.Float32.`+`(Input: share, `Input 2`: Angle)
+        // C#:  p = center + (cos a, sin a) * radius
+        node cosine = Math.CosineWave(Phase: phase)
+        node sum = Primitive.Float32.`+`(Input: `Pitch Radius`, `Input 2`: offset.Result)
+        node radius = Primitive.Float32.`*`(Input: sum, `Input 2`: 0.24)
+        node armX = Primitive.Float32.`*`(Input: cosine, `Input 2`: radius)
+        node sine = Math.SineWave(Phase: phase)
+        node armY = Primitive.Float32.`*`(Input: sine, `Input 2`: radius)
+        node py = Primitive.Float32.`+`(Input: `Center Y`, `Input 2`: armY)
+        node px = Primitive.Float32.`+`(Input: `Center X`, `Input 2`: armX)
+        node point = `2D`.Vector2.`Vector (Join)`(X: px, Y: py)
+        Point = point
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1099,310  name=Winkel  color=3
+        pad `comment tooth`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Index@Update`#2  788,155
+        node corner  786,179,65,19
+        input `Index@Update`  707,194
+        node tooth  705,218,65,19
+        node cornerF  786,218,65,19
+        node toothF  705,257,65,19
+        node part  786,257,65,19
+        node position  705,296,86,19
+        input `Teeth@Update`  867,311
+        node share  705,335,165,19
+        input `Angle@Update`  934,350
+        node phase  705,374,232,19
+        frame `frame#2`  10,453,1099,359  name=Radius  color=7
+        pad `comment k`  20,499,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Index@Update`#3  935,499
+        node k  933,523,65,19
+        node mirror  1014,572,65,19
+        node low  933,611,86,19
+        node step  933,650,65,19
+        input `Steps@Update`  866,665
+        node offset  864,689,74,19
+        input `Pitch Radius@Update`  752,704
+        node sum  750,728,119,19
+        node radius  750,767,65,19
+        frame `frame#3`  10,846,1099,236  name=Punkt  color=9
+        pad `comment cosine`  20,892,300,39  valuebox[fontsize=9,stringtype=Comment]
+        node cosine  488,892,65,19
+        node sine  705,892,65,19
+        node armX  488,931,96,19
+        node armY  705,931,96,19
+        input `Center X@Update`  392,946
+        input `Center Y@Update`  611,946
+        node px  390,970,103,19
+        node py  609,970,100,19
+        node point  390,1009,224,19
+        output `Point@Update`  392,1048
+        link `corner.Input` <- `Index@Update`#2
+        link `k.Input` <- `Index@Update`#3
+    }
+}
+
+process Nodevember.Days.HourOfDay {
+    processNode
+    // HourOfDay – Uhrzeit als Stunden mit Bruchteil
+
+    // C#:  minutes = (sec + ms / 1000) / 60;   hours = hour + (min + minutes) / 60
+    operation Create() {
+    }
+    operation Update(Time as DateTime) -> (Hours as float, Minutes as float) {
+        node split = System.DateTime.Split(Input: Time)
+        node hour = Primitive.Integer32.ToFloat32(Input: split.Hour)
+        node min = Primitive.Integer32.ToFloat32(Input: split.Minute)
+        node sec = Primitive.Integer32.ToFloat32(Input: split.Second)
+        node ms = Primitive.Integer32.ToFloat32(Input: split.Millisecond)
+        node msPart = Primitive.Float32.`/`(Input: ms.Result, `Input 2`: 1000)
+        node seconds = Primitive.Float32.`+`(Input: sec.Result, `Input 2`: msPart)
+        node minutes = Primitive.Float32.`/`(Input: seconds, `Input 2`: 60)
+        node minuteSum = Primitive.Float32.`+`(Input: min.Result, `Input 2`: minutes)
+        node hourPart = Primitive.Float32.`/`(Input: minuteSum, `Input 2`: 60)
+        node hours = Primitive.Float32.`+`(Input: hour.Result, `Input 2`: hourPart)
+        Hours = hours
+        Minutes = minutes
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`  133,162
+        node split  131,186,205,19
+        node ms  453,237,65,19
+        node sec  362,276,65,19
+        node msPart  453,276,65,19
+        node seconds  362,315,96,19
+        node minutes  362,354,65,19
+        node min  211,368,65,19
+        output `Minutes@Update`  402,387
+        node minuteSum  211,407,156,19
+        node hour  50,446,65,19
+        node hourPart  211,446,65,19
+        node hours  50,485,166,19
+        output `Hours@Update`  52,524
+    }
+}
+
+process Nodevember.Days.SkyDays {
+    processNode
+    // SkyDays – Tage seit 2000 in Weltzeit
+
+    // Mitteleuropäische Zeit: eine Stunde vor, im Sommer zwei.
+    // C#:  utc = hours - 1 - (dst ? 1 : 0);   days = (y - 2000) * 365 + (y - 1997) / 4 + dayOfYear + utc / 24
+    operation Create() {
+    }
+    operation Update(Time as DateTime, Hours as float) -> (`Day Of Year` as float, `Hours UTC` as float, `Days Since 2000` as float) {
+        node split = System.DateTime.Split(Input: Time)
+        node year = Primitive.Integer32.ToFloat32(Input: split.Year)
+        node years = Primitive.Float32.`-`(Input: year.Result, `Input 2`: 2000)
+        node yearDays = Primitive.Float32.`*`(Input: years, `Input 2`: 365)
+        node leapBase = Primitive.Integer32.`-`(Input: split.Year, `Input 2`: 1997)
+        node leap = Primitive.Integer32.DIV(Input: leapBase, `Input 2`: 4)
+        node leapDays = Primitive.Integer32.ToFloat32(Input: leap)
+        node day = Primitive.Integer32.ToFloat32(Input: split.`Day Of Year`)
+        node winter = Primitive.Float32.`-`(Input: Hours, `Input 2`: 1)
+        node summer = Primitive.Boolean.ToFloat32(Input: split.`Is Daylight Saving Time`)
+        node utc = Primitive.Float32.`-`(Input: winter, `Input 2`: summer.Result)
+        node utcDays = Primitive.Float32.`/`(Input: utc, `Input 2`: 24)
+        node dayOfYear = Primitive.Float32.`+`(Input: day.Result, `Input 2`: utcDays)
+        node total = Primitive.Float32.`+`(Input: yearDays, `Input 2`: leapDays.Result, `Input 3`: dayOfYear)
+        `Day Of Year` = dayOfYear
+        `Hours UTC` = utc
+        `Days Since 2000` = total
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`  224,179
+        node split  222,203,300,19
+        input `Hours@Update`  540,228
+        node winter  538,252,65,19
+        node summer  630,252,65,19
+        node utc  538,291,96,19
+        node year  50,319,65,19
+        node leapBase  240,319,65,19
+        output `Hours UTC@Update`  578,324
+        node day  429,344,65,19
+        node utcDays  538,344,65,19
+        node years  50,358,65,19
+        node leap  240,358,65,19
+        node dayOfYear  429,383,114,19
+        node yearDays  50,397,65,19
+        node leapDays  240,397,65,19
+        output `Day Of Year@Update`  469,416
+        node total  50,436,384,19
+        output `Days Since 2000@Update`  52,475
+    }
+}
+
+process Nodevember.Days.SunAngle {
+    processNode
+    // SunAngle – Stundenwinkel der Sonne über Berlin (13,4° Ost)
+
+    // Zeitgleichung: die wahre Sonne läuft bis zu 16 Minuten vor oder nach.
+    // C#:  eot = (0.000075 + 0.001868 cos g - 0.032077 sin g - 0.014615 cos 2g - 0.040849 sin 2g) * 3.8197
+    //      sun = frac((utc + 0.89367 + eot) / 24 + 0.5)
+    operation Create() {
+    }
+    operation Update(`Day Of Year` as float, `Hours UTC` as float) -> (Sun as float) {
+        node day0 = Primitive.Float32.`-`(Input: `Day Of Year`, `Input 2`: 1)
+        node g = Primitive.Float32.`/`(Input: day0, `Input 2`: 365.25)
+        node g2 = Primitive.Float32.`*`(Input: g, `Input 2`: 2)
+        node cos2 = Math.CosineWave(Phase: g2)
+        node c = Primitive.Float32.`*`(Input: cos2, `Input 2`: -0.014615)
+        node cos1 = Math.CosineWave(Phase: g)
+        node a = Primitive.Float32.`*`(Input: cos1, `Input 2`: 0.001868)
+        node sin1 = Math.SineWave(Phase: g)
+        node b = Primitive.Float32.`*`(Input: sin1, `Input 2`: -0.032077)
+        node sin2 = Math.SineWave(Phase: g2)
+        node d = Primitive.Float32.`*`(Input: sin2, `Input 2`: -0.040849)
+        node sum = Primitive.Float32.`+`(Input: a, `Input 2`: 7.5e-05, `Input 3`: b, `Input 4`: c, `Input 5`: d)
+        node equation = Primitive.Float32.`*`(Input: sum, `Input 2`: 3.8197)
+        node solar = Primitive.Float32.`+`(Input: `Hours UTC`, `Input 2`: 0.89367, `Input 3`: equation)
+        node turns = Primitive.Float32.`/`(Input: solar, `Input 2`: 24)
+        node noon = Primitive.Float32.`+`(Input: turns, `Input 2`: 0.5)
+        node sun = Primitive.Float32.FracSawtooth(Input: noon)
+        Sun = sun.`Fractional Part`
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Day Of Year@Update`  228,197
+        node day0  226,221,65,19
+        node g  226,260,65,19
+        node g2  343,309,65,19
+        node cos1  145,356,65,19
+        node sin1  226,356,65,19
+        node cos2  343,356,65,19
+        node sin2  434,356,65,19
+        node a  145,395,65,19
+        node b  226,395,65,19
+        node c  343,395,65,19
+        node d  434,395,65,19
+        node sum  145,434,294,19
+        node equation  145,473,65,19
+        input `Hours UTC@Update`  42,488
+        node solar  40,512,110,19
+        node turns  40,551,65,19
+        node noon  40,590,65,19
+        node sun  40,629,65,19
+        output `Sun@Update`  102,668
+    }
+}
+
+process Nodevember.Days.MoonAngle {
+    processNode
+    // MoonAngle – Mondphase und Mondwinkel
+
+    // C#:  phase = frac((days - 6.7597) / 29.530589);   moon = frac(sun + phase)
+    operation Create() {
+    }
+    operation Update(Days as float, `Sun Angle` as float) -> (Moon as float, Phase as float) {
+        node sinceNew = Primitive.Float32.`-`(Input: Days, `Input 2`: 6.7597)
+        node months = Primitive.Float32.`/`(Input: sinceNew, `Input 2`: 29.530589)
+        node phase = Primitive.Float32.FracSawtooth(Input: months)
+        node sum = Primitive.Float32.`+`(Input: `Sun Angle`, `Input 2`: phase.`Fractional Part`)
+        node moon = Primitive.Float32.FracSawtooth(Input: sum)
+        Moon = moon.`Fractional Part`
+        Phase = phase.`Fractional Part`
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Days@Update`  137,162
+        node sinceNew  135,186,65,19
+        node months  135,225,65,19
+        node phase  135,264,65,19
+        input `Sun Angle@Update`  42,293
+        output `Phase@Update`  235,297
+        node sum  40,317,160,19
+        node moon  40,356,65,19
+        output `Moon@Update`  102,395
+    }
+}
+

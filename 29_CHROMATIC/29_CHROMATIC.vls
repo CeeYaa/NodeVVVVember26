@@ -1,0 +1,1513 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Achse und drei Ringe im Raum, dann projiziert.
+
+    // Die fünf Kerne eines Tages und ihr Schwerpunkt.
+
+    // Ein Kern: die Tagesfarbe leicht gestreut.  u = k - 2 staffelt die fünf.
+
+    // Ein Farbfeld: parallele Linien, auf das Rechteck beschnitten.  C#: spacing = 0.034 - 0.026 * min(C / 0.33, 1)
+    static operation AxisLines(Yaw as float, Pitch as float, Zoom as float) -> (Lines as Spread<Spread<Vector2>>) {
+        node list = Collections.Spread.Cons(Input: (0, 0) as Vector2, `Input 2`: (0, 0) as Vector2)
+        node list2 = Collections.Spread.Cons(Input: -0.6 as float, `Input 2`: 0.6 as float)
+        node stem = Main.Project(Flat: list.Result, High: list2.Result, Yaw: Yaw, Pitch: Pitch, Zoom: Zoom)
+        node levels = Collections.Spread.Cons(Input: -0.24 as float, `Input 2`: 0.12 as float, `Input 3`: 0.48 as float)
+        node circle = Main.Ring2(Centre: (0, 0) as Vector2, Radius: 0.651 as float)
+        rings = foreach item in levels.Result {
+                same = repeat 49 {
+                    on Update(Index) {
+                        yield result2 = item
+                    }
+                }
+                node seen = Main.Project(Flat: circle.Points, High: same.result2, Yaw: Yaw, Pitch: Pitch, Zoom: Zoom)
+                node skipn = Collections.Spread.Skip(Input: seen.Screen, Count: 0 as int)
+                yield result = skipn
+        }
+        node list3 = Collections.Spread.Cons(Input: stem.Screen)
+        node all = Collections.Spread.Concat(Input: list3.Result, `Input 2`: rings.result)
+        Lines = all
+    }
+
+    // 1800 Punkte und 30 Schwerpunkte.
+    static operation Swatch(Day as int, Number as int, `Line Paint`, `Frame Paint`) -> (Layer) {
+        node core = Main.Core(Day: Day, Number: Number)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Number)
+        node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.1 as float)
+        node left = Primitive.Float32.`+`(Input: 0.78 as float, `Input 2`: product)
+        node corner = `2D`.Vector2.`Vector (Join)`(X: left, Y: -0.52 as float)
+        node sum = Primitive.Float32.`+`(Input: left, `Input 2`: 0.1 as float)
+        node other = `2D`.Vector2.`Vector (Join)`(X: sum, Y: -0.4 as float)
+        node window = `2D`.Rectangle.`Rectangle (Join Points)`(`Point A`: corner, `Point B`: other)
+        node point = `2D`.Vector2.`Vector (Join)`(X: sum, Y: -0.52 as float)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: left, Y: -0.4 as float)
+        node rim = Collections.Spread.Cons(Input: corner, `Input 2`: point, `Input 3`: other, `Input 4`: point2, `Input 5`: corner)
+        node fill = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node shade = Graphics.Skia.Layers.Polygon[Points: rim.Result, Closed: True, Paint: fill]
+        node isUnder = Math.`<`(Input: core.L, `Input 2`: 0.5 as float)
+        node nothing = Graphics.Skia.Group[]
+        node back = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: nothing, `Input 2`: shade)
+        node sum2 = Primitive.Float32.`+`(Input: left, `Input 2`: 0.05 as float)
+        node centre = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: -0.46 as float)
+        node ratio = Primitive.Float32.`/`(Input: core.H, `Input 2`: 180 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node product2 = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: -0.5 as float)
+        node along = Main.Direction(Angle: product2)
+        node alongVectorXY = `2D`.Vector2.`Vector (Split)`(Input: along.Vector)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: alongVectorXY.Y)
+        node across = `2D`.Vector2.`Vector (Join)`(X: diff, Y: alongVectorXY.X)
+        node ratio2 = Primitive.Float32.`/`(Input: core.C, `Input 2`: 0.33 as float)
+        node minimum = Math.Min(Input: ratio2, `Input 2`: 1 as float)
+        node product3 = Primitive.Float32.`*`(Input: 0.026 as float, `Input 2`: minimum)
+        node diff2 = Primitive.Float32.`-`(Input: 0.034 as float, `Input 2`: product3)
+        node spacing = Math.Ranges.Clamp(Input: diff2, Minimum: 0.008 as float, Maximum: 0.034 as float)
+        node ratio3 = Primitive.Float32.`/`(Input: 0.1562 as float, `Input 2`: spacing)
+        node floor = Math.Floor(Input: ratio3)
+        node toFloat2 = Primitive.Integer32.ToFloat32(Input: floor.Result)
+        node toInt = Primitive.Float32.ToInt32(Input: toFloat2.Result)
+        node many = Primitive.Integer32.`+`(Input: toInt.Result, `Input 2`: 1 as int)
+        lines_ = repeat many {
+            on Update(Index) {
+                node toFloat3 = Primitive.Integer32.ToFloat32(Input: Index)
+                node product4 = Primitive.Float32.`*`(Input: toFloat3.Result, `Input 2`: spacing)
+                node diff3 = Primitive.Float32.`-`(Input: product4, `Input 2`: 0.0781 as float)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: across, Scalar: diff3)
+                node middle = `2D`.Vector2.`+`(Input: centre, `Input 2`: scaled)
+                node scaled2 = `2D`.Vector2.`* (Scale)`(Input: along.Vector, Scalar: 0.09 as float)
+                node diff4 = `2D`.Vector2.`-`(Input: middle, `Input 2`: scaled2)
+                node sum3 = `2D`.Vector2.`+`(Input: middle, `Input 2`: scaled2)
+                node list = Collections.Spread.Cons(Input: diff4, `Input 2`: sum3)
+                yield result = list.Result
+            }
+        }
+        node hatch = Main.InkPath[Lines: lines_.result, Closed: False, Paint: `Line Paint`]
+        node cut = Graphics.Skia.Layers.ClipRect[Input: hatch.Layer, Bounds: window]
+        node list2 = Collections.Spread.Cons(Input: rim.Result)
+        node outline = Main.InkPath[Lines: list2.Result, Closed: True, Paint: `Frame Paint`]
+        node group = Graphics.Skia.Group[Input: back, `Input 2`: cut, `Input 3`: outline.Layer]
+        Layer = group
+    }
+
+    static operation Scatter(Seed as int) -> (Flat as Spread<Vector2>, High as Spread<float>, Hubs as Spread<Vector2>, Heights as Spread<float>) {
+        days = repeat 30 {
+            on Update(Index) {
+                node made = Main.OneDay(Day: Index, Seed: Seed)
+                yield result = made.Flat
+                yield result2 = made.High
+                yield result3 = made.Hub
+                yield result4 = made.Height
+            }
+        }
+        node flat2 = Collections.Spread.Flatten(Input: days.result)
+        node flat3 = Collections.Spread.Flatten(Input: days.result2)
+        Flat = flat2
+        High = flat3
+        Hubs = days.result3
+        Heights = days.result4
+    }
+
+    static operation OneDay(Day as int, Seed as int) -> (Flat as Spread<Vector2>, High as Spread<float>, Hub as Vector2, Height as float) {
+        cores = repeat 5 {
+            on Update(Index) {
+                node core = Main.Core(Day: Day, Number: Index)
+                node middle = Main.Place(L: core.L, C: core.C, H: core.H)
+                node cloud = Main.OneCore(Day: Day, Number: Index, Seed: Seed)
+                yield result = cloud.Flat
+                yield result2 = cloud.High
+                yield result3 = middle.Flat
+                yield result4 = middle.High
+            }
+        }
+        node slice = Collections.Spread.GetSlice(Input: cores.result3, Index: 0 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: cores.result3, Index: 1 as int)
+        node slice3 = Collections.Spread.GetSlice(Input: cores.result3, Index: 2 as int)
+        node slice4 = Collections.Spread.GetSlice(Input: cores.result3, Index: 3 as int)
+        node slice5 = Collections.Spread.GetSlice(Input: cores.result3, Index: 4 as int)
+        node sum = `2D`.Vector2.`+`(Input: slice.Result, `Input 2`: slice2.Result, `Input 3`: slice3.Result, `Input 4`: slice4.Result, `Input 5`: slice5.Result)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: sum, Scalar: 0.2 as float)
+        node slice6 = Collections.Spread.GetSlice(Input: cores.result4, Index: 0 as int)
+        node slice7 = Collections.Spread.GetSlice(Input: cores.result4, Index: 1 as int)
+        node slice8 = Collections.Spread.GetSlice(Input: cores.result4, Index: 2 as int)
+        node slice9 = Collections.Spread.GetSlice(Input: cores.result4, Index: 3 as int)
+        node slice10 = Collections.Spread.GetSlice(Input: cores.result4, Index: 4 as int)
+        node sum2 = Primitive.Float32.`+`(Input: slice6.Result, `Input 2`: slice7.Result, `Input 3`: slice8.Result, `Input 4`: slice9.Result, `Input 5`: slice10.Result)
+        node product = Primitive.Float32.`*`(Input: sum2, `Input 2`: 0.2 as float)
+        node flat2 = Collections.Spread.Flatten(Input: cores.result)
+        node flat3 = Collections.Spread.Flatten(Input: cores.result2)
+        Flat = flat2
+        High = flat3
+        Hub = scaled
+        Height = product
+    }
+
+    // Zwölf Punkte um einen Kern.
+    static operation OneCore(Day as int, Number as int, Seed as int) -> (Flat as Spread<Vector2>, High as Spread<float>) {
+        node day2 = Main.DayTable(Day: Day)
+        node product = Primitive.Integer32.`*`(Input: Day, `Input 2`: 5 as int)
+        node sum = Primitive.Integer32.`+`(Input: product, `Input 2`: Number)
+        node base = Primitive.Integer32.`*`(Input: sum, `Input 2`: 12 as int)
+        node core = Main.Core(Day: Day, Number: Number)
+        dots = repeat 12 {
+            on Update(Index) {
+                node n = Primitive.Integer32.`+`(Input: base, `Input 2`: Index)
+                node toFloat = Primitive.Integer32.ToFloat32(Input: n)
+                node product2 = Primitive.Integer32.`*`(Input: Seed, `Input 2`: 3 as int)
+                node sum2 = Primitive.Integer32.`+`(Input: product2, `Input 2`: 1 as int)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: sum2)
+                node a = Main.Hash01(Number: toFloat.Result, Seed: toFloat2.Result)
+                node sum3 = Primitive.Integer32.`+`(Input: product2, `Input 2`: 2 as int)
+                node toFloat3 = Primitive.Integer32.ToFloat32(Input: sum3)
+                node b = Main.Hash01(Number: toFloat.Result, Seed: toFloat3.Result)
+                node diff2 = Primitive.Float32.`-`(Input: b.Value, `Input 2`: 0.5 as float)
+                node product5 = Primitive.Float32.`*`(Input: 0.08 as float, `Input 2`: day2.S)
+                node sum7 = Primitive.Float32.`+`(Input: 0.06 as float, `Input 2`: product5)
+                node product6 = Primitive.Float32.`*`(Input: diff2, `Input 2`: sum7)
+                node sum8 = Primitive.Float32.`+`(Input: core.C, `Input 2`: product6)
+                node strong = Math.Ranges.Clamp(Input: sum8, Minimum: 0.002 as float, Maximum: 0.33 as float)
+                node diff = Primitive.Float32.`-`(Input: a.Value, `Input 2`: 0.5 as float)
+                node product3 = Primitive.Float32.`*`(Input: 0.16 as float, `Input 2`: day2.S)
+                node sum5 = Primitive.Float32.`+`(Input: 0.1 as float, `Input 2`: product3)
+                node product4 = Primitive.Float32.`*`(Input: diff, `Input 2`: sum5)
+                node sum6 = Primitive.Float32.`+`(Input: core.L, `Input 2`: product4)
+                node light = Math.Ranges.Clamp(Input: sum6, Minimum: 0 as float, Maximum: 1 as float)
+                node sum4 = Primitive.Integer32.`+`(Input: product2, `Input 2`: 3 as int)
+                node toFloat4 = Primitive.Integer32.ToFloat32(Input: sum4)
+                node c = Main.Hash01(Number: toFloat.Result, Seed: toFloat4.Result)
+                node diff3 = Primitive.Float32.`-`(Input: c.Value, `Input 2`: 0.5 as float)
+                node product7 = Primitive.Float32.`*`(Input: 70 as float, `Input 2`: day2.S)
+                node sum9 = Primitive.Float32.`+`(Input: 12 as float, `Input 2`: product7)
+                node product8 = Primitive.Float32.`*`(Input: diff3, `Input 2`: sum9)
+                node hue = Primitive.Float32.`+`(Input: core.H, `Input 2`: product8)
+                node spot = Main.Place(L: light, C: strong, H: hue)
+                yield result = spot.Flat
+                yield result2 = spot.High
+            }
+        }
+        Flat = dots.result
+        High = dots.result2
+    }
+
+    static operation Ring2(Centre as Vector2, Radius as float) -> (Points as Spread<Vector2>) {
+        around = repeat 49 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node ratio = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 48 as float)
+                node way = Main.Direction(Angle: ratio)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: Radius)
+                node sum = `2D`.Vector2.`+`(Input: Centre, `Input 2`: scaled)
+                yield result = sum
+            }
+        }
+        node skipn = Collections.Spread.Skip(Input: around.result, Count: 0 as int)
+        Points = skipn
+    }
+
+    // C#: x1 = x cos y + z sin y;  y2 = y cos p - z1 sin p;  k = 1 / (1 - z2 * 0.3)
+    static operation Project(Flat as Spread<Vector2>, High as Spread<float>, Yaw as float, Pitch as float, Zoom as float) -> (Screen as Spread<Vector2>, Depth as Spread<float>) {
+        node turn = Main.Direction(Angle: Yaw)
+        node tip = Main.Direction(Angle: Pitch)
+        dots2 = foreach [input in Flat, input2 in High] {
+                node flat2XY = `2D`.Vector2.`Vector (Split)`(Input: input)
+                node turnVectorXY = `2D`.Vector2.`Vector (Split)`(Input: turn.Vector)
+                node product = Primitive.Float32.`*`(Input: flat2XY.X, `Input 2`: turnVectorXY.X)
+                node product2 = Primitive.Float32.`*`(Input: flat2XY.Y, `Input 2`: turnVectorXY.Y)
+                node product3 = Primitive.Float32.`*`(Input: flat2XY.Y, `Input 2`: turnVectorXY.X)
+                node product4 = Primitive.Float32.`*`(Input: flat2XY.X, `Input 2`: turnVectorXY.Y)
+                node z1 = Primitive.Float32.`-`(Input: product3, `Input 2`: product4)
+                node tipVectorXY = `2D`.Vector2.`Vector (Split)`(Input: tip.Vector)
+                node product6 = Primitive.Float32.`*`(Input: z1, `Input 2`: tipVectorXY.Y)
+                node product5 = Primitive.Float32.`*`(Input: input2, `Input 2`: tipVectorXY.X)
+                node product7 = Primitive.Float32.`*`(Input: input2, `Input 2`: tipVectorXY.Y)
+                node product8 = Primitive.Float32.`*`(Input: z1, `Input 2`: tipVectorXY.X)
+                node z2 = Primitive.Float32.`+`(Input: product7, `Input 2`: product8)
+                node product9 = Primitive.Float32.`*`(Input: z2, `Input 2`: 0.3 as float)
+                node diff = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: product9)
+                node k = Primitive.Float32.`/`(Input: Zoom, `Input 2`: diff)
+                node x1 = Primitive.Float32.`+`(Input: product, `Input 2`: product2)
+                node product10 = Primitive.Float32.`*`(Input: x1, `Input 2`: k, `Input 3`: 1.25 as float)
+                node y2 = Primitive.Float32.`-`(Input: product5, `Input 2`: product6)
+                node product11 = Primitive.Float32.`*`(Input: y2, `Input 2`: k, `Input 3`: -0.8 as float)
+                node point = `2D`.Vector2.`Vector (Join)`(X: product10, Y: product11)
+                yield result = point
+                yield result2 = z2
+        }
+        Screen = dots2.result
+        Depth = dots2.result2
+    }
+
+    // Feste, erfundene Paletten: Name, Helligkeit L, Buntheit C, Farbton h, Streuung S je Tag.
+
+    // Farbe → Raum: Winkel um die Achse = h, Abstand = C, Höhe = L.
+    static operation DayTable(Day as int) -> (Name as string, L as float, C as float, H as float, S as float) {
+        node names = Collections.Spread.Cons(Input: "ORIGAMI", `Input 2`: "FURNITURE", `Input 3`: "STITCH", `Input 4`: "BRASS", `Input 5`: "CLOCKWORK", `Input 6`: "VAULT", `Input 7`: "TREE", `Input 8`: "MYCELIUM", `Input 9`: "WINGED", `Input 10`: "GEODE", `Input 11`: "CAVERNOUS", `Input 12`: "EROSION", `Input 13`: "DUNE", `Input 14`: "SHELL", `Input 15`: "PEARL", `Input 16`: "WAVE", `Input 17`: "CAUSTICS", `Input 18`: "PRISM", `Input 19`: "SHIMMER", `Input 20`: "SMOKE", `Input 21`: "SUNBEAM", `Input 22`: "LENS", `Input 23`: "ANALOGUE", `Input 24`: "HALATION", `Input 25`: "NEON", `Input 26`: "BIOLUMINESCENT", `Input 27`: "GHOST", `Input 28`: "X-RAY", `Input 29`: "CHROMATIC", `Input 30`: "FRACTAL")
+        node slice = Collections.Spread.GetSlice(Input: names.Result, Index: Day)
+        node light = Collections.Spread.Cons(Input: 0.92 as float, `Input 2`: 0.55 as float, `Input 3`: 0.6 as float, `Input 4`: 0.72 as float, `Input 5`: 0.62 as float, `Input 6`: 0.35 as float, `Input 7`: 0.5 as float, `Input 8`: 0.8 as float, `Input 9`: 0.75 as float, `Input 10`: 0.45 as float, `Input 11`: 0.28 as float, `Input 12`: 0.58 as float, `Input 13`: 0.78 as float, `Input 14`: 0.85 as float, `Input 15`: 0.9 as float, `Input 16`: 0.55 as float, `Input 17`: 0.8 as float, `Input 18`: 0.7 as float, `Input 19`: 0.85 as float, `Input 20`: 0.5 as float, `Input 21`: 0.9 as float, `Input 22`: 0.6 as float, `Input 23`: 0.65 as float, `Input 24`: 0.75 as float, `Input 25`: 0.7 as float, `Input 26`: 0.35 as float, `Input 27`: 0.88 as float, `Input 28`: 0.45 as float, `Input 29`: 0.65 as float, `Input 30`: 0.6 as float)
+        node slice2 = Collections.Spread.GetSlice(Input: light.Result, Index: Day)
+        node chroma = Collections.Spread.Cons(Input: 0.03 as float, `Input 2`: 0.09 as float, `Input 3`: 0.18 as float, `Input 4`: 0.12 as float, `Input 5`: 0.1 as float, `Input 6`: 0.04 as float, `Input 7`: 0.12 as float, `Input 8`: 0.04 as float, `Input 9`: 0.1 as float, `Input 10`: 0.17 as float, `Input 11`: 0.05 as float, `Input 12`: 0.1 as float, `Input 13`: 0.11 as float, `Input 14`: 0.05 as float, `Input 15`: 0.04 as float, `Input 16`: 0.13 as float, `Input 17`: 0.12 as float, `Input 18`: 0.2 as float, `Input 19`: 0.1 as float, `Input 20`: 0.02 as float, `Input 21`: 0.15 as float, `Input 22`: 0.1 as float, `Input 23`: 0.09 as float, `Input 24`: 0.2 as float, `Input 25`: 0.3 as float, `Input 26`: 0.16 as float, `Input 27`: 0.02 as float, `Input 28`: 0.04 as float, `Input 29`: 0.25 as float, `Input 30`: 0.2 as float)
+        node slice3 = Collections.Spread.GetSlice(Input: chroma.Result, Index: Day)
+        node hues = Collections.Spread.Cons(Input: 80 as float, `Input 2`: 60 as float, `Input 3`: 25 as float, `Input 4`: 90 as float, `Input 5`: 75 as float, `Input 6`: 260 as float, `Input 7`: 140 as float, `Input 8`: 70 as float, `Input 9`: 230 as float, `Input 10`: 305 as float, `Input 11`: 50 as float, `Input 12`: 45 as float, `Input 13`: 70 as float, `Input 14`: 20 as float, `Input 15`: 300 as float, `Input 16`: 235 as float, `Input 17`: 200 as float, `Input 18`: 330 as float, `Input 19`: 190 as float, `Input 20`: 260 as float, `Input 21`: 95 as float, `Input 22`: 220 as float, `Input 23`: 70 as float, `Input 24`: 30 as float, `Input 25`: 340 as float, `Input 26`: 200 as float, `Input 27`: 250 as float, `Input 28`: 230 as float, `Input 29`: 150 as float, `Input 30`: 290 as float)
+        node slice4 = Collections.Spread.GetSlice(Input: hues.Result, Index: Day)
+        node spread = Collections.Spread.Cons(Input: 0.06 as float, `Input 2`: 0.1 as float, `Input 3`: 0.12 as float, `Input 4`: 0.08 as float, `Input 5`: 0.1 as float, `Input 6`: 0.1 as float, `Input 7`: 0.14 as float, `Input 8`: 0.08 as float, `Input 9`: 0.12 as float, `Input 10`: 0.22 as float, `Input 11`: 0.08 as float, `Input 12`: 0.1 as float, `Input 13`: 0.08 as float, `Input 14`: 0.1 as float, `Input 15`: 0.26 as float, `Input 16`: 0.12 as float, `Input 17`: 0.12 as float, `Input 18`: 0.4 as float, `Input 19`: 0.2 as float, `Input 20`: 0.08 as float, `Input 21`: 0.1 as float, `Input 22`: 0.14 as float, `Input 23`: 0.12 as float, `Input 24`: 0.12 as float, `Input 25`: 0.3 as float, `Input 26`: 0.12 as float, `Input 27`: 0.06 as float, `Input 28`: 0.08 as float, `Input 29`: 0.45 as float, `Input 30`: 0.35 as float)
+        node slice5 = Collections.Spread.GetSlice(Input: spread.Result, Index: Day)
+        Name = slice.Result
+        L = slice2.Result
+        C = slice3.Result
+        H = slice4.Result
+        S = slice5.Result
+    }
+
+    static operation Core(Day as int, Number as int) -> (L as float, C as float, H as float) {
+        node day2 = Main.DayTable(Day: Day)
+        node product = Primitive.Integer32.`*`(Input: Day, `Input 2`: 31 as int)
+        node sum = Primitive.Integer32.`+`(Input: product, `Input 2`: Number)
+        node toFloat = Primitive.Integer32.ToFloat32(Input: sum)
+        node first = Main.Hash01(Number: toFloat.Result, Seed: 7 as float)
+        node diff = Primitive.Float32.`-`(Input: first.Value, `Input 2`: 0.5 as float)
+        node product2 = Primitive.Float32.`*`(Input: diff, `Input 2`: day2.S)
+        node toFloat2 = Primitive.Integer32.ToFloat32(Input: Number)
+        node u = Primitive.Float32.`-`(Input: toFloat2.Result, `Input 2`: 2 as float)
+        node product3 = Primitive.Float32.`*`(Input: u, `Input 2`: 0.02 as float)
+        node sum2 = Primitive.Float32.`+`(Input: day2.L, `Input 2`: product2, `Input 3`: product3)
+        node product6 = Primitive.Float32.`*`(Input: u, `Input 2`: 0.005 as float)
+        node second = Main.Hash01(Number: toFloat.Result, Seed: 11 as float)
+        node product4 = Primitive.Float32.`*`(Input: 0.8 as float, `Input 2`: second.Value)
+        node sum3 = Primitive.Float32.`+`(Input: 0.6 as float, `Input 2`: product4)
+        node product5 = Primitive.Float32.`*`(Input: day2.C, `Input 2`: sum3)
+        node sum4 = Primitive.Float32.`+`(Input: product5, `Input 2`: product6)
+        node clamped2 = Math.Ranges.Clamp(Input: sum4, Minimum: 0.005 as float, Maximum: 0.33 as float)
+        node third = Main.Hash01(Number: toFloat.Result, Seed: 13 as float)
+        node diff2 = Primitive.Float32.`-`(Input: third.Value, `Input 2`: 0.5 as float)
+        node product7 = Primitive.Float32.`*`(Input: diff2, `Input 2`: day2.S, `Input 3`: 360 as float)
+        node sum5 = Primitive.Float32.`+`(Input: day2.H, `Input 2`: product7)
+        node clamped = Math.Ranges.Clamp(Input: sum2, Minimum: 0.05 as float, Maximum: 0.97 as float)
+        L = clamped
+        C = clamped2
+        H = sum5
+    }
+
+    static operation Place(L as float, C as float, H as float) -> (Flat as Vector2, High as float) {
+        node diff = Primitive.Float32.`-`(Input: L, `Input 2`: 0.5 as float)
+        node product2 = Primitive.Float32.`*`(Input: diff, `Input 2`: 1.2 as float)
+        node ratio2 = Primitive.Float32.`/`(Input: C, `Input 2`: 0.33 as float)
+        node minimum = Math.Min(Input: ratio2, `Input 2`: 1.1 as float)
+        node product = Primitive.Float32.`*`(Input: minimum, `Input 2`: 0.62 as float)
+        node ratio = Primitive.Float32.`/`(Input: H, `Input 2`: 360 as float)
+        node way = Main.Direction(Angle: ratio)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: way.Vector, Scalar: product)
+        Flat = scaled
+        High = product2
+    }
+
+    layout {
+        process Day29  100,0
+        pad `comment#1`  480,0  valuebox[stringtype=Comment]
+        pad `comment#2`  230,50  valuebox[stringtype=Comment]
+        operation AxisLines  480,50,630,560 {
+            input Zoom  850,80
+            input Pitch  638,104
+            input Yaw  500,140
+            node list  640,154
+            node list2  738,154
+            node circle  838,154
+            node levels  928,154
+            node stem  558,214
+            region rings  888,214,204,260 {
+                border `item@top`  926,220
+                region same  924,248,148,80 {
+                    input Index  942,282
+                    border `result2@bottom`  1042,322
+                }
+                node seen  906,368
+                node skipn  906,428
+                border `result@bottom`  908,468
+            }
+            node list3  578,274
+            node all  718,514
+            output Lines  720,574
+        }
+        pad `comment#3`  1130,50  valuebox[stringtype=Comment]
+        process OrbitControl  310,470
+        process ColorCloud  310,570
+        pad `comment#4`  480,620,420,34  valuebox[stringtype=Comment]
+        process DayPick  310,670
+        process ChromaInkDraw  310,770
+        pad `comment#5`  30,850  valuebox[stringtype=Comment]
+        operation Swatch  210,850,1253,1684 {
+            input Number  568,884
+            input Day  500,940
+            node core  498,992
+            node toFloat  660,1026
+            node nothing  1210,1046
+            node ratio  478,1082
+            node ratio2  578,1082
+            node product  730,1086
+            node isUnder  990,1136
+            node frac  418,1142
+            node minimum  578,1142
+            node left  750,1146
+            node product2  458,1202
+            node product3  558,1202
+            node sum  768,1222
+            node sum2  838,1222
+            node along  328,1262
+            node diff2  538,1262
+            node corner  628,1282
+            node other  728,1282
+            node point  818,1282
+            node point2  908,1282
+            node spacing  528,1322
+            node rim  778,1342
+            node fill  1400,1342
+            node ratio3  538,1402
+            node alongVectorXY  430,1418
+            node list2  630,1426
+            node diff  450,1478
+            input `Frame Paint`  689,1490
+            node shade  1262,1512
+            node floor  738,1548
+            node toFloat2  794,1608
+            node toInt  854,1668
+            node across  386,1728
+            node many  854,1728
+            node centre  998,1728
+            region lines_  224,1788,290,490 {
+                input Index  432,1822
+                node scaled2  242,1872
+                node toFloat3  430,1872
+                node product4  442,1932
+                node diff3  462,1992
+                node scaled  442,2052
+                node middle  402,2112
+                node sum3  352,2172
+                node diff4  422,2172
+                node list  372,2232
+                border `result@bottom`  374,2272
+            }
+            input `Line Paint`  675,2260
+            node hatch  624,2318
+            node window  728,2318
+            node cut  564,2378
+            node outline  698,2378
+            node back  1170,2378
+            node group  504,2438
+            output Layer  514,2498
+        }
+        operation Scatter  330,2590,300,320 {
+            region days  406,2624,148,130 {
+                input Index  424,2658
+                node made  422,2708
+                border `result@bottom`  404,2748
+                border `result2@bottom`  444,2748
+                border `result3@bottom`  484,2748
+                border `result4@bottom`  524,2748
+            }
+            input Seed  560,2680
+            output Hubs  468,2794
+            output Heights  538,2794
+            node flat2  348,2814
+            node flat3  448,2814
+            output Flat  358,2874
+            output High  430,2874
+        }
+        operation OneDay  690,3000,1006,856 {
+            region cores  1058,3034,208,190 {
+                input Index  1166,3068
+                node core  1096,3118
+                node cloud  1186,3118
+                node middle  1076,3178
+                border `result@bottom`  1188,3218
+                border `result2@bottom`  1236,3218
+                border `result3@bottom`  1086,3218
+                border `result4@bottom`  1116,3218
+            }
+            input Day  1000,3090
+            input Seed  1280,3090
+            node slice6  1218,3334
+            node slice7  1318,3334
+            node slice8  1418,3334
+            node slice9  1518,3334
+            node slice10  1618,3334
+            node slice  710,3336
+            node slice2  810,3336
+            node slice3  910,3336
+            node slice4  1010,3336
+            node slice5  1110,3336
+            node sum2  1388,3394
+            node sum  860,3396
+            node product  1408,3454
+            output Height  1410,3514
+            node scaled  988,3570
+            node flat3  1158,3594
+            output Hub  990,3630
+            output High  1188,3654
+            node flat2  1138,3760
+            output Flat  1140,3820
+        }
+        pad `comment#6`  410,3600  valuebox[stringtype=Comment]
+        operation OneCore  570,3600,833,950 {
+            input Day  628,3634
+            node product  626,3684
+            input Number  668,3684
+            node sum  728,3744
+            node base  728,3804
+            input Seed  860,3810
+            node day2  1300,3860
+            region dots  678,3864,581,610 {
+                input Index  716,3898
+                node n  696,3948
+                node product2  896,3948
+                node product3  1046,3948
+                node product5  1156,3948
+                node product7  1226,3948
+                node toFloat  736,4008
+                node sum2  846,4008
+                node sum3  916,4008
+                node sum4  986,4008
+                node sum5  1066,4008
+                node sum7  1136,4008
+                node sum9  1206,4008
+                node toFloat2  836,4068
+                node toFloat3  946,4068
+                node toFloat4  1056,4068
+                node a  786,4128
+                node b  876,4128
+                node c  976,4128
+                node diff  806,4188
+                node diff2  936,4188
+                node diff3  1006,4188
+                node product4  826,4248
+                node product8  996,4248
+                node product6  1066,4248
+                node sum6  826,4308
+                node hue  956,4308
+                node sum8  1026,4308
+                node light  856,4368
+                node strong  956,4368
+                node spot  896,4428
+                border `result@bottom`  898,4468
+                border `result2@bottom`  946,4468
+            }
+            node core  590,3920
+            output Flat  768,4514
+            output High  838,4514
+        }
+        pad `comment#7`  790,4590  valuebox[stringtype=Comment]
+        operation Ring2  360,4620,312,540 {
+            region around  458,4654,120,370 {
+                input Index  496,4688
+                node toFloat  494,4738
+                node ratio  494,4798
+                node way  494,4858
+                node scaled  494,4918
+                node sum  476,4978
+                border `result@bottom`  478,5018
+            }
+            input Radius  590,4890
+            input Centre  380,4950
+            node skipn  458,5064
+            output Points  460,5124
+        }
+        operation Project  790,4620,497,840 {
+            input Yaw  1028,4650
+            input Pitch  1138,4650
+            node turn  1026,4704
+            node tip  1136,4704
+            input Flat  878,4714
+            input High  948,4714
+            region dots2  868,4764,401,620 {
+                border `input@top`  918,4770
+                border `input2@top`  932,4770
+                node flat2XY  916,4798
+                node turnVectorXY  1006,4798
+                node tipVectorXY  1136,4798
+                node product  886,4858
+                node product2  956,4858
+                node product3  1026,4858
+                node product5  1096,4858
+                node product4  1146,4858
+                node product7  1226,4858
+                node x1  896,4918
+                node z1  1066,4918
+                node product6  1066,4978
+                node product8  1136,4978
+                node y2  1046,5038
+                node z2  1116,5038
+                node product9  1086,5098
+                node diff  1046,5158
+                node k  1046,5218
+                node product10  1016,5278
+                node product11  1116,5278
+                node point  1026,5338
+                border `result@bottom`  1028,5378
+                border `result2@bottom`  1146,5378
+            }
+            input Zoom  810,5190
+            output Screen  1038,5424
+            output Depth  1138,5424
+        }
+        pad `comment#8`  300,5510,420,34  valuebox[stringtype=Comment]
+        pad `comment#9`  0,5570,277,34  valuebox[stringtype=Comment]
+        operation DayTable  300,5570,2304,460 {
+            node light  690,5600
+            input Day  478,5614
+            node slice2  529,5664
+            node hues  2001,5700
+            output L  531,5724
+            node slice4  1149,5764
+            node names  513,5766
+            node chroma  1401,5780
+            output H  1151,5824
+            node slice  421,5830
+            node slice3  789,5844
+            output Name  423,5894
+            output C  813,5904
+            node spread  423,5930
+            node slice5  321,5934
+            output S  323,5994
+        }
+        operation Core  530,5700,572,1150 {
+            input Number  908,5734
+            input Day  798,5814
+            node toFloat2  958,5814
+            node product  868,5864
+            node u  958,5874
+            node sum  788,5924
+            node toFloat  788,5984
+            node first  728,6044
+            node third  858,6044
+            node day2  588,6104
+            node diff  718,6104
+            node diff2  888,6104
+            node product2  548,6164
+            node product7  948,6164
+            node product3  1040,6164
+            node sum2  808,6224
+            node sum5  1048,6224
+            node clamped  778,6284
+            output H  1050,6284
+            output L  780,6344
+            node second  900,6390
+            node product4  870,6450
+            node sum3  780,6570
+            node product5  760,6630
+            node product6  1048,6630
+            node sum4  760,6694
+            node clamped2  760,6754
+            output C  762,6814
+        }
+        operation Place  1170,6030,300,360 {
+            input H  1208,6060
+            input C  1338,6060
+            input L  1418,6060
+            node ratio  1206,6114
+            node ratio2  1336,6114
+            node diff  1416,6114
+            node minimum  1336,6174
+            node product2  1416,6174
+            node way  1188,6234
+            node product  1298,6234
+            output High  1398,6234
+            node scaled  1258,6294
+            output Flat  1260,6354
+        }
+    }
+}
+
+process Main.Day29 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer) {
+        // 29 · CHROMATIC – der ganze Monat als Farbwolke, ohne Farbe gezeichnet
+        // Storyboard: Eine Punktwolke dreht sich um eine Achse. Ein Ring wandert von Tag zu Tag, rechts erklären fünf Schraffurfelder dessen Farben: Winkel = Farbton, Dichte = Buntheit.
+        // Raum: Höhe = Helligkeit L, Abstand zur Achse = Buntheit C, Winkel um die Achse = Farbton h (OKLCH). Liest sich: führen → Wolke bauen → projizieren → wählen → zeichnen.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad.
+        node clock = Main.Clock[]
+        // Drehung, Neigung, Zoom, Block, Klick.
+        node view = Main.OrbitControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, A: padValue.A, Up: padValue.Up, Down: padValue.Down, B: padValue.B, Menu: padValue.Menu, X: padValue.X, Left: padValue.Left, Right: padValue.Right, Dt: clock.Dt]
+        // 30 Tage × 5 Kerne × 12 Punkte.
+        node cloud = Main.ColorCloud[Yaw: view.Yaw, Pitch: view.Pitch, Zoom: view.Zoom, Block: view.Block, Seed: view.Seed]
+        node chosen = Main.DayPick[Mouse: mouse.`Position In World`, Zoom: view.Zoom, Block: view.Block, Next: view.Next, Pick: view.Pick, Centres: cloud.Centres, Depths: cloud.Depths]
+        // Tiefe wird Größe und Grau.
+        // C#:
+        // Rumble = (0, 0);
+        node clockDraw = Main.Clock[]
+        node draw = Main.ChromaInkDraw[Zoom: view.Zoom, Block: view.Block, Far: cloud.Far, Mid: cloud.Mid, Near: cloud.Near, Axis: cloud.Axis, At: chosen.At, Radius: chosen.Radius, Day: chosen.Day, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 29 / 30 : Chromatic", Visible: shown.Visible, Hud: view.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        Layer = group
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1803,115  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  392,228
+        input `Hand@Update`#2  946,228
+        node mouse  390,252,520,19
+        node padValue  944,252,572,19
+        frame `frame#2`  10,331,1803,130  name=`2 · Sicht`  color=7
+        pad `comment view`  20,377,300,33  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1470,377,62,19
+        node view  797,416,707,19
+        frame `frame#3`  10,495,1803,144  name=`3 · Wolke`  color=9
+        pad `comment cloud`  20,541,300,33  valuebox[fontsize=9,stringtype=Comment]
+        node cloud  1135,541,165,19
+        node chosen  1335,594,245,19
+        frame `frame#4`  10,673,1803,221  name=`4 · Zeichnen`  color=5
+        pad `comment clockDraw`  20,719,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1685,719
+        node clockDraw  1602,743,65,19
+        node shown  1683,743,65,19
+        node draw  1061,782,606,19
+        node help  1707,782,76,19
+        node group  1061,821,720,19
+        output `Layer@Update`  1063,860
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.OrbitControl {
+    processNode
+    field Yaw as float
+    field Pitch as float
+    field `Depth Log` as float
+    field Block as int
+    field Seed as int
+    field Help as bool
+    field `Last Mouse` as Vector2
+    field `Was Down` as bool
+    field Travel as float
+    field `Show Time` as float
+    field Beat as float
+    operation Create() {
+        data YawStart = 0.0955 as float
+        this.Yaw = YawStart
+        data PitchStart = 0.0716 as float
+        this.Pitch = PitchStart
+        // OrbitControl – die Wolke in der Hand
+        data SeedStart = 29 as int
+        this.Seed = SeedStart
+        data HelpStart = True as bool
+        this.Help = HelpStart
+        data BeatStart = 2 as float
+        this.Beat = BeatStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, A as bool, Up as bool, Down as bool, B as bool, Menu as bool, X as bool, Left as bool, Right as bool, Dt as float) -> (Yaw as float, Pitch as float, Zoom as float, Block as int, Seed as int, Next as bool, Pick as bool, Hud as string) {
+        // Nach 8 s ohne Eingabe dreht die Wolke, alle 3 s der nächste Tag.
+        // C#:
+        // time = idle.Active ? ShowTime + Dt : 0;
+        // counted = idle.Active ? Beat + Dt : 2;
+        // ring = counted >= 3;
+        // beat = ring ? counted - 3 : counted;
+        node either = A OR B
+        node either2 = either OR X
+        node either3 = either2 OR Up
+        node either4 = either3 OR Down
+        node either5 = either4 OR Left
+        node either6 = either5 OR Right
+        node either7 = either6 OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: 0 as float, `Any Button`: either7, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        node pressA = Control.TogEdge[Value: A]
+        node sum2 = Primitive.Float32.`+`(Input: this.Beat, `Input 2`: Dt)
+        node counted = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 2 as float, `Input 2`: sum2)
+        node ring = Math.`>=`(Input: counted, `Input 2`: 3 as float)
+        node either8 = pressA.`Up Edge` OR ring.Result
+        node leftStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node product3 = Primitive.Float32.`*`(Input: leftStickXY.X, `Input 2`: 0.318 as float, `Input 3`: Dt)
+        node rightStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node product11 = Primitive.Float32.`*`(Input: rightStickXY.Y, `Input 2`: 0.8 as float, `Input 3`: Dt)
+        node diff4 = Primitive.Float32.`-`(Input: this.`Depth Log`, `Input 2`: product11)
+        node magnified = Math.Ranges.Clamp(Input: diff4, Minimum: -0.69 as float, Maximum: 0.69 as float)
+        node depth = Control.`Switch (Boolean)`(Condition: B, Input: magnified, `Input 2`: 0 as float)
+        // Winkel in Umdrehungen. Stick, Kreuz, Maus und Vitrine addieren sich.
+        // C#:
+        // step = (Right ? 1 : 0) * 0.02 - (Left ? 1 : 0) * 0.02;
+        // turned = Yaw + LeftStick.X * 0.318 * Dt + step + way.X * 0.35;
+        // drift = idle.Active ? 0.0398 * Dt : 0;
+        // yaw = B ? 0.0955 : turned + drift;
+        // tipped = clamp(Pitch - LeftStick.Y * 0.191 * Dt - way.Y * 0.223, -0.048, 0.207);
+        // swaying = 0.0716 + 0.0239 * sin(time * 0.0477);
+        // eased = lerp(tipped, swaying, min(Dt * 1.5, 1));
+        // leaned = idle.Active ? eased : tipped;
+        // pitch = B ? 0.0716 : leaned;
+        // magnified = clamp(DepthLog - RightStick.Y * 0.8 * Dt, -0.69, 0.69);
+        // depth = B ? 0 : magnified;
+        node b2f = Primitive.Boolean.ToFloat32(Input: Right)
+        node product = Primitive.Float32.`*`(Input: b2f.Result, `Input 2`: 0.02 as float)
+        node b2f2 = Primitive.Boolean.ToFloat32(Input: Left)
+        node product2 = Primitive.Float32.`*`(Input: b2f2.Result, `Input 2`: 0.02 as float)
+        node step = Primitive.Float32.`-`(Input: product, `Input 2`: product2)
+        node dragging = `Mouse Down` AND this.`Was Down`
+        // Ziehen dreht, ein kurzer Klick wählt.
+        // C#:
+        // drag = Mouse - LastMouse;
+        // dragging = MouseDown && WasDown;
+        // way = dragging ? drag : (0, 0);
+        // walked = Travel + length(way);
+        // travel = MouseDown ? walked : 0;
+        // released = WasDown && !MouseDown;
+        // Pick = released && Travel < 0.04;
+        node drag = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: this.`Last Mouse`)
+        node way = Control.`Switch (Boolean)`(Condition: dragging, Input: (0, 0) as Vector2, `Input 2`: drag)
+        node wayXY = `2D`.Vector2.`Vector (Split)`(Input: way)
+        node product4 = Primitive.Float32.`*`(Input: wayXY.X, `Input 2`: 0.35 as float)
+        node turned = Primitive.Float32.`+`(Input: this.Yaw, `Input 2`: product3, `Input 3`: step, `Input 4`: product4)
+        node product5 = Primitive.Float32.`*`(Input: 0.0398 as float, `Input 2`: Dt)
+        node drift = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 0 as float, `Input 2`: product5)
+        node sum3 = Primitive.Float32.`+`(Input: turned, `Input 2`: drift)
+        node yaw2 = Control.`Switch (Boolean)`(Condition: B, Input: sum3, `Input 2`: 0.0955 as float)
+        node notIt = NOT `Mouse Down`
+        node released = this.`Was Down` AND notIt
+        node isUnder = Math.`<`(Input: this.Travel, `Input 2`: 0.04 as float)
+        node both = released AND isUnder.Result
+        this.`Was Down` = `Mouse Down`
+        node length = `2D`.Vector2.Length(Input: way)
+        node walked = Primitive.Float32.`+`(Input: this.Travel, `Input 2`: length.Result)
+        node travel = Control.`Switch (Boolean)`(Condition: `Mouse Down`, Input: 0 as float, `Input 2`: walked)
+        this.Travel = travel
+        node product7 = Primitive.Float32.`*`(Input: wayXY.Y, `Input 2`: 0.223 as float)
+        node product6 = Primitive.Float32.`*`(Input: leftStickXY.Y, `Input 2`: 0.191 as float, `Input 3`: Dt)
+        node diff2 = Primitive.Float32.`-`(Input: this.Pitch, `Input 2`: product6)
+        node diff3 = Primitive.Float32.`-`(Input: diff2, `Input 2`: product7)
+        node tipped = Math.Ranges.Clamp(Input: diff3, Minimum: -0.048 as float, Maximum: 0.207 as float)
+        node sum = Primitive.Float32.`+`(Input: this.`Show Time`, `Input 2`: Dt)
+        node time = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 0 as float, `Input 2`: sum)
+        node product8 = Primitive.Float32.`*`(Input: time, `Input 2`: 0.0477 as float)
+        node sinValue = Math.SineWave(Phase: product8)
+        node product9 = Primitive.Float32.`*`(Input: 0.0239 as float, `Input 2`: sinValue)
+        node swaying = Primitive.Float32.`+`(Input: 0.0716 as float, `Input 2`: product9)
+        node product10 = Primitive.Float32.`*`(Input: Dt, `Input 2`: 1.5 as float)
+        node minimum = Math.Min(Input: product10, `Input 2`: 1 as float)
+        node eased = Math.Lerp(Input: tipped, `Input 2`: swaying, Scalar: minimum)
+        this.`Show Time` = time
+        node leaned = Control.`Switch (Boolean)`(Condition: idle.Active, Input: tipped, `Input 2`: eased)
+        node pitch2 = Control.`Switch (Boolean)`(Condition: B, Input: leaned, `Input 2`: 0.0716 as float)
+        this.Pitch = pitch2
+        node frac = Primitive.Float32.FracSawtooth(Input: yaw2)
+        node product13 = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: 360 as float)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: product13, Format: 0)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        // A: nächster Tag. Kreuz hoch/runter: Block. X: neue Streuung.
+        // C#:
+        // stepped = (Block + (Up ? 1 : 0) + 3 * (Down ? 1 : 0)) % 4;
+        // block = B ? 0 : stepped;
+        // seed = Seed + (X ? 1 : 0);
+        // Next = pressA.UpEdge || ring;
+        node b2i = Primitive.Boolean.ToInt32(Input: Up)
+        node b2i2 = Primitive.Boolean.ToInt32(Input: Down)
+        node product12 = Primitive.Integer32.`*`(Input: 3 as int, `Input 2`: b2i2.Result)
+        node sum4 = Primitive.Integer32.`+`(Input: this.Block, `Input 2`: b2i.Result, `Input 3`: product12)
+        node stepped = Primitive.Integer32.MOD(Input: sum4, `Input 2`: 4 as int)
+        node block2 = Control.`Switch (Boolean)`(Condition: B, Input: stepped, `Input 2`: 0 as int)
+        node str = Primitive.Object.ToString(Input: block2)
+        node b2i3 = Primitive.Boolean.ToInt32(Input: X)
+        node seed2 = Primitive.Integer32.`+`(Input: this.Seed, `Input 2`: b2i3.Result)
+        node str2 = Primitive.Object.ToString(Input: seed2)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "YAW ", `Input 3`: fmt.Result, `Input 4`: "   BLOCK ", `Input 5`: str.Result, `Input 6`: "   SEED ", `Input 7`: str2.Result)
+        this.Block = block2
+        this.Seed = seed2
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nL-STICK TURN   R-STICK ZOOM   A NEXT DAY   D-PAD BLOCK   X NEW SCATTER   B RESET   MOUSE DRAG TURN, CLICK PICK   MENU HELP")
+        // Stand und Tasten.
+        // C#:
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "YAW " + fmt(frac(yaw) * 360, "0") + "   BLOCK " + str(block) + "   SEED " + str(seed);
+        // Hud = help ? long : line;
+        // Zoom = pow(2.718282, depth);
+        node help = this.Help XOR Menu
+        node choice = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        this.Yaw = yaw2
+        node pow = Math.Pow(Input: 2.718282 as float, Exponent: depth)
+        this.`Depth Log` = depth
+        node diff = Primitive.Float32.`-`(Input: counted, `Input 2`: 3 as float)
+        node beat = Control.`Switch (Boolean)`(Condition: ring.Result, Input: counted, `Input 2`: diff)
+        this.Beat = beat
+        this.`Last Mouse` = Mouse
+        Yaw = yaw2
+        Pitch = pitch2
+        Zoom = pow
+        Block = block2
+        Seed = seed2
+        Next = either8
+        Pick = both
+        Hud = choice
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment SeedStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,3694,574  name=`1 Vitrine`  color=3
+        pad `comment either`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        pad SeedStart  433,155,35,15  comment=SeedStart
+        input `A@Update`  1534,155
+        input `B@Update`#2  1594,155
+        pad YawStart  2249,155,35,15  comment=YawStart
+        input `Mouse Down@Update`#2  2485,155
+        pad PitchStart  2652,155,35,15  comment=PitchStart
+        pad HelpStart  2874,155,35,15  comment=HelpStart
+        input `Mouse@Update`#2  3130,155
+        pad BeatStart  3634,155,35,15  comment=BeatStart
+        node either  1532,179,65,19
+        pad `this.Was Down`  2485,179
+        pad `this.Last Mouse`  3130,179
+        pad `this.Seed`  435,184
+        pad `this.Yaw`  2251,184
+        pad `this.Pitch`  2654,184
+        pad `this.Help`  2876,184
+        pad `this.Beat`  3636,184
+        input `X@Update`  1636,194
+        node either2  1532,218,107,19
+        input `Up@Update`  1679,233
+        node either3  1532,257,150,19
+        input `Down@Update`  1728,272
+        node either4  1532,296,199,19
+        input `Left@Update`  1789,311
+        node either5  1532,335,260,19
+        input `Right@Update`  1850,350
+        node either6  1532,374,321,19
+        input `Menu@Update`  1918,389
+        node either7  1532,413,388,19
+        input `Left Stick@Update`  1328,428
+        input `Right Stick@Update`  1427,428
+        input `Mouse@Update`  1979,428
+        input `Mouse Down@Update`  2046,428
+        input `Dt@Update`  2145,428
+        pad `this.Beat`#2  1108,443
+        input `Dt@Update`#2  1168,443
+        node idle  1326,452,720,19
+        pad `this.Show Time`  3464,454
+        input `Dt@Update`#3  3524,454
+        node sum2  1106,467,65,19
+        node sum  3462,478,65,19
+        node counted  1033,506,78,19
+        node time  3357,517,110,19
+        pad `this.Show Time`#2  3453,550
+        node ring  697,561,65,19
+        node diff  1227,571,65,19
+        node beat  839,610,393,19
+        input `A@Update`#2  608,614
+        node pressA  606,638,65,19
+        pad `this.Beat`#3  841,649
+        frame `frame#2`  10,717,3694,325  name=`2 Maus`  color=7
+        pad `comment drag`  20,763,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse Down@Update`#3  2199,763
+        pad `this.Was Down`#2  2369,763
+        input `Mouse@Update`#3  2398,763
+        pad `this.Last Mouse`#2  2549,763
+        input `Mouse Down@Update`#4  3096,763
+        node dragging  2197,787,174,19
+        node drag  2396,787,156,19
+        node notIt  3094,787,65,19
+        pad `this.Was Down`#3  3036,802
+        pad `this.Travel`  3253,802
+        node way  2197,826,203,19
+        node released  3034,826,65,19
+        node isUnder  3251,826,65,19
+        node both  3034,865,222,19
+        node length  2867,891,65,19
+        output `Pick@Update`  3036,904
+        pad `this.Travel`#2  2809,906
+        node walked  2807,930,65,19
+        input `Mouse Down@Update`#5  2652,945
+        node travel  2650,969,162,19
+        pad `this.Travel`#3  2652,1008
+        frame `frame#3`  10,1076,3694,470  name=`3 Drehen`  color=9
+        pad `comment b2f`  20,1122,300,364  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick@Update`#2  899,1122
+        input `Left Stick@Update`#2  1526,1122
+        input `Right@Update`#2  1741,1122
+        input `Left@Update`#2  1822,1122
+        node rightStickXY  897,1146,65,19
+        node leftStickXY  1524,1146,150,19
+        node b2f  1739,1146,65,19
+        node b2f2  1820,1146,65,19
+        input `Dt@Update`#4  1019,1161
+        node wayXY  2197,1171,65,19
+        node product11  957,1185,65,19
+        node product  1739,1185,65,19
+        node product2  1820,1185,65,19
+        input `Dt@Update`#5  2879,1187
+        pad `this.Depth Log`  870,1200
+        input `Dt@Update`#6  1690,1200
+        input `Dt@Update`#7  2124,1200
+        node product6  2817,1211,65,19
+        node diff4  868,1224,94,19
+        node product3  1524,1224,169,19
+        node step  1739,1224,86,19
+        node product4  1911,1224,65,19
+        node product5  2062,1224,65,19
+        node product8  3357,1225,65,19
+        pad `this.Pitch`#2  2759,1226
+        pad `this.Yaw`#2  1497,1239
+        node diff2  2757,1250,65,19
+        node product7  2938,1250,65,19
+        node magnified  868,1263,65,19
+        node turned  1495,1263,421,19
+        node drift  2002,1263,65,19
+        node sinValue  3357,1264,65,19
+        input `B@Update`#3  751,1278
+        input `Dt@Update`#8  3440,1279
+        node diff3  2757,1289,186,19
+        node depth  749,1302,243,19
+        node sum3  1495,1302,512,19
+        node product9  3297,1303,65,19
+        node product10  3438,1303,65,19
+        input `B@Update`  1416,1317
+        node tipped  2757,1328,65,19
+        pad `this.Depth Log`#2  844,1335
+        node yaw2  1414,1341,167,19
+        node swaying  3237,1342,65,19
+        node minimum  3438,1342,65,19
+        pad `this.Yaw`#3  1472,1374
+        output `Yaw@Update`  1498,1374
+        node eased  3036,1381,407,19
+        node leaned  2479,1420,562,19
+        input `B@Update`#4  2427,1435
+        node pitch2  2425,1459,114,19
+        output `Pitch@Update`  2465,1492
+        pad `this.Pitch`#3  2427,1512
+        frame `frame#4`  10,1580,3694,293  name=`4 Wahl`  color=5
+        pad `comment b2i`  20,1626,300,155  valuebox[fontsize=9,stringtype=Comment]
+        node either8  606,1626,96,19
+        input `Down@Update`#2  1880,1626
+        input `X@Update`#2  2064,1626
+        node b2i2  1878,1650,65,19
+        node b2i3  2062,1650,65,19
+        output `Next@Update`  608,1665
+        input `Up@Update`#2  1739,1665
+        pad `this.Seed`#2  2004,1665
+        node b2i  1737,1689,65,19
+        node product12  1818,1689,65,19
+        node seed2  2002,1689,65,19
+        pad `this.Block`  1658,1704
+        pad `this.Seed`#3  2067,1722
+        output `Seed@Update`  2093,1722
+        node sum4  1656,1728,167,19
+        node stepped  1656,1767,65,19
+        input `B@Update`#5  1564,1782
+        node block2  1562,1806,193,19
+        pad `this.Block`#2  1633,1839
+        output `Block@Update`  1659,1839
+        frame `frame#5`  10,1907,3694,314  name=`5 Text`  color=2
+        pad `comment help`  20,1953,300,172  valuebox[fontsize=9,stringtype=Comment]
+        node pow  689,1953,65,19
+        pad `this.Help`#2  1062,1953
+        input `Menu@Update`#2  1122,1953
+        node frac  1414,1953,65,19
+        node help  1060,1977,65,19
+        output `Zoom@Update`  691,1992
+        node product13  1474,1992,65,19
+        pad `this.Help`#3  1124,2010
+        node mode  1326,2031,65,19
+        node fmt  1474,2031,65,19
+        node str  1562,2031,65,19
+        node str2  2002,2031,65,19
+        node line  1326,2070,681,19
+        node long  1326,2109,65,19
+        node choice  1060,2148,271,19
+        output `Hud@Update`  1062,2187
+        link `either.Input 2` <- `B@Update`#2
+        link `this.Was Down` <- `Mouse Down@Update`#2
+        link `this.Last Mouse` <- `Mouse@Update`#2
+        link `this.Seed` <- SeedStart
+        link `this.Yaw` <- YawStart
+        link `this.Pitch` <- PitchStart
+        link `this.Help` <- HelpStart
+        link `this.Beat` <- BeatStart
+        link `sum2.Input` <- `this.Beat`#2
+        link `sum2.Input 2` <- `Dt@Update`#2
+        link `sum.Input` <- `this.Show Time`
+        link `sum.Input 2` <- `Dt@Update`#3
+        link `this.Show Time`#2 <- time
+        link `pressA.Value` <- `A@Update`#2
+        link `this.Beat`#3 <- beat
+        link `dragging.Input` <- `Mouse Down@Update`#3
+        link `dragging.Input 2` <- `this.Was Down`#2
+        link `drag.Input` <- `Mouse@Update`#3
+        link `drag.Input 2` <- `this.Last Mouse`#2
+        link `notIt.Input` <- `Mouse Down@Update`#4
+        link `released.Input` <- `this.Was Down`#3
+        link `isUnder.Input` <- `this.Travel`
+        link `walked.Input` <- `this.Travel`#2
+        link `travel.Condition` <- `Mouse Down@Update`#5
+        link `this.Travel`#3 <- travel
+        link `rightStickXY.Input` <- `Right Stick@Update`#2
+        link `leftStickXY.Input` <- `Left Stick@Update`#2
+        link `b2f.Input` <- `Right@Update`#2
+        link `b2f2.Input` <- `Left@Update`#2
+        link `product11.Input 3` <- `Dt@Update`#4
+        link `product6.Input 3` <- `Dt@Update`#5
+        link `diff4.Input` <- `this.Depth Log`
+        link `product3.Input 3` <- `Dt@Update`#6
+        link `product5.Input 2` <- `Dt@Update`#7
+        link `diff2.Input` <- `this.Pitch`#2
+        link `turned.Input` <- `this.Yaw`#2
+        link `depth.Condition` <- `B@Update`#3
+        link `product10.Input` <- `Dt@Update`#8
+        link `this.Depth Log`#2 <- depth
+        link `this.Yaw`#3 <- yaw2
+        link `pitch2.Condition` <- `B@Update`#4
+        link `this.Pitch`#3 <- pitch2
+        link `b2i2.Input` <- `Down@Update`#2
+        link `b2i3.Input` <- `X@Update`#2
+        link `b2i.Input` <- `Up@Update`#2
+        link `seed2.Input` <- `this.Seed`#2
+        link `this.Seed`#3 <- seed2
+        link `sum4.Input` <- `this.Block`
+        link `block2.Condition` <- `B@Update`#5
+        link `this.Block`#2 <- block2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `this.Help`#3 <- help
+    }
+}
+
+process Main.ColorCloud {
+    processNode
+    operation Create() {
+    }
+    operation Update(Yaw as float, Pitch as float, Zoom as float, Block as int, Seed as int) -> (Far as Spread<Vector2>, Mid as Spread<Vector2>, Near as Spread<Vector2>, Axis as Spread<Spread<Vector2>>, Centres as Spread<Vector2>, Depths as Spread<float>) {
+        // ColorCloud – Farbraum als Punktwolke
+
+        // Einmal je Streuung: 1800 Punkte um 150 Kerne.  C#: r = min(C / 0.33, 1.1) * 0.62; y = (L - 0.5) * 1.2
+        region built = Primitive.Cache[] with seed = Seed {
+                node made = Main.Scatter(Seed: seed)
+                out flat = made.Flat
+                out high = made.High
+                out hubs = made.Hubs
+                out heights = made.Heights
+        }
+        // Jeder Tag hat 60 Punkte am Stück, ein Block also 600.
+        // C#:
+        // first = Block > 0 ? (Block - 1) * 600 : 0;
+        // many = Block > 0 ? 600 : 1800;
+        // flat = take(skip(built.Flat, first), many);
+        // high = take(skip(built.High, first), many);
+        node isOver = Math.`>`(Input: Block, `Input 2`: 0 as int)
+        node diff = Primitive.Integer32.`-`(Input: Block, `Input 2`: 1 as int)
+        node product = Primitive.Integer32.`*`(Input: diff, `Input 2`: 600 as int)
+        node first = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: 0 as int, `Input 2`: product)
+        node skipn = Collections.Spread.Skip(Input: built.flat, Count: first)
+        node many = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: 1800 as int, `Input 2`: 600 as int)
+        node flat2 = Collections.Spread.Take(Input: skipn, Count: many)
+        node skipn2 = Collections.Spread.Skip(Input: built.high, Count: first)
+        node high2 = Collections.Spread.Take(Input: skipn2, Count: many)
+        // Yaw, Pitch, leichte Perspektive. Die Tiefe teilt in drei Gruppen.
+        // C#:
+        // foreach (at, z in seen.Screen, seen.Depth)
+        node seen = Main.Project(Flat: flat2, High: high2, Yaw: Yaw, Pitch: Pitch, Zoom: Zoom)
+        // Helligkeitsachse und Ringe bei L = 0,3 / 0,6 / 0,9.
+        node axis2 = Main.AxisLines(Yaw: Yaw, Pitch: Pitch, Zoom: Zoom)
+        // Mitte der fünf Kerne je Tag, für Ring und Klick.
+        // C#:
+        // Far = flatten(sorted.Far);
+        // Mid = flatten(sorted.Mid);
+        // Near = flatten(sorted.Near);
+        node middle = Main.Project(Flat: built.hubs, High: built.heights, Yaw: Yaw, Pitch: Pitch, Zoom: Zoom)
+        sorted = foreach [input in seen.Screen, input2 in seen.Depth] {
+                node list = Collections.Spread.Cons(Input: input)
+                node isUnder = Math.`<`(Input: input2, `Input 2`: -0.2 as float)
+                node b2i = Primitive.Boolean.ToInt32(Input: isUnder.Result)
+                node taken = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+                node isAtLeast = Math.`>=`(Input: input2, `Input 2`: -0.2 as float)
+                node isUnder2 = Math.`<`(Input: input2, `Input 2`: 0.2 as float)
+                node both = isAtLeast.Result AND isUnder2.Result
+                node b2i2 = Primitive.Boolean.ToInt32(Input: both)
+                node taken2 = Collections.Spread.Take(Input: list.Result, Count: b2i2.Result)
+                node isAtLeast2 = Math.`>=`(Input: input2, `Input 2`: 0.2 as float)
+                node b2i3 = Primitive.Boolean.ToInt32(Input: isAtLeast2.Result)
+                node taken3 = Collections.Spread.Take(Input: list.Result, Count: b2i3.Result)
+                yield result = taken
+                yield result2 = taken2
+                yield result3 = taken3
+        }
+        node flat5 = Collections.Spread.Flatten(Input: sorted.result3)
+        node flat3 = Collections.Spread.Flatten(Input: sorted.result)
+        node flat4 = Collections.Spread.Flatten(Input: sorted.result2)
+        Far = flat3
+        Mid = flat4
+        Near = flat5
+        Axis = axis2.Lines
+        Centres = middle.Screen
+        Depths = middle.Depth
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1639,184  name=`1 Bauen`  color=3
+        pad `comment built`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  839,155
+        region built  629,179,757,87 {
+            border `seed@top`  839,185
+            node made  837,209,400,19
+            border `flat@bottom`  648,260
+            border `high@bottom`  785,260
+            border `hubs@bottom`  1298,260
+            border `heights@bottom`  1366,260
+        }
+        frame `frame#2`  10,327,1639,281  name=`2 Blockfilter`  color=7
+        pad `comment isOver`  20,373,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Block@Update`#2  926,374
+        node diff  924,398,65,19
+        input `Block@Update`  845,413
+        node isOver  843,437,65,19
+        node product  924,437,65,19
+        node first  843,476,86,19
+        node many  1015,511,65,19
+        node skipn  646,525,65,19
+        node skipn2  783,525,65,19
+        node flat2  646,564,105,19
+        node high2  783,564,237,19
+        frame `frame#3`  10,642,1639,341  name=`3 Projektion`  color=9
+        pad `comment seen`  20,688,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Yaw@Update`  810,689
+        input `Pitch@Update`  865,689
+        input `Zoom@Update`  932,689
+        node seen  646,713,289,19
+        region sorted  390,753,877,204 {
+            border `input@top`  411,759
+            border `input2@top`  932,759
+            node isAtLeast  1099,795,65,19
+            node isUnder2  1190,795,65,19
+            node isAtLeast2  500,834,65,19
+            node isUnder  930,834,65,19
+            node both  1099,834,96,19
+            node list  409,848,65,19
+            node b2i3  500,873,65,19
+            node b2i  930,873,65,19
+            node b2i2  1099,873,65,19
+            node taken3  409,912,96,19
+            node taken  609,912,326,19
+            node taken2  1039,912,65,19
+            border `result@bottom`  611,951
+            border `result2@bottom`  1041,951
+            border `result3@bottom`  411,951
+        }
+        frame `frame#4`  10,1018,1639,143  name=`4 Achse`  color=5
+        pad `comment axis2`  20,1064,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Yaw@Update`#2  656,1065
+        input `Pitch@Update`#2  724,1065
+        input `Zoom@Update`#2  791,1065
+        node axis2  654,1089,140,19
+        output `Axis@Update`  656,1128
+        frame `frame#5`  10,1195,1639,175  name=`5 Schwerpunkte`  color=2
+        pad `comment middle`  20,1241,300,120  valuebox[fontsize=9,stringtype=Comment]
+        node flat5  409,1242,65,19
+        node flat3  609,1242,65,19
+        node flat4  1039,1242,65,19
+        input `Yaw@Update`#3  1433,1242
+        input `Pitch@Update`#3  1501,1242
+        input `Zoom@Update`#3  1568,1242
+        node middle  1296,1266,275,19
+        output `Near@Update`  411,1281
+        output `Far@Update`  611,1281
+        output `Mid@Update`  1041,1281
+        output `Depths@Update`  1568,1305
+        output `Centres@Update`  1150,1315
+        link `diff.Input` <- `Block@Update`#2
+        link `axis2.Pitch` <- `Pitch@Update`#2
+        link `axis2.Yaw` <- `Yaw@Update`#2
+        link `axis2.Zoom` <- `Zoom@Update`#2
+        link `middle.Pitch` <- `Pitch@Update`#3
+        link `middle.Yaw` <- `Yaw@Update`#3
+        link `middle.Zoom` <- `Zoom@Update`#3
+    }
+}
+
+process Main.DayPick {
+    processNode
+    field Day as int
+    operation Create() {
+        // DayPick – der gewählte Tag
+        data DayStart = 28 as int
+        this.Day = DayStart
+    }
+    operation Update(Mouse as Vector2, Zoom as float, Block as int, Next as bool, Pick as bool, Centres as Spread<Vector2>, Depths as Spread<float>) -> (At as Vector2, Radius as float, Day as int) {
+        // Im Block im Kreis herum.
+        // C#:
+        // lowest = Block > 0 ? (Block - 1) * 10 : 0;
+        // span = Block > 0 ? 10 : 30;
+        // inside = Day >= lowest && Day < lowest + span;
+        // current = inside ? Day : lowest;
+        // following = lowest + (current - lowest + (Next ? 1 : 0)) % span;
+        node isOver = Math.`>`(Input: Block, `Input 2`: 0 as int)
+        node diff = Primitive.Integer32.`-`(Input: Block, `Input 2`: 1 as int)
+        node product = Primitive.Integer32.`*`(Input: diff, `Input 2`: 10 as int)
+        node lowest = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: 0 as int, `Input 2`: product)
+        node isAtLeast = this.Day >= lowest
+        node span = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: 30 as int, `Input 2`: 10 as int)
+        node sum = Primitive.Integer32.`+`(Input: lowest, `Input 2`: span)
+        node isUnder = this.Day < sum
+        node inside = isAtLeast.Result AND isUnder.Result
+        node current = Control.`Switch (Boolean)`(Condition: inside, Input: lowest, `Input 2`: this.Day)
+        node diff2 = Primitive.Integer32.`-`(Input: current, `Input 2`: lowest)
+        node b2i = Primitive.Boolean.ToInt32(Input: Next)
+        node sum2 = Primitive.Integer32.`+`(Input: diff2, `Input 2`: b2i.Result)
+        node wrapped = Primitive.Integer32.MOD(Input: sum2, `Input 2`: span)
+        node following = Primitive.Integer32.`+`(Input: lowest, `Input 2`: wrapped)
+        // Der nächste Schwerpunkt im Block.
+        // C#:
+        // candidates = take(skip(Centres, lowest), span);
+        // foreach (centre in candidates)
+        //    away = length(centre - Mouse);
+        //    best = away < bestAway ? lowest + k : best;
+        //    bestAway = min(away, bestAway);
+        // day = Pick ? best : following;
+        node skipn = Collections.Spread.Skip(Input: Centres, Count: lowest)
+        node candidates = Collections.Spread.Take(Input: skipn, Count: span)
+        data bestAwayStart = 1000 as float
+        acc acc1 = bestAwayStart
+        acc acc2 = following
+        found = foreach input in candidates {
+            on Update(Index) {
+                node sum3 = Primitive.Integer32.`+`(Input: lowest, `Input 2`: Index)
+                node diff3 = `2D`.Vector2.`-`(Input: input, `Input 2`: Mouse)
+                node away = `2D`.Vector2.Length(Input: diff3)
+                node isUnder2 = away.Result < acc1
+                node choice = Control.`Switch (Boolean)`(Condition: isUnder2.Result, Input: acc2, `Input 2`: sum3)
+                node minimum = Math.Min(Input: away.Result, `Input 2`: acc1)
+                acc1 = minimum
+                acc2 = choice
+            }
+        }
+        node day2 = Control.`Switch (Boolean)`(Condition: Pick, Input: following, `Input 2`: acc2)
+        // Näher heißt größer.
+        // C#:
+        // At = Centres[day];
+        // Radius = 0.14 * Zoom / (1 - Depths[day] * 0.3);
+        node slice = Collections.Spread.GetSlice(Input: Centres, Index: day2)
+        node slice2 = Collections.Spread.GetSlice(Input: Depths, Index: day2)
+        node product3 = Primitive.Float32.`*`(Input: slice2.Result, `Input 2`: 0.3 as float)
+        node diff4 = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: product3)
+        node product2 = Primitive.Float32.`*`(Input: 0.14 as float, `Input 2`: Zoom)
+        node ratio = Primitive.Float32.`/`(Input: product2, `Input 2`: diff4)
+        this.Day = day2
+        At = slice.Result
+        Radius = ratio
+        Day = day2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment DayStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1480,522  name=`1 Weiter`  color=3
+        pad `comment isOver`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        pad DayStart  427,155,35,15  comment=DayStart
+        input `Block@Update`#2  676,155
+        input `Block@Update`  595,172
+        node diff  674,179,65,19
+        pad `this.Day`  429,184
+        node isOver  593,196,65,19
+        node product  674,218,65,19
+        node lowest  593,257,86,19
+        node span  1306,261,65,19
+        node sum  979,314,65,19
+        pad `this.Day`#2  794,329
+        pad `this.Day`#3  921,329
+        node isAtLeast  792,353,65,19
+        node isUnder  919,353,65,19
+        node inside  792,392,132,19
+        pad `this.Day`#4  1148,407
+        node current  792,431,359,19
+        input `Next@Update`  1217,446
+        node diff2  792,470,398,19
+        node b2i  1215,470,65,19
+        node sum2  792,509,428,19
+        node wrapped  792,548,519,19
+        node following  593,587,204,19
+        frame `frame#2`  10,665,1480,447  name=`2 Klick`  color=7
+        pad `comment skipn`  20,711,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Centres@Update`  1206,712
+        node skipn  1204,736,97,19
+        node candidates  1204,775,137,19
+        pad bestAwayStart  1019,779,35,15  comment=bestAwayStart
+        input `Mouse@Update`  1366,786
+        region found  608,810,852,214 {
+            border `input@top`  1206,816
+            border `acc1@top`  1021,816
+            border `acc2@top`  628,816
+            node diff3  1204,840,165,19
+            node away  1204,879,65,19
+            input Index  930,916
+            node isUnder2  668,940,65,19
+            node sum3  868,940,65,19
+            node choice  668,979,205,19
+            node minimum  1204,979,245,19
+            border `acc1@bottom`  1021,1018
+            border `acc2@bottom`  628,1018
+        }
+        input `Pick@Update`  481,1022
+        node day2  479,1046,151,19
+        pad `this.Day`#5  538,1079
+        output `Day@Update`  564,1079
+        frame `frame#3`  10,1146,1480,260  name=`3 Ring`  color=9
+        pad `comment slice`  20,1192,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Centres@Update`#2  392,1193
+        input `Depths@Update`  709,1193
+        node slice  390,1217,94,19
+        node slice2  707,1217,91,19
+        output `At@Update`  392,1256
+        node product3  707,1256,65,19
+        input `Zoom@Update`  586,1271
+        node product2  524,1295,65,19
+        node diff4  647,1295,65,19
+        node ratio  524,1334,128,19
+        output `Radius@Update`  526,1373
+        link `diff.Input` <- `Block@Update`#2
+        link `this.Day` <- DayStart
+        link `isAtLeast.Input` <- `this.Day`#2
+        link `isUnder.Input` <- `this.Day`#3
+        link `current.Input 2` <- `this.Day`#4
+        link `this.Day`#5 <- day2
+        link `slice.Input` <- `Centres@Update`#2
+    }
+}
+
+process Main.ChromaInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Zoom as float, Block as int, Far as Spread<Vector2>, Mid as Spread<Vector2>, Near as Spread<Vector2>, Axis as Spread<Spread<Vector2>>, At as Vector2, Radius as float, Day as int, Seed) -> (Layer) {
+        // ChromaInkDraw – Farbe als Schraffur
+        node product = Primitive.Float32.`*`(Input: 0.006 as float, `Input 2`: Zoom)
+        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA, `Stroke Width`: product]
+        node far2 = Graphics.Skia.Layers.Points[Points: Far, Size: product, Paint: stroke]
+        // Fern grau und klein, nah schwarz und groß.
+        node hair = Main.InkPaint[Width: 0.0018 as float, Deviation: 0.0006 as float, Seed: Seed]
+        node axis2 = Main.InkPath[Lines: Axis, Closed: False, Paint: hair.Paint]
+        node product2 = Primitive.Float32.`*`(Input: 0.009 as float, `Input 2`: Zoom)
+        node stroke2 = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Stroke Width`: product2]
+        node mid2 = Graphics.Skia.Layers.Points[Points: Mid, Size: product2, Paint: stroke2]
+        node product3 = Primitive.Float32.`*`(Input: 0.013 as float, `Input 2`: Zoom)
+        node stroke3 = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Stroke Width`: product3]
+        node near2 = Graphics.Skia.Layers.Points[Points: Near, Size: product3, Paint: stroke3]
+        node circle = Main.Ring2(Centre: At, Radius: Radius)
+        node list = Collections.Spread.Cons(Input: circle.Points)
+        // Ring um den Tag.
+        node pen = Main.InkPaint[Width: 0.005 as float, Deviation: 0.001 as float, Seed: Seed]
+        node marker = Main.InkPath[Lines: list.Result, Closed: False, Paint: pen.Paint]
+        // Fünf Felder: Schraffurwinkel = Farbton, Abstand = Buntheit, grau unter L 0,5.
+        // C#:
+        // for (int k = 0; k < 5; k++)
+        node thin = Main.InkPaint[Width: 0.0025 as float, Deviation: 0.0006 as float, Seed: Seed]
+        node frameValue = Main.InkPaint[Width: 0.0035 as float, Deviation: 0.0009 as float, Seed: Seed]
+        fields = repeat 5 {
+            on Update(Index) {
+                node field_ = Main.Swatch(Day: Day, Number: Index, `Line Paint`: thin.Paint, `Frame Paint`: frameValue.Paint)
+                yield result = field_.Layer
+            }
+        }
+        node groups = Graphics.Skia.`Group (Spectral)`[Input: fields.result]
+        node toFloat = Primitive.Integer32.ToFloat32(Input: Day)
+        node sum = Primitive.Float32.`+`(Input: toFloat.Result, `Input 2`: 1 as float)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: sum, Format: 00)
+        // Tag, Name und Erklärung der Achsen.
+        // C#:
+        // name = Day + 1.ToString("00") + " · " + chart.Name;
+        // blocks = ["ALL DAYS", "BLOCK 1: MATTER & CRAFT", "BLOCK 2: EARTH & WATER", "BLOCK 3: LIGHT & DISSOLVE"];
+        // status = "CHROMATIC CLOUD · L HEIGHT · C RADIUS · H ANGLE · " + blocks[Block];
+        node chart = Main.DayTable(Day: Day)
+        node name = Primitive.String.`+`(Input: fmt.Result, `Input 2`: " · ", `Input 3`: chart.Name)
+        node fill = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node big = Graphics.Skia.Text.FontAndParagraph[Input: fill, `Family Name`: "Ink Free", Size: 0.04 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node label = Graphics.Skia.Layers.Text.Text[Position: (1.03, -0.6) as Vector2, Size: (0.001, 0.001), Text: name, Paint: big]
+        node blocks = Collections.Spread.Cons(Input: "ALL DAYS", `Input 2`: "BLOCK 1: MATTER & CRAFT", `Input 3`: "BLOCK 2: EARTH & WATER", `Input 4`: "BLOCK 3: LIGHT & DISSOLVE")
+        node slice = Collections.Spread.GetSlice(Input: blocks.Result, Index: Block)
+        node status = Primitive.String.`+`(Input: "CHROMATIC CLOUD · L HEIGHT · C RADIUS · H ANGLE · ", `Input 2`: slice.Result)
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node small = Graphics.Skia.Text.FontAndParagraph[Input: fill2, `Family Name`: "Ink Free", Size: 0.034 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node line = Graphics.Skia.Layers.Text.Text[Position: (0, -0.78) as Vector2, Size: (0.001, 0.001), Text: status, Paint: small]
+        node group = Graphics.Skia.Group[Input: axis2.Layer, `Input 2`: far2, `Input 3`: mid2, `Input 4`: near2, `Input 5`: marker.Layer, `Input 6`: groups, `Input 7`: label, `Input 8`: line]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment product`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2973,203  name=`1 Wolke`  color=3
+        pad `comment hair`  20,155,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `Zoom@Update`  707,155
+        input `Zoom@Update`#2  1013,155
+        input `Zoom@Update`#3  1320,155
+        node product  645,179,65,19
+        node product2  951,179,65,19
+        node product3  1258,179,65,19
+        input `Seed@Update`#2  522,205
+        node hair  460,229,65,19
+        node stroke  768,229,105,19
+        node stroke2  1074,229,105,19
+        node stroke3  1385,229,105,19
+        input `Axis@Update`  399,244
+        input `Far@Update`  585,244
+        input `Mid@Update`  891,244
+        input `Near@Update`  1197,244
+        node axis2  397,268,68,19
+        node far2  583,268,251,19
+        node mid2  889,268,251,19
+        node near2  1195,268,258,19
+        frame `frame#2`  10,346,2973,192  name=`2 Auswahl`  color=7
+        pad `comment pen`  20,392,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input `At@Update`  1231,393
+        input `Radius@Update`  1291,393
+        node circle  1229,417,65,19
+        input `Seed@Update`  1427,432
+        node list  1229,456,65,19
+        node pen  1365,456,65,19
+        node marker  1229,495,141,19
+        frame `frame#3`  10,573,2973,232  name=`3 Farbkästchen`  color=9
+        pad `comment thin`  20,619,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`#3  1571,620
+        input `Seed@Update`#4  1695,620
+        node thin  1509,644,65,19
+        node frameValue  1633,644,65,19
+        input `Day@Update`  1265,655
+        region fields  1244,679,406,99 {
+            input Index  1388,709
+            node field_  1263,733,375,19
+            border `result@bottom`  1265,772
+        }
+        frame `frame#4`  10,839,2973,338  name=`4 Text`  color=5
+        pad `comment chart`  20,885,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Day@Update`#2  1775,886
+        node toFloat  1773,910,65,19
+        node sum  1773,949,65,19
+        node blocks  2605,949,100,19
+        input `Day@Update`#3  1856,964
+        input `Block@Update`  2721,964
+        node fmt  1773,988,65,19
+        node chart  1854,988,65,19
+        node fill  1935,988,65,19
+        node slice  2605,988,119,19
+        node fill2  2788,988,65,19
+        node name  1773,1027,86,19
+        node big  1935,1027,165,19
+        node status  2545,1027,65,19
+        node small  2788,1027,165,19
+        node groups  1263,1066,65,19
+        node label  1344,1066,720,19
+        node line  2116,1066,720,19
+        node group  397,1105,720,19
+        output `Layer@Update`  399,1144
+        link `product2.Input 2` <- `Zoom@Update`#2
+        link `product3.Input 2` <- `Zoom@Update`#3
+        link `hair.Seed` <- `Seed@Update`#2
+        link `thin.Seed` <- `Seed@Update`#3
+        link `frameValue.Seed` <- `Seed@Update`#4
+        link `toFloat.Input` <- `Day@Update`#2
+        link `chart.Day` <- `Day@Update`#3
+    }
+}
+

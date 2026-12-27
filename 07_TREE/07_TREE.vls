@@ -1,0 +1,1743 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions Nodevember.Days {
+    layout {
+        oldRegionBounds
+        process Day07  100,0
+        process PackageList  300,300
+        process Spline3  500,300
+        process ToView  700,300
+        process TreeLayout  900,300
+        process TreeControl  300,400
+        process TreeView  300,500
+        process TreeInkDraw  300,600
+        process CurveLine  300,700
+        process BranchPoint  300,800
+        process BranchLine  300,900
+        process LeafPoint  300,1000
+        process BranchShape  300,1100
+        process LeafLayout  300,1200
+        process BarLayout  300,1300
+        process SortPackages  300,1400
+        process RankOf  300,1500
+        process CountEqual  300,1600
+        process CategoryRanks  300,1700
+        process TreePick  300,1800
+        process LeafPlace  300,1900
+        process LeafState  300,2000
+        process TreeLeaves  300,2100
+        process TreeCounter  300,2200
+        process LineToView  300,2300
+        process UsedTable  300,2400
+        process InkBars  300,2500
+    }
+}
+
+process Nodevember.Days.Day07 {
+    processNode
+    // 07 · TREE – Alle VL-Pakete als Baum
+
+    // Storyboard: ein Stamm → Äste je Kategorie → jedes Blatt ist ein vvvv-Paket, Größe = Downloads.
+    // Ein Zähler lässt 'benutzte' Pakete aufleuchten; der Stick verschiebt und zoomt. Kein C#.
+    // Daten aus data/vl_packages.json, kein Netz.
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer) {
+        // PadInput und Mouse; TreeControl liefert Verschieben, Zoom, Tag-Zähler, Labels und HUD.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padInput = Main.Hand.Split(Input: Hand)
+        node treeControl = Nodevember.Days.TreeControl[`Left Stick`: padInput.`Left Stick`, `Right Stick`: padInput.`Right Stick`, `Right Trigger`: padInput.`Right Trigger`, A: padInput.A, B: padInput.B, Menu: padInput.Menu, Y: padInput.Y, L3: padInput.L3, `Left Trigger`: padInput.`Left Trigger`]
+        // PackageList lädt die JSON, TreeLayout ordnet Äste und Blätter (einmal), TreeView
+        // wendet Pan/Zoom und Tageszähler an (jedes Frame).
+        data v1 = "./data/vl_packages.json" as Path
+        node packageList = Nodevember.Days.PackageList[File: v1]
+        node treeLayout = Nodevember.Days.TreeLayout[Ids: packageList.Ids, Categories: packageList.Categories, Downloads: packageList.Downloads]
+        data v2 = "VL.Skia=1\nVL.Triangle=1\nVL.Stride.BepuPhysics=2\nVL.Markov=2\nVL.ColorThief=3\nVL.3D.Curve=4\nVL.Fresnel=4\nVL.OpenEXR=4\nVL.Audio=4\nVL.Harmony=4\nVL.Nurbsy=4\nVL.SunCalc=5\nVL.Automata=6\nVL.Stride.BezierPatch=6\nVL.IO.Xbox360Controller=6\nVL.GraphLayout=7\nVL.JSON=7\nVL.Fuse=8\nVL.Stride.TextureFX=8\nVL.Geo=8\nVL.Boids-GPU=9\nVL.Stride.SDFToMesh=10\nVL.2D.Voronoi=10" as string
+        node treeView = Nodevember.Days.TreeView[Pan: treeControl.Pan, Zoom: treeControl.Zoom, Days: treeControl.Days, Names: treeLayout.Names, Cats: treeLayout.Cats, Dl: treeLayout.Dl, Positions: treeLayout.Positions, `Bar Centers`: treeLayout.`Bar Centers`, `Bar Sizes`: treeLayout.`Bar Sizes`, Trunk: treeLayout.Trunk, Branches: treeLayout.Branches, `Used Table`: v2]
+        // TreeInkDraw zeichnet Stamm, Äste, Blätter und Namen als Tusche.
+        node treeInkDraw = Nodevember.Days.TreeInkDraw[`Show Labels`: treeControl.`Show Labels`, `Trunk Line`: treeView.`Trunk Line`, `Branch Lines`: treeView.`Branch Lines`, `Leaves Black`: treeView.`Leaves Black`, `Leaves Gray`: treeView.`Leaves Gray`, `Leaves Used`: treeView.`Leaves Used`, `Bar Centers`: treeView.`Bar Centers Out`, `Bar Sizes`: treeView.`Bar Sizes Out`, `Used Bar Centers`: treeView.`Used Bar Centers`, `Used Bar Sizes`: treeView.`Used Bar Sizes`, `Selected Position`: treeView.`Selected Position`, `Selected Name`: treeView.`Selected Name`, `Label Position`: treeView.`Label Position`, `Note Text`: treeView.`Note Text`, `Note Position`: treeView.`Note Position`, `Counter Text`: treeView.`Counter Text`, `Counter Position`: treeView.`Counter Position`, `Cursor Position`: treeView.`Cursor Position`]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node hudDraw = Main.HudDraw[Title: "07 · Tree", Visible: shown.Visible, Hud: treeControl.Hud]
+        node group = Graphics.Skia.Group[Input: treeInkDraw.Layer, `Input 2`: hudDraw.Layer]
+        Layer = group
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,191,1404,174  name=`1 · Eingabe`  color=3
+        pad `comment mouse`  20,237,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#2  592,237
+        input `Hand@Update`  1171,237
+        node padInput  590,261,425,19
+        node mouse  1169,261,125,19
+        node treeControl  400,321,726,19
+        frame `frame#2`  10,399,1404,213  name=`2 · Logik`  color=7
+        pad `comment v1`  20,445,300,85  valuebox[fontsize=9,stringtype=Comment]
+        pad v1  848,446,140,15  comment=v1
+        node packageList  848,475,220,19
+        node treeLayout  817,521,282,19
+        pad v2  1244,539,140,15  comment=v2
+        node treeView  543,568,706,19
+        frame `frame#3`  10,647,1404,221  name=`3 · Zeichnen`  color=9
+        pad `comment treeInkDraw`  20,693,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1276,693
+        node shown  1274,717,65,19
+        node treeInkDraw  538,756,720,19
+        node hudDraw  1303,756,67,19
+        node group  538,795,720,19
+        output `Layer@Update`  540,834
+        link `padInput.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Nodevember.Days.PackageList {
+    processNode
+    // PackageList – Daten lesen
+
+    // JSON → XElement → je Paket: id, kategorie, downloads.
+    // Damit ist der Datensatz offline im Projekt, nichts hängt am Netz.
+    operation Create() {
+    }
+    operation Update(File as Path) -> (Ids, Categories, Downloads) {
+        node changed = Control.Changed[Value: File]
+        node onOpen = Control.OnOpen[]
+        node oR = changed.Result OR onOpen
+        node jSONReader = System.XML.JSONReader[`File Path`: File, `Deserialize Root Element Name`: "packages", Read: oR]
+        node xElementsByName = System.XML.XElementsByName(Input: jSONReader, Name: "package")
+        node count = Collections.Spread.Count(Input: xElementsByName.Result)
+        repeat1 = repeat count.Count {
+            on Update(Index) {
+                node getSlice = Collections.Spread.GetSlice(Input: xElementsByName.Result, Index: repeat1.Index)
+                node xElementsByName2 = System.XML.XElementsByName(Input: getSlice.Result, Name: "id")
+                node getSlice2 = Collections.Spread.GetSlice(Input: xElementsByName2.Result)
+                node getValue = System.XML.XElement.GetValue(Input: getSlice2.Result)
+                node op = Primitive.String.`+`(Input: getValue.Value)
+                node xElementsByName3 = System.XML.XElementsByName(Input: getSlice.Result, Name: "kategorie")
+                node getSlice3 = Collections.Spread.GetSlice(Input: xElementsByName3.Result)
+                node getValue2 = System.XML.XElement.GetValue(Input: getSlice3.Result)
+                node split = Primitive.String.`Split (String)`(Input: getValue2.Value, Separator: " / ")
+                node getSlice4 = Collections.Spread.GetSlice(Input: split)
+                node op2 = Primitive.String.`+`(Input: getSlice4.Result)
+                node xElementsByName4 = System.XML.XElementsByName(Input: getSlice.Result, Name: "downloads")
+                node getSlice5 = Collections.Spread.GetSlice(Input: xElementsByName4.Result)
+                node getValue3 = System.XML.XElement.GetValue(Input: getSlice5.Result)
+                node op3 = Primitive.Float32.`*`(Input: getValue3.Value, `Input 2`: 1)
+                yield result = op
+                yield result2 = op2
+                yield result3 = op3
+            }
+        }
+        Ids = repeat1.result
+        Categories = repeat1.result2
+        Downloads = repeat1.result3
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `File@Update`#2  344,179
+        node changed  342,203,65,19
+        node onOpen  423,203,65,19
+        node oR  342,242,86,19
+        input `File@Update`  264,257
+        node jSONReader  262,281,85,19
+        node xElementsByName  262,320,65,19
+        node count  50,371,65,19
+        region repeat1  140,406,469,309 {
+            node getSlice  262,436,65,19
+            node xElementsByName3  262,475,65,19
+            node getSlice3  262,514,65,19
+            node xElementsByName2  159,553,65,19
+            node getValue2  262,553,65,19
+            node xElementsByName4  532,553,65,19
+            node getSlice2  159,592,65,19
+            node split  262,592,65,19
+            node getSlice5  532,592,65,19
+            node getValue  159,631,65,19
+            node getSlice4  262,631,65,19
+            node getValue3  532,631,65,19
+            node op  159,670,65,19
+            node op2  262,670,65,19
+            node op3  532,670,65,19
+            border `result@bottom`  161,709
+            border `result2@bottom`  264,709
+            border `result3@bottom`  534,709
+        }
+        output `Ids@Update`  161,737
+        output `Categories@Update`  264,737
+        output `Downloads@Update`  534,737
+        link `changed.Value` <- `File@Update`#2
+    }
+}
+
+process Nodevember.Days.Spline3 {
+    processNode
+    // Spline3 – Ast als Kurve
+
+    // Zwei Geraden durch drei Punkte, index/per wählt Abschnitt und Lage t.
+    // C#:  t = (i mod per)/per;  p = lerp(a, b, t)  bzw.  lerp(b, c, t)
+    operation Create() {
+    }
+    operation Update(A as Vector2, B as Vector2, C as Vector2, Index as int, Per as int) -> (Point as Vector2) {
+        node op = Primitive.Integer32.`>=`(Input: Index, `Input 2`: Per)
+        node toInt32 = Primitive.Boolean.ToInt32(Input: op.Result)
+        node op2 = Primitive.Integer32.`*`(Input: toInt32.Result, `Input 2`: Per)
+        node op3 = Primitive.Integer32.`-`(Input: Index, `Input 2`: op2)
+        node toFloat32 = Primitive.Integer32.ToFloat32(Input: op3)
+        node toFloat322 = Primitive.Integer32.ToFloat32(Input: Per)
+        node op4 = Primitive.Float32.`/`(Input: toFloat32.Result, `Input 2`: toFloat322.Result)
+        node catmullRom = `2D`.Vector2.CatmullRom(`Value 1`: A, `Value 2`: A, `Value 3`: B, `Value 4`: C, Amount: op4)
+        node catmullRom2 = `2D`.Vector2.CatmullRom(`Value 1`: A, `Value 2`: B, `Value 3`: C, `Value 4`: C, Amount: op4)
+        node switch = Control.`Switch (Boolean)`(Condition: op.Result, Input: catmullRom, `Input 2`: catmullRom2)
+        Point = switch
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Index@Update`  42,179
+        input `Per@Update`  110,179
+        node op  40,203,72,19
+        node toInt32  791,268,65,19
+        input `Per@Update`#2  872,283
+        node op2  791,307,84,19
+        input `Index@Update`#2  714,322
+        node op3  712,346,84,19
+        input `Per@Update`#3  929,361
+        node toFloat32  712,385,65,19
+        node toFloat322  927,385,65,19
+        node op4  712,424,220,19
+        input `A@Update`  289,451
+        input `A@Update`#2  344,451
+        input `B@Update`#2  398,451
+        input `C@Update`#2  452,451
+        input `A@Update`#3  536,451
+        input `B@Update`  581,451
+        input `C@Update`  625,451
+        input `C@Update`#3  669,451
+        node catmullRom  287,475,222,19
+        node catmullRom2  534,475,182,19
+        node switch  40,514,499,19
+        output `Point@Update`  42,553
+        link `op2.Input 2` <- `Per@Update`#2
+        link `op3.Input` <- `Index@Update`#2
+        link `toFloat322.Input` <- `Per@Update`#3
+        link `catmullRom.Value 2` <- `A@Update`#2
+        link `catmullRom.Value 3` <- `B@Update`#2
+        link `catmullRom.Value 4` <- `C@Update`#2
+        link `catmullRom2.Value 1` <- `A@Update`#3
+        link `catmullRom2.Value 4` <- `C@Update`#3
+    }
+}
+
+process Nodevember.Days.ToView {
+    processNode
+    // ToView – Welt nach Bild
+
+    // C#:  view = (point - pan) * zoom
+    operation Create() {
+    }
+    operation Update(Point as Vector2, Pan as Vector2, Zoom as float) -> (View as Vector2) {
+        node op = `2D`.Vector2.`-`(Input: Point, `Input 2`: Pan)
+        node vector = `2D`.Vector2.`Vector (Split)`(Input: op)
+        node max = Math.Max(Input: Zoom, `Input 2`: 0.1)
+        node op2 = Primitive.Float32.`*`(Input: vector.X, `Input 2`: 1.5, `Input 3`: max)
+        node op3 = Primitive.Float32.`*`(Input: vector.Y, `Input 2`: -0.9, `Input 3`: max)
+        node op4 = Primitive.Float32.`+`(Input: op3, `Input 2`: -0.395)
+        node vector2 = `2D`.Vector2.`Vector (Join)`(X: op2, Y: op4)
+        View = vector2
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Point@Update`  142,162
+        input `Pan@Update`  210,162
+        node op  140,186,72,19
+        input `Zoom@Update`  266,201
+        node vector  140,225,65,19
+        node max  264,225,65,19
+        node op3  200,264,69,19
+        node op2  50,303,65,19
+        node op4  200,303,65,19
+        node vector2  50,342,155,19
+        output `View@Update`  52,381
+    }
+}
+
+process Nodevember.Days.TreeLayout {
+    processNode
+    // TreeLayout – der Baum
+
+    // Kategorien sortiert, Äste als Splines, Blätter entlang der Äste; Radius ~ Downloads.
+    // C#:  r = c * Sqrt(Log(downloads + 1))
+
+    // Je Paket ein Blatt am Ast und ein Balken unten im Bild.
+    operation Create() {
+    }
+    operation Update(Ids, Categories, Downloads) -> (Names, Cats, Dl, Positions, `Bar Centers`, `Bar Sizes`, Trunk, Branches) {
+        // Größte Kategorie zuerst, darin die meisten Downloads zuerst.
+        node groups = Nodevember.Days.CategoryRanks[Categories: Categories]
+        node sorted = Nodevember.Days.SortPackages[Kinds: groups.Kinds, Sizes: groups.Sizes, Ranks: groups.Ranks, Ids: Ids, Categories: Categories, Downloads: Downloads]
+        node kinds = Collections.Spread.Count(Input: groups.Kinds)
+        branches = foreach rank in groups.Ranks {
+                node branch = Nodevember.Days.BranchLine[Branches: kinds.Count, Rank: rank]
+                yield result = branch.Line
+        }
+        node count = Collections.Spread.Count(Input: groups.Kinds)
+        node leaves = Nodevember.Days.LeafLayout[Ranks: sorted.Ranks, Sizes: sorted.Sizes, Branches: count.Count]
+        node bars = Nodevember.Days.BarLayout[Logs: sorted.Logs]
+        // Kurven aus je drei Punkten, ein Ast je Kategorie.
+        node trunk = Nodevember.Days.CurveLine[A: (0, -1), B: (0.02, -0.7), C: (0, -0.35), Per: 6]
+        Names = sorted.Names
+        Cats = sorted.Cats
+        Dl = sorted.Dl
+        Positions = leaves.Positions
+        `Bar Centers` = bars.Centers
+        `Bar Sizes` = bars.Sizes
+        Trunk = trunk.Line
+        Branches = branches.result
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1096,205  name=Sortieren  color=3
+        pad `comment groups`  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Categories@Update`  404,225
+        node groups  402,249,100,19
+        input `Categories@Update`#2  758,255
+        input `Ids@Update`  705,275
+        input `Downloads@Update`  810,275
+        node sorted  546,299,267,19
+        output `Names@Update`  705,338
+        output `Cats@Update`  933,349
+        output `Dl@Update`  1024,350
+        frame `frame#2`  10,418,1096,158  name=`Blätter und Balken`  color=7
+        pad `comment#3`  20,464,300,56  valuebox[fontsize=9,stringtype=Comment]
+        node count  632,464,65,19
+        node bars  741,464,220,19
+        node leaves  552,503,85,19
+        output `Bar Centers@Update`  743,503
+        output `Bar Sizes@Update`  1007,511
+        output `Positions@Update`  554,542
+        frame `frame#3`  10,610,1096,211  name=`Stamm und Äste`  color=9
+        pad `comment trunk`  20,656,300,39  valuebox[fontsize=9,stringtype=Comment]
+        node kinds  409,656,65,19
+        node trunk  547,656,65,19
+        region branches  390,691,129,75 {
+            border `rank@top`  499,697
+            node branch  409,721,93,19
+            border `result@bottom`  411,760
+        }
+        output `Trunk@Update`  549,695
+        output `Branches@Update`  411,788
+        link `sorted.Categories` <- `Categories@Update`#2
+    }
+}
+
+process Nodevember.Days.TreeControl {
+    processNode
+    field Pan
+    field Zoom
+    field Offset
+    // TreeControl – Bedienung
+
+    // Stick = Verschieben, Trigger = Zoom, A/B = Tag vor/zurück, Y = Namen, L3 = zurücksetzen.
+    // C#:  zoom = clamp(zoom * (1 + (rt - lt) * dt), min, max)
+    operation Create() {
+    }
+    operation Update(`Left Stick` as Vector2, `Right Stick` as Vector2, `Right Trigger` as float, A as bool, B as bool, Menu as bool, Y as bool, L3 as bool, `Left Trigger` as float) -> (Pan as Vector2, Zoom as float, Days as int, `Show Labels` as bool, Hud as string) {
+        node isStart = Primitive.Float32.`=`(Input: this.Zoom)
+        node zoomBefore = Control.`Switch (Boolean)`(Condition: isStart.Result, Input: this.Zoom, `Input 2`: 1 as float)
+        // Trigger und rechter Stick. Zoom 0 heißt: erster Start.
+        // C#:  zoom = clamp(zoom * (1 + ((rt - lt) * 1.6 + ry) * dt), 0.5, 6)
+        node triggers = Primitive.Float32.`-`(Input: `Right Trigger`, `Input 2`: `Left Trigger`)
+        node strong = Primitive.Float32.`*`(Input: triggers, `Input 2`: 1.6)
+        node right = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node speed = Primitive.Float32.`+`(Input: strong, `Input 2`: right.Y)
+        node frameTime = Main.FrameTime[]
+        node grow = Primitive.Float32.`*`(Input: speed, `Input 2`: frameTime.Delta)
+        node factor = Primitive.Float32.`+`(Input: grow, `Input 2`: 1)
+        node zoomed = Primitive.Float32.`*`(Input: zoomBefore, `Input 2`: factor)
+        node zoomLimit = Math.Ranges.Clamp(Input: zoomed, Minimum: 0.5, Maximum: 6)
+        // Linker Stick, langsamer bei starkem Zoom.
+        // C#:  pan += stick * 0.9 / zoom * dt
+        node pace = Primitive.Float32.`/`(Input: 0.9, `Input 2`: zoomLimit)
+        node clock = Main.FrameTime[]
+        node step = Primitive.Float32.`*`(Input: pace, `Input 2`: clock.Delta)
+        node move = `2D`.Vector2.`* (Scale)`(Input: `Left Stick`, Scalar: step)
+        node home = Control.TogEdge[Value: L3]
+        node zoom = Control.`Switch (Boolean)`(Condition: home.`Up Edge`, Input: zoomLimit, `Input 2`: 1 as float)
+        node moved = `2D`.Vector2.`+`(Input: this.Pan, `Input 2`: move)
+        node panLimit = Math.Ranges.Clamp(Input: moved, Minimum: (-1.2, -0.9) as Vector2, Maximum: (1.2, 1.1) as Vector2)
+        node pan = Control.`Switch (Boolean)`(Condition: home.`Up Edge`, Input: panLimit, `Input 2`: (0, 0) as Vector2)
+        this.Pan = pan
+        this.Zoom = zoom
+        node zoomText = Primitive.Float32.`ToString (Format)`(Input: zoom, Format: 0.0)
+        // A und B zählen den Tag, Y blendet die Namen aus.
+        node days = Main.KeyCounter[Up: A, Down: B, Start: 7, Minimum: 0, Maximum: 30]
+        node dayText = Primitive.Object.ToString(Input: days.Value)
+        node status = Primitive.String.`+`(Input: "every leaf is a VL package, glowing = used in the first ", `Input 2`: dayText.Result, `Input 3`: " days   zoom ", `Input 4`: zoomText.Result)
+        node hud = Main.HudHelp[Text: status, Help: "L-stick pan   LT RT zoom   A B days +1 -1   Y labels   L3 reset view   Menu help", Key: Menu]
+        node labels = Main.KeyToggle[Key: Y]
+        Pan = pan
+        Zoom = zoom
+        Days = days.Value
+        `Show Labels` = labels.Off
+        Hud = hud.Hud
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,1756,424  name=Zoom  color=3
+        pad `comment triggers`  20,225,300,91  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger@Update`  1334,225
+        input `Left Trigger@Update`  1452,225
+        node frameTime  1671,225,65,19
+        node triggers  1332,249,123,19
+        input `Right Stick@Update`  1566,264
+        node strong  1332,288,65,19
+        node right  1564,288,65,19
+        node speed  1332,327,297,19
+        pad `this.Zoom`  1065,342
+        node isStart  1063,366,65,19
+        node grow  1332,366,404,19
+        pad `this.Zoom`#2  1189,381
+        node zoomBefore  1063,405,253,19
+        node factor  1332,405,65,19
+        node zoomed  1063,444,274,19
+        input `L3@Update`  923,462
+        node zoomLimit  1063,483,65,19
+        node home  921,486,65,19
+        node zoom  749,536,85,19
+        pad `this.Zoom`#3  814,569
+        output `Zoom@Update`  840,569
+        frame `frame#2`  10,637,1756,327  name=Verschieben  color=7
+        pad `comment pace`  20,683,300,56  valuebox[fontsize=9,stringtype=Comment]
+        node pace  1146,683,65,19
+        node clock  1236,683,65,19
+        node step  1146,722,155,19
+        input `Left Stick@Update`  1047,737
+        node move  1045,761,106,19
+        pad `this.Pan`  987,776
+        node moved  985,800,65,19
+        node panLimit  985,839,65,19
+        node pan  921,878,133,19
+        output `Pan@Update`  961,911
+        pad `this.Pan`#2  923,931
+        frame `frame#3`  10,999,1756,143  name=`Tag und Namen`  color=9
+        pad `comment days`  20,1045,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `A@Update`  512,1045
+        input `B@Update`  554,1045
+        input `Y@Update`  796,1045
+        node days  510,1069,216,19
+        node labels  794,1069,65,19
+        output `Days@Update`  550,1102
+        output `Show Labels@Update`  856,1108
+        frame `frame#4`  10,1176,1756,197  name=Statuszeile  color=5
+        node dayText  510,1222,65,19
+        node zoomText  749,1222,65,19
+        node status  390,1261,364,19
+        input `Menu@Update`  830,1276
+        node hud  390,1300,443,19
+        output `Hud@Update`  392,1339
+        link `isStart.Input` <- `this.Zoom`
+        link `zoomBefore.Input` <- `this.Zoom`#2
+        link `this.Zoom`#3 <- zoom
+        link `moved.Input` <- `this.Pan`
+        link `this.Pan`#2 <- pan
+    }
+}
+
+process Nodevember.Days.TreeView {
+    processNode
+    // TreeView – Ausschnitt und Zähler
+
+    // Schwarz = noch nicht benutzt, grau/hervorgehoben = bis Tag n benutzt.
+    // Used Table: je Zeile 'Paket=Tag'.
+    operation Create() {
+    }
+    operation Update(Pan as Vector2, Zoom as float, Days as int, Names, Cats, Dl, Positions, `Bar Centers`, `Bar Sizes`, Trunk, Branches, `Used Table` as string) -> (`Trunk Line`, `Branch Lines`, `Leaves Black`, `Leaves Gray`, `Leaves Used`, `Bar Centers Out`, `Bar Sizes Out`, `Used Bar Centers`, `Used Bar Sizes`, `Selected Position`, `Selected Name`, `Label Position`, `Note Text`, `Note Position`, `Counter Text`, `Counter Position`, `Cursor Position`) {
+        // Benutzt, schwarz oder grau, dazu der Balken und der Zähler.
+        node table = Nodevember.Days.UsedTable[Text: `Used Table`]
+        node leaves = Nodevember.Days.TreeLeaves[`Used Names`: table.Names, `Used Days`: table.Days, Names: Names, Positions: Positions, `Bar Centers`: `Bar Centers`, `Bar Sizes`: `Bar Sizes`, Days: Days, Pan: Pan, Zoom: Zoom]
+        node counter = Nodevember.Days.TreeCounter[Used: leaves.`Used Count`, Days: Days, Names: Names]
+        branches = foreach line in Branches {
+                node line2 = Nodevember.Days.LineToView[Line: line, Pan: Pan, Zoom: Zoom]
+                yield result = line2.View
+        }
+        // Alle Punkte vom Baum ins Bild rechnen.
+        node trunk = Nodevember.Days.LineToView[Line: Trunk, Pan: Pan, Zoom: Zoom]
+        // Das Blatt, das der Bildmitte am nächsten ist, bekommt Name und Notiz.
+        node pick = Nodevember.Days.TreePick[Views: leaves.Views, Distances: leaves.Distances, Names: Names, Cats: Cats, Dl: Dl, Zoom: Zoom]
+        `Trunk Line` = trunk.View
+        `Branch Lines` = branches.result
+        `Leaves Black` = leaves.Black
+        `Leaves Gray` = leaves.Gray
+        `Leaves Used` = leaves.Used
+        `Bar Centers Out` = `Bar Centers`
+        `Bar Sizes Out` = `Bar Sizes`
+        `Used Bar Centers` = leaves.`Used Bar Centers`
+        `Used Bar Sizes` = leaves.`Used Bar Sizes`
+        `Selected Position` = pick.Position
+        `Selected Name` = pick.Name
+        `Label Position` = pick.`Label Position`
+        `Note Text` = pick.Note
+        `Note Position` = pick.`Note Position`
+        `Counter Text` = counter.Text
+        // Balken gehen durch, Zähler und Fadenkreuz stehen fest.
+        data counterPlace = (1.1, -0.9) as Vector2
+        `Counter Position` = counterPlace
+        data cursorPlace = (0, -0.395) as Vector2
+        `Cursor Position` = cursorPlace
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,179,2189,239  name=`Blätter sortieren`  color=3
+        pad `comment table`  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Bar Centers@Update`#2  405,225
+        input `Used Table@Update`  775,225
+        input `Bar Sizes@Update`#2  2074,225
+        output `Bar Centers Out@Update`  405,249
+        node table  773,249,100,19
+        output `Bar Sizes Out@Update`  2074,249
+        input `Names@Update`  929,270
+        input `Positions@Update`  997,270
+        input `Bar Centers@Update`  1090,270
+        input `Bar Sizes@Update`  1195,270
+        input `Days@Update`  1288,270
+        input `Pan@Update`  1349,270
+        input `Zoom@Update`  1404,270
+        node leaves  773,294,633,19
+        input `Days@Update`#2  627,322
+        input `Names@Update`#2  688,322
+        output `Leaves Black@Update`  1045,333
+        node counter  564,346,127,19
+        output `Leaves Gray@Update`  1495,350
+        output `Leaves Used@Update`  1630,352
+        output `Used Bar Centers@Update`  1766,353
+        output `Used Bar Sizes@Update`  1932,355
+        output `Counter Text@Update`  566,385
+        frame `frame#2`  10,452,2189,201  name=`Stamm und Äste`  color=7
+        pad `comment trunk`  20,498,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Branches@Update`  411,499
+        input `Pan@Update`#2  498,499
+        input `Zoom@Update`#2  584,499
+        input `Trunk@Update`  665,499
+        input `Pan@Update`#3  733,499
+        input `Zoom@Update`#3  800,499
+        region branches  390,523,209,75 {
+            border `line@top`  411,529
+            node line2  409,553,178,19
+            border `result@bottom`  411,592
+            link `line2.Pan` <- `Pan@Update`#2
+            link `line2.Zoom` <- `Zoom@Update`#2
+        }
+        node trunk  663,523,140,19
+        output `Trunk Line@Update`  665,562
+        output `Branch Lines@Update`  411,620
+        frame `frame#3`  10,687,2189,158  name=Auswahl  color=9
+        pad `comment pick`  20,733,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Names@Update`#3  873,734
+        input `Cats@Update`  940,734
+        input `Dl@Update`  1008,734
+        input `Zoom@Update`#4  1076,734
+        node pick  736,758,342,19
+        output `Label Position@Update`  907,797
+        output `Note Text@Update`  1167,808
+        output `Note Position@Update`  1289,809
+        output `Selected Name@Update`  590,810
+        output `Selected Position@Update`  417,812
+        frame `frame#4`  10,880,2189,123  name=`Unverändert und fest`  color=5
+        pad `comment counterPlace`  20,926,300,39  valuebox[fontsize=9,stringtype=Comment]
+        pad cursorPlace  405,926,35,29  comment=cursorPlace
+        pad counterPlace  590,926,35,29  comment=counterPlace
+        output `Cursor Position@Update`  407,969
+        output `Counter Position@Update`  592,969
+        link `Bar Centers Out@Update` <- `Bar Centers@Update`#2
+        link `Bar Sizes Out@Update` <- `Bar Sizes@Update`#2
+        link `counter.Days` <- `Days@Update`#2
+        link `counter.Names` <- `Names@Update`#2
+        link `trunk.Pan` <- `Pan@Update`#3
+        link `trunk.Zoom` <- `Zoom@Update`#3
+        link `pick.Names` <- `Names@Update`#3
+        link `pick.Zoom` <- `Zoom@Update`#4
+    }
+}
+
+process Nodevember.Days.TreeInkDraw {
+    processNode
+    // TreeInkDraw – Tusche
+
+    // Stamm und Äste als Linien, Blätter als Punkte, Balken in Grau, Beschriftung.
+    operation Create() {
+    }
+    operation Update(`Show Labels` as bool = True, `Trunk Line`, `Branch Lines`, `Leaves Black`, `Leaves Gray`, `Leaves Used`, `Bar Centers`, `Bar Sizes`, `Used Bar Centers`, `Used Bar Sizes`, `Selected Position`, `Selected Name` as string, `Label Position`, `Note Text` as string, `Note Position`, `Counter Text` as string, `Counter Position`, `Cursor Position`, Boil as float = 6, `Gray Color` as RGBA = (0.8667, 0.8667, 0.8667, 1), `Paper Color` as RGBA = (1, 1, 1, 1), `Ink Width` as float = 0.006, `Label Size` as float = 0.06, `Dot Size` as float = 0.016, `Gray Dot Size` as float = 0.024, `Used Dot Size` as float = 0.045, `Halo Size` as float = 0.085, `Highlight Radius` as float = 0.03, `Cursor Radius` as float = 0.05, `Shadow Offset` as float = 0.02, Wobble as float = 0.004) -> (Layer) {
+        // Name und Downloads des Blatts in der Bildmitte.
+        // Schalter: Show Labels
+        node spot = Main.ShadowDisc[Center: `Selected Position`, Radius: `Highlight Radius`, Offset: `Shadow Offset`, Gray: `Gray Color`]
+        node name = Main.InkText[Text: `Selected Name`, Position: `Label Position`, `Font Size`: `Label Size`, Box: (0.9, 0.12)]
+        node note = Main.InkText[Text: `Note Text`, Position: `Note Position`, `Font Size`: `Label Size`, `Size Scale`: 0.75, Box: (1.2, 0.1), Color: (0.47, 0.47, 0.47, 1)]
+        node picked = Graphics.Skia.Group[Input: spot.Layer, Enabled: `Show Labels`, `Input 2`: name.Layer, `Input 3`: note.Layer]
+        // Jedes Blatt ist ein VL-Paket. Benutzte sind groß, mit grauem Hof.
+        node grayStroke = Graphics.Skia.Paint.Stroke[Color: `Gray Color`]
+        node halos = Graphics.Skia.Layers.Points[Points: `Leaves Used`, Size: `Halo Size`, Paint: grayStroke]
+        node inkStroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1)]
+        node used = Graphics.Skia.Layers.Points[Points: `Leaves Used`, Size: `Used Dot Size`, Paint: inkStroke]
+        node blacks = Graphics.Skia.Layers.Points[Points: `Leaves Black`, Size: `Dot Size`, Paint: inkStroke]
+        node grays = Graphics.Skia.Layers.Points[Points: `Leaves Gray`, Size: `Gray Dot Size`, Paint: grayStroke]
+        node leaves = Graphics.Skia.Group[Input: halos, `Input 2`: grays, `Input 3`: blacks, `Input 4`: used]
+        // Unten die Downloads als Balken: grau alle, schwarz die benutzten.
+        node barFill = Graphics.Skia.Paint.Fill[Color: `Gray Color`]
+        node bars = Nodevember.Days.InkBars[Centers: `Bar Centers`, Sizes: `Bar Sizes`, Paint: barFill]
+        node usedFill = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1)]
+        node usedBars = Nodevember.Days.InkBars[Centers: `Used Bar Centers`, Sizes: `Used Bar Sizes`, Paint: usedFill]
+        node branchPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.9, Wobble: Wobble, Boil: Boil]
+        node branches = Main.InkPolygons[Shapes: `Branch Lines`, Paint: branchPen.Paint]
+        node trunkPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 2.2, Wobble: Wobble, Boil: Boil]
+        node trunk = Graphics.Skia.Layers.Polygon[Points: `Trunk Line`, Closed: False, Paint: trunkPen.Paint]
+        node wood = Graphics.Skia.Group[Input: bars.Layer, `Input 2`: usedBars.Layer, `Input 3`: branches.Layer, `Input 4`: trunk]
+        // Reihenfolge = Stapel: links unten im Bild, rechts oben.
+        node cursorPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.6, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node cursor = Graphics.Skia.Layers.Circle[Position: `Cursor Position`, Radius: `Cursor Radius`, Paint: cursorPen.Paint]
+        node counter = Main.InkText[Text: `Counter Text`, Position: `Counter Position`, `Font Size`: `Label Size`, `Size Scale`: 0.75, Box: (0.9, 0.1), Color: (0.47, 0.47, 0.47, 1)]
+        node all = Graphics.Skia.Group[Input: wood, `Input 2`: leaves, `Input 3`: cursor, `Input 4`: picked, `Input 5`: counter.Layer]
+        Layer = all
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,3823,193  name=`Balken und Äste`  color=3
+        pad `comment barFill`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color@Update`#2  640,208
+        node usedFill  1080,208,65,19
+        input `Ink Width@Update`  1331,208
+        input `Wobble@Update`  1424,208
+        input `Boil@Update`  1563,208
+        input `Ink Width@Update`#2  1728,208
+        input `Wobble@Update`#2  1820,208
+        input `Boil@Update`#2  1960,208
+        input `Paper Color@Update`  2039,208
+        node barFill  608,232,65,19
+        node branchPen  1329,232,237,19
+        node trunkPen  1726,232,237,19
+        input `Bar Centers@Update`  399,247
+        input `Bar Sizes@Update`  504,247
+        input `Used Bar Centers@Update`  808,247
+        input `Used Bar Sizes@Update`  945,247
+        input `Branch Lines@Update`  1217,247
+        input `Trunk Line@Update`  1627,247
+        node bars  397,271,216,19
+        node usedBars  806,271,279,19
+        node branches  1215,271,119,19
+        node trunk  1625,271,207,19
+        node wood  397,310,720,19
+        frame `frame#2`  10,389,3823,213  name=Blätter  color=7
+        pad `comment grayStroke`  20,435,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color@Update`  769,435
+        node inkStroke  1701,435,105,19
+        node grayStroke  747,459,105,19
+        input `Leaves Used@Update`  433,494
+        input `Halo Size@Update`  538,494
+        input `Leaves Gray@Update`  900,494
+        input `Gray Dot Size@Update`  1006,494
+        input `Leaves Black@Update`  1368,494
+        input `Dot Size@Update`  1479,494
+        input `Leaves Used@Update`#2  1835,494
+        input `Used Dot Size@Update`  1940,494
+        node halos  431,518,426,19
+        node grays  898,518,426,19
+        node blacks  1366,518,451,19
+        node used  1833,518,426,19
+        node leaves  431,557,720,19
+        frame `frame#3`  10,636,3823,153  name=`Ausgewähltes Paket`  color=9
+        pad `comment spot`  20,682,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Selected Position@Update`  1154,682
+        input `Highlight Radius@Update`  1297,682
+        input `Shadow Offset@Update`  1440,682
+        input `Gray Color@Update`#3  1583,682
+        input `Selected Name@Update`  1796,682
+        input `Label Position@Update`  1920,682
+        input `Label Size@Update`  2044,682
+        input `Note Text@Update`  2438,682
+        input `Note Position@Update`  2556,682
+        input `Label Size@Update`#2  2674,682
+        node spot  1152,706,434,19
+        node name  1794,706,626,19
+        node note  2436,706,594,19
+        input `Show Labels@Update`  3722,721
+        node picked  1152,745,720,19
+        frame `frame#4`  10,824,3823,221  name=`Zähler und alles zusammen`  color=5
+        pad `comment cursorPen`  20,870,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width@Update`#3  852,870
+        input `Wobble@Update`#3  944,870
+        input `Boil@Update`#3  1084,870
+        node cursorPen  850,894,237,19
+        input `Cursor Position@Update`  460,909
+        input `Cursor Radius@Update`  590,909
+        input `Counter Text@Update`  1181,909
+        input `Counter Position@Update`  1318,909
+        input `Label Size@Update`#3  1454,909
+        node cursor  458,933,527,19
+        node counter  1179,933,689,19
+        node all  397,972,720,19
+        output `Layer@Update`  399,1011
+        link `barFill.Color` <- `Gray Color@Update`#2
+        link `trunkPen.Boil` <- `Boil@Update`#2
+        link `trunkPen.Width` <- `Ink Width@Update`#2
+        link `trunkPen.Wobble` <- `Wobble@Update`#2
+        link `used.Points` <- `Leaves Used@Update`#2
+        link `spot.Gray` <- `Gray Color@Update`#3
+        link `note.Font Size` <- `Label Size@Update`#2
+        link `cursorPen.Boil` <- `Boil@Update`#3
+        link `cursorPen.Width` <- `Ink Width@Update`#3
+        link `cursorPen.Wobble` <- `Wobble@Update`#3
+        link `counter.Font Size` <- `Label Size@Update`#3
+    }
+}
+
+process Nodevember.Days.CurveLine {
+    processNode
+    // CurveLine – Kurve durch drei Punkte als Linienzug
+
+    // C#:  2 * per + 1 Punkte
+    operation Create() {
+    }
+    operation Update(A as Vector2, B as Vector2, C as Vector2, Per as int = 8) -> (Line as Spread<Vector2>) {
+        node double = Primitive.Integer32.`*`(Input: Per, `Input 2`: 2)
+        node count = Primitive.Integer32.`+`(Input: double, `Input 2`: 1)
+        points = repeat count {
+            on Update(Index) {
+                node point = Nodevember.Days.Spline3[A: A, B: B, C: C, Index: Index, Per: Per]
+                yield result = point.Point
+            }
+        }
+        Line = points.result
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Per@Update`  42,162
+        node double  40,186,65,19
+        node count  40,225,65,19
+        input `A@Update`  145,236
+        input `B@Update`  212,236
+        input `C@Update`  280,236
+        input `Per@Update`#2  415,236
+        region points  124,260,306,99 {
+            input Index  348,290
+            node point  143,314,275,19
+            border `result@bottom`  145,353
+            link `point.Per` <- `Per@Update`#2
+        }
+        output `Line@Update`  145,381
+    }
+}
+
+process Nodevember.Days.BranchPoint {
+    processNode
+    // BranchPoint – Punkt um den Ansatz der Äste (0, -0.35)
+
+    // C#:  p = (sin a * r + sway, cos a * r - 0.35)
+    operation Create() {
+    }
+    operation Update(Angle as float, Radius as float, Sway as float) -> (Point as Vector2) {
+        node sine = Math.SineWave(Phase: Angle)
+        node side = Primitive.Float32.`*`(Input: sine, `Input 2`: Radius)
+        node cosine = Math.CosineWave(Phase: Angle)
+        node up = Primitive.Float32.`*`(Input: cosine, `Input 2`: Radius)
+        node y = Primitive.Float32.`+`(Input: up, `Input 2`: -0.35)
+        node x = Primitive.Float32.`+`(Input: side, `Input 2`: Sway)
+        node point = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+        Point = point
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Angle@Update`  42,162
+        input `Angle@Update`#2  258,162
+        node sine  40,186,65,19
+        node cosine  256,186,65,19
+        input `Radius@Update`  121,201
+        input `Radius@Update`#2  337,201
+        node side  40,225,84,19
+        node up  256,225,84,19
+        input `Sway@Update`  195,240
+        node x  40,264,158,19
+        node y  256,264,65,19
+        node point  40,303,221,19
+        output `Point@Update`  42,342
+        link `cosine.Phase` <- `Angle@Update`#2
+        link `up.Input 2` <- `Radius@Update`#2
+    }
+}
+
+process Nodevember.Days.BranchLine {
+    processNode
+    // BranchLine – Ast als Kurve vom Stamm nach außen
+
+    // Der Knick sitzt auf halber Länge, bei 70 % des Winkels.
+    operation Create() {
+    }
+    operation Update(Branches as int, Rank as int) -> (Line as Spread<Vector2>) {
+        node shape = Nodevember.Days.BranchShape[Rank: Rank, Branches: Branches]
+        node rankF = Primitive.Integer32.ToFloat32(Input: Rank)
+        node turn = Primitive.Float32.`*`(Input: rankF.Result, `Input 2`: 0.477465)
+        node wave = Math.SineWave(Phase: turn)
+        node sway = Primitive.Float32.`*`(Input: wave, `Input 2`: 0.04)
+        node bend = Primitive.Float32.`*`(Input: shape.Angle, `Input 2`: 0.7)
+        node half = Primitive.Float32.`*`(Input: shape.Length, `Input 2`: 0.5)
+        node middle = Nodevember.Days.BranchPoint[Angle: bend, Radius: half, Sway: sway]
+        node tip = Nodevember.Days.BranchPoint[Angle: shape.Angle, Radius: shape.Length]
+        node line = Nodevember.Days.CurveLine[A: (0, -0.35), B: middle.Point, C: tip.Point, Per: 8]
+        Line = line.Line
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Rank@Update`#2  462,162
+        node rankF  460,186,65,19
+        node turn  460,225,65,19
+        input `Rank@Update`  583,225
+        input `Branches@Update`  645,225
+        node shape  581,249,66,19
+        node wave  460,264,65,19
+        node bend  278,303,65,19
+        node half  369,303,65,19
+        node sway  460,303,65,19
+        node middle  278,342,187,19
+        node tip  551,342,187,19
+        node line  40,381,720,19
+        output `Line@Update`  42,420
+        link `rankF.Input` <- `Rank@Update`#2
+    }
+}
+
+process Nodevember.Days.LeafPoint {
+    processNode
+    // LeafPoint – ein Blatt neben seinem Ast
+
+    // Goldener Winkel verteilt die Blätter gleichmäßig um den Ast.
+    operation Create() {
+    }
+    operation Update(Number as int, Angle as float, Length as float, Size as int) -> (Point as Vector2) {
+        // C#:  along = length * (0.35 + 0.65 * (k + 0.5) / size) + sin(k * 0.381966) * spread * 0.6
+        node k = Primitive.Integer32.ToFloat32(Input: Number)
+        node middle = Primitive.Float32.`+`(Input: k.Result, `Input 2`: 0.5)
+        node sizeF = Primitive.Integer32.ToFloat32(Input: Size)
+        node part = Primitive.Float32.`/`(Input: middle, `Input 2`: sizeF.Result)
+        node outer = Primitive.Float32.`*`(Input: part, `Input 2`: 0.65)
+        node share = Primitive.Float32.`+`(Input: outer, `Input 2`: 0.35)
+        node way = Primitive.Float32.`*`(Input: Length, `Input 2`: share)
+        // Wächst nach außen.
+        // C#:  spread = 0.025 + sqrt(k) * 0.0264
+        node number = Primitive.Integer32.ToFloat32(Input: Number)
+        node golden = Primitive.Float32.`*`(Input: number.Result, `Input 2`: 0.381966)
+        node sine = Math.SineWave(Phase: golden)
+        node root = Primitive.Float32.Sqrt(Input: number.Result)
+        node wide = Primitive.Float32.`*`(Input: root, `Input 2`: 0.0264)
+        node spread = Primitive.Float32.`+`(Input: wide, `Input 2`: 0.025)
+        node spreadAlong = Primitive.Float32.`*`(Input: spread, `Input 2`: 0.6)
+        node offAlong = Primitive.Float32.`*`(Input: sine, `Input 2`: spreadAlong)
+        // C#:  p = (sin a * along - cos a * aside, cos a * along + sin a * aside - 0.35)
+        node along = Primitive.Float32.`+`(Input: way, `Input 2`: offAlong)
+        node spreadSide = Primitive.Float32.`*`(Input: spread, `Input 2`: 2)
+        node cosine = Math.CosineWave(Phase: golden)
+        node aside = Primitive.Float32.`*`(Input: cosine, `Input 2`: spreadSide)
+        node sinA = Math.SineWave(Phase: Angle)
+        node y2 = Primitive.Float32.`*`(Input: sinA, `Input 2`: aside)
+        node cosA = Math.CosineWave(Phase: Angle)
+        node x2 = Primitive.Float32.`*`(Input: cosA, `Input 2`: aside)
+        node x1 = Primitive.Float32.`*`(Input: sinA, `Input 2`: along)
+        node x = Primitive.Float32.`-`(Input: x1, `Input 2`: x2)
+        node y1 = Primitive.Float32.`*`(Input: cosA, `Input 2`: along)
+        node y = Primitive.Float32.`+`(Input: y1, `Input 2`: y2, `Input 3`: -0.35)
+        node point = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+        Point = point
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,921,310  name=`Entlang des Astes`  color=3
+        pad `comment k`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Number@Update`  556,208
+        node k  554,232,65,19
+        input `Size@Update`  637,247
+        node middle  554,271,65,19
+        node sizeF  635,271,65,19
+        node part  554,310,86,19
+        node outer  554,349,65,19
+        node share  554,388,65,19
+        input `Length@Update`  480,403
+        node way  478,427,81,19
+        frame `frame#2`  10,506,921,321  name=Streuung  color=7
+        pad `comment number`  20,552,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Number@Update`#2  821,552
+        node number  819,576,65,19
+        node root  819,615,65,19
+        node wide  819,654,65,19
+        node golden  738,693,65,19
+        node spread  819,693,65,19
+        node sine  538,744,65,19
+        node spreadAlong  629,744,65,19
+        node cosine  738,744,65,19
+        node spreadSide  819,744,65,19
+        node offAlong  538,783,96,19
+        node aside  738,783,86,19
+        frame `frame#3`  10,861,921,278  name=`Drehen und verschieben`  color=9
+        pad `comment along`  20,907,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Angle@Update`  392,908
+        input `Angle@Update`#2  567,916
+        node sinA  390,932,65,19
+        node along  478,936,65,19
+        node cosA  565,940,65,19
+        node x1  390,989,93,19
+        node x2  565,989,96,19
+        node y1  696,989,65,19
+        node y2  796,989,65,19
+        node x  390,1028,180,19
+        node y  696,1028,205,19
+        node point  390,1067,311,19
+        output `Point@Update`  392,1106
+        link `number.Input` <- `Number@Update`#2
+        link `cosA.Phase` <- `Angle@Update`#2
+    }
+}
+
+process Nodevember.Days.BranchShape {
+    processNode
+    // BranchShape – Winkel und Länge eines Astes
+
+    // C#:  angle = (rank / (n - 1) - 0.5) * 0.397887;   length = 0.55 + 0.25 * sin(rank * 0.270563)
+    operation Create() {
+    }
+    operation Update(Rank as int, Branches as int) -> (Angle as float, Length as float) {
+        node rankF = Primitive.Integer32.ToFloat32(Input: Rank)
+        node count = Primitive.Integer32.ToFloat32(Input: Branches)
+        node last = Primitive.Float32.`-`(Input: count.Result, `Input 2`: 1)
+        node share = Primitive.Float32.`/`(Input: rankF.Result, `Input 2`: last)
+        node side = Primitive.Float32.`-`(Input: share, `Input 2`: 0.5)
+        node angle = Primitive.Float32.`*`(Input: side, `Input 2`: 0.397887)
+        node turn = Primitive.Float32.`*`(Input: rankF.Result, `Input 2`: 0.270563)
+        node wave = Math.SineWave(Phase: turn)
+        node swing = Primitive.Float32.`*`(Input: wave, `Input 2`: 0.25)
+        node length = Primitive.Float32.`+`(Input: swing, `Input 2`: 0.55)
+        Angle = angle
+        Length = length
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Rank@Update`  151,162
+        input `Branches@Update`  232,162
+        node rankF  149,186,65,19
+        node count  230,186,65,19
+        node last  230,225,65,19
+        node turn  50,234,65,19
+        node share  149,264,86,19
+        node wave  50,273,65,19
+        node side  149,303,65,19
+        node swing  50,312,65,19
+        node angle  149,342,65,19
+        node length  50,351,65,19
+        output `Angle@Update`  151,381
+        output `Length@Update`  52,390
+    }
+}
+
+process Nodevember.Days.LeafLayout {
+    processNode
+    // LeafLayout – Blätter entlang ihrer Äste
+
+    // Position im Ast = Nummer innerhalb der eigenen Kategorie.
+    operation Create() {
+    }
+    operation Update(Ranks as Spread<int>, Sizes as Spread<int>, Branches as int) -> (Positions as Spread<Vector2>) {
+        leaves = foreach [item in Ranks, size in Sizes] {
+            on Update(Index) {
+                node first = Collections.Spread.IndexOf(Input: Ranks, Item: item)
+                node number = Primitive.Integer32.`-`(Input: Index, `Input 2`: first.Result)
+                node branch = Nodevember.Days.BranchShape[Rank: item, Branches: Branches]
+                node leaf = Nodevember.Days.LeafPoint[Number: number, Angle: branch.Angle, Length: branch.Length, Size: size]
+                yield result = leaf.Point
+            }
+        }
+        Positions = leaves.result
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Ranks@Update`#2  130,162
+        input `Ranks@Update`  204,162
+        input `Branches@Update`  344,162
+        input `Sizes@Update`  476,162
+        region leaves  40,186,456,153 {
+            border `item@top`  204,192
+            border `size@top`  476,192
+            node first  128,216,78,19
+            input Index  61,231
+            node branch  282,249,65,19
+            node number  59,255,74,19
+            node leaf  59,294,420,19
+            border `result@bottom`  61,333
+            link `first.Input` <- `Ranks@Update`#2
+        }
+        output `Positions@Update`  61,361
+    }
+}
+
+process Nodevember.Days.BarLayout {
+    processNode
+    // BarLayout – Balken der Downloads, logarithmisch
+
+    // C#:  h = 0.03 + 0.2 * (log - min) / max(max - min, 0.001);   x = (i + 0.5) * step - 1.1
+    operation Create() {
+    }
+    operation Update(Logs as Spread<float>) -> (Centers as Spread<Vector2>, Sizes as Spread<Vector2>) {
+        // Kleinster und größter Wert, Breite je Balken.
+        node sorted = Collections.Spread.Sort(Input: Logs)
+        node low = Collections.Spread.GetSlice(Input: sorted)
+        node high = Collections.Spread.GetSlice(Input: sorted, Index: -1)
+        node range = Primitive.Float32.`-`(Input: high.Result, `Input 2`: low.Result)
+        node span = Math.Max(Input: range, `Input 2`: 0.001)
+        node count = Collections.Spread.Count(Input: Logs)
+        node countF = Primitive.Integer32.ToFloat32(Input: count.Count)
+        node step = Primitive.Float32.`/`(Input: 2.2, `Input 2`: countF.Result)
+        bars = foreach input in Logs {
+            on Update(Index) {
+                node i = Primitive.Integer32.ToFloat32(Input: Index)
+                node middle = Primitive.Float32.`+`(Input: i.Result, `Input 2`: 0.5)
+                node right = Primitive.Float32.`*`(Input: middle, `Input 2`: step)
+                node x = Primitive.Float32.`-`(Input: right, `Input 2`: 1.1)
+                node over = Primitive.Float32.`-`(Input: input, `Input 2`: low.Result)
+                node share = Primitive.Float32.`/`(Input: over, `Input 2`: span)
+                node tall = Primitive.Float32.`*`(Input: share, `Input 2`: 0.2)
+                node height = Primitive.Float32.`+`(Input: tall, `Input 2`: 0.03)
+                node half = Primitive.Float32.`*`(Input: height, `Input 2`: 0.5)
+                node y = Primitive.Float32.`+`(Input: half, `Input 2`: 0.6)
+                node center = `2D`.Vector2.`Vector (Join)`(X: x, Y: y)
+                node width = Primitive.Float32.`*`(Input: step, `Input 2`: 0.55)
+                node size = `2D`.Vector2.`Vector (Join)`(X: width, Y: height)
+                yield result = center
+                yield result2 = size
+            }
+        }
+        Centers = bars.result
+        Sizes = bars.result2
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,995,251  name=Bereich  color=3
+        pad `comment sorted`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Logs@Update`  881,208
+        node sorted  879,232,65,19
+        input `Logs@Update`#2  559,267
+        node low  798,279,65,19
+        node count  557,291,65,19
+        node high  879,291,65,19
+        node countF  557,330,65,19
+        node range  879,330,96,19
+        node step  497,369,65,19
+        node span  879,369,65,19
+        frame `frame#2`  10,447,995,446  name=Balken  color=7
+        input `Logs@Update`#3  730,494
+        region bars  390,518,506,321 {
+            border `input@top`  730,524
+            node over  728,548,75,19
+            node share  728,587,156,19
+            input Index  411,613
+            node tall  728,626,65,19
+            node i  409,637,65,19
+            node height  728,665,65,19
+            node middle  409,676,65,19
+            node right  409,715,93,19
+            node half  534,715,65,19
+            node x  409,754,65,19
+            node y  534,754,65,19
+            node width  643,754,65,19
+            node center  409,793,130,19
+            node size  643,793,90,19
+            border `result@bottom`  411,832
+            border `result2@bottom`  645,832
+            link `input@top` <- `Logs@Update`#3
+        }
+        output `Centers@Update`  411,860
+        output `Sizes@Update`  645,860
+        link `count.Input` <- `Logs@Update`#2
+    }
+}
+
+process Nodevember.Days.SortPackages {
+    processNode
+    // SortPackages – Pakete in Baum-Reihenfolge
+
+    // C#:  key = rank * 1000000 - downloads;   log = Log10(max(downloads, 10))
+    operation Create() {
+    }
+    operation Update(Kinds as Spread<string>, Sizes as Spread<int>, Ranks as Spread<int>, Ids as Spread<string>, Categories as Spread<string>, Downloads as Spread<float>) -> (Ranks as Spread<int>, Sizes as Spread<int>, Logs as Spread<float>, Names as Spread<string>, Cats as Spread<string>, Dl as Spread<float>) {
+        // Kleinster Schlüssel zuerst.
+        keys = foreach [item in Categories, input2 in Downloads] {
+                node kind = Collections.Spread.IndexOf(Input: Kinds, Item: item)
+                node rank = Collections.Spread.GetSlice(Input: Ranks, Index: kind.Result)
+                node rankF = Primitive.Integer32.ToFloat32(Input: rank.Result)
+                node block = Primitive.Float32.`*`(Input: rankF.Result, `Input 2`: 1000000)
+                node key = Primitive.Float32.`-`(Input: block, `Input 2`: input2)
+                yield result = key
+        }
+        node order = Collections.Spread.`Sort (FormerIndex)`[Input: keys.result]
+        rows = foreach index in order.Indices {
+                node name = Collections.Spread.GetSlice(Input: Ids, Index: index)
+                node cat = Collections.Spread.GetSlice(Input: Categories, Index: index)
+                node kind2 = Collections.Spread.IndexOf(Input: Kinds, Item: cat.Result)
+                node rank2 = Collections.Spread.GetSlice(Input: Ranks, Index: kind2.Result)
+                node size = Collections.Spread.GetSlice(Input: Sizes, Index: kind2.Result)
+                node dl = Collections.Spread.GetSlice(Input: Downloads, Index: index)
+                node least = Math.Max(Input: dl.Result, `Input 2`: 10)
+                node log = Primitive.Float32.Log(Input: least, `New Base`: 10)
+                yield result2 = name.Result
+                yield result3 = cat.Result
+                yield result4 = rank2.Result
+                yield result5 = size.Result
+                yield result6 = dl.Result
+                yield result7 = log
+        }
+        Ranks = rows.result4
+        Sizes = rows.result5
+        Logs = rows.result7
+        Names = rows.result2
+        Cats = rows.result3
+        Dl = rows.result6
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,1248,368  name=Schlüssel  color=3
+        pad `comment keys`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Ranks@Update`  910,208
+        input `Kinds@Update`  980,208
+        input `Categories@Update`  1054,208
+        input `Downloads@Update`  1158,208
+        region keys  890,232,289,231 {
+            border `item@top`  1054,238
+            border `input2@top`  1158,238
+            node kind  978,262,78,19
+            node rank  908,301,74,19
+            node rankF  908,340,65,19
+            node block  908,379,65,19
+            node key  908,418,253,19
+            border `result@bottom`  910,457
+        }
+        node order  908,485,65,19
+        frame `frame#2`  10,564,1248,303  name=`Daten in dieser Reihenfolge`  color=7
+        input `Ranks@Update`#2  411,610
+        input `Sizes@Update`  542,610
+        input `Kinds@Update`#2  612,610
+        input `Categories@Update`#2  744,610
+        input `Ids@Update`  906,610
+        input `Downloads@Update`#2  1103,610
+        region rows  390,634,833,178 {
+            border `index@top`  970,640
+            node cat  742,671,116,19
+            node dl  1101,689,110,19
+            node kind2  610,718,84,19
+            node least  1101,728,65,19
+            node rank2  409,767,84,19
+            node size  540,767,74,19
+            node name  904,767,69,19
+            node log  1101,767,65,19
+            border `result2@bottom`  906,806
+            border `result3@bottom`  744,806
+            border `result4@bottom`  411,806
+            border `result5@bottom`  542,806
+            border `result6@bottom`  1030,806
+            border `result7@bottom`  1103,806
+            link `cat.Input` <- `Categories@Update`#2
+            link `dl.Input` <- `Downloads@Update`#2
+            link `kind2.Input` <- `Kinds@Update`#2
+            link `rank2.Input` <- `Ranks@Update`#2
+        }
+        output `Ranks@Update`  411,834
+        output `Sizes@Update`  542,834
+        output `Cats@Update`  744,834
+        output `Names@Update`  906,834
+        output `Dl@Update`  1030,834
+        output `Logs@Update`  1103,834
+    }
+}
+
+process Nodevember.Days.RankOf {
+    processNode
+    operation Create() {
+    }
+    operation Update(Sizes as Spread<int>, Place as int, Own as int) -> (Rank as int) {
+        // RankOf – wie viele Kategorien stehen davor?
+        data none = 0 as int
+        acc acc1 = none
+        loop = foreach input in Sizes {
+            on Update(Index) {
+                node before = Primitive.Integer32.`<`(Input: Index, `Input 2`: Place)
+                node same = Primitive.Integer32.`=`(Input: input, `Input 2`: Own)
+                node tie = same.Result AND before.Result
+                node bigger = Primitive.Integer32.`>`(Input: input, `Input 2`: Own)
+                node ahead = bigger.Result OR tie
+                node one = Primitive.Boolean.ToInt32(Input: ahead)
+                node next = Primitive.Integer32.`+`(Input: acc1, `Input 2`: one.Result)
+                acc1 = next
+            }
+        }
+        Rank = acc1
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment none`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad none  91,109,35,15  comment=none
+        input `Own@Update`  285,116
+        input `Sizes@Update`  346,116
+        input `Own@Update`#2  414,116
+        input `Place@Update`  538,116
+        region loop  40,140,513,255 {
+            border `input@top`  346,146
+            border `acc1@top`  93,146
+            input Index  470,170
+            node same  344,194,72,19
+            node before  468,194,72,19
+            node bigger  223,233,65,19
+            node tie  344,233,129,19
+            node ahead  223,272,126,19
+            node one  223,311,65,19
+            node next  91,350,137,19
+            border `acc1@bottom`  59,389
+            link `same.Input 2` <- `Own@Update`#2
+        }
+        output `Rank@Update`  59,417
+    }
+}
+
+process Nodevember.Days.CountEqual {
+    processNode
+    operation Create() {
+    }
+    operation Update(Items as Spread<string>, Item as string) -> (Count as int) {
+        // CountEqual – wie oft kommt Item vor?
+        data none = 0 as int
+        acc acc1 = none
+        loop = foreach input in Items {
+                node same = Primitive.String.`=`(Input: input, `Input 2`: Item)
+                node one = Primitive.Boolean.ToInt32(Input: same.Result)
+                node next = Primitive.Integer32.`+`(Input: acc1, `Input 2`: one.Result)
+                acc1 = next
+        }
+        Count = acc1
+    }
+
+    layout {
+        pad `comment none`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad none  91,109,35,15  comment=none
+        input `Items@Update`  219,116
+        input `Item@Update`  286,116
+        region loop  40,140,262,153 {
+            border `input@top`  219,146
+            border `acc1@top`  93,146
+            node same  217,170,72,19
+            node one  217,209,65,19
+            node next  91,248,131,19
+            border `acc1@bottom`  59,287
+        }
+        output `Count@Update`  59,315
+    }
+}
+
+process Nodevember.Days.CategoryRanks {
+    processNode
+    // CategoryRanks – Kategorien zählen und nach Größe ordnen
+
+    // C#:  rank[i] = count(size[j] > size[i] || size[j] == size[i] && j < i)
+    operation Create() {
+    }
+    operation Update(Categories as Spread<string>) -> (Kinds as Spread<string>, Sizes as Spread<int>, Ranks as Spread<int>) {
+        node kinds = Collections.Spread.Distinct(Input: Categories)
+        sizes = foreach item in kinds {
+                node size = Nodevember.Days.CountEqual[Items: Categories, Item: item]
+                yield result = size.Count
+        }
+        ranks = foreach own in sizes.result {
+            on Update(Index) {
+                node rank = Nodevember.Days.RankOf[Sizes: sizes.result, Place: Index, Own: own]
+                yield result2 = rank.Rank
+            }
+        }
+        Kinds = kinds
+        Sizes = sizes.result
+        Ranks = ranks.result2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Categories@Update`  313,162
+        node kinds  311,186,65,19
+        input `Categories@Update`#2  208,209
+        output `Kinds@Update`  351,219
+        region sizes  187,233,146,75 {
+            border `item@top`  313,239
+            node size  206,263,110,19
+            border `result@bottom`  208,302
+            link `size.Items` <- `Categories@Update`#2
+        }
+        output `Sizes@Update`  246,326
+        region ranks  40,340,188,99 {
+            border `own@top`  208,346
+            input Index  134,370
+            node rank  59,394,152,19
+            border `result2@bottom`  61,433
+        }
+        output `Ranks@Update`  61,461
+    }
+}
+
+process Nodevember.Days.TreePick {
+    processNode
+    // TreePick – das Blatt in der Bildmitte
+
+    // Zu weit weg: alles wandert aus dem Bild nach (9, 9), die Texte sind leer.
+    operation Create() {
+    }
+    operation Update(Views as Spread<Vector2>, Distances as Spread<float>, Names as Spread<string>, Cats as Spread<string>, Dl as Spread<float>, Zoom as float) -> (Position as Vector2, Name as string, `Label Position` as Vector2, Note as string, `Note Position` as Vector2) {
+        // C#:  near = distance < 0.12 / max(zoom, 0.1)
+        node sorted = Collections.Spread.`Sort (FormerIndex)`[Input: Distances]
+        node index = Collections.Spread.GetSlice(Input: sorted.Indices)
+        // Name über dem Blatt, Notiz darunter, beides im Bild halten.
+        node view = Collections.Spread.GetSlice(Input: Views, Index: index.Result)
+        node distance = Collections.Spread.GetSlice(Input: sorted)
+        node zoom = Math.Max(Input: Zoom, `Input 2`: 0.1)
+        node reach = Primitive.Float32.`/`(Input: 0.12, `Input 2`: zoom)
+        node near = Primitive.Float32.`<`(Input: distance.Result, `Input 2`: reach)
+        node position = Control.`Switch (Boolean)`(Condition: near.Result, Input: (9, 9) as Vector2, `Input 2`: view.Result)
+        node xy = `2D`.Vector2.`Vector (Split)`(Input: position)
+        node x = Math.Ranges.Clamp(Input: xy.X, Minimum: -1, Maximum: 1)
+        node above = Primitive.Float32.`+`(Input: xy.Y, `Input 2`: -0.13)
+        node labelAt = `2D`.Vector2.`Vector (Join)`(X: x, Y: above)
+        node below = Primitive.Float32.`+`(Input: xy.Y, `Input 2`: 0.14)
+        node noteAt = `2D`.Vector2.`Vector (Join)`(X: x, Y: below)
+        node notePlace = Control.`Switch (Boolean)`(Condition: near.Result, Input: (9, 9) as Vector2, `Input 2`: noteAt)
+        node label = Control.`Switch (Boolean)`(Condition: near.Result, Input: (9, 9) as Vector2, `Input 2`: labelAt)
+        // Paketname, darunter Kategorie und Downloads.
+        node name = Collections.Spread.GetSlice(Input: Names, Index: index.Result)
+        node nameText = Control.`Switch (Boolean)`(Condition: near.Result, Input: "" as string, `Input 2`: name.Result)
+        node category = Collections.Spread.GetSlice(Input: Cats, Index: index.Result)
+        node downloads = Collections.Spread.GetSlice(Input: Dl, Index: index.Result)
+        node number = Primitive.Float32.`ToString (Format)`(Input: downloads.Result, Format: "#,0")
+        node noteText = Primitive.String.`+`(Input: category.Result, `Input 2`: " - ", `Input 3`: number.Result, `Input 4`: " downloads")
+        node note = Control.`Switch (Boolean)`(Condition: near.Result, Input: "" as string, `Input 2`: noteText)
+        Position = position
+        Name = nameText
+        `Label Position` = label
+        Note = note
+        `Note Position` = notePlace
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,162,1685,206  name=`Nächstes Blatt`  color=3
+        pad `comment sorted`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Distances@Update`  868,208
+        input `Zoom@Update`  769,221
+        node sorted  866,232,520,19
+        node zoom  767,245,65,19
+        node distance  626,284,65,19
+        node reach  707,284,65,19
+        node near  626,323,86,19
+        node index  1381,323,65,19
+        frame `frame#2`  10,402,1685,373  name=Platz  color=7
+        pad `comment view`  20,448,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Views@Update`  839,448
+        node view  837,472,84,19
+        node position  777,511,65,19
+        output `Position@Update`  817,544
+        node xy  777,564,65,19
+        node x  686,612,65,19
+        node below  837,612,65,19
+        node above  520,625,65,19
+        node noteAt  686,651,156,19
+        node labelAt  460,664,65,19
+        node notePlace  626,690,65,19
+        node label  400,703,65,19
+        output `Note Position@Update`  628,729
+        output `Label Position@Update`  402,742
+        frame `frame#3`  10,809,1685,260  name=Texte  color=9
+        pad `comment name`  20,855,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Names@Update`  1306,856
+        input `Dl@Update`  1601,856
+        node name  1304,880,82,19
+        node downloads  1599,880,66,19
+        input `Cats@Update`  1498,895
+        node nameText  1244,919,65,19
+        node category  1496,919,78,19
+        node number  1599,919,65,19
+        output `Name@Update`  1246,958
+        node noteText  1496,958,160,19
+        node note  1436,997,65,19
+        output `Note@Update`  1438,1036
+    }
+}
+
+process Nodevember.Days.LeafPlace {
+    processNode
+    // LeafPlace – Blatt in genau eine der drei Listen legen
+
+    // C#:  black = isBlack ? view : (10, 10)
+    operation Create() {
+    }
+    operation Update(`Is Black` as bool, `Is Gray` as bool, `Is Used` as bool, View as Vector2, `Bar Center` as Vector2, `Bar Size` as Vector2) -> (Black as Vector2, Gray as Vector2, Used as Vector2, `Bar Center Out` as Vector2, `Bar Size Out` as Vector2) {
+        node black = Control.`Switch (Boolean)`(Condition: `Is Black`, Input: (10, 10) as Vector2, `Input 2`: View)
+        node used = Control.`Switch (Boolean)`(Condition: `Is Used`, Input: (10, 10) as Vector2, `Input 2`: View)
+        node size = Control.`Switch (Boolean)`(Condition: `Is Used`, Input: (0, 0) as Vector2, `Input 2`: `Bar Size`)
+        node center = Control.`Switch (Boolean)`(Condition: `Is Used`, Input: (10, 10) as Vector2, `Input 2`: `Bar Center`)
+        node gray = Control.`Switch (Boolean)`(Condition: `Is Gray`, Input: (10, 10) as Vector2, `Input 2`: View)
+        Black = black
+        Gray = gray
+        Used = used
+        `Bar Center Out` = center
+        `Bar Size Out` = size
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Is Black@Update`  42,162
+        input `View@Update`  128,162
+        input `Is Used@Update`  210,162
+        input `View@Update`#2  290,162
+        input `Is Gray@Update`  371,162
+        input `View@Update`#3  451,162
+        input `Is Used@Update`#2  532,162
+        input `Bar Size@Update`  612,162
+        input `Is Used@Update`#3  719,162
+        input `Bar Center@Update`  799,162
+        node black  40,186,91,19
+        node used  208,186,85,19
+        node gray  369,186,85,19
+        node size  530,186,85,19
+        node center  717,186,85,19
+        output `Black@Update`  42,225
+        output `Used@Update`  210,225
+        output `Gray@Update`  371,225
+        output `Bar Size Out@Update`  532,225
+        output `Bar Center Out@Update`  719,225
+        link `used.Input 2` <- `View@Update`#2
+        link `gray.Input 2` <- `View@Update`#3
+        link `size.Condition` <- `Is Used@Update`#2
+        link `center.Condition` <- `Is Used@Update`#3
+    }
+}
+
+process Nodevember.Days.LeafState {
+    processNode
+    // LeafState – benutzt, schwarz oder grau?
+    operation Create() {
+    }
+    operation Update(`Free Count` as int, `Used Count` as int, Name as string, `Used Names` as Spread<string>, `Used Days` as Spread<int>, Days as int) -> (`Next Free` as int, `Next Used` as int, `Is Black` as bool, `Is Gray` as bool, `Is Used` as bool) {
+        node half = Primitive.Integer32.MOD(Input: `Free Count`, `Input 2`: 2)
+        node even = Primitive.Integer32.`=`(Input: half)
+        // Steht das Paket in der Tabelle, und war sein Tag schon?
+        node index = Collections.Spread.IndexOf(Input: `Used Names`, Item: Name)
+        node known = Primitive.Integer32.`>=`(Input: index.Result)
+        node day = Collections.Spread.GetSlice(Input: `Used Days`, Index: index.Result)
+        node reached = Primitive.Integer32.`<=`(Input: day.Result, `Input 2`: Days)
+        node used = known.Result AND reached.Result
+        node free = NOT used
+        node black = free AND even.Result
+        node one = Primitive.Boolean.ToInt32(Input: used)
+        node nextUsed = Primitive.Integer32.`+`(Input: `Used Count`, `Input 2`: one.Result)
+        node oneFree = Primitive.Boolean.ToInt32(Input: free)
+        node nextFree = Primitive.Integer32.`+`(Input: `Free Count`, `Input 2`: oneFree.Result)
+        node odd = NOT even.Result
+        node gray = free AND odd
+        `Next Free` = nextFree
+        `Next Used` = nextUsed
+        `Is Black` = black
+        `Is Gray` = gray
+        `Is Used` = used
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1098,352  name=`Benutzt?`  color=3
+        pad `comment index`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Used Names@Update`  879,155
+        input `Name@Update`  978,155
+        node index  877,179,104,19
+        input `Used Days@Update`  774,194
+        node day  772,218,110,19
+        input `Days@Update`  1039,233
+        node known  610,257,65,19
+        node reached  772,257,270,19
+        node used  610,296,167,19
+        output `Is Used@Update`  650,329
+        node one  501,349,65,19
+        input `Used Count@Update`  392,364
+        node nextUsed  390,388,116,19
+        output `Next Used@Update`  392,427
+        frame `frame#2`  10,495,1098,260  name=`Sonst abwechselnd schwarz und grau`  color=7
+        node free  610,541,65,19
+        input `Free Count@Update`  930,541
+        node half  928,565,65,19
+        node oneFree  501,589,65,19
+        input `Free Count@Update`#2  392,604
+        node even  928,604,65,19
+        node nextFree  390,628,116,19
+        node odd  928,643,65,19
+        node black  719,653,96,19
+        output `Next Free@Update`  392,667
+        node gray  868,682,65,19
+        output `Is Black@Update`  721,692
+        output `Is Gray@Update`  870,721
+        link `nextFree.Input` <- `Free Count@Update`#2
+    }
+}
+
+process Nodevember.Days.TreeLeaves {
+    processNode
+    // TreeLeaves – alle Blätter durchgehen
+
+    // Was gerade nicht dran ist, wandert aus dem Bild nach (10, 10).
+    // C#:  used = usedNames.IndexOf(name) >= 0 && usedDays[i] <= days;   frei: abwechselnd schwarz, grau
+    operation Create() {
+    }
+    operation Update(`Used Names` as Spread<string>, `Used Days` as Spread<int>, Names as Spread<string>, Positions as Spread<Vector2>, `Bar Centers` as Spread<Vector2>, `Bar Sizes` as Spread<Vector2>, Days as int, Pan as Vector2, Zoom as float) -> (`Used Count` as int, Views as Spread<Vector2>, Distances as Spread<float>, Black as Spread<Vector2>, Gray as Spread<Vector2>, Used as Spread<Vector2>, `Used Bar Centers` as Spread<Vector2>, `Used Bar Sizes` as Spread<Vector2>) {
+        data noneFree = 0 as int
+        data noneUsed = 0 as int
+        acc acc1 = noneFree
+        acc acc2 = noneUsed
+        leaves = foreach [name in Names, point in Positions, barCenter in `Bar Centers`, barSize in `Bar Sizes`] {
+                node state = Nodevember.Days.LeafState[`Free Count`: acc1, `Used Count`: acc2, Name: name, `Used Names`: `Used Names`, `Used Days`: `Used Days`, Days: Days]
+                node view = Nodevember.Days.ToView[Point: point, Pan: Pan, Zoom: Zoom]
+                node place = Nodevember.Days.LeafPlace[`Is Black`: state.`Is Black`, `Is Gray`: state.`Is Gray`, `Is Used`: state.`Is Used`, View: view.View, `Bar Center`: barCenter, `Bar Size`: barSize]
+                node way = `2D`.Vector2.`-`(Input: point, `Input 2`: Pan)
+                node distance = `2D`.Vector2.Length(Input: way)
+                acc1 = state.`Next Free`
+                acc2 = state.`Next Used`
+                yield result = place.Black
+                yield result2 = place.Gray
+                yield result3 = place.Used
+                yield result4 = place.`Bar Center Out`
+                yield result5 = place.`Bar Size Out`
+                yield result6 = view.View
+                yield result7 = distance.Result
+        }
+        `Used Count` = acc2
+        Views = leaves.result6
+        Distances = leaves.result7
+        Black = leaves.result
+        Gray = leaves.result2
+        Used = leaves.result3
+        `Used Bar Centers` = leaves.result4
+        `Used Bar Sizes` = leaves.result5
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        pad noneFree  57,179,35,15  comment=noneFree
+        pad noneUsed  347,179,35,15  comment=noneUsed
+        input `Names@Update`  501,186
+        input `Used Names@Update`  568,186
+        input `Used Days@Update`  668,186
+        input `Days@Update`  760,186
+        input `Bar Centers@Update`  1194,186
+        input `Bar Sizes@Update`  1305,186
+        input `Positions@Update`  1589,186
+        input `Pan@Update`  1921,186
+        input `Zoom@Update`  1976,186
+        input `Pan@Update`#2  2127,186
+        region leaves  40,210,2102,170 {
+            border `name@top`  501,216
+            border `point@top`  1589,216
+            border `barCenter@top`  1194,216
+            border `barSize@top`  1305,216
+            border `acc1@top`  59,216
+            border `acc2@top`  349,216
+            node view  1864,252,115,19
+            node state  313,257,450,19
+            node way  2065,296,65,19
+            node place  1038,317,270,19
+            node distance  2065,335,65,19
+            border `acc1@bottom`  59,374
+            border `acc2@bottom`  275,374
+            border `result@bottom`  851,374
+            border `result2@bottom`  949,374
+            border `result3@bottom`  1173,374
+            border `result4@bottom`  1428,374
+            border `result5@bottom`  1712,374
+            border `result6@bottom`  1866,374
+            border `result7@bottom`  2067,374
+            link `way.Input 2` <- `Pan@Update`#2
+        }
+        output `Used Count@Update`  275,402
+        output `Black@Update`  851,402
+        output `Gray@Update`  949,402
+        output `Used@Update`  1173,402
+        output `Used Bar Centers@Update`  1428,402
+        output `Used Bar Sizes@Update`  1712,402
+        output `Views@Update`  1866,402
+        output `Distances@Update`  2067,402
+    }
+}
+
+process Nodevember.Days.TreeCounter {
+    processNode
+    operation Create() {
+    }
+    operation Update(Used as int, Days as int, Names as Spread<string>) -> (Text as string) {
+        node usedText = Primitive.Object.ToString(Input: Used)
+        node dayText = Primitive.Object.ToString(Input: Days)
+        // TreeCounter – Text: day 7: 12 of 90 packages in use
+        node count = Collections.Spread.Count(Input: Names)
+        node countText = Primitive.Object.ToString(Input: count.Count)
+        node text = Primitive.String.`+`(Input: "day ", `Input 2`: dayText.Result, `Input 3`: ": ", `Input 4`: usedText.Result, `Input 5`: " of ", `Input 6`: countText.Result, `Input 7`: " packages in use")
+        Text = text
+    }
+
+    layout {
+        pad `comment count`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Names@Update`  244,109
+        node count  242,133,65,19
+        input `Days@Update`  82,148
+        input `Used@Update`  164,148
+        node dayText  80,172,65,19
+        node usedText  162,172,65,19
+        node countText  242,172,65,19
+        node text  40,211,248,19
+        output `Text@Update`  42,250
+    }
+}
+
+process Nodevember.Days.LineToView {
+    processNode
+    operation Create() {
+    }
+    operation Update(Line as Spread<Vector2>, Pan as Vector2, Zoom as float) -> (View as Spread<Vector2>) {
+        // LineToView – Linienzug ins Bild rechnen
+        points = foreach point in Line {
+                node view = Nodevember.Days.ToView[Point: point, Pan: Pan, Zoom: Zoom]
+                yield result = view.View
+        }
+        View = points.result
+    }
+
+    layout {
+        pad `comment points`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Line@Update`  61,109
+        input `Pan@Update`  122,109
+        input `Zoom@Update`  183,109
+        region points  40,133,158,75 {
+            border `point@top`  61,139
+            node view  59,163,127,19
+            border `result@bottom`  61,202
+        }
+        output `View@Update`  61,230
+    }
+}
+
+process Nodevember.Days.UsedTable {
+    processNode
+    operation Create() {
+    }
+    operation Update(Text as string) -> (Names as Spread<string>, Days as Spread<int>) {
+        // UsedTable – Text zerlegen: je Zeile Paket=Tag
+        node lines = Primitive.String.SplitToLines(Input: Text)
+        rows = foreach input in lines {
+                node parts = Primitive.String.`Split (String)`(Input: input, Separator: "=")
+                node name = Collections.Spread.GetSlice(Input: parts)
+                node dayText = Collections.Spread.GetSlice(Input: parts, Index: 1)
+                node day = Primitive.Integer32.TryParse(String: dayText.Result)
+                yield result = name.Result
+                yield result2 = day.Value
+        }
+        Names = rows.result
+        Days = rows.result2
+    }
+
+    layout {
+        pad `comment lines`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Text@Update`  164,109
+        node lines  162,133,65,19
+        region rows  40,168,204,153 {
+            border `input@top`  164,174
+            node parts  162,198,65,19
+            node dayText  162,237,65,19
+            node name  59,276,65,19
+            node day  162,276,65,19
+            border `result@bottom`  61,315
+            border `result2@bottom`  224,315
+        }
+        output `Names@Update`  61,343
+        output `Days@Update`  224,343
+    }
+}
+
+process Nodevember.Days.InkBars {
+    processNode
+    operation Create() {
+    }
+    operation Update(Centers as Spread<Vector2>, Sizes as Spread<Vector2>, Paint) -> (Layer) {
+        // InkBars – viele Balken: Mitte[i], Größe[i]
+        bars = foreach [position in Centers, size in Sizes] {
+                node bar = Graphics.Skia.Layers.Rectangle[Position: position, Size: size, Paint: Paint]
+                yield result = bar
+        }
+        node group = Graphics.Skia.`Group (Spectral)`[Input: bars.result]
+        Layer = group
+    }
+
+    layout {
+        pad `comment bars`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Centers@Update`  61,109
+        input `Sizes@Update`  147,109
+        input `Paint@Update`  319,109
+        region bars  40,133,380,75 {
+            border `position@top`  61,139
+            border `size@top`  147,139
+            node bar  59,163,349,19
+            border `result@bottom`  61,202
+        }
+        node group  59,230,65,19
+        output `Layer@Update`  61,269
+    }
+}
+

@@ -1,0 +1,21 @@
+// Nodevember26 · Tag 20 Smoke, Schritt 2: Druck. Wo Luft zusammenläuft, steigt er. Jeder Durchgang mittelt die vier Nachbarn, 24 Durchgänge reichen fürs Auge.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 20: ein Durchgang der Druckgleichung")]
+[OutputFormat("R32G32B32A32_Float")]
+shader SmokePress_TextureFX : SmokeBase
+{
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = streams.TexCoord;
+        float4 l = Near(uv, -1, 0);
+        float4 r = Near(uv, 1, 0);
+        float4 u = Near(uv, 0, -1);
+        float4 b = Near(uv, 0, 1);
+        float jam = 0.5 * (r.x - l.x + b.y - u.y);
+        tex0col.w = (l.w + r.w + u.w + b.w - jam) * 0.25;
+        // Am Rand ist das Bild offen: kein Druck.
+        float2 e = min(uv, 1 - uv) / Texture0TexelSize;
+        if (min(e.x, e.y) < 1) tex0col.w = 0;
+        return tex0col;
+    }
+};

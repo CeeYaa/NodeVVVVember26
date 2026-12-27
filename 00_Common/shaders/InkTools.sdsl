@@ -1,0 +1,72 @@
+// Nodevember26: Werkzeug aller Tusche-Shader. Kein eigener Node: Andere Shader erben davon (shader Name : FilterBase, InkTools).
+shader InkTools
+{
+    // Zufallszahl 0..1 je Punkt, immer dieselbe für denselben Punkt.
+    float Hash(float2 p)
+    {
+        return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+    }
+
+    // Weiches Rauschen 0..1: vier Zufallszahlen an den Ecken, dazwischen weich gemischt.
+    float Noise(float2 p)
+    {
+        float2 i = floor(p);
+        float2 f = frac(p);
+        f = f * f * (3 - 2 * f);
+        return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), f.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), f.x), f.y);
+    }
+
+    // Vier Lagen Rauschen, jede doppelt so fein und halb so stark.
+    float Fbm(float2 p)
+    {
+        float sum = 0, a = 0.5;
+        for (int i = 0; i < 4; i++)
+        {
+            sum += a * Noise(p);
+            p = p * 2.03 + 17.3;
+            a *= 0.5;
+        }
+        return sum;
+    }
+
+    // Texturkoordinate (0..1) in Bildkoordinaten der Skia-Tage: x -1,6..1,6, y -1..1 nach unten.
+    float2 ToWorld(float2 uv)
+    {
+        return (uv * 2 - 1) * float2(1.6, 1);
+    }
+
+    float2 ToUV(float2 place)
+    {
+        return place / float2(3.2, 2) + 0.5;
+    }
+
+    // Zitternde Hand: Abtastpunkt um weiches Rauschen verschieben. Die Verschiebung springt 6 x pro Sekunde, die Linie "kocht".
+    float2 Shaken(float2 place, float time, float amount)
+    {
+        float s = floor(time * 6);
+        float2 q = place * 22;
+        return place + (float2(Noise(q + s * 17.13), Noise(q + float2(31.7, 5.3) + s * 9.71)) - 0.5) * 2 * amount;
+    }
+
+    // Tuschestrich, wo value den Wert level kreuzt. width in Pixeln, 1 = Tusche, 0 = Papier.
+    float Trace(float value, float level, float width)
+    {
+        float d = abs(value - level) / max(fwidth(value), 1e-5);
+        return 1 - smoothstep(width * 0.5, width * 0.5 + 1, d);
+    }
+
+    // Fläche, wo value über level liegt, Kante über einen Pixel geglättet.
+    float Area(float value, float level)
+    {
+        return saturate((value - level) / max(fwidth(value), 1e-5) + 0.5);
+    }
+
+    // Die drei Töne der Serie als Zahl: 1 = Papier, 0,8667 = Grau, 0,0706 = Tusche.
+
+    // Das Fenster hellt lineare Farben auf. pow 2,2 gleicht das aus, damit Tusche fast schwarz bleibt.
+    float4 Finish(float tone)
+    {
+        float t = pow(saturate(tone), 2.2);
+        return float4(t, t, t, 1);
+    }
+};

@@ -1,0 +1,1088 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    // Die neun Arten. Angle = Ort auf dem Kreis in Zyklen, Radii 0 = Mitte. Werte gerundet nach Raup (1966).
+
+    // Vitrine: 1 s gleiten, 2,5 s bleiben, dann die nächste Art
+
+    // Kleinstes Rechteck um alle Punkte
+
+    static operation SpeciesTable() -> (W as Spread<float>, D as Spread<float>, T as Spread<float>, S as Spread<float>, Places as Spread<Vector2>, Radii as Spread<float>, Names as Spread<string>, Short as Spread<string>) {
+        node list = Collections.Spread.Cons(Input: 2.2 as float, `Input 2`: 3 as float, `Input 3`: 1.85 as float, `Input 4`: 1.5 as float, `Input 5`: 1.2 as float, `Input 6`: 6 as float, `Input 7`: 9 as float, `Input 8`: 80 as float, `Input 9`: 2.6 as float)
+        node list2 = Collections.Spread.Cons(Input: 0.06 as float, `Input 2`: 0 as float, `Input 3`: 0.32 as float, `Input 4`: 0.55 as float, `Input 5`: 0.04 as float, `Input 6`: 0 as float, `Input 7`: 0.04 as float, `Input 8`: 0 as float, `Input 9`: 0.15 as float)
+        node list3 = Collections.Spread.Cons(Input: 0.75 as float, `Input 2`: 0 as float, `Input 3`: 0 as float, `Input 4`: 0.08 as float, `Input 5`: 8 as float, `Input 6`: 0.55 as float, `Input 7`: 0.3 as float, `Input 8`: 0.05 as float, `Input 9`: 3 as float)
+        node list4 = Collections.Spread.Cons(Input: 1 as float, `Input 2`: 1.25 as float, `Input 3`: 0.95 as float, `Input 4`: 1 as float, `Input 5`: 1 as float, `Input 6`: 2.8 as float, `Input 7`: 1.1 as float, `Input 8`: 0.45 as float, `Input 9`: 1.6 as float)
+        node angles = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 0.25 as float, `Input 3`: 0.375 as float, `Input 4`: 0.5 as float, `Input 5`: 0.625 as float, `Input 6`: 0.75 as float, `Input 7`: 0.875 as float, `Input 8`: 0 as float, `Input 9`: 0.125 as float)
+        node radii2 = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 1 as float, `Input 3`: 1 as float, `Input 4`: 1 as float, `Input 5`: 1 as float, `Input 6`: 1 as float, `Input 7`: 1 as float, `Input 8`: 1 as float, `Input 9`: 1 as float)
+        places2 = foreach [angle in angles.Result, scalar in radii2.Result] {
+                node dir = Main.Direction(Angle: angle)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: dir.Vector, Scalar: scalar)
+                yield result = scaled
+        }
+        node list5 = Collections.Spread.Cons(Input: "GARDEN SNAIL", `Input 2`: "NAUTILUS", `Input 3`: "AMMONITE", `Input 4`: "RAM'S HORN", `Input 5`: "TURRITELLA", `Input 6`: "CONE", `Input 7`: "MOON SNAIL", `Input 8`: "SCALLOP VALVE", `Input 9`: "WHELK")
+        node list6 = Collections.Spread.Cons(Input: "SNAIL", `Input 2`: "NAUTILUS", `Input 3`: "AMMONITE", `Input 4`: "RAM", `Input 5`: "TURRIT.", `Input 6`: "CONE", `Input 7`: "MOON", `Input 8`: "SCALLOP", `Input 9`: "WHELK")
+        W = list.Result
+        D = list2.Result
+        T = list3.Result
+        S = list4.Result
+        Places = places2.result
+        Radii = radii2.Result
+        Names = list5.Result
+        Short = list6.Result
+    }
+
+    // Ein Ring der Schale, gedreht und gekippt, noch ohne Maßstab.
+    // C#: center = size * (1 + d) / (1 - d) * (cos a, t, sin a);  p = center + size * (cos b * radial - s * sin b * up)
+    static operation SpeciesTour(Time as float) -> (Place as Vector2) {
+        node steps = Primitive.Float32.`/`(Input: Time, `Input 2`: 3.5 as float)
+        node index = Math.Floor(Input: steps)
+        node table = Main.SpeciesTable()
+        node slice = Collections.Spread.GetSlice(Input: table.Places, Index: index.Result)
+        node sum = Primitive.Integer32.`+`(Input: index.Result, `Input 2`: 1 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: table.Places, Index: sum)
+        node frac = Primitive.Float32.FracSawtooth(Input: steps)
+        node product = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: 3.5 as float)
+        node glide = Main.Smooth(Input: product)
+        node between = `2D`.Vector2.Lerp(Input: slice.Result, `Input 2`: slice2.Result, Scalar: glide)
+        Place = between
+    }
+
+    // Punkte auf das Papier bringen.  C#: (p - middle) * scale + (-0.25, 0.04)
+    static operation ShellRing(Turn as float, Size as float, D as float, T as float, S as float, Yaw as float, Tilt as float, Segments as int = 26) -> (Points as Spread<Vector2>, Depth as float, Lit as bool) {
+        node angle = Primitive.Float32.`+`(Input: Turn, `Input 2`: Yaw)
+        node c = Math.CosineWave(Phase: angle)
+        node sum = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: D)
+        node product = Primitive.Float32.`*`(Input: Size, `Input 2`: sum)
+        node diff = Primitive.Float32.`-`(Input: 1.001 as float, `Input 2`: D)
+        node axis = Primitive.Float32.`/`(Input: product, `Input 2`: diff)
+        node sn = Math.SineWave(Phase: angle)
+        node ct = Math.CosineWave(Phase: Tilt)
+        node st = Math.SineWave(Phase: Tilt)
+        ring = repeat Segments {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: Segments)
+                node phi = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: toFloat2.Result)
+                node cosValue = Math.CosineWave(Phase: phi)
+                node product2 = Primitive.Float32.`*`(Input: Size, `Input 2`: cosValue)
+                node outValue = Primitive.Float32.`+`(Input: axis, `Input 2`: product2)
+                node z = Primitive.Float32.`*`(Input: outValue, `Input 2`: sn)
+                node product7 = Primitive.Float32.`*`(Input: z, `Input 2`: st)
+                node product3 = Primitive.Float32.`*`(Input: axis, `Input 2`: T)
+                node sinValue = Math.SineWave(Phase: phi)
+                node product4 = Primitive.Float32.`*`(Input: Size, `Input 2`: S, `Input 3`: sinValue)
+                node y = Primitive.Float32.`-`(Input: product3, `Input 2`: product4)
+                node product6 = Primitive.Float32.`*`(Input: y, `Input 2`: ct)
+                node diff2 = Primitive.Float32.`-`(Input: product6, `Input 2`: product7)
+                node product5 = Primitive.Float32.`*`(Input: outValue, `Input 2`: c)
+                node point = `2D`.Vector2.`Vector (Join)`(X: product5, Y: diff2)
+                yield result = point
+            }
+        }
+        node product8 = Primitive.Float32.`*`(Input: axis, `Input 2`: T, `Input 3`: st)
+        node product9 = Primitive.Float32.`*`(Input: axis, `Input 2`: sn, `Input 3`: ct)
+        node product11 = Primitive.Float32.`*`(Input: 0.7 as float, `Input 2`: sn, `Input 3`: st)
+        node product10 = Primitive.Float32.`*`(Input: -0.5 as float, `Input 2`: c)
+        node sum3 = Primitive.Float32.`+`(Input: product10, `Input 2`: product11)
+        node product12 = Primitive.Float32.`*`(Input: 0.5 as float, `Input 2`: sn, `Input 3`: ct)
+        node shine = Primitive.Float32.`-`(Input: sum3, `Input 2`: product12)
+        node isOver = Math.`>`(Input: shine, `Input 2`: -0.15 as float)
+        node sum2 = Primitive.Float32.`+`(Input: product8, `Input 2`: product9)
+        Points = ring.result
+        Depth = sum2
+        Lit = isOver.Result
+    }
+
+    static operation Bounds(Points as Spread<Vector2>) -> (Min as Vector2, Max as Vector2) {
+        node first = Collections.Spread.GetSlice(Input: Points, Index: 0 as int)
+        acc acc1 = first.Result
+        acc acc2 = first.Result
+        scan = foreach input2 in Points {
+                node minimum = `2D`.Vector2.Min(Input: acc1, `Input 2`: input2)
+                node maximum = `2D`.Vector2.Max(Input: acc2, `Input 2`: input2)
+                acc1 = minimum
+                acc2 = maximum
+        }
+        Min = acc1
+        Max = acc2
+    }
+
+    static operation FitPoints(Points as Spread<Vector2>, Middle as Vector2, Scale as float) -> (Output as Spread<Vector2>) {
+        fit = foreach input in Points {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: Middle)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: diff, Scalar: Scale)
+                node sum = `2D`.Vector2.`+`(Input: scaled, `Input 2`: (-0.25, 0.04) as Vector2)
+                yield result = sum
+        }
+        Output = fit.result
+    }
+
+    layout {
+        pad `comment#1`  350,0,420,34  valuebox[stringtype=Comment]
+        pad `comment#2`  70,60,257,34  valuebox[stringtype=Comment]
+        operation SpeciesTable  350,60,1671,310 {
+            node list  368,94
+            node list2  578,94
+            node list3  788,94
+            node list4  998,94
+            node angles  1208,94
+            node radii2  1418,94
+            node list5  1628,94
+            node list6  1838,94
+            output W  380,154
+            output D  580,154
+            output T  790,154
+            output S  990,154
+            region places2  1228,154,120,140 {
+                border `angle@top`  1281,160
+                border `scalar@top`  1267,160
+                node dir  1265,188
+                node scaled  1245,248
+                border `result@bottom`  1247,288
+            }
+            output Radii  1390,154
+            output Names  1590,154
+            output Short  1800,154
+            output Places  1230,334
+        }
+        pad `comment#3`  0,260  valuebox[stringtype=Comment]
+        process Day14  190,260
+        process ShellControl  190,360
+        pad `comment#4`  360,400,420,51  valuebox[stringtype=Comment]
+        process ShellForm  190,460
+        operation SpeciesTour  360,460,401,440 {
+            input Time  390,490
+            node steps  388,544
+            node index  378,604
+            node table  598,604
+            node frac  468,624
+            node sum  388,684
+            node product  558,684
+            node slice  378,744
+            node glide  478,744
+            node slice2  568,744
+            node between  448,804
+            output Place  450,864
+        }
+        process SpeciesBlend  190,560
+        process ShellInkDraw  190,660
+        process ShellMap  190,760
+        process SpeciesWeights  190,860
+        pad `comment#5`  370,930,279,34  valuebox[stringtype=Comment]
+        process WeightedMean  190,960
+        operation ShellRing  370,990,1101,1158 {
+            input Turn  700,1024
+            input Yaw  720,1060
+            input Tilt  1028,1084
+            input D  1348,1094
+            node angle  698,1112
+            node sum  1346,1162
+            node c  556,1222
+            node sn  826,1222
+            node ct  1026,1222
+            node st  1138,1222
+            node diff  1258,1222
+            node product  1326,1222
+            node product10  636,1282
+            node product11  746,1282
+            node axis  1326,1282
+            input T  1406,1292
+            input Segments  956,1322
+            node sum3  646,1342
+            node product12  858,1342
+            region ring  926,1372,341,610 {
+                input Index  1008,1406
+                node toFloat  1006,1456
+                node toFloat2  1118,1456
+                node product3  1228,1456
+                node phi  1078,1516
+                node cosValue  1048,1576
+                node sinValue  1158,1576
+                node product2  1008,1636
+                node product4  1168,1636
+                node outValue  988,1696
+                node y  1228,1696
+                node product5  948,1756
+                node z  1018,1756
+                node product6  1168,1756
+                node product7  1018,1816
+                node diff2  1038,1876
+                node point  988,1936
+                border `result@bottom`  990,1976
+            }
+            node product9  1320,1390
+            node product8  1408,1390
+            input Size  1278,1596
+            input S  1298,1616
+            node shine  406,1992
+            node sum2  1378,1996
+            output Points  978,2026
+            node isOver  386,2052
+            output Depth  1388,2056
+            output Lit  396,2112
+        }
+        process LogMean  190,1060
+        process SpeciesName  190,1160
+        operation Bounds  310,2210,215,300 {
+            input Points  438,2244
+            node first  358,2294
+            region scan  358,2354,149,80 {
+                border `input2@top`  426,2360
+                border `acc1@top`  356,2360
+                border `acc2@top`  466,2360
+                node minimum  376,2388
+                node maximum  456,2388
+                border `acc1@bottom`  326,2428
+                border `acc2@bottom`  426,2428
+            }
+            output Min  328,2474
+            output Max  408,2474
+        }
+        operation FitPoints  700,2210,250,360 {
+            input Middle  768,2244
+            input Points  868,2244
+            region fit  788,2294,120,200 {
+                border `input@top`  806,2300
+                node diff  804,2328
+                node scaled  804,2388
+                node sum  804,2448
+                border `result@bottom`  806,2488
+            }
+            input Scale  720,2360
+            output Output  770,2534
+        }
+    }
+}
+
+process Main.Day14 {
+    processNode
+    // 14 · SHELL – ein Stick, neun Schalen
+    // Storyboard: Eine Gartenschnecke dreht sich → der linke Stick wandert über die Karte → die Schale verwandelt sich in Nautilus, Turmschnecke, Muschel → A würfelt eine Art, die es nie gab.
+    // Liest sich von oben nach unten: Eingabe → Steuerung → Form → Zeichnung. Idee dahinter: David Raup, 1966. Vier Zahlen reichen für fast jede Schale.
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Layer, Rumble as Vector2) {
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad. Rumble kommt vom letzten Bild.
+        node clock = Main.Clock[]
+        // ShellControl macht aus Stick, Maus und Tasten einen Ort auf der Karte. ShellForm macht aus dem Ort eine Schale aus 150 Ringen.
+        node control = Main.ShellControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, A: padValue.A, B: padValue.B, Menu: padValue.Menu, Dt: clock.Dt]
+        node clockForm = Main.Clock[]
+        node form = Main.ShellForm[Morph: control.Morph, `Yaw Speed`: control.`Yaw Speed`, Pitch: control.Pitch, Dt: clockForm.Dt]
+        // Schatten, Ringe, Mündung, Karte, Hilfe. Weiter hinten in der Group heißt weiter vorn im Bild.
+        node clockShell = Main.Clock[]
+        node shell = Main.ShellInkDraw[Rings: form.Rings, Tones: form.Tones, Lip: form.Lip, Seed: clockShell.Seed]
+        node clockMap = Main.Clock[]
+        node map = Main.ShellMap[Morph: control.Morph, Species: form.Species, Values: form.Values, Seed: clockMap.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 14 / 30 : Shell", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: shell.Layer, `Input 2`: map.Layer, `Input 3`: help.Layer]
+        Layer = group
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1538,122  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  746,235
+        input `Hand@Update`#2  949,235
+        node mouse  744,259,160,19
+        node padValue  947,259,572,19
+        frame `frame#2`  10,338,1538,186  name=`2 · Steuerung und Form`  color=7
+        pad `comment control`  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  1203,384,62,19
+        node control  783,423,453,19
+        node clockForm  1281,440,65,19
+        output `Rumble@Update`  1392,473
+        node form  400,479,720,19
+        frame `frame#3`  10,558,1538,221  name=`3 · Zeichnen`  color=9
+        pad `comment clockShell`  20,604,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  1097,604
+        node clockShell  699,628,65,19
+        node clockMap  1014,628,65,19
+        node shown  1095,628,65,19
+        node shell  489,667,275,19
+        node map  804,667,275,19
+        node help  1120,667,76,19
+        node group  489,706,720,19
+        output `Layer@Update`  491,745
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.ShellControl {
+    processNode
+    field Target as Vector2
+    field Morph as Vector2
+    field Dice as float
+    field Help as bool
+    // ShellControl – wohin auf der Karte?
+    operation Create() {
+        data DiceStart = 1 as float
+        this.Dice = DiceStart
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, A as bool, B as bool, Menu as bool, Dt as float) -> (Morph as Vector2, `Yaw Speed` as float, Pitch as float, Hud as string, Rumble as Vector2) {
+        node diff2 = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: (1.18, 0.42) as Vector2)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: diff2, Scalar: 4 as float)
+        node byMouse = Main.UnitLimit(Input: scaled)
+        node length = `2D`.Vector2.Length(Input: `Left Stick`)
+        node isOver = Math.`>`(Input: length.Result, `Input 2`: 0.15 as float)
+        // Stick und Maus zeigen auf einen Ort im Kreis. Losgelassen bleibt das Ziel stehen. A würfelt, B geht zur Gartenschnecke in der Mitte.
+        // C#:
+        // dice = Dice + (A ? 1 : 0);
+        // byDice = random.Vector * sqrt(far.Value);
+        // steered = length(LeftStick) > 0.15 ? byStick.Output : Target;
+        // pointed = MouseDown ? byMouse.Output : steered;
+        // thrown = A ? byDice : pointed;
+        // chosen = B ? (0, 0) : thrown;
+        node leftStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Left Stick`)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: leftStickXY.Y)
+        node point = `2D`.Vector2.`Vector (Join)`(X: leftStickXY.X, Y: diff)
+        node byStick = Main.UnitLimit(Input: point)
+        node steered = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: this.Target, `Input 2`: byStick)
+        node pointed = Control.`Switch (Boolean)`(Condition: `Mouse Down`, Input: steered, `Input 2`: byMouse)
+        // Nach 8 s Ruhe wandert das Ziel reihum über alle neun Arten.
+        // C#:
+        // target = idle.Active ? tour.Place : chosen;
+        node either = A OR B
+        node either2 = either OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: 0 as float, `Any Button`: either2, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        node b2f = Primitive.Boolean.ToFloat32(Input: A)
+        node dice = Primitive.Float32.`+`(Input: this.Dice, `Input 2`: b2f.Result)
+        node spin = Main.Hash01(Number: dice, Seed: 14 as float)
+        node random = Main.Direction(Angle: spin.Value)
+        node far = Main.Hash01(Number: dice, Seed: 29 as float)
+        node sqrt = Math.Sqrt(Input: far.Value)
+        node byDice = `2D`.Vector2.`* (Scale)`(Input: random.Vector, Scalar: sqrt)
+        node thrown = Control.`Switch (Boolean)`(Condition: A, Input: pointed, `Input 2`: byDice)
+        node chosen = Control.`Switch (Boolean)`(Condition: B, Input: thrown, `Input 2`: (0, 0) as Vector2)
+        node tour = Main.SpeciesTour(Time: idle.Time)
+        node target = Control.`Switch (Boolean)`(Condition: idle.Active, Input: chosen, `Input 2`: tour.Place)
+        // Rechter Stick: links/rechts dreht, oben/unten kippt. Winkel sind Zyklen, 1 = volle Drehung.
+        // C#:
+        // turn = RightStick.X * 0.25;
+        // rest = idle.Active ? 0.06 : 0.03;
+        // yaw = abs(RightStick.X) > 0.2 ? turn : rest;
+        // tilt = clamp(0.07 + RightStick.Y * 0.125, -0.05, 0.2);
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "MORPH " + morph.X.ToString("0.00") + "  " + morph.Y.ToString("0.00");
+        // Hud = help ? long : line;
+        // Rumble = A ? (0.3, 0.3) : (0, 0);
+        node rightStickXY = `2D`.Vector2.`Vector (Split)`(Input: `Right Stick`)
+        node turn = Primitive.Float32.`*`(Input: rightStickXY.X, `Input 2`: 0.25 as float)
+        node size = Math.Abs(Input: rightStickXY.X)
+        node isOver2 = Math.`>`(Input: size, `Input 2`: 0.2 as float)
+        node rest = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 0.03 as float, `Input 2`: 0.06 as float)
+        node yaw = Control.`Switch (Boolean)`(Condition: isOver2.Result, Input: rest, `Input 2`: turn)
+        node product = Primitive.Float32.`*`(Input: rightStickXY.Y, `Input 2`: 0.125 as float)
+        node sum = Primitive.Float32.`+`(Input: 0.07 as float, `Input 2`: product)
+        node tilt = Math.Ranges.Clamp(Input: sum, Minimum: -0.05 as float, Maximum: 0.2 as float)
+        // Die Form läuft dem Ziel in etwa 0,15 s hinterher.
+        // C#:
+        // follow = min(Dt / 0.15, 1);
+        // morph = lerp(Morph, target, follow);
+        node ratio = Primitive.Float32.`/`(Input: Dt, `Input 2`: 0.15 as float)
+        node follow = Math.Min(Input: ratio, `Input 2`: 1 as float)
+        node morph2 = `2D`.Vector2.Lerp(Input: this.Morph, `Input 2`: target, Scalar: follow)
+        this.Target = target
+        node morph2XY = `2D`.Vector2.`Vector (Split)`(Input: morph2)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: morph2XY.X, Format: 0.00)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node fmt2 = Primitive.Float32.`ToString (Format)`(Input: morph2XY.Y, Format: 0.00)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "MORPH ", `Input 3`: fmt.Result, `Input 4`: "  ", `Input 5`: fmt2.Result)
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nL-STICK SPECIES   R-STICK SPIN / TILT   A RANDOM SPECIES   B GARDEN SNAIL   MOUSE HOLD = PICK ON MAP   MENU HELP")
+        node help = this.Help XOR Menu
+        node choice = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        this.Morph = morph2
+        this.Dice = dice
+        node choice2 = Control.`Switch (Boolean)`(Condition: A, Input: (0, 0) as Vector2, `Input 2`: (0.3, 0.3) as Vector2)
+        Morph = morph2
+        `Yaw Speed` = yaw
+        Pitch = tilt
+        Hud = choice
+        Rumble = choice2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,65,2323,388  name=`1 Ziel wählen`  color=3
+        pad `comment leftStickXY`  20,111,300,207  valuebox[fontsize=9,stringtype=Comment]
+        pad HelpStart  433,111,35,15  comment=HelpStart
+        pad DiceStart  649,111,35,15  comment=DiceStart
+        input `Left Stick@Update`#2  1849,111
+        input `A@Update`  2240,111
+        node leftStickXY  1847,135,100,19
+        node b2f  2238,135,65,19
+        pad `this.Help`  435,140
+        pad `this.Dice`  651,140
+        pad `this.Dice`#2  2180,150
+        node diff  1882,174,65,19
+        node dice  2178,174,65,19
+        input `Left Stick@Update`  1505,189
+        input `Mouse@Update`  1965,189
+        pad `this.Dice`#3  2243,207
+        node length  1503,213,65,19
+        node point  1817,213,70,19
+        node diff2  1963,213,65,19
+        node isOver  1503,252,65,19
+        node byStick  1817,252,65,19
+        node scaled  1963,252,65,19
+        node spin  2054,252,65,19
+        node far  2178,252,65,19
+        pad `this.Target`  1662,267
+        node steered  1503,291,319,19
+        node byMouse  1963,291,65,19
+        node random  2054,291,65,19
+        node sqrt  2178,291,65,19
+        input `Mouse Down@Update`  1404,306
+        node pointed  1402,330,566,19
+        node byDice  2054,330,129,19
+        input `A@Update`#2  1360,345
+        node thrown  1358,369,701,19
+        input `B@Update`  1316,384
+        node chosen  1314,408,94,19
+        frame `frame#2`  10,487,2323,315  name=`2 Vitrine`  color=7
+        pad `comment either`  20,533,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `A@Update`#3  699,533
+        input `B@Update`#2  759,533
+        node either  697,557,65,19
+        input `Menu@Update`  802,572
+        node either2  697,596,107,19
+        input `Left Stick@Update`#3  493,611
+        input `Right Stick@Update`  592,611
+        input `Mouse@Update`#2  863,611
+        input `Mouse Down@Update`#2  930,611
+        input `Dt@Update`  1029,611
+        node idle  491,635,631,19
+        node tour  1351,696,65,19
+        node target  1277,735,79,19
+        pad `this.Target`#2  1354,768
+        frame `frame#3`  10,836,2323,215  name=`3 Weich folgen`  color=9
+        pad `comment ratio`  20,882,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`#2  1315,882
+        node ratio  1313,906,65,19
+        node follow  1313,945,65,19
+        pad `this.Morph`  1243,960
+        node morph2  1241,984,77,19
+        pad `this.Morph`#2  1312,1017
+        output `Morph@Update`  1338,1017
+        frame `frame#4`  10,1085,2323,331  name=`4 Drehen, kippen, Text`  color=5
+        pad `comment rightStickXY`  20,1131,300,259  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick@Update`#2  683,1131
+        pad `this.Help`#2  885,1131
+        input `Menu@Update`#2  945,1131
+        node morph2XY  1241,1131,65,19
+        input `A@Update`#4  1433,1131
+        node rightStickXY  681,1155,65,19
+        node help  883,1155,65,19
+        node choice2  1431,1155,65,19
+        node mode  1150,1177,65,19
+        node fmt  1241,1177,65,19
+        node fmt2  1332,1177,65,19
+        pad `this.Help`#3  948,1188
+        node product  741,1194,65,19
+        output `Rumble@Update`  1433,1194
+        node size  400,1209,65,19
+        node line  1150,1216,187,19
+        node sum  681,1233,65,19
+        node isOver2  400,1248,65,19
+        node rest  491,1248,65,19
+        node turn  582,1248,65,19
+        node long  1150,1255,65,19
+        node tilt  681,1272,65,19
+        node yaw  400,1287,187,19
+        node choice  883,1294,271,19
+        output `Pitch@Update`  683,1311
+        output `Yaw Speed@Update`  402,1326
+        output `Hud@Update`  885,1333
+        link `leftStickXY.Input` <- `Left Stick@Update`#2
+        link `this.Help` <- HelpStart
+        link `this.Dice` <- DiceStart
+        link `dice.Input` <- `this.Dice`#2
+        link `this.Dice`#3 <- dice
+        link `steered.Input` <- `this.Target`
+        link `thrown.Condition` <- `A@Update`#2
+        link `either.Input` <- `A@Update`#3
+        link `either.Input 2` <- `B@Update`#2
+        link `idle.Left Stick` <- `Left Stick@Update`#3
+        link `idle.Mouse` <- `Mouse@Update`#2
+        link `idle.Mouse Down` <- `Mouse Down@Update`#2
+        link `this.Target`#2 <- target
+        link `ratio.Input` <- `Dt@Update`#2
+        link `morph2.Input` <- `this.Morph`
+        link `this.Morph`#2 <- morph2
+        link `rightStickXY.Input` <- `Right Stick@Update`#2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `choice2.Condition` <- `A@Update`#4
+        link `this.Help`#3 <- help
+    }
+}
+
+process Main.ShellForm {
+    processNode
+    field Yaw as float
+    operation Create() {
+    }
+    operation Update(Morph as Vector2, `Yaw Speed` as float, Pitch as float, Dt as float, `Ring Count` as int = 150, Height as float = 1.25) -> (Rings as Spread<Spread<Vector2>>, Tones as Spread<RGBA>, Lip as Spread<Spread<Vector2>>, Species as string, Values as string) {
+        // ShellForm – vier Zahlen werden eine Schale
+
+        // W = Wachstum je Umgang, D = Abstand zur Achse, T = Zug nach unten, S = Form der Mündung.
+        // C#:
+        // w = max(blend.W, 1.05);
+        // whorls = clamp(4.0943 / log(w), 1, 6);
+        node blend = Main.SpeciesBlend[At: Morph]
+        node w = Math.Max(Input: blend.W, `Input 2`: 1.05 as float)
+        node log = Primitive.Float32.Ln(Input: w)
+        node ratio = Primitive.Float32.`/`(Input: 4.0943 as float, `Input 2`: log)
+        node whorls = Math.Ranges.Clamp(Input: ratio, Minimum: 1 as float, Maximum: 6 as float)
+        // Die Schale dreht sich um ihre Achse. Flache Arten werden stärker von oben gezeigt.
+        // C#:
+        // yaw = frac(Yaw + YawSpeed * Dt);
+        // view = yaw + 0.5 - whorls;
+        // flat = 1 / (1 + 2.5 * blend.T);
+        // tilt = Pitch + 0.07 * flat;
+        node product = Primitive.Float32.`*`(Input: `Yaw Speed`, `Input 2`: Dt)
+        node sum = Primitive.Float32.`+`(Input: this.Yaw, `Input 2`: product)
+        node yaw = Primitive.Float32.FracSawtooth(Input: sum)
+        node sum2 = Primitive.Float32.`+`(Input: yaw.`Fractional Part`, `Input 2`: 0.5 as float)
+        node view = Primitive.Float32.`-`(Input: sum2, `Input 2`: whorls)
+        this.Yaw = yaw.`Fractional Part`
+        // Jeder Ring ist ein Querschnitt der Röhre: ein Stück weiter gedreht, ein Stück größer.
+        // C#:
+        // last = RingCount - 1;
+        // for (int k = 0; k < Ring_Count; k++)
+        //    growth = k / last;
+        //    turn = whorls * growth;
+        //    size = pow(w, turn);
+        node last = Primitive.Integer32.`-`(Input: `Ring Count`, `Input 2`: 1 as int)
+        node product2 = Primitive.Float32.`*`(Input: 2.5 as float, `Input 2`: blend.T)
+        node sum3 = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: product2)
+        node flat = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: sum3)
+        node product3 = Primitive.Float32.`*`(Input: 0.07 as float, `Input 2`: flat)
+        node tilt = Primitive.Float32.`+`(Input: Pitch, `Input 2`: product3)
+        rings2 = repeat `Ring Count` {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: last)
+                node growth = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: toFloat2.Result)
+                node turn = Primitive.Float32.`*`(Input: whorls, `Input 2`: growth)
+                node size = Math.Pow(Input: w, Exponent: turn)
+                node ring = Main.ShellRing(Turn: turn, Size: size, D: blend.D, T: blend.T, S: blend.S, Yaw: view, Tilt: tilt)
+                yield result = ring.Points
+                yield result2 = ring.Depth
+                yield result3 = ring.Lit
+            }
+        }
+        // Sortieren nach Tiefe: Was nah ist, wird zuletzt gezeichnet und deckt ab. Die Mündung und abgewandte Ringe sind grau.
+        // C#:
+        // far = order(rings.Depths);
+        // foreach (index in reverse(far.Indices))
+        //    white = rings.Lit[index] && index < last;
+        //    tone = white ? (1, 1, 1, 1) : (0.8667, 0.8667, 0.8667, 1);
+        // Lip = [lip.Output];
+        node far = Collections.Spread.`Sort (FormerIndex)`[Input: rings2.result2]
+        node reversen = Collections.Spread.Reverse(Input: far.Indices)
+        // Größte Ausdehnung messen, mittig setzen, auf die Fensterhöhe bringen.
+        // C#:
+        // size = box.Max - box.Min;
+        // scale = min(Height / max(size.Y, 0.0001), 2 / max(size.X, 0.0001));
+        // middle = (box.Min + box.Max) * 0.5;
+        node flat2 = Collections.Spread.Flatten(Input: rings2.result)
+        node box = Main.Bounds(Points: flat2)
+        node sum4 = `2D`.Vector2.`+`(Input: box.Min, `Input 2`: box.Max)
+        node middle = `2D`.Vector2.`* (Scale)`(Input: sum4, Scalar: 0.5 as float)
+        node size2 = `2D`.Vector2.`-`(Input: box.Max, `Input 2`: box.Min)
+        node size2XY = `2D`.Vector2.`Vector (Split)`(Input: size2)
+        node maximum = Math.Max(Input: size2XY.Y, `Input 2`: 0.0001 as float)
+        node ratio2 = Primitive.Float32.`/`(Input: Height, `Input 2`: maximum)
+        node maximum2 = Math.Max(Input: size2XY.X, `Input 2`: 0.0001 as float)
+        node ratio3 = Primitive.Float32.`/`(Input: 2 as float, `Input 2`: maximum2)
+        node scale = Math.Min(Input: ratio2, `Input 2`: ratio3)
+        sorted = foreach index in reversen {
+                node slice = Collections.Spread.GetSlice(Input: rings2.result, Index: index)
+                node slice2 = Collections.Spread.GetSlice(Input: rings2.result3, Index: index)
+                node isUnder = index < last
+                node white = slice2.Result AND isUnder.Result
+                node tone = Control.`Switch (Boolean)`(Condition: white, Input: (0.8667, 0.8667, 0.8667, 1) as RGBA, `Input 2`: (1, 1, 1, 1) as RGBA)
+                node fitted = Main.FitPoints(Points: slice.Result, Middle: middle, Scale: scale)
+                yield result4 = fitted
+                yield result5 = tone
+        }
+        node slice3 = Collections.Spread.GetSlice(Input: rings2.result, Index: last)
+        node lip2 = Main.FitPoints(Points: slice3.Result, Middle: middle, Scale: scale)
+        node list = Collections.Spread.Cons(Input: lip2)
+        node fmt2 = Primitive.Float32.`ToString (Format)`(Input: blend.D, Format: 0.00)
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: w, Format: 0.00)
+        node fmt3 = Primitive.Float32.`ToString (Format)`(Input: blend.T, Format: 0.00)
+        node fmt4 = Primitive.Float32.`ToString (Format)`(Input: blend.S, Format: 0.00)
+        node sum5 = Primitive.String.`+`(Input: "W ", `Input 2`: fmt.Result, `Input 3`: "   D ", `Input 4`: fmt2.Result, `Input 5`: "   T ", `Input 6`: fmt3.Result, `Input 7`: "   S ", `Input 8`: fmt4.Result)
+        Rings = sorted.result4
+        Tones = sorted.result5
+        Lip = list.Result
+        Species = blend.Name
+        Values = sum5
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2685,307  name=`1 Welche Art?`  color=3
+        pad `comment blend`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Morph@Update`  592,155
+        node blend  590,179,300,19
+        output `Species@Update`  936,225
+        node w  450,228,65,19
+        node log  1850,293,65,19
+        node ratio  1790,332,65,19
+        node whorls  1790,371,65,19
+        frame `frame#2`  10,450,2685,284  name=`2 Blick`  color=7
+        pad `comment product`  20,496,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Yaw Speed@Update`  1244,496
+        input `Dt@Update`  1337,496
+        node product  1242,520,98,19
+        node product2  1675,534,65,19
+        pad `this.Yaw`  1184,535
+        node sum  1182,559,65,19
+        node sum3  1615,573,65,19
+        node yaw  1182,598,65,19
+        node flat  1555,612,65,19
+        pad `this.Yaw`#2  1300,631
+        node sum2  1242,651,65,19
+        node product3  1495,651,65,19
+        input `Pitch@Update`  1427,666
+        node view  1242,690,158,19
+        node tilt  1425,690,74,19
+        frame `frame#3`  10,769,2685,440  name=`3 Ringe wachsen`  color=9
+        pad `comment last`  20,815,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Ring Count@Update`#2  858,815
+        input `Ring Count@Update`  2122,815
+        node last  2120,839,65,19
+        region rings2  966,874,1116,307 {
+            input Index  1852,904
+            node toFloat  1850,928,65,19
+            node toFloat2  1941,928,65,19
+            node growth  1850,967,96,19
+            node turn  1790,1006,65,19
+            node size  1025,1071,65,19
+            node ring  985,1110,519,19
+            border `result@bottom`  2062,1175
+            border `result2@bottom`  1598,1175
+            border `result3@bottom`  1501,1175
+        }
+        frame `frame#4`  10,1243,2685,346  name=`4 Einpassen`  color=5
+        pad `comment flat2`  20,1289,300,137  valuebox[fontsize=9,stringtype=Comment]
+        node flat2  2339,1289,65,19
+        node box  2339,1328,65,19
+        node size2  2399,1377,65,19
+        node size2XY  2399,1416,65,19
+        node maximum  2459,1467,65,19
+        node maximum2  2600,1467,65,19
+        input `Height@Update`  2256,1482
+        node sum4  2157,1506,65,19
+        node ratio2  2254,1506,211,19
+        node ratio3  2540,1506,65,19
+        node middle  2157,1545,65,19
+        node scale  2254,1545,292,19
+        frame `frame#5`  10,1623,2685,335  name=`5 Hinten zuerst`  color=2
+        pad `comment far`  20,1669,300,190  valuebox[fontsize=9,stringtype=Comment]
+        node fmt  450,1670,65,19
+        node fmt2  570,1670,65,19
+        node fmt3  691,1670,65,19
+        node fmt4  811,1670,65,19
+        node far  1596,1670,65,19
+        node slice3  2060,1670,65,19
+        node sum5  390,1709,426,19
+        node reversen  1656,1709,65,19
+        node lip2  2060,1709,199,19
+        region sorted  1480,1744,542,160 {
+            border `index@top`  1658,1750
+            node slice2  1499,1781,65,19
+            node isUnder  1656,1781,96,19
+            node white  1499,1820,162,19
+            node slice  1805,1820,65,19
+            node tone  1499,1859,65,19
+            node fitted  1805,1859,205,19
+            border `result4@bottom`  1807,1898
+            border `result5@bottom`  1501,1898
+        }
+        output `Values@Update`  392,1748
+        node list  2060,1748,65,19
+        output `Lip@Update`  2062,1787
+        output `Tones@Update`  1501,1926
+        output `Rings@Update`  1807,1926
+        link `sum.Input` <- `this.Yaw`
+        link `this.Yaw`#2 <- `yaw.Fractional Part`
+        link `rings2.Iteration Count` <- `Ring Count@Update`#2
+    }
+}
+
+process Main.SpeciesBlend {
+    processNode
+    // SpeciesBlend – mischt neun Arten zu einer neuen
+    operation Create() {
+    }
+    operation Update(At as Vector2) -> (W as float, D as float, T as float, S as float, Name as string) {
+        // Jede Art zählt umso mehr, je näher sie am Ort liegt.
+        node near = Main.SpeciesWeights[At: At]
+        // W wird logarithmisch gemischt, damit die Muschel (80) nicht alles dominiert.
+        node table = Main.SpeciesTable()
+        node w2 = Main.LogMean[Values: table.W, Weights: near.Weights]
+        node d2 = Main.WeightedMean[Values: table.D, Weights: near.Weights]
+        node t2 = Main.WeightedMean[Values: table.T, Weights: near.Weights]
+        node s2 = Main.WeightedMean[Values: table.S, Weights: near.Weights]
+        node called = Main.SpeciesName[Distances: near.Distances]
+        W = w2.Mean
+        D = d2.Mean
+        T = t2.Mean
+        S = s2.Mean
+        Name = called.Name
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1060,122  name=`1 Gewichte`  color=3
+        pad `comment near`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `At@Update`  762,162
+        node near  760,186,220,19
+        frame `frame#2`  10,265,1060,170  name=`2 Vier Mittelwerte`  color=7
+        pad `comment table`  20,311,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node table  626,311,150,19
+        node t2  667,350,140,19
+        node d2  518,360,65,19
+        node s2  860,361,65,19
+        node w2  400,363,65,19
+        output `T@Update`  669,389
+        output `D@Update`  520,399
+        output `S@Update`  862,400
+        output `W@Update`  402,402
+        frame `frame#3`  10,469,1060,119  name=`3 Name`  color=9
+        node called  975,516,65,19
+        output `Name@Update`  977,555
+    }
+}
+
+process Main.ShellInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Rings as Spread<Spread<Vector2>>, Tones as Spread<RGBA>, Lip as Spread<Spread<Vector2>>, Seed) -> (Layer) {
+        // ShellInkDraw – Papier, Grau und Tusche
+        node gray = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        // Alle Ringe als eine graue Fläche, etwas nach rechts unten verschoben.
+        node silhouette = Main.InkPath[Lines: Rings, Closed: True, Paint: gray]
+        node translate = `2D`.Transform.Translate(Translation: (0.035, 0.03) as Vector2)
+        node shadow = Graphics.Skia.Transform.Transform[Input: silhouette.Layer, Transformation: translate]
+        // Dünn für die Anwachslinien, dick für die Mündung.
+        node thin = Main.InkPaint[Width: 0.0028 as float, Deviation: 0.0012 as float, Seed: Seed]
+        // Fläche, dann Linie, Ring für Ring. Der nächste Ring überdeckt den vorigen.
+        // C#:
+        // foreach (ring, tone in Rings, Tones)
+        shells = foreach [points in Rings, color in Tones] {
+                node fill = Graphics.Skia.Paint.Fill[Color: color]
+                node area = Graphics.Skia.Layers.Polygon[Points: points, Closed: True, Paint: fill]
+                node edge = Graphics.Skia.Layers.Polygon[Points: points, Closed: True, Paint: thin.Paint]
+                node group = Graphics.Skia.Group[Input: area, `Input 2`: edge]
+                yield result = group
+        }
+        node body = Graphics.Skia.`Group (Spectral)`[Input: shells.result]
+        node thick = Main.InkPaint[Width: 0.009 as float, Deviation: 0.002 as float, Seed: Seed]
+        node lip2 = Main.InkPath[Lines: Lip, Closed: True, Paint: thick.Paint]
+        node group2 = Graphics.Skia.Group[Input: shadow, `Input 2`: body, `Input 3`: lip2.Layer]
+        Layer = group2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment gray`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1170,122  name=`1 Stifte`  color=3
+        pad `comment thin`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Seed@Update`  706,162
+        input `Seed@Update`#2  1112,162
+        node gray  474,186,65,19
+        node thin  644,186,65,19
+        node thick  1050,186,65,19
+        frame `frame#2`  10,265,1170,154  name=`2 Schatten`  color=7
+        pad `comment silhouette`  20,311,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Rings@Update`  399,311
+        node silhouette  397,335,82,19
+        node translate  500,335,65,19
+        node shadow  397,374,108,19
+        frame `frame#3`  10,453,1170,383  name=`3 Schale`  color=9
+        pad `comment shells`  20,499,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Rings@Update`#2  430,499
+        input `Tones@Update`  530,499
+        region shells  409,523,573,153 {
+            border `points@top`  430,529
+            border `color@top`  530,529
+            node fill  498,553,65,19
+            node area  428,592,144,19
+            node edge  607,592,79,19
+            node group  428,631,542,19
+            border `result@bottom`  430,670
+            link `points@top` <- `Rings@Update`#2
+        }
+        input `Lip@Update`  988,700
+        node body  428,724,65,19
+        node lip2  986,724,69,19
+        node group2  397,763,720,19
+        output `Layer@Update`  399,802
+        link `thick.Seed` <- `Seed@Update`#2
+    }
+}
+
+process Main.ShellMap {
+    processNode
+    operation Create() {
+    }
+    operation Update(Morph as Vector2, Species as string, Values as string, Seed) -> (Layer) {
+        data Radius = 0.25 as float
+        // Grauer Hof, schwarzer Kern.
+        // C#:
+        // here = Center + Morph * Radius;
+        node scaled4 = `2D`.Vector2.`* (Scale)`(Input: Morph, Scalar: Radius)
+        // ShellMap – die Karte der Arten unten rechts
+
+        // Ein Kreis, neun Punkte, neun Namen.
+        // C#:
+        // foreach (place, radius in table.Places, table.Radii)
+        data Center = (1.18, 0.42) as Vector2
+        node here = `2D`.Vector2.`+`(Input: Center, `Input 2`: scaled4)
+        node gray = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node halo = Graphics.Skia.Layers.Circle[Position: here, Radius: 0.03 as float, Paint: gray]
+        node ink = Main.InkPaint[Width: 0.0035 as float, Deviation: 0.0014 as float, Seed: Seed]
+        node ring = Graphics.Skia.Layers.Circle[Position: Center, Radius: Radius, Paint: ink.Paint]
+        node table = Main.SpeciesTable()
+        node dark = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        places = foreach [input in table.Places, input2 in table.Radii] {
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: input, Scalar: Radius)
+                node sum2 = Primitive.Float32.`+`(Input: Radius, `Input 2`: 0.085 as float)
+                node scaled2 = `2D`.Vector2.`* (Scale)`(Input: input, Scalar: sum2)
+                node diff = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: input2)
+                node scaled3 = `2D`.Vector2.`* (Scale)`(Input: (0, 0.05) as Vector2, Scalar: diff)
+                node sum3 = `2D`.Vector2.`+`(Input: Center, `Input 2`: scaled2, `Input 3`: scaled3)
+                node sum = `2D`.Vector2.`+`(Input: Center, `Input 2`: scaled)
+                node circle = Graphics.Skia.Layers.Circle[Position: sum, Radius: 0.011 as float, Paint: dark]
+                yield result = circle
+                yield result2 = sum3
+        }
+        node dots2 = Graphics.Skia.`Group (Spectral)`[Input: places.result]
+        node names = Main.Labels[Positions: places.result2, Texts: table.Short, Size: 0.026 as float]
+        node core = Graphics.Skia.Layers.Circle[Position: here, Radius: 0.014 as float, Paint: dark]
+        // Der Name der nächsten Art und Raups vier Zahlen.
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: dark, `Family Name`: "Ink Free", Size: 0.044 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node title = Graphics.Skia.Layers.Text.Text[Position: (1.18, -0.12) as Vector2, Size: (0.001, 0.001), Text: Species, Paint: font]
+        node small = Graphics.Skia.Text.FontAndParagraph[Input: dark, `Family Name`: "Ink Free", Size: 0.03 as float, Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node values2 = Graphics.Skia.Layers.Text.Text[Position: (1.18, -0.04) as Vector2, Size: (0.001, 0.001), Text: Values, Paint: small]
+        node group = Graphics.Skia.Group[Input: ring, `Input 2`: dots2, `Input 3`: names.Layer, `Input 4`: halo, `Input 5`: core, `Input 6`: title, `Input 7`: values2]
+        Layer = group
+    }
+
+    layout {
+        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,3065,326  name=`1 Karte`  color=3
+        pad `comment Center`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        node table  1567,155,300,19
+        node dark  2356,167,65,19
+        pad Center  390,171,35,15  comment=Center
+        pad Radius  620,171,35,15  comment=Radius
+        region places  870,202,687,167 {
+            border `input@top`  1276,208
+            border `input2@top`  1537,208
+            node scaled  949,246,65,19
+            node sum2  1334,246,65,19
+            node diff  1475,246,65,19
+            node sum  889,285,65,19
+            node scaled2  1274,285,65,19
+            node scaled3  1415,285,65,19
+            node circle  889,324,218,19
+            node sum3  1133,324,287,19
+            border `result@bottom`  891,363
+            border `result2@bottom`  1135,363
+        }
+        input `Seed@Update`  818,328
+        node ink  756,352,65,19
+        node ring  553,391,275,19
+        node dots2  889,391,65,19
+        node names  1133,391,720,19
+        node gray  1883,391,65,19
+        frame `frame#2`  10,469,3065,206  name=`2 Stickposition`  color=7
+        pad `comment scaled4`  20,515,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Morph@Update`  1769,516
+        node scaled4  1767,540,84,19
+        node here  1707,579,65,19
+        node halo  1707,632,240,19
+        node core  1973,632,65,19
+        frame `frame#3`  10,710,3065,197  name=`3 Name und Zahlen`  color=9
+        pad `comment font`  20,756,300,33  valuebox[fontsize=9,stringtype=Comment]
+        node font  2356,757,165,19
+        node small  2880,757,165,19
+        input `Species@Update`  2269,772
+        input `Values@Update`  2797,772
+        node title  2000,796,450,19
+        node values2  2537,796,434,19
+        node group  553,835,720,19
+        output `Layer@Update`  555,874
+    }
+}
+
+process Main.SpeciesWeights {
+    processNode
+    operation Create() {
+    }
+    operation Update(At as Vector2) -> (Weights as Spread<float>, Distances as Spread<float>) {
+        // SpeciesWeights – Abstand zu jeder Art, das Gewicht ist 1 durch Abstand hoch drei
+        node table = Main.SpeciesTable()
+        mix = foreach input in table.Places {
+                node diff = `2D`.Vector2.`-`(Input: input, `Input 2`: At)
+                node distance = `2D`.Vector2.Length(Input: diff)
+                node near = Primitive.Float32.`+`(Input: distance.Result, `Input 2`: 0.001 as float)
+                node product = Primitive.Float32.`*`(Input: near, `Input 2`: near, `Input 3`: near)
+                node ratio = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: product)
+                yield result = ratio
+                yield result2 = distance.Result
+        }
+        Weights = mix.result
+        Distances = mix.result2
+    }
+
+    layout {
+        pad `comment table`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        node table  298,109,65,19
+        input `At@Update`  394,120
+        region mix  40,144,369,249 {
+            border `input@top`  334,150
+            node diff  332,174,65,19
+            node distance  332,213,65,19
+            node near  199,262,65,19
+            node product  119,309,85,19
+            node ratio  59,348,65,19
+            border `result@bottom`  61,387
+            border `result2@bottom`  334,387
+        }
+        output `Weights@Update`  61,415
+        output `Distances@Update`  334,415
+    }
+}
+
+process Main.WeightedMean {
+    processNode
+    operation Create() {
+    }
+    operation Update(Values as Spread<float>, Weights as Spread<float>) -> (Mean as float) {
+        acc acc1 as float
+        acc acc2 as float
+        // WeightedMean – Summe durch Gewicht
+        mix = foreach [input2 in Values, input in Weights] {
+                node product = Primitive.Float32.`*`(Input: input, `Input 2`: input2)
+                node sum2 = Primitive.Float32.`+`(Input: acc1, `Input 2`: product)
+                node sum3 = Primitive.Float32.`+`(Input: acc2, `Input 2`: input)
+                acc1 = sum2
+                acc2 = sum3
+        }
+        node ratio = Primitive.Float32.`/`(Input: acc1, `Input 2`: acc2)
+        Mean = ratio
+    }
+
+    layout {
+        pad `comment mix`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Weights@Update`  153,109
+        input `Values@Update`  239,109
+        region mix  40,133,394,114 {
+            border `input2@top`  239,139
+            border `input@top`  153,139
+            border `acc1@top`  93,139
+            border `acc2@top`  359,139
+            node product  151,163,91,19
+            node sum2  91,202,65,19
+            node sum3  357,202,65,19
+            border `acc1@bottom`  59,241
+            border `acc2@bottom`  325,241
+        }
+        node ratio  57,269,271,19
+        output `Mean@Update`  59,308
+    }
+}
+
+process Main.LogMean {
+    processNode
+    operation Create() {
+    }
+    operation Update(Values as Spread<float>, Weights as Spread<float>) -> (Mean as float) {
+        // LogMean – dasselbe im Logarithmus: große Werte zählen weniger
+        logs = foreach input in Values {
+                node log = Primitive.Float32.Ln(Input: input)
+                yield result = log
+        }
+        node mean2 = Main.WeightedMean[Values: logs.result, Weights: Weights]
+        node pow = Math.Pow(Input: 2.71828 as float, Exponent: mean2.Mean)
+        Mean = pow
+    }
+
+    layout {
+        pad `comment logs`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Values@Update`  102,109
+        input `Weights@Update`  181,109
+        region logs  81,133,96,75 {
+            border `input@top`  102,139
+            node log  100,163,65,19
+            border `result@bottom`  102,202
+        }
+        node mean2  100,230,84,19
+        node pow  40,269,65,19
+        output `Mean@Update`  42,308
+    }
+}
+
+process Main.SpeciesName {
+    processNode
+    operation Create() {
+    }
+    operation Update(Distances as Spread<float>) -> (Name as string) {
+        // SpeciesName – nah genug an einer Art? Dann ihr Name, sonst „zwischen A und B“
+        node nearest = Collections.Spread.`Sort (FormerIndex)`[Input: Distances]
+        node first = Collections.Spread.GetSlice(Input: nearest.Indices, Index: 0 as int)
+        node second = Collections.Spread.GetSlice(Input: nearest.Indices, Index: 1 as int)
+        node table = Main.SpeciesTable()
+        node slice = Collections.Spread.GetSlice(Input: table.Short, Index: first.Result)
+        node slice2 = Collections.Spread.GetSlice(Input: table.Short, Index: second.Result)
+        node between = Primitive.String.`+`(Input: "BETWEEN ", `Input 2`: slice.Result, `Input 3`: " AND ", `Input 4`: slice2.Result)
+        node slice3 = Collections.Spread.GetSlice(Input: nearest, Index: 0 as int)
+        node isUnder = Math.`<`(Input: slice3.Result, `Input 2`: 0.18 as float)
+        node slice4 = Collections.Spread.GetSlice(Input: table.Names, Index: first.Result)
+        node choice = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: between, `Input 2`: slice4.Result)
+        Name = choice
+    }
+
+    layout {
+        pad `comment nearest`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Distances@Update`  318,109
+        node nearest  316,133,220,19
+        node table  234,167,65,19
+        node first  530,183,65,19
+        node second  682,183,65,19
+        node slice3  50,222,65,19
+        node slice  294,222,241,19
+        node slice2  622,222,65,19
+        node isUnder  50,261,65,19
+        node between  131,261,496,19
+        node slice4  772,261,65,19
+        node choice  50,300,728,19
+        output `Name@Update`  52,339
+    }
+}
+

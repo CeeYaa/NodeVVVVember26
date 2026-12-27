@@ -1,0 +1,103 @@
+// Nodevember26 ink look for Stride scenes (docs/STYLE.md, skill nodevember-ink).
+// Texture0 = scene colour (SceneTexture.Output), Texture1 = scene depth (SceneTexture.Depth).
+// Lines: Sobel edges of depth (silhouettes, creases) and brightness (face changes), sampled at positions
+//        shifted by value noise -> trembling hand line; Seed changes a few times per second -> "boil".
+// Areas: brightness of the lit scene quantised to paper white / flat gray / black. No gradients.
+[Category("Filter")]
+[Summary("Nodevember26 ink look: trembling ink edges from depth + brightness, paper/gray/black tones")]
+[DontConvertToLinearOnRead("Texture1")]
+shader InkOutline_TextureFX : FilterBase
+{
+    float4 InkColor = float4(0.0706, 0.0706, 0.0706, 1);
+    float4 PaperColor = float4(1, 1, 1, 1);
+    float4 GrayColor = float4(0.9, 0.9, 0.9, 1);
+
+    // Line width in pixels (Sobel radius).
+    float LineWidth = 1.5;
+    // Hand tremor in pixels and its frequency across the screen.
+    float Wobble = 2.0;
+    float WobbleScale = 18.0;
+    // Boil: integer seed, e.g. floor(time * 6).
+    float Seed = 0;
+
+    // Edge sensitivities: relative depth jump, brightness jump.
+    float DepthThreshold = 0.02;
+    float BrightnessThreshold = 0.12;
+    // Tones: above PaperLevel = paper, above BlackLevel = gray, below = black.
+    float PaperLevel = 0.45;
+    float BlackLevel = 0.08;
+
+    float Hash(float2 p)
+    {
+        return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+    }
+
+    float Noise(float2 p)
+    {
+        float2 i = floor(p);
+        float2 f = frac(p);
+        f = f * f * (3 - 2 * f);
+        float a = Hash(i);
+        float b = Hash(i + float2(1, 0));
+        float c = Hash(i + float2(0, 1));
+        float d = Hash(i + float2(1, 1));
+        return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+    }
+
+    float Lum(float2 uv)
+    {
+        float3 c = Texture0.SampleLevel(PointSampler, uv, 0).rgb;
+        return dot(c, float3(0.299, 0.587, 0.114));
+    }
+
+    // ~ inverse linear depth (1 - d for a perspective projection with far >> near). It changes linearly across
+    // the screen on any plane, so its Laplacian is 0 on flat surfaces and only fires at creases and silhouettes.
+    float InvDist(float2 uv)
+    {
+        float d = Texture1.SampleLevel(PointSampler, uv, 0).x;
+        return max(1.0 - d, 1e-6);
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = streams.TexCoord;
+        float2 px = Texture0TexelSize;
+        float s = floor(Seed);
+
+        // Tremor: shift the sampling point by smooth noise; the shift is the same along a line, so the line bends.
+        float2 aspect = float2(px.y / px.x, 1);
+        float2 q = uv * aspect * WobbleScale;
+        float2 n = float2(Noise(q + s * 17.13), Noise(q + float2(31.7, 5.3) + s * 9.71)) - 0.5;
+        float2 w = uv + n * 2 * Wobble * px;
+
+        float3 o = float3(1, -1, 0) * LineWidth;
+        float2 tl = w + o.yy * px, t = w + o.zy * px, tr = w + o.xy * px;
+        float2 l = w + o.yz * px, r = w + o.xz * px;
+        float2 bl = w + o.yx * px, b = w + o.zx * px, br = w + o.xx * px;
+
+        // Laplacian of inverse depth, relative to the centre (scale invariant): 0 on planes, high at creases/silhouettes.
+        float dc = InvDist(w);
+        float lap = InvDist(l) + InvDist(r) + InvDist(t) + InvDist(b)
+                  + 0.5 * (InvDist(tl) + InvDist(tr) + InvDist(bl) + InvDist(br)) - 6 * dc;
+        float depthEdge = abs(lap) / dc;
+
+        // Sobel of brightness.
+        float lgx = (Lum(tr) + 2 * Lum(r) + Lum(br)) - (Lum(tl) + 2 * Lum(l) + Lum(bl));
+        float lgy = (Lum(bl) + 2 * Lum(b) + Lum(br)) - (Lum(tl) + 2 * Lum(t) + Lum(tr));
+        float lumEdge = sqrt(lgx * lgx + lgy * lgy);
+
+        float edge = max(depthEdge / max(DepthThreshold, 1e-5), lumEdge / max(BrightnessThreshold, 1e-5));
+        float ink = smoothstep(0.8, 1.2, edge);
+
+        // Flat tones from the unshifted brightness; empty background is paper.
+        float lum = Lum(uv);
+        float4 tone = lum > PaperLevel ? PaperColor : (lum > BlackLevel ? GrayColor : InkColor);
+        float rawDepth = Texture1.SampleLevel(PointSampler, uv, 0).x;
+        if (rawDepth >= 0.999999)
+            tone = PaperColor;
+
+        float4 col = lerp(tone, InkColor, ink);
+        col.a = 1;
+        return col;
+    }
+};

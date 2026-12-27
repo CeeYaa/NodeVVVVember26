@@ -1,0 +1,14 @@
+// Nodevember26 · Tag 20 Smoke, Schritt 3: Der Druck schiebt die Luft auseinander. Danach staut sie sich nirgends mehr und bildet Wirbel.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 20: Druckgefaelle vom Tempo abziehen")]
+[OutputFormat("R32G32B32A32_Float")]
+shader SmokeFlow_TextureFX : SmokeBase
+{
+    float4 Filter(float4 tex0col)
+    {
+        float2 uv = streams.TexCoord;
+        tex0col.x -= 0.5 * (Near(uv, 1, 0).w - Near(uv, -1, 0).w);
+        tex0col.y -= 0.5 * (Near(uv, 0, 1).w - Near(uv, 0, -1).w);
+        return tex0col;
+    }
+};

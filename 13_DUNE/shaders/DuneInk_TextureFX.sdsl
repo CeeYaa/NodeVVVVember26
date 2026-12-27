@@ -1,0 +1,55 @@
+// Nodevember26 · Tag 13 Dune: Licht und Tusche. Kamm = kräftige Linie, Schatten = flaches Grau, Rippeln = feine Linien auf der Windseite.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 13: Kaemme, Schatten und Rippeln im Tusche-Look")]
+shader DuneInk_TextureFX : FilterBase, InkTools
+{
+    // Richtung zur Sonne auf der Karte (Länge 1) und Höhe der Sonne als Steigung (Tangens).
+    float2 Sun = float2(0, 1);
+    float Rise = 0.5;
+    // Sekunden, für das Zittern der Linien.
+    float Time = 0;
+
+    // Höhe der Dünen im selben Maß wie die Karte.
+    static const float Tall = 0.09;
+
+    float4 At(float2 place)
+    {
+        return Texture0.SampleLevel(LinearSampler, ToUV(place), 0);
+    }
+
+    // Strich alle ganzen Zahlen, ohne Störung beim Sprung von 1 auf 0.
+    float Combs(float value, float width)
+    {
+        float d = abs(frac(value + 0.5) - 0.5) / max(fwidth(value), 1e-5);
+        return 1 - smoothstep(width * 0.5, width * 0.5 + 1, d);
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 place = Shaken(ToWorld(streams.TexCoord), Time, 0.003);
+        float4 c = At(place);
+
+        // Eigenschatten: Die Fläche neigt sich von der Sonne weg.
+        float e = 0.012;
+        float2 slope = float2(At(place + float2(e, 0)).x - At(place - float2(e, 0)).x, At(place + float2(0, e)).x - At(place - float2(0, e)).x) * Tall / (2 * e);
+        float facing = (Rise - dot(slope, Sun)) / sqrt((1 + Rise * Rise) * (1 + dot(slope, slope)));
+        float shade = facing < 0.03 + 0.55 * saturate((Rise - 0.45) / 0.9) ? 1 : 0;
+
+        // Schlagschatten: 32 Schritte zur Sonne laufen. Steht Sand über der Sichtlinie, ist es hier dunkel.
+        float span = min(Tall / max(Rise, 0.05), 0.6) / 32;
+        for (int k = 1; k <= 32; k++)
+        {
+            float way = span * k;
+            if (At(place + Sun * way).x * Tall > c.x * Tall + way * Rise + 0.003)
+                shade = 1;
+        }
+
+        float s = frac(c.y);
+        float windward = s > 0.08 && s < 0.66 && c.x > 0.12 ? 1 : 0;
+        float tone = lerp(1.0, 0.8667, shade);
+        tone = lerp(tone, 0.45, Combs(c.z, 0.8) * windward * (1 - shade));
+        tone = lerp(tone, 0.0706, Combs(c.y - 0.75, 4.2));
+        tone = lerp(1.0, tone, Area(-c.w, 0));
+        return Finish(tone);
+    }
+};

@@ -1,0 +1,15 @@
+// Nodevember26 · Tag 20: gemeinsamer Teil der drei Rauch-Shader. Zustand je Bildpunkt: xy = Tempo der Luft, z = Rauch, w = Druck.
+shader SmokeBase : FilterBase, InkTools
+{
+    // Nachbar in Bildpunkten, am Rand wird der letzte Punkt wiederholt.
+    float4 Near(float2 uv, float x, float y)
+    {
+        return Texture0.SampleLevel(PointSampler, uv + float2(x, y) * Texture0TexelSize, 0);
+    }
+
+    // Wie schnell sich die Luft an dieser Stelle dreht.
+    float Spin(float2 uv, float x, float y)
+    {
+        return 0.5 * ((Near(uv, x + 1, y).y - Near(uv, x - 1, y).y) - (Near(uv, x, y + 1).x - Near(uv, x, y - 1).x));
+    }
+};

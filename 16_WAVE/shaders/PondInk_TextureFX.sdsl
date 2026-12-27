@@ -1,0 +1,29 @@
+// Nodevember26 · Tag 16 Wave: Wellen als Tusche. Wellental = graue Fläche, Kamm = dünne und kräftige Linie, Ufer = dicker Strich mit Schatten.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 16: Teich im Tusche-Look")]
+shader PondInk_TextureFX : FilterBase, PondShape
+{
+    // Sekunden, für das Zittern der Linien.
+    float Time = 0;
+    // Höhe der beiden Kammlinien und Tiefe des grauen Tals.
+    float Low = 0.10;
+    float High = 0.26;
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 raw = ToWorld(streams.TexCoord);
+        float2 place = Shaken(raw, Time, 0.004);
+        float shore = Shore(place);
+        float h = Texture0.SampleLevel(LinearSampler, ToUV(place), 0).x;
+        float inside = Area(-shore, -1);
+        float shadow = Trace(Shore(place - float2(0.025, 0.03)), 1, 9);
+
+        float col = lerp(1.0, 0.8667, shadow);
+        float water = lerp(1.0, 0.8667, Area(-h, Low));
+        float crest = max(Trace(h, Low, 1.2), Trace(h, High, 2.6)) * smoothstep(0.003, 0.006, fwidth(h));
+        water = lerp(water, 0.0706, crest);
+        col = lerp(col, water, inside);
+        col = lerp(col, 0.0706, Trace(shore, 1, 5));
+        return Finish(col);
+    }
+};

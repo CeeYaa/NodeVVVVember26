@@ -1,0 +1,13 @@
+// Nodevember26 · Tag 16 Wave: ein Schritt der Wellengleichung im Teich. Vor dem Ufer schluckt ein weicher Rand die Wellen.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 16: ein Schritt der Wellengleichung, Wasser nur im Teich")]
+[OutputFormat("R32G32B32A32_Float")]
+shader PondStep_TextureFX : WaveBase, PondShape
+{
+    override float Wet(float2 place)
+    {
+        float d = Shore(place);
+        float u = saturate((d - 0.75) / 0.25);
+        return d < 1 ? 1 - 0.03 * u * u : 0;
+    }
+};

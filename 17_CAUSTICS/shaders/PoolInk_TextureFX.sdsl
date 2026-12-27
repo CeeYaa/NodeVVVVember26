@@ -1,0 +1,79 @@
+// Nodevember26 · Tag 17 Caustics: Lichtnetz, Fliesen und Schatten am Beckenboden.
+// Die Neigung der Oberfläche lenkt das Licht ab. Wo sich Strahlen sammeln, wird die Fläche klein, die ein Stück Oberfläche am Boden bekommt:
+// Helligkeit = 1 / |Fläche|. Im Tusche-Look ist viel Licht eine schwarze Linie.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 17: Lichtnetz, Fliesenfugen und Wandschatten im Tusche-Look")]
+shader PoolInk_TextureFX : FilterBase, InkTools
+{
+    float2 Half = float2(1.16, 0.68);
+    // Richtung zur Sonne, Länge höchstens 1.
+    float2 Sun = float2(-0.55, -0.45);
+    // Wassertiefe: Je tiefer, desto weiter wird das Licht abgelenkt.
+    float Deep = 8;
+    // Sekunden, für das Zittern der Linien.
+    float Time = 0;
+    // Helligkeit, ab der eine Linie beginnt.
+    float Bright = 1.9;
+
+    // Weich abgetastete Höhe: neun Punkte, damit die zweite Ableitung ruhig bleibt.
+    float Water(float2 place)
+    {
+        float2 uv = ToUV(place);
+        float2 px = Texture0TexelSize * 2.0;
+        float sum = 4 * Texture0.SampleLevel(LinearSampler, uv, 0).x;
+        sum += 2 * (Texture0.SampleLevel(LinearSampler, uv + float2(px.x, 0), 0).x + Texture0.SampleLevel(LinearSampler, uv - float2(px.x, 0), 0).x
+                  + Texture0.SampleLevel(LinearSampler, uv + float2(0, px.y), 0).x + Texture0.SampleLevel(LinearSampler, uv - float2(0, px.y), 0).x);
+        sum += Texture0.SampleLevel(LinearSampler, uv + px, 0).x + Texture0.SampleLevel(LinearSampler, uv - px, 0).x
+             + Texture0.SampleLevel(LinearSampler, uv + float2(px.x, -px.y), 0).x + Texture0.SampleLevel(LinearSampler, uv + float2(-px.x, px.y), 0).x;
+        return sum / 16;
+    }
+
+    // Wie weit der Strahl am Boden neben der Stelle landet, an der er ins Wasser kam.
+    float2 Bent(float2 place)
+    {
+        float e = 0.025;
+        float2 slope = float2(Water(place + float2(e, 0)) - Water(place - float2(e, 0)), Water(place + float2(0, e)) - Water(place - float2(0, e))) / (2 * e);
+        return clamp(-slope * Deep * 0.0011, -0.12, 0.12);
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 raw = ToWorld(streams.TexCoord);
+        float2 place = Shaken(raw, Time, 0.003);
+        float2 d = abs(place - float2(0, 0.03));
+        float edge = max(d.x - Half.x, d.y - Half.y);
+
+        // Woher kommt das Licht an dieser Stelle? Dreimal zurückrechnen.
+        float2 from = place;
+        for (int i = 0; i < 3; i++)
+            from = place - Bent(from);
+
+        // Fläche, die ein kleines Quadrat der Oberfläche am Boden bekommt (Determinante der Abbildung).
+        float e = 0.012;
+        float2 a = Bent(from + float2(e, 0)) - Bent(from - float2(e, 0));
+        float2 b = Bent(from + float2(0, e)) - Bent(from - float2(0, e));
+        float2 ax = float2(2 * e, 0) + a;
+        float2 by = float2(0, 2 * e) + b;
+        float area = abs(ax.x * by.y - ax.y * by.x) / (4 * e * e);
+        float light = 1 / max(area, 0.08);
+
+        // Fliesenfugen alle 0,2, durch das bewegte Wasser gesehen.
+        float2 seen = place + Bent(place) + Sun * 0.06;
+        float2 tile = abs(frac((seen - float2(0, 0.03)) / 0.2 + 0.5) - 0.5) * 0.2;
+        float joint = 1 - smoothstep(0.0012, 0.0036, min(tile.x, tile.y));
+
+        // Die Wände auf der Sonnenseite werfen einen Schatten, seine Kante wackelt mit.
+        float2 s = seen - float2(0, 0.03) - Sun * 0.06;
+        float2 wide = abs(Sun) * 0.14 + 0.03;
+        float shadeX = abs(Sun.x) > 0.1 && s.x * sign(Sun.x) > Half.x - wide.x ? 1 : 0;
+        float shadeY = abs(Sun.y) > 0.1 && s.y * sign(Sun.y) > Half.y - wide.y ? 1 : 0;
+        float shade = max(shadeX, shadeY);
+
+        float tone = lerp(1.0, 0.8667, shade);
+        tone = lerp(tone, 0.55, joint);
+        tone = lerp(tone, 0.0706, Area(light, Bright) * (1 - shade));
+        tone = edge < 0 ? tone : 1;
+        tone = lerp(tone, 0.0706, Trace(edge, 0, 6));
+        return Finish(tone);
+    }
+};

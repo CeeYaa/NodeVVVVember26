@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Replacement for Microsoft.Management.Infrastructure, only for programs that run under Proton.
+       Stride.Input asks Windows for its input devices through WMI at the start. Proton has no mi.dll, so the
+       original library throws and the program stops. This one answers with an empty list of devices.
+       Same name, same version and same public key (delay-signed), so that Stride.Input accepts it. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Microsoft.Management.Infrastructure</AssemblyName>
+    <RootNamespace>Microsoft.Management.Infrastructure</RootNamespace>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>10.0.10011.16384</FileVersion>
+    <SignAssembly>true</SignAssembly>
+    <DelaySign>true</DelaySign>
+    <AssemblyOriginatorKeyFile>ms_public.snk</AssemblyOriginatorKeyFile>
+    <Nullable>disable</Nullable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

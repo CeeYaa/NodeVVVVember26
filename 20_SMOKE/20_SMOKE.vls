@@ -1,0 +1,602 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.Stride.Runtime
+dep nuget VL.Stride
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "../00_Common/Common.vl"
+dep document "../00_Common/Ink.vl"
+dep document "../00_Common/Shade.vl"
+dep document "../00_Common/Hand.vl"
+
+definitions {
+    layout {
+        process Day20  100,0
+        process SmokeControl  100,100
+        process Smoke  100,200
+        process StickInkDraw  100,300
+    }
+}
+
+process Main.Day20 {
+    processNode
+    operation Create() {
+    }
+    operation Update(Hand as Hand) -> (Picture, Rumble as Vector2) {
+        // 20 · SMOKE – der Rauch eines Räucherstäbchens, den man lenken kann
+        // Storyboard: ein dünner, glatter Faden → oben zerfällt er in Wirbel → ein Luftzug von links, dann von rechts → ein Puff schickt eine dicke Wolke hinauf → mit der Maus umrühren.
+        // Liest sich von oben nach unten: Eingabe → Luftzug, Puff, Rühren → Strömung auf der Grafikkarte → Tusche. Smoke ist der Kern: drei Shader hintereinander, jedes Bild neu.
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node padValue = Main.Hand.Split(Input: Hand)
+        // Uhr, Maus und Gamepad. Rumble und die Eingabequelle des Fensters kommen vom letzten Bild.
+        node clock = Main.Clock[]
+        // SmokeControl übersetzt Stick und Maus in Luftzug und Rühren. Smoke rechnet die Strömung.
+        node control = Main.SmokeControl[Mouse: mouse.`Position In World`, `Mouse Down`: mouse.`Left Pressed`, `Left Stick`: padValue.`Left Stick`, `Right Stick`: padValue.`Right Stick`, `Right Trigger`: padValue.`Right Trigger`, A: padValue.A, B: padValue.B, Menu: padValue.Menu, X: padValue.X, Dt: clock.Dt]
+        node clockSmoke = Main.Clock[]
+        node smoke = Main.Smoke[Draft: control.Draft, Stir: control.Stir, Speed: control.Speed, Puff: control.Puff, Clear: control.Clear, Air: control.Air, Time: clockSmoke.Time, Dt: clockSmoke.Dt]
+        // Stäbchen, Glut, Asche und Hilfe kommen aus Skia und liegen über dem Bild der Grafikkarte.
+        node clockDraw = Main.Clock[]
+        node draw = Main.StickInkDraw[Draft: control.Draft, Puff: control.Puff, Words: control.Words, Time: clockDraw.Time, Seed: clockDraw.Seed]
+        node shown = Main.Hand.ShowHelp(Input: Hand)
+        node help = Main.HudDraw[Title: "Day 20 / 30 : Smoke", Visible: shown.Visible, Hud: control.Hud]
+        node group = Graphics.Skia.Group[Input: draw.Layer, `Input 2`: help.Layer]
+        // Shader SmokeInk zieht drei Höhenlinien durch die Dichte.
+        node clockInk = Main.Clock[]
+        node ink = Stride.Textures.Filter.SmokeInk[Input: smoke.State, Time: clockInk.Time, `Output Size`: (1280, 800), `Output Format`: "R8G8B8A8_UNorm"]
+        node over = Main.InkOver[Picture: ink, Drawing: group]
+        Picture = over
+        Rumble = control.Rumble
+    }
+
+    layout {
+        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,182,1286,140  name=`1 · Eingabe`  color=3
+        pad `comment clock`  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`  511,253
+        input `Hand@Update`#2  677,253
+        node mouse  509,277,150,19
+        node padValue  675,277,572,19
+        frame `frame#2`  10,356,1286,179  name=`2 · Luft und Rauch`  color=7
+        pad `comment control`  20,402,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node clock  947,402,62,19
+        node control  557,441,423,19
+        node clockSmoke  1105,443,65,19
+        node smoke  400,491,740,19
+        output `Rumble@Update`  1216,493
+        frame `frame#3`  10,569,1286,130  name=`3 · Tusche`  color=9
+        pad `comment clockInk`  20,615,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node clockInk  427,616,65,19
+        node ink  400,655,221,19
+        frame `frame#4`  10,733,1286,260  name=`4 · Darüber zeichnen`  color=5
+        pad `comment clockDraw`  20,779,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#3  854,780
+        node clockDraw  771,797,65,19
+        node shown  852,804,65,19
+        node draw  471,843,365,19
+        node help  876,843,76,19
+        node group  471,882,720,19
+        node over  400,921,76,19
+        output `Picture@Update`  402,960
+        link `padValue.Input` <- `Hand@Update`#2
+        link `shown.Input` <- `Hand@Update`#3
+    }
+}
+
+process Main.SmokeControl {
+    processNode
+    field Draft as Vector2
+    field Speed as Vector2
+    field `Last Mouse` as Vector2
+    field Puff as float
+    field Air as int
+    field Help as bool
+    operation Create() {
+        data AirStart = 20 as int
+        this.Air = AirStart
+        // SmokeControl – Luftzug, Puff, Rühren
+        data HelpStart = True as bool
+        this.Help = HelpStart
+    }
+    operation Update(Mouse as Vector2, `Mouse Down` as bool, `Left Stick` as Vector2, `Right Stick` as Vector2, `Right Trigger` as float, A as bool, B as bool, Menu as bool, X as bool, Dt as float) -> (Draft as Vector2, Stir as Vector2, Speed as Vector2, Puff as bool, Clear as bool, Air as int, Words as string, Hud as string, Rumble as Vector2) {
+        // Nach 8 s ohne Eingabe wechselt der Luftzug alle 5 s die Seite, alle 12 s kommt ein Puff.
+        // C#:
+        // side = frac(idle.Time / 10) < 0.5 ? 0.35 : -0.35;
+        // auto = idle.Active && turn.Result;
+        node either = A OR B
+        node either2 = either OR X
+        node either3 = either2 OR Menu
+        node idle = Main.Showcase[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, Trigger: `Right Trigger`, `Any Button`: either3, Mouse: Mouse, `Mouse Down`: `Mouse Down`, Dt: Dt]
+        // A oder RT: eine halbe Sekunde lang vierfacher Rauch. B leert das Bild, X nimmt andere Wirbel.
+        // C#:
+        // starts = A || trigger.UpEdge || auto;
+        // puff = starts ? 0.5 : max(Puff - Dt, 0);
+        // Puff = puff > 0;
+        // Clear = B || X;
+        // air = Air + (X ? 1 : 0);
+        node isOver = Math.`>`(Input: `Right Trigger`, `Input 2`: 0.5 as float)
+        node trigger = Control.TogEdge[Value: isOver.Result]
+        node either4 = A OR trigger.`Up Edge`
+        // Linker Stick, der rechte zählt halb dazu. Die Luft folgt weich, in der Vitrine langsamer.
+        // C#:
+        // sticks = LeftStick + RightStick * 0.5;
+        // wish = (sticks.X, -sticks.Y);
+        // goal = idle.Active ? (side, 0) : wish;
+        // slow = idle.Active ? 1.2 : 0.25;
+        // draft = lerp(Draft, goal, min(Dt / slow, 1));
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: `Right Stick`, Scalar: 0.5 as float)
+        node sticks = `2D`.Vector2.`+`(Input: `Left Stick`, `Input 2`: scaled)
+        // Tempo der Maus, über etwa drei Bilder geglättet. Nur bei gedrückter Taste.
+        // C#:
+        // moved = (Mouse - LastMouse) / max(Dt, 0.001);
+        // smooth = lerp(Speed, moved, 0.4);
+        // speed = MouseDown ? smooth : (0, 0);
+        // fast = max(length(speed) / 1.5, 1);
+        // Speed = speed / fast;
+        node diff2 = `2D`.Vector2.`-`(Input: Mouse, `Input 2`: this.`Last Mouse`)
+        node maximum = Math.Max(Input: Dt, `Input 2`: 0.001 as float)
+        node inverse = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: maximum)
+        node moved = `2D`.Vector2.`* (Scale)`(Input: diff2, Scalar: inverse)
+        node smooth = `2D`.Vector2.Lerp(Input: this.Speed, `Input 2`: moved, Scalar: 0.4 as float)
+        node speed2 = Control.`Switch (Boolean)`(Condition: `Mouse Down`, Input: (0, 0) as Vector2, `Input 2`: smooth)
+        node slow = Control.`Switch (Boolean)`(Condition: idle.Active, Input: 0.25 as float, `Input 2`: 1.2 as float)
+        node ratio3 = Primitive.Float32.`/`(Input: Dt, `Input 2`: slow)
+        node sum = Primitive.Float32.`+`(Input: idle.Time, `Input 2`: 10 as float)
+        node ratio2 = Primitive.Float32.`/`(Input: sum, `Input 2`: 12 as float)
+        node floor = Math.Floor(Input: ratio2)
+        node turn = Control.Changed[Value: floor.Result]
+        node auto = idle.Active AND turn.Result
+        node ratio = Primitive.Float32.`/`(Input: idle.Time, `Input 2`: 10 as float)
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node isUnder = Math.`<`(Input: frac.`Fractional Part`, `Input 2`: 0.5 as float)
+        node side = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: -0.35 as float, `Input 2`: 0.35 as float)
+        node point = `2D`.Vector2.`Vector (Join)`(X: side, Y: 0 as float)
+        node sticksXY = `2D`.Vector2.`Vector (Split)`(Input: sticks)
+        node diff = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: sticksXY.Y)
+        node wish = `2D`.Vector2.`Vector (Join)`(X: sticksXY.X, Y: diff)
+        node goal = Control.`Switch (Boolean)`(Condition: idle.Active, Input: wish, `Input 2`: point)
+        node minimum = Math.Min(Input: ratio3, `Input 2`: 1 as float)
+        node draft2 = `2D`.Vector2.Lerp(Input: this.Draft, `Input 2`: goal, Scalar: minimum)
+        // C#:
+        // wind = length(draft) > 0.15;
+        // origin = draft.X > 0 ? "DRAFT FROM LEFT" : "DRAFT FROM RIGHT";
+        // calm = wind ? origin : "STILL AIR";
+        // busy = puff > 0 ? "PUFF" : calm;
+        // Words = MouseDown ? "STIRRING" : busy;
+        // Rumble = puff > 0 && !idle.Active ? (0, 0.12) : (0, 0);
+        // help = Help ^ Menu;
+        // mode = idle.Active ? "SHOWCASE   " : "";
+        // line = mode + "DRAFT " + draft.X.ToString("0") + " " + draft.Y.ToString("0") + "   AIR " + str(air);
+        // Hud = help ? long : line;
+        node length2 = `2D`.Vector2.Length(Input: draft2)
+        node wind = Math.`>`(Input: length2.Result, `Input 2`: 0.15 as float)
+        node draft2XY = `2D`.Vector2.`Vector (Split)`(Input: draft2)
+        node isOver3 = Math.`>`(Input: draft2XY.X, `Input 2`: 0 as float)
+        node origin = Control.`Switch (Boolean)`(Condition: isOver3.Result, Input: "DRAFT FROM RIGHT", `Input 2`: "DRAFT FROM LEFT")
+        node calm = Control.`Switch (Boolean)`(Condition: wind.Result, Input: "STILL AIR", `Input 2`: origin)
+        node fmt2 = Primitive.Float32.`ToString (Format)`(Input: draft2XY.Y, Format: 0.0)
+        node mode = Control.`Switch (Boolean)`(Condition: idle.Active, Input: "", `Input 2`: "SHOWCASE   ")
+        node fmt = Primitive.Float32.`ToString (Format)`(Input: draft2XY.X, Format: 0.0)
+        node b2i = Primitive.Boolean.ToInt32(Input: X)
+        node air2 = Primitive.Integer32.`+`(Input: this.Air, `Input 2`: b2i.Result)
+        node str = Primitive.Object.ToString(Input: air2)
+        node line = Primitive.String.`+`(Input: mode, `Input 2`: "DRAFT ", `Input 3`: fmt.Result, `Input 4`: " ", `Input 5`: fmt2.Result, `Input 6`: "   AIR ", `Input 7`: str.Result)
+        node either5 = B OR X
+        this.Air = air2
+        node long = Primitive.String.`+`(Input: line, `Input 2`: "\nL-STICK DRAFT   R-STICK ADDS HALF   MOUSE HOLD = STIR   A OR RT PUFF   B CLEAR   X NEW AIR   MENU HELP")
+        node help = this.Help XOR Menu
+        node choice3 = Control.`Switch (Boolean)`(Condition: help, Input: line, `Input 2`: long)
+        this.Help = help
+        node starts = either4 OR auto
+        node diff3 = Primitive.Float32.`-`(Input: this.Puff, `Input 2`: Dt)
+        node maximum2 = Math.Max(Input: diff3, `Input 2`: 0 as float)
+        node puff2 = Control.`Switch (Boolean)`(Condition: starts, Input: maximum2, `Input 2`: 0.5 as float)
+        node isOver2 = Math.`>`(Input: puff2, `Input 2`: 0 as float)
+        node busy = Control.`Switch (Boolean)`(Condition: isOver2.Result, Input: calm, `Input 2`: "PUFF")
+        this.Puff = puff2
+        node notIt = NOT idle.Active
+        node both = isOver2.Result AND notIt
+        node choice2 = Control.`Switch (Boolean)`(Condition: both, Input: (0, 0) as Vector2, `Input 2`: (0, 0.12) as Vector2)
+        node choice = Control.`Switch (Boolean)`(Condition: `Mouse Down`, Input: busy, `Input 2`: "STIRRING")
+        this.Draft = draft2
+        node length = `2D`.Vector2.Length(Input: speed2)
+        node ratio4 = Primitive.Float32.`/`(Input: length.Result, `Input 2`: 1.5 as float)
+        node fast = Math.Max(Input: ratio4, `Input 2`: 1 as float)
+        node inverse2 = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: fast)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: speed2, Scalar: inverse2)
+        this.Speed = speed2
+        this.`Last Mouse` = Mouse
+        Draft = draft2
+        Stir = Mouse
+        Speed = scaled2
+        Puff = isOver2.Result
+        Clear = either5
+        Air = air2
+        Words = choice
+        Hud = choice3
+        Rumble = choice2
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment HelpStart`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,65,2609,427  name=`1 Vitrine`  color=3
+        pad `comment either`  20,111,300,120  valuebox[fontsize=9,stringtype=Comment]
+        pad AirStart  427,111,35,15  comment=AirStart
+        input `Mouse@Update`#2  676,111
+        pad HelpStart  805,111,35,15  comment=HelpStart
+        input `A@Update`  1892,111
+        input `B@Update`  1952,111
+        input `Mouse@Update`#3  2482,111
+        pad `this.Last Mouse`  676,135
+        node either  1890,135,65,19
+        output `Stir@Update`  2482,135
+        pad `this.Air`  429,140
+        pad `this.Help`  807,140
+        input `X@Update`  1994,150
+        node either2  1890,174,107,19
+        input `Menu@Update`  2036,189
+        node either3  1890,213,150,19
+        input `Left Stick@Update`  1568,228
+        input `Right Stick@Update`  1666,228
+        input `Right Trigger@Update`  1772,228
+        input `Mouse@Update`  2098,228
+        input `Mouse Down@Update`  2165,228
+        input `Dt@Update`  2264,228
+        node idle  1566,252,720,19
+        node sum  1923,291,65,19
+        node ratio2  1923,330,65,19
+        node ratio  2323,330,65,19
+        node floor  1923,369,65,19
+        node frac  2323,369,65,19
+        node turn  1923,408,65,19
+        node isUnder  2383,408,65,19
+        node auto  1536,447,392,19
+        node side  2383,447,65,19
+        frame `frame#2`  10,526,2609,379  name=`2 Luftzug`  color=7
+        pad `comment scaled`  20,572,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick@Update`#2  2153,572
+        node scaled  2151,596,65,19
+        input `Left Stick@Update`#2  2052,611
+        node sticks  2050,635,106,19
+        node sticksXY  2050,674,220,19
+        node diff  2286,721,65,19
+        node slow  2524,721,65,19
+        input `Dt@Update`#2  2466,736
+        node wish  2050,760,241,19
+        node point  2383,760,65,19
+        node ratio3  2464,760,66,19
+        node goal  2020,799,368,19
+        node minimum  2464,799,65,19
+        pad `this.Draft`  1983,814
+        node draft2  1981,838,488,19
+        pad `this.Draft`#2  2052,871
+        output `Draft@Update`  2078,871
+        frame `frame#3`  10,939,2609,507  name=`3 Rühren`  color=9
+        pad `comment diff2`  20,985,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`#3  942,985
+        node maximum  940,1009,65,19
+        input `Mouse@Update`#4  702,1024
+        pad `this.Last Mouse`#2  853,1024
+        node diff2  700,1048,156,19
+        node inverse  880,1048,65,19
+        node moved  700,1087,184,19
+        pad `this.Speed`  672,1102
+        node smooth  670,1126,65,19
+        input `Mouse Down@Update`#2  522,1141
+        node speed2  520,1165,156,19
+        pad `this.Speed`#2  591,1198
+        node length  520,1218,65,19
+        node ratio4  520,1257,65,19
+        node fast  520,1296,65,19
+        node inverse2  460,1335,65,19
+        node scaled2  400,1374,65,19
+        output `Speed@Update`  402,1413
+        frame `frame#4`  10,1481,2609,346  name=`4 Puff und neue Luft`  color=5
+        pad `comment isOver`  20,1527,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `B@Update`#2  392,1527
+        input `X@Update`#2  452,1527
+        input `X@Update`#3  1035,1527
+        input `Right Trigger@Update`#2  1411,1527
+        node either5  390,1551,65,19
+        node b2i  1033,1551,65,19
+        node isOver  1409,1551,65,19
+        pad `this.Air`#2  975,1566
+        output `Clear@Update`  392,1590
+        node air2  973,1590,65,19
+        node trigger  1409,1590,65,19
+        input `A@Update`#2  1351,1605
+        pad `this.Puff`  1608,1605
+        input `Dt@Update`#4  1668,1605
+        pad `this.Air`#3  1031,1623
+        output `Air@Update`  1057,1623
+        node either4  1349,1629,65,19
+        node diff3  1606,1629,65,19
+        node starts  1349,1668,192,19
+        node maximum2  1606,1668,65,19
+        node puff2  1349,1707,519,19
+        pad `this.Puff`#2  1413,1740
+        node isOver2  1349,1760,65,19
+        output `Puff@Update`  1389,1793
+        frame `frame#5`  10,1861,2609,349  name=`5 Text und Rumble`  color=2
+        pad `comment length2`  20,1907,300,277  valuebox[fontsize=9,stringtype=Comment]
+        pad `this.Help`#2  435,1907
+        input `Menu@Update`#2  495,1907
+        node notIt  1142,1907,65,19
+        node draft2XY  1981,1907,65,19
+        node help  433,1931,65,19
+        node both  1082,1946,65,19
+        node length2  1893,1946,65,19
+        node isOver3  1981,1946,65,19
+        pad `this.Help`#3  498,1964
+        node mode  700,1972,65,19
+        node fmt  791,1972,65,19
+        node fmt2  882,1972,65,19
+        node str  973,1972,65,19
+        node choice2  1082,1985,65,19
+        node wind  1893,1985,65,19
+        node origin  1981,1985,65,19
+        node line  700,2011,278,19
+        output `Rumble@Update`  1084,2024
+        node calm  1893,2024,93,19
+        node long  700,2050,65,19
+        node busy  1349,2063,720,19
+        input `Mouse Down@Update`#3  1243,2078
+        node choice3  433,2089,271,19
+        node choice  1241,2102,221,19
+        output `Hud@Update`  435,2128
+        output `Words@Update`  1243,2141
+        link `this.Last Mouse` <- `Mouse@Update`#2
+        link `Stir@Update` <- `Mouse@Update`#3
+        link `this.Air` <- AirStart
+        link `this.Help` <- HelpStart
+        link `scaled.Input` <- `Right Stick@Update`#2
+        link `sticks.Input` <- `Left Stick@Update`#2
+        link `ratio3.Input` <- `Dt@Update`#2
+        link `draft2.Input` <- `this.Draft`
+        link `this.Draft`#2 <- draft2
+        link `maximum.Input` <- `Dt@Update`#3
+        link `diff2.Input` <- `Mouse@Update`#4
+        link `diff2.Input 2` <- `this.Last Mouse`#2
+        link `smooth.Input` <- `this.Speed`
+        link `speed2.Condition` <- `Mouse Down@Update`#2
+        link `this.Speed`#2 <- speed2
+        link `either5.Input` <- `B@Update`#2
+        link `either5.Input 2` <- `X@Update`#2
+        link `b2i.Input` <- `X@Update`#3
+        link `isOver.Input` <- `Right Trigger@Update`#2
+        link `air2.Input` <- `this.Air`#2
+        link `this.Air`#3 <- air2
+        link `either4.Input` <- `A@Update`#2
+        link `diff3.Input` <- `this.Puff`
+        link `diff3.Input 2` <- `Dt@Update`#4
+        link `this.Puff`#2 <- puff2
+        link `help.Input` <- `this.Help`#2
+        link `help.Input 2` <- `Menu@Update`#2
+        link `this.Help`#3 <- help
+        link `choice.Condition` <- `Mouse Down@Update`#3
+    }
+}
+
+process Main.Smoke {
+    processNode
+    field State
+    operation Create() {
+    }
+    operation Update(Draft as Vector2, Stir as Vector2, Speed as Vector2, Puff as bool, Clear as bool, Air as int, Time as float, Dt as float) -> (State) {
+        // Smoke – Luft, die sich nicht zusammendrücken lässt (Stable Fluids, Jos Stam 1999)
+
+        // Beim Start und nach B ein Bild voller Nullen. Je Bildpunkt: Tempo x, Tempo y, Rauch, Druck.
+        // C#:
+        // before = first.Result || Clear ? flat.Output : State;
+        node first = Control.Changed[Value: 0 as int]
+        node either = first.Result OR Clear
+        node flat = Stride.Textures.Source.Flat[]
+        node before = Control.`Switch (Boolean)`(Condition: either, Input: this.State, `Input 2`: flat)
+        node minimum = Math.Min(Input: Dt, `Input 2`: 0.033 as float)
+        // Shader SmokeMove: Jeder Punkt holt sich, was einen Schritt früher stromauf war. Dann wirken Auftrieb, Luftzug, Rühren.
+        // C#:
+        // amount = Puff ? 28 : 8;
+        node amount = Control.`Switch (Boolean)`(Condition: Puff, Input: 8 as float, `Input 2`: 28 as float)
+        node move = Stride.Textures.Filter.SmokeMove[Input: before, Dt: minimum, Time: Time, Draft: Draft, Stir: Stir, `Stir Speed`: Speed, Source: amount, Air: Air]
+        acc acc1 = move
+        // Shader SmokePress, 24 Durchgänge: Jeder Punkt nimmt das Mittel seiner Nachbarn, minus die Luft, die sich hier staut.
+        // C#:
+        // for (int i = 0; i < 24; i++)
+        passes = repeat 24 {
+            on Update(Index) {
+                node next = Stride.Textures.Filter.SmokePress[Input: acc1]
+                acc1 = next
+            }
+        }
+        // Shader SmokeFlow: Das Druckgefälle vom Tempo abziehen. Nun läuft so viel Luft hinein wie hinaus, es bleiben nur Wirbel.
+        node flow = Stride.Textures.Filter.SmokeFlow[Input: acc1]
+        this.State = flow
+        State = flow
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1179,175  name=`1 Leere Luft`  color=3
+        pad `comment first`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node first  440,161,65,19
+        input `Clear@Update`  520,176
+        node either  440,200,84,19
+        node flat  836,200,65,19
+        pad `this.State`  640,215
+        node before  440,239,401,19
+        frame `frame#2`  10,318,1179,175  name=`2 Bewegen`  color=7
+        pad `comment amount`  20,364,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Dt@Update`  520,385
+        input `Puff@Update`  994,385
+        node minimum  518,409,65,19
+        node amount  992,409,65,19
+        input `Time@Update`  600,424
+        input `Draft@Update`  678,424
+        input `Stir@Update`  758,424
+        input `Speed@Update`  836,424
+        input `Air@Update`  1074,424
+        node move  440,448,720,19
+        frame `frame#3`  10,527,1179,175  name=`3 Druck`  color=9
+        region passes  422,567,215,80 {
+            border `acc1@top`  442,573
+            input Index  580,597
+            node next  482,602,65,19
+            border `acc1@bottom`  442,641
+        }
+        pad `comment passes`  20,573,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#4`  10,736,1179,140  name=`4 Fließen`  color=5
+        pad `comment flow`  20,782,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node flow  440,782,65,19
+        output `State@Update`  480,815
+        pad `this.State`#2  442,835
+        link `before.Input` <- `this.State`
+        link `this.State`#2 <- flow
+    }
+}
+
+process Main.StickInkDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Draft as Vector2, Puff as bool, Words as string, Time as float, Seed) -> (Layer) {
+        // Drei Flocken ohne Gedächtnis: Das Alter kommt aus der Uhr, der Ort aus dem Alter. Nach 2,2 s wartet die Flocke außerhalb des Bildes.
+        // C#:
+        // for (int i = 0; i < 3; i++)
+        //    life = Time / 5 + i / 3;
+        //    age = frac(life) * 5;
+        //    fall = (0.11 + luck.Value * 0.03 + age * 0.025, 0.435 + age * 0.06 + age * age * 0.025);
+        //    blown = fall + Draft * (age * 0.12);
+        flakes = repeat 3 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node ratio2 = Primitive.Float32.`/`(Input: toFloat.Result, `Input 2`: 3 as float)
+                node ratio = Primitive.Float32.`/`(Input: Time, `Input 2`: 5 as float)
+                node life = Primitive.Float32.`+`(Input: ratio, `Input 2`: ratio2)
+                node frac = Primitive.Float32.FracSawtooth(Input: life)
+                node age = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: 5 as float)
+                node product4 = Primitive.Float32.`*`(Input: age, `Input 2`: 0.025 as float)
+                node floor = Math.Floor(Input: life)
+                node toFloat2 = Primitive.Integer32.ToFloat32(Input: floor.Result)
+                node luck = Main.Hash01(Number: toFloat.Result, Seed: toFloat2.Result)
+                node product3 = Primitive.Float32.`*`(Input: luck.Value, `Input 2`: 0.03 as float)
+                node sum2 = Primitive.Float32.`+`(Input: 0.11 as float, `Input 2`: product3, `Input 3`: product4)
+                node product5 = Primitive.Float32.`*`(Input: age, `Input 2`: 0.06 as float)
+                node product6 = Primitive.Float32.`*`(Input: age, `Input 2`: age, `Input 3`: 0.025 as float)
+                node sum3 = Primitive.Float32.`+`(Input: 0.435 as float, `Input 2`: product5, `Input 3`: product6)
+                node fall = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: sum3)
+                node product7 = Primitive.Float32.`*`(Input: age, `Input 2`: 0.12 as float)
+                node scaled = `2D`.Vector2.`* (Scale)`(Input: Draft, Scalar: product7)
+                node blown = `2D`.Vector2.`+`(Input: fall, `Input 2`: scaled)
+                node isUnder = Math.`<`(Input: age, `Input 2`: 2.2 as float)
+                node choice = Control.`Switch (Boolean)`(Condition: isUnder.Result, Input: (9, 9) as Vector2, `Input 2`: blown)
+                yield result = choice
+            }
+        }
+        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node ash = Graphics.Skia.Layers.Points[Points: flakes.result, Size: 0.008 as float, Paint: stroke]
+        // StickInkDraw – Halter, Stäbchen, Glut und Asche
+        node holder = Collections.Spread.Cons(Input: (-0.022, 0.728) as Vector2, `Input 2`: (0.022, 0.728) as Vector2, `Input 3`: (0.05, 0.752) as Vector2, `Input 4`: (0.086, 0.784) as Vector2, `Input 5`: (0.06, 0.795) as Vector2, `Input 6`: (-0.06, 0.795) as Vector2, `Input 7`: (-0.086, 0.784) as Vector2, `Input 8`: (-0.05, 0.752) as Vector2)
+        // Acht Ecken. Grauer Schatten ohne Kontur, darüber weiße Fläche und Tusche.
+        node gray = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
+        node polygon = Graphics.Skia.Layers.Polygon[Points: holder.Result, Closed: True, Paint: gray]
+        node translate = `2D`.Transform.Translate(Translation: (0.02, 0.02) as Vector2)
+        node shadow = Graphics.Skia.Transform.Transform[Input: polygon, Transformation: translate]
+        node fill = Graphics.Skia.Paint.Fill[Color: (1, 1, 1, 1) as RGBA]
+        node body = Graphics.Skia.Layers.Polygon[Points: holder.Result, Closed: True, Paint: fill]
+        node thin = Main.InkPaint[Width: 0.006 as float, Deviation: 0.0015 as float, Seed: Seed]
+        node rim = Graphics.Skia.Layers.Polygon[Points: holder.Result, Closed: True, Paint: thin.Paint]
+        node thick = Main.InkPaint[Width: 0.013 as float, Deviation: 0.003 as float, Seed: Seed]
+        // Die Glut flackert, beim Puff leuchtet sie größer.
+        // C#:
+        // flicker = noise(Time * 2.7);
+        // glow = Puff ? 0.04 : 0.03;
+        node stick = Graphics.Skia.Layers.Line[`Point A`: (0, 0.74) as Vector2, `Point B`: (0.08, 0.4) as Vector2, Paint: thick.Paint]
+        node things = Graphics.Skia.Group[Input: shadow, `Input 2`: body, `Input 3`: rim, `Input 4`: stick]
+        node glow = Control.`Switch (Boolean)`(Condition: Puff, Input: 0.03 as float, `Input 2`: 0.04 as float)
+        node product = Primitive.Float32.`*`(Input: Time, `Input 2`: 2.7 as float)
+        node flicker = Math.Noise.SimplexNoise(Input: product, Octaves: 1, Frequency: 1, Persistance: 0.5)
+        node product2 = Primitive.Float32.`*`(Input: flicker, `Input 2`: 0.004 as float)
+        node sum = Primitive.Float32.`+`(Input: glow, `Input 2`: product2)
+        node halo = Graphics.Skia.Layers.Circle[Position: (0.08, 0.4) as Vector2, Radius: sum, Paint: gray]
+        node fill2 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
+        node ember = Graphics.Skia.Layers.Circle[Position: (0.08, 0.4) as Vector2, Radius: 0.012 as float, Paint: fill2]
+        node fill3 = Graphics.Skia.Paint.Fill[Color: (0.47, 0.47, 0.47, 1) as RGBA]
+        node font = Graphics.Skia.Text.FontAndParagraph[Input: fill3, `Family Name`: "Ink Free", Size: 0.034 as float, Color: (0.47, 0.47, 0.47, 1) as RGBA, `Horizontal Alignment`: "Center", `Vertical Alignment`: "Center"]
+        node words2 = Graphics.Skia.Layers.Text.Text[Position: (0, -0.86) as Vector2, Size: (0.001, 0.001), Text: Words, Paint: font]
+        node group = Graphics.Skia.Group[Input: things, `Input 2`: halo, `Input 3`: ember, `Input 4`: ash, `Input 5`: words2]
+        Layer = group
+    }
+
+    layout {
+        manualsignatures[Update]
+        frame `frame#1`  10,109,3187,195  name=`1 Halter`  color=3
+        pad `comment gray`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node gray  1410,155,65,19
+        node holder  703,166,180,19
+        pad `comment holder`  450,170,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Seed@Update`#2  961,196
+        node polygon  400,220,85,19
+        node translate  501,220,65,19
+        node fill  622,220,65,19
+        node thin  899,220,65,19
+        input `Seed@Update`  1178,235
+        node shadow  400,259,106,19
+        node body  592,259,65,19
+        node rim  703,259,397,19
+        node thick  1116,259,65,19
+        frame `frame#2`  10,338,3187,271  name=`2 Stäbchen und Glut`  color=7
+        pad `comment stick`  20,384,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`#2  1324,384
+        node product  1322,408,65,19
+        node flicker  1322,447,65,19
+        input `Puff@Update`  1244,462
+        node glow  1242,486,65,19
+        node product2  1322,486,65,19
+        node sum  1242,525,86,19
+        node fill2  1561,525,65,19
+        node stick  1076,564,65,19
+        node halo  1157,564,343,19
+        node ember  1516,564,65,19
+        frame `frame#3`  10,643,3187,726  name=`3 Asche`  color=9
+        pad `comment flakes`  20,689,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input `Time@Update`  1545,689
+        input `Draft@Update`  2445,689
+        node stroke  2604,689,105,19
+        region flakes  1524,713,1076,522 {
+            input Index  1899,743
+            node toFloat  1897,767,65,19
+            node ratio  1543,820,65,19
+            node ratio2  1634,820,65,19
+            node life  1543,859,96,19
+            node floor  1988,917,65,19
+            node frac  1543,930,65,19
+            node toFloat2  1988,956,65,19
+            node age  1603,969,65,19
+            node luck  1897,995,96,19
+            node product3  1897,1034,65,19
+            node product4  2079,1034,65,19
+            node product5  2251,1034,65,19
+            node product6  2342,1034,85,19
+            node sum2  1715,1073,369,19
+            node sum3  2160,1073,187,19
+            node product7  2522,1073,65,19
+            node fall  1715,1112,450,19
+            node scaled  2443,1112,84,19
+            node isUnder  1603,1151,65,19
+            node blown  1715,1151,733,19
+            node choice  1603,1190,117,19
+            border `result@bottom`  1605,1229
+        }
+        node fill3  3002,1179,65,19
+        node font  3002,1218,165,19
+        input `Words@Update`  2935,1233
+        node things  400,1257,720,19
+        node ash  1603,1257,720,19
+        node words2  2724,1257,352,19
+        node group  400,1296,720,19
+        output `Layer@Update`  402,1335
+        link `thin.Seed` <- `Seed@Update`#2
+        link `product.Input` <- `Time@Update`#2
+    }
+}
+

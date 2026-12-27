@@ -1,0 +1,14 @@
+// Nodevember26: HUD overlay for Stride days (docs/STYLE.md, skill nodevember-ink).
+// Texture0 = finished image (InkOutline.Output), Texture1 = Skia overlay (SkiaTexture.Output, HudDraw layer,
+// transparent clear, premultiplied alpha). Result: overlay over image, alpha 1.
+[Category("Filter")]
+[Summary("Nodevember26: lays the Skia HUD (Input 2, premultiplied alpha) over the image")]
+shader HudOver_TextureFX : FilterBase
+{
+    float4 Filter(float4 tex0col)
+    {
+        float4 o = Texture1.SampleLevel(LinearSampler, streams.TexCoord, 0);
+        float3 rgb = o.rgb + tex0col.rgb * (1 - o.a);
+        return float4(rgb, 1);
+    }
+};

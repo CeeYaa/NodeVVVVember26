@@ -1,0 +1,920 @@
+doc version="2026.8.2-cli-0036-g890e0953a3"
+dep nuget VL.CoreLib
+dep nuget VL.Skia
+dep nuget VL.Stride.Runtime
+dep nuget VL.Stride
+dep nuget VL.IO.GamePad version="0.1.0-alpha"
+dep document "./Common.vl"
+dep document "./Ink.vl"
+dep document "./Shade.vl"
+
+application {
+    // Hand.vl – wer spielt? Mensch oder Geist
+    // Jeder Tag bekommt eine Hand (Sticks, Tasten, Maus) statt eines eigenen Gamepads. So kann dieselbe Szene von einem Menschen oder vom Bildschirmschoner gespielt werden.
+    operation Create() {
+    }
+    operation Update() {
+    }
+
+    layout {
+        pad `comment#1`  20,16,1100,95  valuebox[fontsize=9,stringtype=Comment]
+    }
+}
+
+definitions {
+    // Nach wie vielen Sekunden der Geist A oder X tippt, je Tag. 0 = nie.
+
+    static operation InFrame(Position as Vector2, Scale as Vector2) -> (Place as Vector2) {
+        node positionXY = `2D`.Vector2.`Vector (Split)`(Input: Position)
+        node scaleXY = `2D`.Vector2.`Vector (Split)`(Input: Scale)
+        node ratio = Primitive.Float32.`/`(Input: positionXY.X, `Input 2`: scaleXY.X)
+        node ratio2 = Primitive.Float32.`/`(Input: positionXY.Y, `Input 2`: scaleXY.Y)
+        node point = `2D`.Vector2.`Vector (Join)`(X: ratio, Y: ratio2)
+        Place = point
+    }
+
+    // Ort im Fenster → Ort im 16:10-Bild.
+
+    // Wie viel vom Fenster das 16:10-Bild füllt (1, 1 = ganz). Breitere Fenster bekommen links und rechts Papier, höhere oben und unten.
+
+    // Rezept je Tag 01–10: wie stark der Geist beide Sticks und die Trigger bewegt. Die Schwünge wiederholen sich nie ganz.
+    static operation FrameSize(Client as Vector2) -> (Scale as Vector2) {
+        node clientXY = `2D`.Vector2.`Vector (Split)`(Input: Client)
+        node maximum = Math.Max(Input: clientXY.X, `Input 2`: 1 as float)
+        node maximum2 = Math.Max(Input: clientXY.Y, `Input 2`: 1 as float)
+        node ratio = Primitive.Float32.`/`(Input: maximum, `Input 2`: maximum2)
+        node ratio2 = Primitive.Float32.`/`(Input: ratio, `Input 2`: 1.6 as float)
+        node ratio3 = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: ratio2)
+        node minimum = Math.Min(Input: ratio3, `Input 2`: 1 as float)
+        node minimum2 = Math.Min(Input: ratio2, `Input 2`: 1 as float)
+        node point = `2D`.Vector2.`Vector (Join)`(X: minimum, Y: minimum2)
+        Scale = point
+    }
+
+    // Tippen: alle Every Sekunden 0,3 s lang gedrückt. Every = 0 heißt nie.
+    static operation GhostMove(Time as float, Day as int) -> (`Left Stick` as Vector2, `Right Stick` as Vector2, `Left Trigger` as float, `Right Trigger` as float) {
+        node product = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.037 as float)
+        node sinValue = Math.SineWave(Phase: product)
+        node product2 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.053 as float)
+        node sum = Primitive.Float32.`+`(Input: product2, `Input 2`: 0.2 as float)
+        node sinValue2 = Math.SineWave(Phase: sum)
+        node point = `2D`.Vector2.`Vector (Join)`(X: sinValue, Y: sinValue2)
+        node lefts = Collections.Spread.Cons(Input: 0.35 as float, `Input 2`: 0.25 as float, `Input 3`: 0 as float, `Input 4`: 0 as float, `Input 5`: 0.35 as float, `Input 6`: 0.3 as float, `Input 7`: 0 as float, `Input 8`: 0.45 as float, `Input 9`: 0.5 as float, `Input 10`: 0.25 as float, `Input 11`: 0 as float)
+        node clamped = Math.Ranges.Clamp(Input: Day, Minimum: 0 as int, Maximum: 10 as int)
+        node slice = Collections.Spread.GetSlice(Input: lefts.Result, Index: clamped)
+        node scaled = `2D`.Vector2.`* (Scale)`(Input: point, Scalar: slice.Result)
+        node rights = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 0.1 as float, `Input 3`: 0 as float, `Input 4`: 0.2 as float, `Input 5`: 0 as float, `Input 6`: 0.25 as float, `Input 7`: 0 as float, `Input 8`: 0 as float, `Input 9`: 0.2 as float, `Input 10`: 0 as float, `Input 11`: 0 as float)
+        node slice2 = Collections.Spread.GetSlice(Input: rights.Result, Index: clamped)
+        node product3 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.029 as float)
+        node sum2 = Primitive.Float32.`+`(Input: product3, `Input 2`: 0.4 as float)
+        node sinValue3 = Math.SineWave(Phase: sum2)
+        node product4 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.041 as float)
+        node sinValue4 = Math.SineWave(Phase: product4)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: sinValue3, Y: sinValue4)
+        node scaled2 = `2D`.Vector2.`* (Scale)`(Input: point2, Scalar: slice2.Result)
+        node holds = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 0 as float, `Input 3`: 1 as float, `Input 4`: 0 as float, `Input 5`: 0 as float, `Input 6`: 0 as float, `Input 7`: 0 as float, `Input 8`: 0 as float, `Input 9`: 0 as float, `Input 10`: 0 as float, `Input 11`: 0 as float)
+        node slice3 = Collections.Spread.GetSlice(Input: holds.Result, Index: clamped)
+        node periods = Collections.Spread.Cons(Input: 14 as float, `Input 2`: 9 as float, `Input 3`: 9 as float, `Input 4`: 7 as float, `Input 5`: 9 as float, `Input 6`: 9 as float, `Input 7`: 9 as float, `Input 8`: 9 as float, `Input 9`: 8 as float, `Input 10`: 12 as float, `Input 11`: 9 as float)
+        node slice4 = Collections.Spread.GetSlice(Input: periods.Result, Index: clamped)
+        node ratio = Primitive.Float32.`/`(Input: Time, `Input 2`: slice4.Result)
+        node cosValue = Math.CosineWave(Phase: ratio)
+        node product5 = Primitive.Float32.`*`(Input: cosValue, `Input 2`: 0.5 as float)
+        node swell = Primitive.Float32.`-`(Input: 0.5 as float, `Input 2`: product5)
+        node pulls = Collections.Spread.Cons(Input: 1 as float, `Input 2`: 0 as float, `Input 3`: 0 as float, `Input 4`: 0.9 as float, `Input 5`: 0 as float, `Input 6`: 0 as float, `Input 7`: 0 as float, `Input 8`: 0 as float, `Input 9`: 0.6 as float, `Input 10`: 1 as float, `Input 11`: 0 as float)
+        node slice5 = Collections.Spread.GetSlice(Input: pulls.Result, Index: clamped)
+        node product6 = Primitive.Float32.`*`(Input: swell, `Input 2`: slice5.Result)
+        `Left Stick` = scaled
+        `Right Stick` = scaled2
+        `Left Trigger` = slice3.Result
+        `Right Trigger` = product6
+    }
+
+    static operation GhostTaps(Day as int) -> (`Every A` as float, `Every X` as float) {
+        node clamped = Math.Ranges.Clamp(Input: Day, Minimum: 0 as int, Maximum: 10 as int)
+        node tapsA = Collections.Spread.Cons(Input: 0 as float, `Input 2`: 0 as float, `Input 3`: 0 as float, `Input 4`: 21 as float, `Input 5`: 0 as float, `Input 6`: 0 as float, `Input 7`: 2.5 as float, `Input 8`: 0 as float, `Input 9`: 0 as float, `Input 10`: 0 as float, `Input 11`: 0 as float)
+        node slice = Collections.Spread.GetSlice(Input: tapsA.Result, Index: clamped)
+        node tapsX = Collections.Spread.Cons(Input: 29 as float, `Input 2`: 3.5 as float, `Input 3`: 0 as float, `Input 4`: 0 as float, `Input 5`: 0 as float, `Input 6`: 24 as float, `Input 7`: 0 as float, `Input 8`: 0 as float, `Input 9`: 0 as float, `Input 10`: 25 as float, `Input 11`: 0 as float)
+        node slice2 = Collections.Spread.GetSlice(Input: tapsX.Result, Index: clamped)
+        `Every A` = slice.Result
+        `Every X` = slice2.Result
+    }
+
+    static operation GhostTap(Time as float, Every as float) -> (Down as bool) {
+        node safe = Math.Max(Input: Every, `Input 2`: 0.5 as float)
+        node ratio = Primitive.Float32.`/`(Input: Time, `Input 2`: safe)
+        node isOver = Math.`>`(Input: Every, `Input 2`: 0 as float)
+        node product = Primitive.Float32.`*`(Input: safe, `Input 2`: 0.5 as float)
+        node isOver2 = Time > product
+        node both = isOver.Result AND isOver2.Result
+        node frac = Primitive.Float32.FracSawtooth(Input: ratio)
+        node inside = Primitive.Float32.`*`(Input: frac.`Fractional Part`, `Input 2`: safe)
+        node isUnder = Math.`<`(Input: inside, `Input 2`: 0.3 as float)
+        node both2 = both AND isUnder.Result
+        Down = both2
+    }
+
+    // Eine Hand, die nichts tut.
+    static operation RestHand(Help as bool) -> (Hand) {
+        node keys = Collections.Spread.Repeat(Element: False, Count: 15 as int)
+        node createValue = Main.Hand.Create(`Left Stick`: (0, 0) as Vector2, `Right Stick`: (0, 0) as Vector2, `Left Trigger`: 0 as float, `Right Trigger`: 0 as float, Keys: keys.Result, Mouse: (9, 9) as Vector2, `Mouse Left`: False, `Mouse Right`: False, Connected: True, Help: Help)
+        Hand = createValue
+    }
+
+    layout {
+        operation InFrame  430,80,186,358 {
+            input Scale  540,110
+            input Position  450,170
+            node positionXY  448,222
+            node scaleXY  538,222
+            node ratio  478,282
+            node ratio2  548,282
+            node point  478,342
+            output Place  480,402
+        }
+        pad `comment#2`  700,80  valuebox[stringtype=Comment]
+        pad `comment#1`  0,100,240,34  valuebox[stringtype=Comment]
+        record Hand  260,100
+        operation FrameSize  700,130,170,540 {
+            input Client  738,160
+            node clientXY  736,214
+            node maximum  736,274
+            node maximum2  818,274
+            node ratio  748,334
+            node ratio2  748,394
+            node ratio3  718,454
+            node minimum  718,514
+            node minimum2  798,514
+            node point  718,574
+            output Scale  720,634
+        }
+        pad `comment#3`  890,130,240,51  valuebox[stringtype=Comment]
+        process KeyList  260,200
+        process KeyPad  260,300
+        process Arrows  260,400
+        process PadKeys  260,500
+        pad `comment#5`  1150,560,253,34  valuebox[stringtype=Comment]
+        process AppPad  260,600
+        operation GhostMove  1150,620,1941,766 {
+            input Day  2000,650
+            node pulls  1438,706
+            node periods  1688,706
+            node clamped  1998,706
+            node slice4  1698,766
+            input Time  2978,774
+            node holds  1168,806
+            node ratio  1678,826
+            node product3  2976,826
+            node product4  3048,826
+            node rights  1810,830
+            node slice3  1358,866
+            node cosValue  1618,886
+            node sum2  2858,886
+            output `Left Trigger`  1368,926
+            node product5  1558,946
+            node sinValue3  2798,946
+            node sinValue4  2988,946
+            node swell  1518,1006
+            node slice5  1588,1006
+            node slice2  2050,1006
+            node point2  2798,1006
+            node lefts  1700,1050
+            node product  2900,1050
+            node product2  2970,1050
+            node product6  1478,1066
+            node scaled2  2528,1066
+            node sum  2870,1110
+            output `Right Trigger`  1480,1126
+            output `Right Stick`  2578,1126
+            node sinValue  2720,1170
+            node sinValue2  2820,1170
+            node slice  2040,1230
+            node point  2770,1230
+            node scaled  2660,1290
+            output `Left Stick`  2662,1350
+        }
+        pad `comment#4`  700,680,420,34  valuebox[stringtype=Comment]
+        process TouchCheck  260,700
+        process GhostHand  260,800
+        process GhostKeys  260,900
+        operation GhostTaps  400,1140,422,436 {
+            input Day  758,1170
+            node tapsX  508,1224
+            node clamped  756,1224
+            node slice2  568,1284
+            output `Every X`  578,1344
+            node tapsA  418,1420
+            node slice  538,1480
+            output `Every A`  540,1540
+        }
+        operation GhostTap  950,1490,261,480 {
+            input Every  1108,1524
+            node safe  1078,1574
+            input Time  998,1584
+            node ratio  1008,1634
+            node product  1098,1634
+            node frac  968,1694
+            node isOver2  1098,1694
+            node isOver  1168,1694
+            node inside  1048,1754
+            node isUnder  1048,1814
+            node both  1148,1814
+            node both2  1028,1874
+            output Down  1018,1934
+        }
+        pad `comment#6`  460,1890  valuebox[stringtype=Comment]
+        operation RestHand  460,1940,270,190 {
+            node keys  558,1974
+            input Help  660,1980
+            node createValue  478,2034
+            output Hand  488,2094
+        }
+    }
+}
+
+record Main.Hand {
+    field `Left Stick` as Vector2
+    field `Right Stick` as Vector2
+    field `Left Trigger` as float
+    field `Right Trigger` as float
+    field Keys as Spread<bool>
+    field Mouse as Vector2
+    field `Mouse Left` as bool
+    field `Mouse Right` as bool
+    field Connected as bool
+    field Help as bool
+    // Hand – alles, was ein Mensch oder der Geist gerade tut
+    // Split hat dieselben Ausgänge wie PadInput, Pointer dieselben wie Mouse. Help schaltet Titel und Hilfetext der Tage.
+    operation Create(`Left Stick` as Vector2, `Right Stick` as Vector2, `Left Trigger` as float, `Right Trigger` as float, Keys as Spread<bool>, Mouse as Vector2, `Mouse Left` as bool, `Mouse Right` as bool, Connected as bool, Help as bool) {
+        this.`Left Stick` = `Left Stick`
+        this.`Right Stick` = `Right Stick`
+        this.`Left Trigger` = `Left Trigger`
+        this.`Right Trigger` = `Right Trigger`
+        this.Keys = Keys
+        this.Mouse = Mouse
+        this.`Mouse Left` = `Mouse Left`
+        this.`Mouse Right` = `Mouse Right`
+        this.Connected = Connected
+        this.Help = Help
+    }
+    operation Split() -> (`Left Stick` as Vector2, `Right Stick` as Vector2, `Left Trigger` as float, `Right Trigger` as float, A as bool, B as bool, X as bool, Y as bool, Up as bool, Down as bool, Left as bool, Right as bool, Menu as bool, L3 as bool, R3 as bool, `Left Shoulder` as bool, `Right Shoulder` as bool, `X Down` as bool, `B Down` as bool, Connected as bool, Help as bool) {
+        node slice = Collections.Spread.GetSlice(Input: this.Keys, Index: 0 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: this.Keys, Index: 3 as int)
+        node slice3 = Collections.Spread.GetSlice(Input: this.Keys, Index: 7 as int)
+        node slice4 = Collections.Spread.GetSlice(Input: this.Keys, Index: 6 as int)
+        node slice5 = Collections.Spread.GetSlice(Input: this.Keys, Index: 1 as int)
+        node slice6 = Collections.Spread.GetSlice(Input: this.Keys, Index: 2 as int)
+        node slice7 = Collections.Spread.GetSlice(Input: this.Keys, Index: 10 as int)
+        node slice8 = Collections.Spread.GetSlice(Input: this.Keys, Index: 11 as int)
+        node slice9 = Collections.Spread.GetSlice(Input: this.Keys, Index: 4 as int)
+        node slice10 = Collections.Spread.GetSlice(Input: this.Keys, Index: 8 as int)
+        node slice11 = Collections.Spread.GetSlice(Input: this.Keys, Index: 12 as int)
+        node slice12 = Collections.Spread.GetSlice(Input: this.Keys, Index: 9 as int)
+        node slice13 = Collections.Spread.GetSlice(Input: this.Keys, Index: 5 as int)
+        node slice14 = Collections.Spread.GetSlice(Input: this.Keys, Index: 13 as int)
+        node slice15 = Collections.Spread.GetSlice(Input: this.Keys, Index: 14 as int)
+        `Left Stick` = this.`Left Stick`
+        `Right Stick` = this.`Right Stick`
+        `Left Trigger` = this.`Left Trigger`
+        `Right Trigger` = this.`Right Trigger`
+        A = slice.Result
+        B = slice2.Result
+        X = slice3.Result
+        Y = slice4.Result
+        Up = slice5.Result
+        Down = slice6.Result
+        Left = slice7.Result
+        Right = slice8.Result
+        Menu = slice9.Result
+        L3 = slice10.Result
+        R3 = slice11.Result
+        `Left Shoulder` = slice12.Result
+        `Right Shoulder` = slice13.Result
+        `X Down` = slice14.Result
+        `B Down` = slice15.Result
+        Connected = this.Connected
+        Help = this.Help
+    }
+    operation Pointer() -> (`Position In World` as Vector2, `Left Pressed` as bool, `Right Pressed` as bool) {
+        `Position In World` = this.Mouse
+        `Left Pressed` = this.`Mouse Left`
+        `Right Pressed` = this.`Mouse Right`
+    }
+    operation AllKeys() -> (Keys as Spread<bool>) {
+        Keys = this.Keys
+    }
+    operation ShowHelp() -> (Visible as bool) {
+        Visible = this.Help
+    }
+    operation SetPointer(Place as Vector2) {
+        this.Mouse = Place
+    }
+    operation SetHelp(Help as bool) {
+        this.Help = Help
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Help@SetHelp`  85,147
+        pad `this.Mouse Left`  247,147
+        input `Connected@Create`  454,147
+        pad `this.Mouse Right`  654,147
+        pad `this.Right Stick`  879,147
+        pad `this.Left Trigger`  1098,147
+        pad `this.Keys`  1273,147
+        pad `this.Keys`#2  1415,147
+        pad `this.Keys`#3  1557,147
+        pad `this.Keys`#4  1699,147
+        input `Left Stick@Create`  1879,147
+        input `Right Stick@Create`  2086,147
+        pad `this.Keys`#5  2254,147
+        pad `this.Left Stick`  2479,147
+        pad `this.Keys`#6  2641,147
+        pad `this.Keys`#7  2784,147
+        input `Mouse Right@Create`  2970,147
+        input `Left Trigger@Create`  3189,147
+        pad `this.Keys`#8  3364,147
+        input `Keys@Create`  3506,147
+        input `Mouse@Create`  3636,147
+        pad `this.Help`  3767,147
+        pad `this.Keys`#9  3910,147
+        input `Help@Create`  4053,147
+        pad `this.Keys`#10  4177,147
+        input `Right Trigger@Create`  4376,147
+        pad `this.Keys`#11  4557,147
+        pad `this.Help`#2  4681,147
+        input `Mouse Left@Create`  4844,147
+        pad `this.Connected`  5037,147
+        pad `this.Keys`#12  5193,147
+        pad `this.Keys`#13  5335,147
+        pad `this.Right Trigger`  5534,147
+        input `Place@SetPointer`  5722,147
+        pad `this.Keys`#14  5852,147
+        pad `this.Keys`#15  6034,147
+        pad `this.Keys`#16  6176,147
+        pad `this.Mouse`  6324,147
+        pad `this.Help`#3  85,171
+        output `Left Pressed@Pointer`  247,171
+        pad `this.Connected`#2  454,171
+        output `Right Pressed@Pointer`  654,171
+        output `Right Stick@Split`  879,171
+        output `Left Trigger@Split`  1098,171
+        node slice2  1271,171,65,19
+        node slice9  1413,171,65,19
+        node slice15  1555,171,65,19
+        node slice5  1697,171,65,19
+        pad `this.Left Stick`#2  1879,171
+        pad `this.Right Stick`#2  2086,171
+        node slice13  2252,171,65,19
+        output `Left Stick@Split`  2479,171
+        node slice3  2639,171,65,19
+        node slice14  2782,171,65,19
+        pad `this.Mouse Right`#2  2970,171
+        pad `this.Left Trigger`#2  3189,171
+        node slice11  3362,171,65,19
+        pad `this.Keys`#17  3506,171
+        pad `this.Mouse`#2  3636,171
+        output `Visible@ShowHelp`  3767,171
+        node slice10  3908,171,65,19
+        pad `this.Help`#4  4053,171
+        node slice8  4175,171,65,19
+        pad `this.Right Trigger`#2  4376,171
+        output `Keys@AllKeys`  4557,171
+        output `Help@Split`  4681,171
+        pad `this.Mouse Left`#2  4844,171
+        output `Connected@Split`  5037,171
+        node slice4  5191,171,65,19
+        node slice6  5333,171,65,19
+        output `Right Trigger@Split`  5534,171
+        pad `this.Mouse`#3  5722,171
+        node slice12  5850,171,65,19
+        node slice7  6032,171,65,19
+        node slice  6174,171,65,19
+        output `Position In World@Pointer`  6324,171
+        output `B@Split`  1273,210
+        output `Menu@Split`  1415,210
+        output `B Down@Split`  1557,210
+        output `Up@Split`  1699,210
+        output `Right Shoulder@Split`  2254,210
+        output `X@Split`  2641,210
+        output `X Down@Split`  2784,210
+        output `R3@Split`  3364,210
+        output `L3@Split`  3910,210
+        output `Right@Split`  4177,210
+        output `Y@Split`  5193,210
+        output `Down@Split`  5335,210
+        output `Left Shoulder@Split`  5852,210
+        output `Left@Split`  6034,210
+        output `A@Split`  6176,210
+        link `this.Help`#3 <- `Help@SetHelp`
+        link `Left Pressed@Pointer` <- `this.Mouse Left`
+        link `this.Connected`#2 <- `Connected@Create`
+        link `Right Pressed@Pointer` <- `this.Mouse Right`
+        link `Right Stick@Split` <- `this.Right Stick`
+        link `Left Trigger@Split` <- `this.Left Trigger`
+        link `slice2.Input` <- `this.Keys`
+        link `slice9.Input` <- `this.Keys`#2
+        link `slice15.Input` <- `this.Keys`#3
+        link `slice5.Input` <- `this.Keys`#4
+        link `this.Left Stick`#2 <- `Left Stick@Create`
+        link `this.Right Stick`#2 <- `Right Stick@Create`
+        link `slice13.Input` <- `this.Keys`#5
+        link `Left Stick@Split` <- `this.Left Stick`
+        link `slice3.Input` <- `this.Keys`#6
+        link `slice14.Input` <- `this.Keys`#7
+        link `this.Mouse Right`#2 <- `Mouse Right@Create`
+        link `this.Left Trigger`#2 <- `Left Trigger@Create`
+        link `slice11.Input` <- `this.Keys`#8
+        link `this.Keys`#17 <- `Keys@Create`
+        link `this.Mouse`#2 <- `Mouse@Create`
+        link `Visible@ShowHelp` <- `this.Help`
+        link `slice10.Input` <- `this.Keys`#9
+        link `this.Help`#4 <- `Help@Create`
+        link `slice8.Input` <- `this.Keys`#10
+        link `this.Right Trigger`#2 <- `Right Trigger@Create`
+        link `Keys@AllKeys` <- `this.Keys`#11
+        link `Help@Split` <- `this.Help`#2
+        link `this.Mouse Left`#2 <- `Mouse Left@Create`
+        link `Connected@Split` <- `this.Connected`
+        link `slice4.Input` <- `this.Keys`#12
+        link `slice6.Input` <- `this.Keys`#13
+        link `Right Trigger@Split` <- `this.Right Trigger`
+        link `this.Mouse`#3 <- `Place@SetPointer`
+        link `slice12.Input` <- `this.Keys`#14
+        link `slice7.Input` <- `this.Keys`#15
+        link `slice.Input` <- `this.Keys`#16
+        link `Position In World@Pointer` <- `this.Mouse`
+    }
+}
+
+process Main.KeyList {
+    processNode
+    operation Create() {
+    }
+    operation Update(Board) -> (Down as Spread<bool>) {
+        // KeyList – neun Tasten der Tastatur, in fester Reihenfolge
+
+        // Im ersten Bild noch nicht, darum die If-Region.
+        // C#:
+        // if (there.Result)
+        node there = Primitive.Object.IsAssigned(X: Board)
+        node filled = Collections.Spread.Repeat(Element: False, Count: 9 as int)
+        acc acc1 = filled.Result
+        reads = if there.Result {
+                node keyUp = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Up")
+                node keyDown = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Down")
+                node keyLeft = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Left")
+                node keyRight = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Right")
+                node keySpace = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Space")
+                node keyEnter = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Enter")
+                node keyEscape = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Escape")
+                node keyM = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "M")
+                node keyBack = Stride.API.Input.IKeyboardDevice.IsKeyDown(Input: Board, Key: "Back")
+                node list = Collections.Spread.Cons(Input: keyUp.Result, `Input 2`: keyDown.Result, `Input 3`: keyLeft.Result, `Input 4`: keyRight.Result, `Input 5`: keySpace.Result, `Input 6`: keyEnter.Result, `Input 7`: keyEscape.Result, `Input 8`: keyM.Result, `Input 9`: keyBack.Result)
+                acc1 = list.Result
+        }
+        Down = acc1
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1319,275  name=`1 Gibt es eine Tastatur?`  color=3
+        pad `comment there`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Board@Update`  392,155
+        node there  390,179,65,19
+        node filled  493,179,65,19
+        input `Board@Update`#2  576,190
+        input `Board@Update`#3  657,190
+        input `Board@Update`#4  738,190
+        input `Board@Update`#5  819,190
+        input `Board@Update`#6  900,190
+        input `Board@Update`#7  981,190
+        input `Board@Update`#8  1062,190
+        input `Board@Update`#9  1143,190
+        input `Board@Update`#10  1224,190
+        region reads  476,214,823,114 {
+            border `acc1@top`  495,220
+            node keyUp  574,244,65,19
+            node keyDown  655,244,65,19
+            node keyLeft  736,244,65,19
+            node keyRight  817,244,65,19
+            node keySpace  898,244,65,19
+            node keyEnter  979,244,65,19
+            node keyEscape  1060,244,65,19
+            node keyM  1141,244,65,19
+            node keyBack  1222,244,65,19
+            node list  634,283,653,19
+            border `acc1@bottom`  495,322
+            link `keyUp.Input` <- `Board@Update`#2
+            link `keyDown.Input` <- `Board@Update`#3
+            link `keyLeft.Input` <- `Board@Update`#4
+            link `keyRight.Input` <- `Board@Update`#5
+            link `keySpace.Input` <- `Board@Update`#6
+            link `keyEnter.Input` <- `Board@Update`#7
+            link `keyEscape.Input` <- `Board@Update`#8
+            link `keyM.Input` <- `Board@Update`#9
+            link `keyBack.Input` <- `Board@Update`#10
+        }
+        output `Down@Update`  495,350
+    }
+}
+
+process Main.KeyPad {
+    processNode
+    operation Create() {
+    }
+    operation Update(Source) -> (Stick as Vector2, Keys as Spread<bool>) {
+        // KeyPad – Tastatur als Notlösung: Pfeile = linker Stick, Leertaste oder Enter = A, Rücktaste = B, Esc oder M = Menü
+
+        // GetDevices holt die Tastatur aus dem Fenster. Ohne Tastatur bleibt alles ruhig.
+        node devices = Stride.Input.GetDevices[Input: Source]
+        node board = Main.KeyList[Board: devices.`Keyboard Device`]
+        node arrows = Main.Arrows[`Down Keys`: board.Down]
+        // C#:
+        // play = board.Down[4] || board.Down[5];
+        node slice = Collections.Spread.GetSlice(Input: board.Down, Index: 4 as int)
+        node slice2 = Collections.Spread.GetSlice(Input: board.Down, Index: 5 as int)
+        node play = slice.Result OR slice2.Result
+        node slice3 = Collections.Spread.GetSlice(Input: board.Down, Index: 8 as int)
+        node back = Control.TogEdge[Value: slice3.Result]
+        node slice4 = Collections.Spread.GetSlice(Input: board.Down, Index: 6 as int)
+        node slice5 = Collections.Spread.GetSlice(Input: board.Down, Index: 7 as int)
+        node either = slice4.Result OR slice5.Result
+        node menu = Control.TogEdge[Value: either]
+        node list = Collections.Spread.Cons(Input: play, `Input 2`: arrows.Up, `Input 3`: arrows.Down, `Input 4`: back.`Up Edge`, `Input 5`: menu.`Up Edge`, `Input 6`: False, `Input 7`: False, `Input 8`: False, `Input 9`: False, `Input 10`: False, `Input 11`: arrows.Left, `Input 12`: arrows.Right, `Input 13`: False, `Input 14`: False, `Input 15`: False)
+        Stick = arrows.Stick
+        Keys = list.Result
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,129,1140,154  name=`1 Tasten lesen`  color=3
+        pad `comment devices`  20,175,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Source@Update`  631,175
+        node devices  629,199,65,19
+        node board  659,238,65,19
+        frame `frame#2`  10,317,1140,126  name=`2 Pfeile werden Stick und Kreuz`  color=7
+        node arrows  856,363,150,19
+        output `Stick@Update`  1052,409
+        frame `frame#3`  10,477,1140,236  name=`3 Die Liste hat dieselbe Reihenfolge wie beim Gamepad`  color=9
+        pad `comment slice`  20,523,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node slice4  750,523,65,19
+        node slice5  841,523,65,19
+        node slice  400,562,65,19
+        node slice2  491,562,65,19
+        node slice3  659,562,65,19
+        node either  750,562,96,19
+        node play  400,601,96,19
+        node back  659,601,65,19
+        node menu  750,601,65,19
+        node list  400,640,720,19
+        output `Keys@Update`  402,679
+    }
+}
+
+process Main.Arrows {
+    processNode
+    operation Create() {
+    }
+    operation Update(`Down Keys` as Spread<bool>) -> (Up as bool, Down as bool, Left as bool, Right as bool, Stick as Vector2) {
+        node down2 = Collections.Spread.GetSlice(Input: `Down Keys`, Index: 1 as int)
+        node downEdge = Control.TogEdge[Value: down2.Result]
+        node b2f4 = Primitive.Boolean.ToFloat32(Input: down2.Result)
+        node up2 = Collections.Spread.GetSlice(Input: `Down Keys`, Index: 0 as int)
+        node b2f3 = Primitive.Boolean.ToFloat32(Input: up2.Result)
+        node diff2 = Primitive.Float32.`-`(Input: b2f3.Result, `Input 2`: b2f4.Result)
+        node upEdge = Control.TogEdge[Value: up2.Result]
+        // Arrows – vier Pfeiltasten: gehalten als Stick, gedrückt als Kreuz
+        node right2 = Collections.Spread.GetSlice(Input: `Down Keys`, Index: 3 as int)
+        node b2f = Primitive.Boolean.ToFloat32(Input: right2.Result)
+        node left2 = Collections.Spread.GetSlice(Input: `Down Keys`, Index: 2 as int)
+        node b2f2 = Primitive.Boolean.ToFloat32(Input: left2.Result)
+        node diff = Primitive.Float32.`-`(Input: b2f.Result, `Input 2`: b2f2.Result)
+        node point = `2D`.Vector2.`Vector (Join)`(X: diff, Y: diff2)
+        node rightEdge = Control.TogEdge[Value: right2.Result]
+        node leftEdge = Control.TogEdge[Value: left2.Result]
+        Up = upEdge.`Up Edge`
+        Down = downEdge.`Up Edge`
+        Left = leftEdge.`Up Edge`
+        Right = rightEdge.`Up Edge`
+        Stick = point
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment right2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Down Keys@Update`#2  260,109
+        input `Down Keys@Update`#3  355,109
+        input `Down Keys@Update`#4  649,109
+        input `Down Keys@Update`  871,109
+        node right2  258,133,65,19
+        node left2  353,133,65,19
+        node up2  647,133,65,19
+        node down2  869,133,65,19
+        node upEdge  647,172,65,19
+        node downEdge  770,181,65,19
+        node rightEdge  50,184,65,19
+        node leftEdge  159,184,65,19
+        node b2f  258,188,65,19
+        node b2f2  353,188,65,19
+        node b2f3  457,188,65,19
+        node b2f4  548,188,65,19
+        output `Up@Update`  649,211
+        output `Down@Update`  772,220
+        output `Right@Update`  52,223
+        output `Left@Update`  161,223
+        node diff  258,227,100,19
+        node diff2  457,227,96,19
+        node point  258,266,204,19
+        output `Stick@Update`  260,305
+        link `right2.Input` <- `Down Keys@Update`#2
+        link `left2.Input` <- `Down Keys@Update`#3
+        link `up2.Input` <- `Down Keys@Update`#4
+    }
+}
+
+process Main.PadKeys {
+    processNode
+    // PadKeys – das Gamepad, alle Tasten als eine Liste
+    operation Create() {
+    }
+    operation Update(Rumble as Vector2) -> (`Left Stick` as Vector2, `Right Stick` as Vector2, `Left Trigger` as float, `Right Trigger` as float, Keys as Spread<bool>, Connected as bool) {
+        // A, hoch, runter, B, Menü, RB, Y, X, L3, LB, links, rechts, R3, X gehalten, B gehalten. Hand.Split zerlegt sie wieder.
+        node padValue = Main.PadInput[Rumble: Rumble]
+        node list = Collections.Spread.Cons(Input: padValue.A, `Input 2`: padValue.Up, `Input 3`: padValue.Down, `Input 4`: padValue.B, `Input 5`: padValue.Menu, `Input 6`: padValue.`Right Shoulder`, `Input 7`: padValue.Y, `Input 8`: padValue.X, `Input 9`: padValue.L3, `Input 10`: padValue.`Left Shoulder`, `Input 11`: padValue.Left, `Input 12`: padValue.Right, `Input 13`: padValue.R3, `Input 14`: padValue.`X Down`, `Input 15`: padValue.`B Down`)
+        `Left Stick` = padValue.`Left Stick`
+        `Right Stick` = padValue.`Right Stick`
+        `Left Trigger` = padValue.`Left Trigger`
+        `Right Trigger` = padValue.`Right Trigger`
+        Keys = list.Result
+        Connected = padValue.Connected
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,2039,199  name=`1 Reihenfolge der Liste`  color=3
+        pad `comment padValue`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Rumble@Update`  1087,155
+        node padValue  1085,179,400,19
+        node list  935,236,941,19
+        output `Connected@Update`  814,237
+        output `Right Trigger@Update`  666,238
+        output `Left Trigger@Update`  1931,240
+        output `Right Stick@Update`  531,242
+        output `Left Stick@Update`  402,244
+        output `Keys@Update`  937,275
+    }
+}
+
+process Main.AppPad {
+    processNode
+    operation Create() {
+    }
+    operation Update(Source, Rumble as Vector2, Client as Vector2) -> (Hand, Touched as bool) {
+        // AppPad – die Hand des Menschen: Gamepad, Maus, Finger und Tastatur zusammen
+
+        // Gamepad, Tastatur und Fenster-Maus (auch Finger). Die Maus zählt im 16:10-Bild, nicht im Fenster.
+        node keys = Main.KeyPad[Source: Source]
+        node padValue = Main.PadKeys[Rumble: Rumble]
+        // Eine Taste gilt, wenn sie am Gamepad oder auf der Tastatur gedrückt ist.
+        // C#:
+        // stick = keys.Stick + pad.LeftStick;
+        // foreach (a, b_ in keys.Keys, pad.Keys)
+        node stick = `2D`.Vector2.`+`(Input: keys.Stick, `Input 2`: padValue.`Left Stick`)
+        both = foreach [input in keys.Keys, input2 in padValue.Keys] {
+                node either = input OR input2
+                yield result = either
+        }
+        node skipn = Collections.Spread.Skip(Input: both.result, Count: 0 as int)
+        node mouse = Main.WindowMouse[Source: Source]
+        node frame_ = Main.FrameSize(Client: Client)
+        node spot = Main.InFrame(Position: mouse.`Position In World`, Scale: frame_.Scale)
+        node made = Main.Hand.Create(`Left Stick`: stick, `Right Stick`: padValue.`Right Stick`, `Left Trigger`: padValue.`Left Trigger`, `Right Trigger`: padValue.`Right Trigger`, Keys: skipn, Mouse: spot.Place, `Mouse Left`: mouse.`Left Pressed`, `Mouse Right`: mouse.`Right Pressed`, Connected: padValue.Connected, Help: True)
+        node touch = Main.TouchCheck[Hand: made]
+        Hand = made
+        Touched = touch.Touched
+    }
+
+    layout {
+        manualsignatures[Update]
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,985,140  name=`1 Geräte`  color=3
+        pad `comment keys`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input `Source@Update`  399,180
+        input `Rumble@Update`  565,180
+        input `Client@Update`  783,180
+        input `Source@Update`#2  882,180
+        node keys  397,204,150,19
+        node padValue  563,204,150,19
+        node frame_  781,204,65,19
+        node mouse  880,204,65,19
+        frame `frame#2`  10,283,985,243  name=`2 Zusammenlegen`  color=7
+        region both  600,323,101,75 {
+            border `input@top`  621,329
+            border `input2@top`  681,329
+            node either  619,353,65,19
+            border `result@bottom`  621,392
+        }
+        pad `comment stick`  20,329,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node stick  397,420,65,19
+        node skipn  619,420,65,19
+        node spot  721,420,65,19
+        node made  397,459,569,19
+        output `Hand@Update`  437,492
+        frame `frame#3`  10,560,985,119  name=`3 Berührt?`  color=9
+        node touch  397,606,65,19
+        output `Touched@Update`  399,645
+        link `mouse.Source` <- `Source@Update`#2
+    }
+}
+
+process Main.TouchCheck {
+    processNode
+    field `Last Mouse` as Vector2
+    field Age as float
+    operation Create() {
+    }
+    operation Update(Hand) -> (Touched as bool) {
+        node list_ = Main.Hand.AllKeys(Input: Hand)
+        acc acc1 as bool
+        taps = foreach input2 in list_.Keys {
+                node either = acc1 OR input2
+                acc1 = either
+        }
+        // TouchCheck – hat gerade jemand die Hand am Gerät?
+
+        // C#:
+        // pad = Hand.Split(Hand);
+        // push = length(pad.LeftStick) + length(pad.RightStick);
+        // byStick = push > 0.25 || pad.LeftTrigger + pad.RightTrigger > 0.15;
+        // list = Hand.AllKeys(Hand);
+        // foreach (one in list_.Keys)
+        //    any = any || one;
+        node padValue = Main.Hand.Split(Input: Hand)
+        node length = `2D`.Vector2.Length(Input: padValue.`Left Stick`)
+        node length2 = `2D`.Vector2.Length(Input: padValue.`Right Stick`)
+        node push = Primitive.Float32.`+`(Input: length.Result, `Input 2`: length2.Result)
+        node isOver = Math.`>`(Input: push, `Input 2`: 0.25 as float)
+        node sum = Primitive.Float32.`+`(Input: padValue.`Left Trigger`, `Input 2`: padValue.`Right Trigger`)
+        node isOver2 = Math.`>`(Input: sum, `Input 2`: 0.15 as float)
+        node byStick = isOver.Result OR isOver2.Result
+        // C#:
+        // Touched = byStick || any || byMouse;
+        node either3 = byStick OR acc1
+        // In der ersten Sekunde zählt sie nicht, da springt sie ins Fenster.
+        // C#:
+        // mouse = Hand.Pointer(Hand);
+        // age = min(Age + clock.Dt, 9);
+        // moved = length(mouse.PositionInWorld - LastMouse);
+        // byMouse = (moved > 0.004 || mouse.LeftPressed) && Age > 1;
+        node mouse = Main.Hand.Pointer(Input: Hand)
+        node diff = `2D`.Vector2.`-`(Input: mouse.`Position In World`, `Input 2`: this.`Last Mouse`)
+        node moved = `2D`.Vector2.Length(Input: diff)
+        node isOver3 = Math.`>`(Input: moved.Result, `Input 2`: 0.004 as float)
+        node either2 = isOver3.Result OR mouse.`Left Pressed`
+        node isOver4 = Math.`>`(Input: this.Age, `Input 2`: 1 as float)
+        node byMouse = either2 AND isOver4.Result
+        node either4 = either3 OR byMouse
+        this.`Last Mouse` = mouse.`Position In World`
+        node clock = Main.Clock[]
+        node sum2 = Primitive.Float32.`+`(Input: this.Age, `Input 2`: clock.Dt)
+        node age = Math.Min(Input: sum2, `Input 2`: 9 as float)
+        this.Age = age
+        Touched = either4
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,1344,282  name=`1 Stick, Trigger, Taste`  color=3
+        pad `comment padValue`  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input `Hand@Update`#2  737,155
+        input `Hand@Update`  934,155
+        node padValue  735,179,65,19
+        node list_  932,179,65,19
+        region taps  849,214,165,75 {
+            border `input2@top`  994,220
+            border `acc1@top`  902,220
+            node either  900,244,97,19
+            border `acc1@bottom`  868,283
+        }
+        node length  563,229,65,19
+        node length2  654,229,65,19
+        node push  563,268,96,19
+        node sum  741,268,90,19
+        node isOver  563,307,65,19
+        node isOver2  741,307,65,19
+        node byStick  563,346,183,19
+        frame `frame#2`  10,425,1344,324  name=`2 Maus`  color=7
+        pad `comment mouse`  20,471,300,172  valuebox[fontsize=9,stringtype=Comment]
+        node clock  457,471,65,19
+        input `Hand@Update`#3  1045,471
+        pad `this.Age`  429,486
+        node mouse  1043,495,65,19
+        node sum2  427,510,65,19
+        pad `this.Last Mouse`  1016,524
+        pad `this.Last Mouse`#2  1165,528
+        node diff  903,548,116,19
+        node age  427,549,65,19
+        node moved  903,587,65,19
+        pad `this.Age`#2  429,588
+        node isOver3  903,626,65,19
+        pad `this.Age`#3  1262,641
+        node either2  903,665,185,19
+        node isOver4  1260,665,65,19
+        node byMouse  903,704,362,19
+        frame `frame#3`  10,783,1344,158  name=`3 Zusammen`  color=9
+        pad `comment either3`  20,829,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node either3  563,829,308,19
+        node either4  563,868,345,19
+        output `Touched@Update`  565,907
+        link `padValue.Input` <- `Hand@Update`#2
+        link `mouse.Input` <- `Hand@Update`#3
+        link `sum2.Input` <- `this.Age`
+        link `this.Last Mouse`#2 <- `mouse.Position In World`
+        link `diff.Input 2` <- `this.Last Mouse`
+        link `this.Age`#2 <- age
+        link `isOver4.Input` <- `this.Age`#3
+    }
+}
+
+process Main.GhostHand {
+    processNode
+    field Time as float
+    operation Create() {
+    }
+    operation Update(Day as int) -> (Hand) {
+        // GhostHand – der Geist: spielt die Tage 01–10 langsam vor
+        // Die Tage 11–30 haben einen eigenen Vitrinen-Modus und bekommen eine leere Hand.
+        node fresh = Control.Changed[Value: Day]
+        // Beginnt bei jedem Tag neu.
+        // C#:
+        // time = fresh.Result ? 0 : Time + clock.Dt;
+        node clock = Main.Clock[]
+        node sum = Primitive.Float32.`+`(Input: this.Time, `Input 2`: clock.Dt)
+        node time = Control.`Switch (Boolean)`(Condition: fresh.Result, Input: sum, `Input 2`: 0 as float)
+        node move = Main.GhostMove(Time: time, Day: Day)
+        node taps = Main.GhostKeys[Time: time, Day: Day]
+        node createValue = Main.Hand.Create(`Left Stick`: move.`Left Stick`, `Right Stick`: move.`Right Stick`, `Left Trigger`: move.`Left Trigger`, `Right Trigger`: move.`Right Trigger`, Keys: taps.Keys, Mouse: (9, 9) as Vector2, `Mouse Left`: False, `Mouse Right`: False, Connected: True, Help: False)
+        this.Time = time
+        Hand = createValue
+    }
+
+    layout {
+        pad `comment fresh`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#1`  10,129,973,191  name=`1 Eigene Uhr`  color=3
+        pad `comment clock`  20,175,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clock  798,175,65,19
+        input `Day@Update`  646,190
+        pad `this.Time`  770,190
+        node fresh  644,214,65,19
+        node sum  768,214,65,19
+        node time  644,253,253,19
+        pad `this.Time`#2  709,286
+        frame `frame#2`  10,354,973,190  name=`2 Bewegen und Tippen`  color=7
+        input `Day@Update`#2  502,400
+        input `Day@Update`#3  706,408
+        node move  440,424,65,19
+        node taps  644,432,65,19
+        node createValue  400,471,554,19
+        output `Hand@Update`  402,510
+        link `sum.Input` <- `this.Time`
+        link `this.Time`#2 <- time
+        link `move.Day` <- `Day@Update`#2
+        link `taps.Day` <- `Day@Update`#3
+    }
+}
+
+process Main.GhostKeys {
+    processNode
+    operation Create() {
+    }
+    operation Update(Time as float, Day as int) -> (Keys as Spread<bool>) {
+        // GhostKeys – welche Taste der Geist gerade tippt
+
+        // Ein Tipp dauert 0,3 s.
+        // C#:
+        // Keys = [a.Down, no, no, no, no, no, no, xEdge.UpEdge, no, no, no, no, no, x.Down, no];
+        node taps = Main.GhostTaps(Day: Day)
+        node a = Main.GhostTap(Time: Time, Every: taps.`Every A`)
+        node x = Main.GhostTap(Time: Time, Every: taps.`Every X`)
+        node xEdge = Control.TogEdge[Value: x.Down]
+        node list = Collections.Spread.Cons(Input: a.Down, `Input 2`: False, `Input 3`: False, `Input 4`: False, `Input 5`: False, `Input 6`: False, `Input 7`: False, `Input 8`: xEdge.`Up Edge`, `Input 9`: False, `Input 10`: False, `Input 11`: False, `Input 12`: False, `Input 13`: False, `Input 14`: x.Down, `Input 15`: False)
+        Keys = list.Result
+    }
+
+    layout {
+        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame `frame#1`  10,109,750,269  name=`1 Tippen`  color=3
+        pad `comment taps`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Day@Update`  455,155
+        node taps  453,179,65,19
+        input `Time@Update`#2  550,203
+        node x  548,227,78,19
+        input `Time@Update`  392,242
+        node a  390,266,68,19
+        node xEdge  548,266,65,19
+        node list  390,305,320,19
+        output `Keys@Update`  392,344
+        link `x.Time` <- `Time@Update`#2
+    }
+}
+

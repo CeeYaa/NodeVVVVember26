@@ -1,0 +1,36 @@
+// Nodevember26 · Tag 20 Smoke: Rauch als Tusche. Drei Höhenlinien der Dichte, außen dünn, innen kräftig, der Kern ist flaches Grau.
+[Category("Filter")]
+[Summary("Nodevember26 Tag 20: Hoehenlinien des Rauchs im Tusche-Look")]
+shader SmokeInk_TextureFX : FilterBase, InkTools
+{
+    // Sekunden, für das Zittern der Linien.
+    float Time = 0;
+    float Thin = 0.04;
+    float Middle = 0.13;
+    float Dense = 0.32;
+
+    // Neun Punkte gemittelt, sonst sieht man das Raster in den Linien.
+    float Smoke(float2 place)
+    {
+        float2 uv = ToUV(place);
+        float2 px = Texture0TexelSize;
+        float sum = 0;
+        for (int y = -1; y <= 1; y++)
+            for (int x = -1; x <= 1; x++)
+                sum += Texture0.SampleLevel(LinearSampler, uv + float2(x, y) * px, 0).z * (2 - abs(x)) * (2 - abs(y));
+        return sum / 16;
+    }
+
+    float4 Filter(float4 tex0col)
+    {
+        float2 place = Shaken(ToWorld(streams.TexCoord), Time, 0.004);
+        // Wurzel: Die Linien liegen gleichmäßiger, weil dünner Rauch mehr Platz bekommt.
+        float s = sqrt(max(Smoke(place), 0));
+        float there = smoothstep(0.0008, 0.002, fwidth(s));
+        float tone = lerp(1.0, 0.8667, Area(s, sqrt(Dense)));
+        tone = lerp(tone, 0.55, Trace(s, sqrt(Thin), 1.2) * there);
+        tone = lerp(tone, 0.0706, Trace(s, sqrt(Middle), 2.2) * there);
+        tone = lerp(tone, 0.0706, Trace(s, sqrt(Dense), 3.6) * there);
+        return Finish(tone);
+    }
+};

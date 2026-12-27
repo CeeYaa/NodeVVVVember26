@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>VL.IO.GamePad.Skia</name>
+    </assembly>
+    <members>
+        <member name="T:VL.IO.GamePad.DummyPad">
+            <summary>Mouse-driven virtual controller. Layer → into the Group in front of the Renderer (last = on top).
+            Connection → SourceSelector (or directly GamePad).</summary>
+        </member>
+        <member name="M:VL.IO.GamePad.DummyPad.Update(VL.Skia.ILayer@,VL.IO.GamePad.GamePadConnection@,System.Boolean@,System.Boolean@,VL.IO.GamePad.GamePadButtons@,Stride.Core.Mathematics.Vector2@,Stride.Core.Mathematics.Vector2@,System.Single@,System.Single@,System.Boolean@,System.Boolean,System.Boolean,System.Single,System.Single,System.Boolean,System.Single,System.Single,System.Boolean)">
+            <param name="layer">Overlay; put it last into the Group in front of the Renderer so it is on top.</param>
+            <param name="connection">Same type as XInput.Connection; feed it into SourceSelector or GamePad.</param>
+            <param name="connected">True while Enabled.</param>
+            <param name="active">True while anything is pressed, latched or off-centre. SourceSelector Auto uses it.</param>
+            <param name="buttons">Buttons held (clicked or latched).</param>
+            <param name="leftStick">-1..1, y up.</param>
+            <param name="rightStick">-1..1, y up.</param>
+            <param name="leftTrigger">ZL, 0 or 1.</param>
+            <param name="rightTrigger">ZR, 0 or 1.</param>
+            <param name="mouseCaptured">True while the mouse is over the overlay or drags one of its controls.
+            Use it to keep the scene's own mouse input from reacting to clicks on the overlay.</param>
+            <param name="enabled">Off: connection disconnected, overlay hidden.</param>
+            <param name="visible">Shows the overlay. Latched buttons stay active while hidden.</param>
+            <param name="scale">Size relative to the default (62 % of the window width).</param>
+            <param name="opacity">0..1, how strongly the overlay covers the scene.</param>
+            <param name="nintendoLabels">True: Switch letters (A right, B bottom). Mapping is by position as with
+            HID and Steam Input: Switch B (bottom) = XInput A. False: Xbox letters.</param>
+            <param name="rumbleLeft">From the scene's rumble, 0..1: shakes the left Joy-Con.</param>
+            <param name="rumbleRight">0..1: shakes the right Joy-Con.</param>
+            <param name="reset">Releases all latches and centres the sticks.</param>
+        </member>
+        <member name="T:VL.IO.GamePad.DummyPadState">
+            <summary>State shared between the node (Update) and the layer (Notify, Render). Both run on the vvvv main thread.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.DummyPadState.Held">
+            <summary>Held by the mouse right now (momentary).</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.DummyPadState.Latched">
+            <summary>Toggled with the right mouse button.</summary>
+        </member>
+        <member name="F:VL.IO.GamePad.DummyPadState.Captured">
+            <summary>Index of the element under a pressed mouse button, -1 none.</summary>
+        </member>
+    </members>
+</doc>
