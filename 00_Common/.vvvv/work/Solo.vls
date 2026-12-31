@@ -258,28 +258,34 @@ process Main.SoloWindow {
         node plain = Control.`Switch (Boolean)`(Condition: `Is Picture`, Input: ink, `Input 2`: Picture)
         node mount = Main.SoloMount[Input: plain, Client: `Client In`]
         window[Input: mount, Title: Title]
-        node bounds = `2D`.Rectangle.Size(Input: window.`Client Bounds`)
+        // Size of the picture, not of the Windows window: that one is already gone in the last frame after closing.
+        node picture = Stride.Textures.Utils.Info(Input: window.`Back Buffer`)
+        node pictureSize = Primitive.Int2.ToVector2(Input: picture.`View Size`)
+        node bounds = Control.`Switch (Boolean)`(Condition: picture.Exists, Input: `Client In`, `Input 2`: pictureSize.Result)
         Source = window.`Input Source`
-        Client = bounds.Size
+        Client = bounds
     }
 
     layout {
         manualsignatures[Update]
-        input `Is Picture@Update`#2  224,105
-        input `Is Picture@Update`  122,111
-        node clear  222,140
-        pad `comment clear`  285,140,240,34  valuebox[stringtype=Comment]
-        input `Layer@Update`  144,157
-        node ink  142,192
-        input `Picture@Update`  166,228
-        node plain  120,263
-        input `Client In@Update`  182,299
-        node mount  120,334
-        input `Title@Update`  142,370
-        node window  100,405
-        node bounds  200,457
-        output `Source@Update`  302,462
-        output `Client@Update`  202,514
+        input `Is Picture@Update`#2  414,105
+        input `Is Picture@Update`  312,111
+        node clear  412,140
+        pad `comment clear`  475,140,240,34  valuebox[stringtype=Comment]
+        input `Layer@Update`  334,157
+        node ink  332,192
+        input `Picture@Update`  356,228
+        node plain  310,263
+        input `Client In@Update`  372,299
+        node mount  310,334
+        input `Title@Update`  332,370
+        node window  290,405
+        node picture  284,457
+        pad `comment picture`  20,460,240,51  valuebox[stringtype=Comment]
+        node pictureSize  304,509
+        node bounds  390,561
+        output `Source@Update`  492,566
+        output `Client@Update`  392,618
         link `clear.Condition` <- `Is Picture@Update`#2
     }
 }

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Document xmlns:p="property" xmlns:r="reflection" Id="JXWV8s1p03lNCAl44b4whr" LanguageVersion="2026.8.2-cli-0036-g890e0953a3" Version="0.128">
+<Document xmlns:p="property" xmlns:r="reflection" Id="JXWV8s1p03lNCAl44b4whr" LanguageVersion="2026.8.2-cli-0059-g3ce8478fe6" Version="0.128">
   <Patch Id="C2v6EgofzMINEdclQt8Be5">
     <Canvas Id="AoUaYjopbxlNiGnW3rqkZN" DefaultCategory="Main" CanvasType="FullCategory">
       <!--
@@ -2629,10 +2629,10 @@
           <Overlay Id="G23bG5q65f1MzlqIvCPowz" Name="5 · Bild" Bounds="10,1079,1739,244">
             <p:ColorIndex p:Type="Int32">2</p:ColorIndex>
           </Overlay>
-          <Overlay Id="TxwH42jikP4MM6Fi9pec0c" Name="6 · Fenster" Bounds="10,1357,1739,176">
+          <Overlay Id="TxwH42jikP4MM6Fi9pec0c" Name="6 · Fenster" Bounds="10,1295,1739,238">
             <p:ColorIndex p:Type="Int32">8</p:ColorIndex>
           </Overlay>
-          <Pad Id="HflsU9jptFaLhpzbagRM70" Bounds="20,1403,300,103" ShowValueBox="true" isIOBox="true" Value="Größe und Eingaben des Fensters stehen im nächsten Bild oben als Pads. Vollbild schaltet, wenn sich die Einstellung ändert.&#xD;&#xA;C#:&#xD;&#xA;full = Options.Split(settings.Options);">
+          <Pad Id="HflsU9jptFaLhpzbagRM70" ScriptIdentifier="comment picture" Bounds="100,1290,300,103" ShowValueBox="true" isIOBox="true" Value="Größe und Eingaben des Fensters stehen im nächsten Bild oben als Pads. Vollbild schaltet, wenn sich die Einstellung ändert.&#xD;&#xA;C#:&#xD;&#xA;full = Options.Split(settings.Options);&#xD;&#xA;Größe des Bildes, nicht des Windows-Fensters: Das gibt es im letzten Bild nach dem Schließen nicht mehr.">
             <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
               <Choice Kind="TypeFlag" Name="String" />
             </p:TypeAnnotation>
@@ -2678,9 +2678,9 @@
             <Pin Id="EZ1ySZQmX4xMu5mvF6fiIJ" Name="Enabled" Kind="InputPin" />
             <Pin Id="BkIzEvMzvoROlVbYMxVcAh" Name="Show Info String" Kind="InputPin" />
             <Pin Id="BdOsQtoInhVP4Hm2x9zlDr" Name="Present Interval" Kind="InputPin" />
-            <Pin Id="Eb4lQv1qZRrNtZSwJ2uXv8" Name="Client Bounds" Kind="OutputPin" />
+            <Pin Id="Bn42WFTPw1bLVrQkNjKHY6" Name="Client Bounds" Kind="OutputPin" />
             <Pin Id="TSEPWLdKAt8LR48dzizsD2" Name="Input Source" Kind="OutputPin" />
-            <Pin Id="SvqYPhziDzoNWlSWJkIEc8" Name="Back Buffer" Kind="OutputPin" IsHidden="true" />
+            <Pin Id="SvqYPhziDzoNWlSWJkIEc8" Name="Back Buffer" Kind="OutputPin" />
           </Node>
           <Node Bounds="977,293,175,19" Id="U1Hs2TCsvPCL370hz1ywxk" ScriptIdentifier="human">
             <p:NodeReference LastCategoryFullName="Main" LastDependency="Hand.vl">
@@ -2863,13 +2863,36 @@
             <Pin Id="IAqa0HhbEkqLT7yqZKVw8K" Name="Client" Kind="InputPin" />
             <Pin Id="QHFXbMLdsU1MocwhrLbehN" Name="Output" Kind="OutputPin" />
           </Node>
-          <Node Bounds="446,1404,65,19" Id="SgU9Tc4C86ZNEnMWXMEdTk" ScriptIdentifier="bounds">
-            <p:NodeReference LastCategoryFullName="2D.Rectangle" LastDependency="VL.CoreLib.vl">
-              <Choice Kind="OperationNode" Name="Size" />
-              <FullNameCategoryReference ID="2D.Rectangle" />
+          <Node Bounds="416,1290" Id="TUcMlLdkPnIL589HWIsQop" ScriptIdentifier="picture">
+            <p:NodeReference LastCategoryFullName="Stride.Textures.Utils" LastDependency="VL.Stride.Runtime.vl">
+              <Choice Kind="OperationNode" Name="Info" />
+              <FullNameCategoryReference ID="Stride.Textures.Utils" />
             </p:NodeReference>
+            <Pin Id="N8sLLtUORbDPXCrYkswNPW" Name="Input" Kind="InputPin" />
+            <Pin Id="KrCpVkYnnuDPlLl1tkCRWR" Name="Output" Kind="OutputPin" />
+            <Pin Id="Ty6wE5lkY1CPLsCTUAk1S4" Name="View Size" Kind="OutputPin" />
+            <Pin Id="KFzS2YLy9fqPIZ1bBqE3xY" Name="View Format" Kind="OutputPin" />
+            <Pin Id="SqtAeSZ4DAwM4n5JzMa7OV" Name="Resource Size" Kind="OutputPin" />
+            <Pin Id="MRoIg3nK9VEO8DAmhZS29s" Name="Resource Format" Kind="OutputPin" />
+            <Pin Id="DKunDq4C2MSMC8TckGkAhs" Name="Exists" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="436,1342" Id="QsY5keX6Gw0O0kNhkDCisK" ScriptIdentifier="pictureSize">
+            <p:NodeReference LastCategoryFullName="Primitive.Int2" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="OperationNode" Name="ToVector2" />
+              <FullNameCategoryReference ID="Primitive.Int2" />
+            </p:NodeReference>
+            <Pin Id="R02D2amqipAMVH6GwZpeSx" Name="Input" Kind="InputPin" />
+            <Pin Id="GB9ESKuXbF8LlHJBUHxno0" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="446,1404,65,19" Id="SgU9Tc4C86ZNEnMWXMEdTk" ScriptIdentifier="bounds">
+            <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="OperationNode" Name="Switch (Boolean)" />
+              <FullNameCategoryReference ID="Control" />
+            </p:NodeReference>
+            <Pin Id="GkllF26Q8h5LDKN8hKMmWi" Name="Condition" Kind="InputPin" />
             <Pin Id="U1ntGLcyoUBPW8uKEDhQAD" Name="Input" Kind="InputPin" />
-            <Pin Id="KAlxFV0i4EhPjLA1HzOZbA" Name="Size" Kind="OutputPin" />
+            <Pin Id="AmIfAlnkkCEPDJV2KJENiY" Name="Input 2" Kind="InputPin" />
+            <Pin Id="OXdKCnyrpyiNhSpxzxCo1E" Name="Output" Kind="OutputPin" />
           </Node>
           <Node Bounds="1460,1404,65,19" Id="Ul2Cp6HHAdOQAW7757jm7Z" ScriptIdentifier="full">
             <p:NodeReference LastCategoryFullName="Main.Options" LastDependency="Records.vl">
@@ -2985,8 +3008,12 @@
         <Link Id="IszbJleZnjBLDOms8TdN21" Ids="AKjnTsFhjwbOM5K3OQHu7w,IAqa0HhbEkqLT7yqZKVw8K" />
         <Link Id="NS7odUXmJp7MGhu79jBIR5" Ids="QHFXbMLdsU1MocwhrLbehN,FhdorsI8JqcLxBgeWZNCGt" />
         <Link Id="HnMWIEvIe8fNyZwvWiFuUQ" Ids="TSEPWLdKAt8LR48dzizsD2,FCTHeAxgVYNNXvv5qd0eiu" />
-        <Link Id="KrEIGclVCKzMM3V8ZH0fkU" Ids="Eb4lQv1qZRrNtZSwJ2uXv8,U1ntGLcyoUBPW8uKEDhQAD" />
-        <Link Id="KZzMUcQt5NnOGPeWTdEHaG" Ids="KAlxFV0i4EhPjLA1HzOZbA,ULEoGZDEz1xQJnCdQ0ObW1" />
+        <Link Id="PbDKgGykty2QMhAa5JRN1t" Ids="SvqYPhziDzoNWlSWJkIEc8,N8sLLtUORbDPXCrYkswNPW" />
+        <Link Id="CV6ZuFfhE1cO42UelszLso" Ids="Ty6wE5lkY1CPLsCTUAk1S4,R02D2amqipAMVH6GwZpeSx" />
+        <Link Id="A7vFDgSjhnMPh22aCoAW98" Ids="DKunDq4C2MSMC8TckGkAhs,GkllF26Q8h5LDKN8hKMmWi" />
+        <Link Id="KrEIGclVCKzMM3V8ZH0fkU" Ids="VtFwjAZHjnuNfYhvKt7HT4,U1ntGLcyoUBPW8uKEDhQAD" />
+        <Link Id="LBh1uFuKsClMQvOSn2bTeq" Ids="GB9ESKuXbF8LlHJBUHxno0,AmIfAlnkkCEPDJV2KJENiY" />
+        <Link Id="KZzMUcQt5NnOGPeWTdEHaG" Ids="OXdKCnyrpyiNhSpxzxCo1E,ULEoGZDEz1xQJnCdQ0ObW1" />
         <Link Id="Fki50pjGBYOMTpbF0i7lBh" Ids="JJSeUEEyJtNNquqapnAPid,H9EcA7k6IlkL2EbDMUel9F" />
         <Link Id="AtFOPi05OliOpu1QOR5NuZ" Ids="IXwCkcKGZpKLUFLRJSVd9p,NRgnnqGdNCiLoZ54HwipRn" />
         <Link Id="KYY7R3U7Xr0NSNOqpDQeZY" Ids="VByZXmk8YEJMHWOgo3bEeV,QImvM2a9SW2QIJHjf8WMLZ" />

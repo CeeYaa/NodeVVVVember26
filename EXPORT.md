@@ -28,7 +28,8 @@ One day takes about a minute. The result is `export\Play01\Play01.exe`.
 | `01` | day 01 |
 | `01,07,12` | three days, one after the other |
 | `All` | the app with all 30 days: `export\NODEVVVVEMBER26\NODEVVVVEMBER26.exe` |
-| `01 -SteamOS` | day 01, prepared for the Steam Deck, see [STEAMOS.md](STEAMOS.md) |
+| `01 -SteamOS` | day 01, prepared for the Steam Deck, in `export\SteamDeck\`, see [STEAMOS.md](STEAMOS.md) |
+| `All -SteamClient` | the app for Steam on Windows, in `export\SteamClientWindows\` |
 | `01 -Vvvv "D:\vvvv_gamma_8.1-win-x64"` | uses the vvvv in this folder |
 
 Always pass on the **whole folder**, not only the `.exe`. The folder `export/` is in `.gitignore`: it is too big for GitHub. To offer a program for download, zip its folder and attach it to a GitHub release.

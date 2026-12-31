@@ -6049,7 +6049,7 @@
                 <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
               </p:ValueBoxSettings>
             </Pad>
-            <Pad Id="JvAj3C0xBKnPDMKeGhRf0a" ScriptIdentifier="comment changed" Bounds="20,89,720,56" ShowValueBox="true" isIOBox="true" Value="JSON → XElement → je Paket: id, kategorie, downloads.&#xD;&#xA;Damit ist der Datensatz offline im Projekt, nichts hängt am Netz.">
+            <Pad Id="JvAj3C0xBKnPDMKeGhRf0a" ScriptIdentifier="comment changed" Bounds="20,89,720,56" ShowValueBox="true" isIOBox="true" Value="JSON → XElement → je Paket: id, kategorie, downloads.&#xD;&#xA;Damit ist der Datensatz offline im Projekt, nichts hängt am Netz.&#xD;&#xA;Export: In der App mit allen Tagen liegt die Datei in data neben der .exe. Der Ersatzpfad über All_in_One zeigt dorthin.">
               <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
                 <Choice Kind="TypeFlag" Name="String" />
               </p:TypeAnnotation>
@@ -6058,11 +6058,34 @@
                 <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
               </p:ValueBoxSettings>
             </Pad>
-            <ControlPoint Id="czJ9HFvsBX0ycngsI6lYAH" Bounds="264,257" />
+            <ControlPoint Id="czJ9HFvsBX0ycngsI6lYAH" Bounds="264,179" />
             <ControlPoint Id="TjeWZ4XOmGBMXCn2SlZAe6" Bounds="344,179" />
             <ControlPoint Id="WEPbJVgCU4OLd5zlE9J1pr" Bounds="161,737" />
             <ControlPoint Id="dV3Fp3Xjx99acmsD2bnbwU" Bounds="264,737" />
             <ControlPoint Id="raIiY2906ikdZ4I9M5eRNx" Bounds="534,737" />
+            <Node Bounds="120,203,65,19" Id="H4H8kHdSR5Ek5MHesv4jSp" ScriptIdentifier="there">
+              <p:NodeReference LastCategoryFullName="IO.Path" LastDependency="VL.CoreLib.vl">
+                <Choice Kind="OperationNode" Name="FileExists" />
+                <FullNameCategoryReference ID="IO.Path" />
+              </p:NodeReference>
+              <Pin Id="IN7ghHk7wLj5649abJqlws" Name="Input" Kind="InputPin" />
+              <Pin Id="JW8E3fjLMMcSXay2QVbL6j" Name="Exists" Kind="OutputPin" />
+            </Node>
+            <Pad Id="C73RhKe1wfDd8HLrlqpkzU" ScriptIdentifier="inApp" Comment="" Bounds="196,205,58,15" ShowValueBox="true" isIOBox="true" Value="../All_in_One/data/vl_packages.json">
+              <p:TypeAnnotation LastCategoryFullName="IO" LastDependency="VL.CoreLib.vl">
+                <Choice Kind="TypeFlag" Name="Path" />
+              </p:TypeAnnotation>
+            </Pad>
+            <Node Bounds="140,242,127,19" Id="DjQUn1EPZmszOinfcgabIo" ScriptIdentifier="file">
+              <p:NodeReference LastCategoryFullName="Control" LastDependency="VL.CoreLib.vl">
+                <Choice Kind="OperationNode" Name="Switch (Boolean)" />
+                <FullNameCategoryReference ID="Control" />
+              </p:NodeReference>
+              <Pin Id="NdTvvVFWinOmh9kO7MX2PN" Name="Condition" Kind="InputPin" />
+              <Pin Id="CcUS3CfVh0mp4zzezjFm9D" Name="Input" Kind="InputPin" />
+              <Pin Id="L8bx4WhiDfyWrW9BXJVskD" Name="Input 2" Kind="InputPin" />
+              <Pin Id="JyHYI7BG2NgMewrhFldiYn" Name="Output" Kind="OutputPin" />
+            </Node>
             <Node Bounds="140,406,469,309" Id="v1ynjmEG5fTXmn6q6VEz31">
               <p:NodeReference LastCategoryFullName="Primitive" LastDependency="Builtin">
                 <Choice Kind="StatefulRegion" Name="Region (Stateful)" Fixed="true" />
@@ -6307,7 +6330,11 @@
           <Link Id="NNIMw9B4Z8hGKX4GhKdZUx" Ids="WEPbJVgCU4OLd5zlE9J1pr,UZtZi31jROuH2mCkUqLmFC" IsHidden="true" />
           <Link Id="Cr7hFFyPwodhsK7k9kLr4A" Ids="dV3Fp3Xjx99acmsD2bnbwU,Vh9ZnCAvTjxoN6E65k5gqV" IsHidden="true" />
           <Link Id="m2IU0HMWmizzeNH6mEP4a4" Ids="raIiY2906ikdZ4I9M5eRNx,wADGsyFRAXZg5BUvQNbzcZ" IsHidden="true" />
-          <Link Id="gU5yIMXSMoAbAZlJdgWr2t" Ids="czJ9HFvsBX0ycngsI6lYAH,tN0QcLYyvOeM63VXp5dwU0" />
+          <Link Id="gU5yIMXSMoAbAZlJdgWr2t" Ids="JyHYI7BG2NgMewrhFldiYn,tN0QcLYyvOeM63VXp5dwU0" />
+          <Link Id="FkKnhuyF5ac234VgioCSK7" Ids="czJ9HFvsBX0ycngsI6lYAH,IN7ghHk7wLj5649abJqlws" />
+          <Link Id="DBnCtl7wmDc6vK5ByLR5ns" Ids="JW8E3fjLMMcSXay2QVbL6j,NdTvvVFWinOmh9kO7MX2PN" />
+          <Link Id="BMEkLVDA9Y9F5gRduNGlxS" Ids="C73RhKe1wfDd8HLrlqpkzU,CcUS3CfVh0mp4zzezjFm9D" />
+          <Link Id="NPxfxREr2d5o2pddPKbErF" Ids="czJ9HFvsBX0ycngsI6lYAH,L8bx4WhiDfyWrW9BXJVskD" />
           <Link Id="0nNmukxEU3rXefvB6g6PRN" Ids="TjeWZ4XOmGBMXCn2SlZAe6,hItNW5VXfiX2xgsG6BJafz" />
           <Link Id="Ew34lckVDUztd4SywYXCza" Ids="jOzuGV50qZ2BH8BjKXCx1U,e18ovKWqBcGhF8givpcQxW" />
           <Link Id="Xb3dFLXEd3nb1cFmIyNGC9" Ids="XvKd4NEmd7Hp9pTxEpgnPn,kx2K8iSQ6eMglTbNNZMETM" />

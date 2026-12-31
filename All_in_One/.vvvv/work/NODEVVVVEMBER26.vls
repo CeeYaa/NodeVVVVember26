@@ -59,8 +59,11 @@ application {
         // Größe und Eingaben des Fensters stehen im nächsten Bild oben als Pads. Vollbild schaltet, wenn sich die Einstellung ändert.
         // C#:
         // full = Options.Split(settings.Options);
-        node bounds = `2D`.Rectangle.Size(Input: window.`Client Bounds`)
-        this.Client = bounds.Size
+        // Größe des Bildes, nicht des Windows-Fensters: Das gibt es im letzten Bild nach dem Schließen nicht mehr.
+        node picture = Stride.Textures.Utils.Info(Input: window.`Back Buffer`)
+        node pictureSize = Primitive.Int2.ToVector2(Input: picture.`View Size`)
+        node bounds = Control.`Switch (Boolean)`(Condition: picture.Exists, Input: this.Client, `Input 2`: pictureSize.Result)
+        this.Client = bounds
         node next = Main.Scene.Split(Input: stage.Scene)
         this.Mode = next.Mode
         this.Day = next.Day
@@ -115,9 +118,11 @@ application {
         pad `this.Client`#3  1392,1188
         node mount  833,1212,562,19
         node window  827,1251,220,19
+        pad `comment picture`  100,1290,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node picture  416,1290
         pad `this.Source`#3  1044,1290
-        frame `frame#6`  10,1357,1739,176  name=`6 · Fenster`  color=8
-        pad `comment bounds`  20,1403,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame `frame#6`  10,1295,1739,238  name=`6 · Fenster`  color=8
+        node pictureSize  436,1342
         node bounds  446,1404,65,19
         node full  1460,1404,65,19
         pad `this.Client`#4  448,1443
@@ -137,7 +142,8 @@ application {
         link `this.Rumble`#2 <- `shake.Rumble`
         link `mount.Client` <- `this.Client`#3
         link `this.Source`#3 <- `window.Input Source`
-        link `this.Client`#4 <- `bounds.Size`
+        link `bounds.Input` <- `this.Client`
+        link `this.Client`#4 <- bounds
     }
 }
 

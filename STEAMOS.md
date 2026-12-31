@@ -7,12 +7,18 @@ SteamOS runs on the Steam Deck. It is a Linux. A layer called **Proton** runs Wi
 | What | State |
 |---|---|
 | Programs exported from this repository, on Windows | tested |
-| Programs exported from this repository, on a Steam Deck | **not tested yet** |
+| The app with all 30 days, on a Steam Deck with Proton 10 | tested on 27 December 2026: it starts, and menu, settings, screensaver and all 30 days run. Tested with the keyboard for some seconds per day |
+| Real gamepad, rumble, touch and the menus made with Rive, on a Steam Deck | not tested yet |
+| Single days exported from this repository, on a Steam Deck | not tested yet, the same way should work |
 | The first versions of days 01 to 10 (vvvv 7.4, with C#), on a Steam Deck with Proton 10 | tested, all ten ran |
 | Linux PC, Steam Machine | not tested, the same way should work |
 | Steam Frame | not tested; it has an ARM processor and these programs are made for x64 |
 
-So the way below is the way of the first versions, made simpler: .NET is now part of the program and does not have to be installed on the Deck. If you try it, please tell us in an issue how it went.
+You do not have to install .NET on the Deck, it is part of the program.
+
+**Speed of the app on the Deck:** 18 of 29 measured days run at about 60 frames per second. Slower are day 09 (40), 14 (34), 08 (30) and 03 (27). Day 30 (16) and day 28 (6) are clearly too slow. Day 07 was not measured.
+
+If you try it, please tell us in an issue how it went.
 
 ## 1. Export on the PC
 
@@ -28,7 +34,7 @@ For all 30 days in one app write `All` instead of `01`.
 
 ## 2. Copy it to the Deck
 
-Copy the **whole folder** `export/Play01`, for example with a USB stick, a network share or an SD card.
+Copy the **whole folder** `export/SteamDeck/Play01`, for example with a USB stick, a network share or an SD card.
 
 1. On the Deck: hold the power button, choose *Switch to Desktop*.
 2. Put the folder into your home folder, for example `/home/deck/NodeVVVVember26/Play01`.
@@ -54,7 +60,7 @@ Copy the **whole folder** `export/Play01`, for example with a USB stick, a netwo
 | Nothing happens | Is Proton chosen in *Compatibility*? Is the whole folder there, not only the `.exe`? |
 | The second program does not start | Steam runs one game at a time. Close the first one and wait 20 seconds. |
 | The title has another letter shape | The font “Ink Free” belongs to Windows and is missing on SteamOS. Everything else looks the same. |
-| Jerky picture | Some days are heavy for the Deck. Press RB for the simpler quality, where the page of the day names it. |
+| Jerky picture | Some days are heavy for the Deck, most of all 28 and 30. Press RB for the simpler quality, where the page of the day names it. |
 
 To see a log: add `PROTON_LOG=1 %command%` to the launch options of the entry. The log is then in your home folder, `steam-<number>.log`.
 
