@@ -39,13 +39,13 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
 
 ![Patch](images/04_patch.jpg)
-*The patch `Day04` in `04_BRASS.vl`. The notes in it are in German.*
+*The patch `Day04` in `04_BRASS.vl`. The notes in it are in German. One of them is out of date: a new instrument is on A, not on X.*
 
 | Where | What happens |
 |---|---|
@@ -65,7 +65,7 @@ The tube is a line with a thickness. Where the thickness is small it is drawn as
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
 1. **Copy the template.** See [`00_Common/00_START.vl`](../00_Common/00_START.vl).
 2. **Tube.** Control points and spline; draw the line thick, with a gray shadow.
@@ -105,17 +105,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | Size in the window | `BrassInstrument`, pin `Size` | 2.6 × 1.1 |
 | Number of rings | `SoundRings` | 3 |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-- Sound was planned (audio per valve and partial) but is not built.
-- The text inside the patch still says “X rolls a new instrument”. The wiring and the help line say A.
-
 ## Files in this folder
 
 | File | What it is |
@@ -127,3 +116,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/04_BRASS.vls`](.vvvv/work/04_BRASS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 03 · Stitch](../03_STITCH/README.md) · [All days](../README.md) · [Day 05 · Clockwork →](../05_CLOCKWORK/README.md)

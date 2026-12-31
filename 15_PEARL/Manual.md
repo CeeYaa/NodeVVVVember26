@@ -11,11 +11,11 @@
 - Install vvvv gamma 8.1 or newer and download the **whole repository** ([how](../README.md#start-in-three-steps)).
 - The big nodes of this day are ready-made in [`15_PEARL.vl`](15_PEARL.vl). Here you put them together piece by piece.
 - Your own patch is a copy of the template. Bring in the nodes of this day: in your copy press `Ctrl+Shift+E` (*Add Existing Dependency*) and choose `15_PEARL/15_PEARL.vl`.
-- How the template works and four common traps: [`00_Common/Manual.md`](../00_Common/Manual.md).
+- New to vvvv? The words used here (node, pin, link, slot, seed …), how the template works and four common traps are in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 **How to read the plans.** **Yellow** is what you add in this step. **Black lines** are new links, gray lines are already there. The strip on top shows where you are in the patch: input, logic, drawing or window.
 
-**Steps:** [1 The start template](#step-1--the-start-template) · [2 The shell](#step-2--the-shell) · [3 The pearls](#step-3--the-pearls) · [4 The controls](#step-4--the-controls) · [5 The way back](#step-5--the-way-back)
+**Steps:** [1 The start template](#step-1--the-start-template) · [2 The bowl](#step-2--the-bowl) · [3 The pearls](#step-3--the-pearls) · [4 The controls](#step-4--the-controls) · [5 The way back](#step-5--the-way-back)
 
 ## Step 1 · The start template
 
@@ -35,12 +35,12 @@ Copy instead of build: window, style, title, mouse and gamepad already work.
 
 **Check:** The square is there. Press and it gets small. Steps 1 to 4 of [Day 01](../01_ORIGAMI/Manual.md) show how the template is made.
 
-## Step 2 · The shell
+## Step 2 · The bowl
 
 Four circles and a crescent, that is all.
 
 <table><tr>
-<td width="50%" valign="top"><img src="images/manual/step2.svg" width="100%" alt="Node plan of step 2: The shell"></td>
+<td width="50%" valign="top"><img src="images/manual/step2.svg" width="100%" alt="Node plan of step 2: The bowl"></td>
 <td width="50%" valign="top"><img src="images/manual/15a.jpg" width="100%" alt="Pearl after this step"></td>
 </tr></table>
 
@@ -64,7 +64,7 @@ Physics calculates, and the same small drawing paints every pearl.
 <td width="50%" valign="top"><img src="images/manual/15b.jpg" width="100%" alt="Pearl after this step"></td>
 </tr></table>
 
-**Parts:** 1 × `PearlBox` · 1 × `PearlLayer` · 1 × `PearlLayer`  
+**Parts:** 1 × `PearlBox` · 2 × `PearlLayer`  
 
 **Connect:**
 

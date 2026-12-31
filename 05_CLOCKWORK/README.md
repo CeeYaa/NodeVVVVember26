@@ -21,6 +21,7 @@ It is a small interactive scene. It works with a gamepad, a mouse and the keyboa
 | Y | stop / run |
 | X | zodiac on / off |
 | Menu | help text on / off |
+| Mouse | no function |
 
 After 12 seconds without input the scene plays by itself. Any input brings it back to you.
 
@@ -38,13 +39,13 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
 
 ![Patch](images/04_patch.jpg)
-*The patch `Day05` in `05_CLOCKWORK.vl`. The notes in it are in German.*
+*The patch `Day05` in `05_CLOCKWORK.vl`. The notes in it are in German. One of them is out of date: X = zodiac, Y = stop / run, A = jump to now.*
 
 | Where | What happens |
 |---|---|
@@ -64,7 +65,7 @@ Two gears that touch have the same speed at the rim. So the small one turns fast
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
 1. **Copy the template.** See [`00_Common/00_START.vl`](../00_Common/00_START.vl).
 2. **Clock.** `ClockTime` and `ClockFace`: rings, ticks, hand, sun and moon.
@@ -105,17 +106,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | Zodiac names | `ClockFace` | PIS, ARI, TAU … |
 | Winding speed | `ClockControl` | 24 hours per second at full stick, 0.5 for the right stick |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-- A comment inside the patch says Y = zodiac and X = real time; that is out of date. The wiring and the help line say X = zodiac and Y = stop / run.
-- The mouse has no function on this day.
-
 ## Files in this folder
 
 | File | What it is |
@@ -127,3 +117,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/05_CLOCKWORK.vls`](.vvvv/work/05_CLOCKWORK.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 04 · Brass](../04_BRASS/README.md) · [All days](../README.md) · [Day 06 · Vault →](../06_VAULT/README.md)

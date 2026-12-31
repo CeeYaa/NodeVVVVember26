@@ -35,7 +35,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day14` in `14_SHELL.vl`. The notes in it are in German.*
@@ -48,6 +48,10 @@ Read it from top to bottom: input, logic, drawing.
 | `ShellInkDraw` | Paper, gray and ink. |
 | `ShellMap` | The small map of the species. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -57,15 +61,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 14.1 Grow a Shell Spiral | Each turn multiplies the radius by the same number. That is a shell. |
 | 14.2 Morph Between Two Shapes | Give both shapes the same number of points. Then Lerp blends them. |
 | 14.3 Add Ribs to a Circle | A small fast wave on top of the radius makes ribs. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -78,3 +73,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/14_SHELL.vls`](.vvvv/work/14_SHELL.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 13 · Dune](../13_DUNE/README.md) · [All days](../README.md) · [Day 15 · Pearl →](../15_PEARL/README.md)

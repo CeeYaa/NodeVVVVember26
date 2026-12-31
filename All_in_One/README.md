@@ -38,12 +38,6 @@ The settings are saved in your user folder, in `NodeVVVVember26_settings.txt`. D
 
 ## What you need
 
-vvvv gamma 8.1 or newer. The package `VL.Rive` 1.0.0 and those of days 01 and 02 are installed by vvvv when you open the app.. Day 02 needs about 8 seconds the first time you open it.
+vvvv gamma 8.1 or newer. The package `VL.Rive` 1.0.0 and those of days 01 and 02 are installed by vvvv when you open the app. Day 02 needs about 8 seconds the first time you open it.
 
 As a program: `powershell -ExecutionPolicy Bypass -File tools\export.ps1 All` in the main folder, see [EXPORT.md](../EXPORT.md).
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11; keyboard. The export with vvvv 8.1.
-
-**Open:** real gamepad and rumble, dragging with the mouse, hours of running, Steam Deck.

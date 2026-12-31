@@ -36,7 +36,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day27` in `27_GHOST.vl`. The notes in it are in German.*
@@ -49,6 +49,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Cabinet` | The hall. |
 | `GhostInkDraw` | Only the order of the layers decides what is in front. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -58,15 +62,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 27.1 Reveal After a Long Look | A stopwatch runs only while you are near. Leaving sets it back to zero. |
 | 27.2 Jump to a New Place per Click | Count the clicks and use the number as the seed. |
 | 27.3 Tremble When You Come Near | Map the distance to an amplitude. Near is strong, far is calm. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -79,3 +74,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/27_GHOST.vls`](.vvvv/work/27_GHOST.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 26 · Bioluminescent](../26_BIOLUMINESCENT/README.md) · [All days](../README.md) · [Day 28 · X-ray →](../28_XRAY/README.md)

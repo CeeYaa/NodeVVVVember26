@@ -35,7 +35,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day26` in `26_BIOLUMINESCENT.vl`. The notes in it are in German.*
@@ -47,6 +47,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Diver`, `SeaFloor` | Body, wake, sand and seagrass. |
 | `BiolumInkDraw` | Here, to glow means to be black. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -56,15 +60,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 26.1 Let a Clock Catch Up | Pull the second clock by the sine of the difference. It always takes the short way. |
 | 26.2 Flash Once per Round | Give every point its own start. Frac makes a round, and only the first tenth is light. |
 | 26.3 Light a Ring That Runs Out | A point is on the ring if its distance is almost the radius. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -77,3 +72,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/26_BIOLUMINESCENT.vls`](.vvvv/work/26_BIOLUMINESCENT.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 25 · Neon](../25_NEON/README.md) · [All days](../README.md) · [Day 27 · Ghost →](../27_GHOST/README.md)

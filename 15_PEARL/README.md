@@ -38,7 +38,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day15` in `15_PEARL.vl`. The notes in it are in German.*
@@ -50,6 +50,10 @@ Read it from top to bottom: input, logic, drawing.
 | `PearlBox` | Fall, roll, collide and jump over the rim. |
 | `BowlLayer`, `PearlLayer` | The bowl from four circles; one stencil for many pearls. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -59,15 +63,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 15.1 Keep a Ball in a Bowl | Shorten the way from the middle, but keep the direction. |
 | 15.2 Push Two Pearls Apart | If the distance is too small, use the smallest allowed distance instead. |
 | 15.3 Turn the Shine to the Light | The bright spot sits on the side of the light, always at the same distance. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -80,3 +75,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/15_PEARL.vls`](.vvvv/work/15_PEARL.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 14 · Shell](../14_SHELL/README.md) · [All days](../README.md) · [Day 16 · Wave →](../16_WAVE/README.md)

@@ -37,7 +37,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day25` in `25_NEON.vl`. The notes in it are in German.*
@@ -51,6 +51,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Alley` | Bricks and pavement. |
 | `NeonInkDraw` | The glow is a wide gray line. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -60,15 +64,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 25.1 Move Only After a Real Step | Keep the old point until the mouse is far enough away. |
 | 25.2 Make a Tube from Two Lines | Draw the same line twice: thick and white, then thinner and black. |
 | 25.3 Start Like a Neon Tube | Noise plus a rising number. First it flickers, later the noise can not win. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -81,3 +76,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/25_NEON.vls`](.vvvv/work/25_NEON.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 24 · Halation](../24_HALATION/README.md) · [All days](../README.md) · [Day 26 · Bioluminescent →](../26_BIOLUMINESCENT/README.md)

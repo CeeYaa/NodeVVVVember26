@@ -38,7 +38,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day21` in `21_SUNBEAM.vl`. The notes in it are in German.*
@@ -50,6 +50,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Dust` | 1600 grains, visible only in the light. |
 | `SunbeamInkDraw` | The light is a gap in the gray. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -59,15 +63,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 21.1 Switch Between Day and Night | The sun is a sine. Above zero it is day, below zero it is night. |
 | 21.2 Show Dust Only in the Sunbeam | A beam is a band. Take the slanted line away from x and test if the rest is small. |
 | 21.3 Drift Like Dust | Give each point its own place in the noise. All drift, none together. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -80,3 +75,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/21_SUNBEAM.vls`](.vvvv/work/21_SUNBEAM.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 20 · Smoke](../20_SMOKE/README.md) · [All days](../README.md) · [Day 22 · Lens →](../22_LENS/README.md)

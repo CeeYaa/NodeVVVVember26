@@ -11,7 +11,7 @@
 - Install vvvv gamma 8.1 or newer and download the **whole repository** ([how](../README.md#start-in-three-steps)).
 - The big nodes of this day are ready-made in [`08_MYCELIUM.vl`](08_MYCELIUM.vl). Here you put them together piece by piece. This day has no way back: its rumble is not connected.
 - Your own patch is a copy of the template. Bring in the nodes of this day: in your copy press `Ctrl+Shift+E` (*Add Existing Dependency*) and choose `08_MYCELIUM/08_MYCELIUM.vl`.
-- How the template works and four common traps: [`00_Common/Manual.md`](../00_Common/Manual.md).
+- New to vvvv? The words used here (node, pin, link, slot, seed …), how the template works and four common traps are in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 **How to read the plans.** **Yellow** is what you add in this step. **Black lines** are new links, gray lines are already there. The strip on top shows where you are in the patch: input, logic, drawing or window.
 
@@ -92,7 +92,7 @@ Dots become lines.
 <td width="50%" valign="top"><img src="images/manual/08c.jpg" width="100%" alt="Mycelium after this step"></td>
 </tr></table>
 
-**Parts:** 1 × Links Ridge  
+**Parts:** new links: Ridge  
 
 **Connect:**
 

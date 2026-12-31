@@ -26,6 +26,8 @@ It is a small interactive scene. It works with a gamepad, a mouse and the keyboa
 | Menu | help text on / off |
 | Mouse or touch | move the cursor, press to drop food |
 
+The gamepad does not vibrate on this day.
+
 After 12 seconds without input the scene plays by itself. Any input brings it back to you.
 
 ## Start it
@@ -42,7 +44,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
@@ -69,7 +71,7 @@ An agent knows nothing about Berlin. It smells at three places: ahead, left and 
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
 1. **Copy the template.** Copy [`00_Common/00_START.vl`](../00_Common/00_START.vl), rename it (it has to stay in `00_Common`), change the titles.
 2. **Stations.** `BerlinStations` and `MapPoint`: from latitude and longitude to the picture.
@@ -109,17 +111,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | How far an agent smells | `AgentSteer`, `Sense`, pin `Distance` | 9 cells |
 | How fast trails fade | right stick, or `SlimeControl` | 0.9, range 0.8 to 0.99 |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-- This day has no vibration.
-- Slow: about 18 pictures per second were measured on the PC.
-
 ## Files in this folder
 
 | File | What it is |
@@ -131,3 +122,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/08_MYCELIUM.vls`](.vvvv/work/08_MYCELIUM.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 07 · Tree](../07_TREE/README.md) · [All days](../README.md) · [Day 09 · Winged →](../09_WINGED/README.md)

@@ -38,7 +38,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day28` in `28_XRAY.vl`. The notes in it are in German.*
@@ -50,6 +50,10 @@ Read it from top to bottom: input, logic, drawing.
 | `WatchCase` | The case, always visible. |
 | `XrayInkDraw` | The hatching is already there. `ClipPath` shows it only on the gears. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -59,15 +63,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 28.1 Find Where Two Shapes Overlap | Ask both circles. Only where both say yes there is metal behind metal. |
 | 28.2 Cross Two Hatchings | Draw the lines once. The same layer turned by a quarter makes it darker. |
 | 28.3 Stop a Motion with One Click | Count the clicks. Odd means stop, even means go. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -80,3 +75,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/28_XRAY.vls`](.vvvv/work/28_XRAY.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 27 · Ghost](../27_GHOST/README.md) · [All days](../README.md) · [Day 29 · Chromatic →](../29_CHROMATIC/README.md)

@@ -36,7 +36,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day22` in `22_LENS.vl`. The notes in it are in German.*
@@ -48,6 +48,10 @@ Read it from top to bottom: input, logic, drawing.
 | `LensOptics` | The lens only moves the points of the lines. |
 | `LensInkDraw` | Ink, glass and handle. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -57,15 +61,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 22.1 Magnify Around a Point | Subtract the centre, scale, add the centre again. |
 | 22.2 Build a Fish-Eye | Zoom strongly in the middle and not at all at the edge. |
 | 22.3 Make a Lens Fringe | Draw the same picture three times, each a little bigger. Only the edge splits. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -78,3 +73,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/22_LENS.vls`](.vvvv/work/22_LENS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 21 · Sunbeam](../21_SUNBEAM/README.md) · [All days](../README.md) · [Day 23 · Analogue →](../23_ANALOGUE/README.md)

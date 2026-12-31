@@ -11,7 +11,7 @@
 - Install vvvv gamma 8.1 or newer and download the **whole repository** ([how](../README.md#start-in-three-steps)).
 - The big nodes of this day are ready-made in [`17_CAUSTICS.vl`](17_CAUSTICS.vl). Here you put them together piece by piece. The shaders of this day are in `shaders/`.
 - Your own patch is a copy of the template. Bring in the nodes of this day: in your copy press `Ctrl+Shift+E` (*Add Existing Dependency*) and choose `17_CAUSTICS/17_CAUSTICS.vl`.
-- How the template works and four common traps: [`00_Common/Manual.md`](../00_Common/Manual.md).
+- New to vvvv? The words used here (node, pin, link, slot, seed …), how the template works and four common traps are in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 **How to read the plans.** **Yellow** is what you add in this step. **Black lines** are new links, gray lines are already there. The strip on top shows where you are in the patch: input, logic, drawing or window.
 
@@ -67,7 +67,7 @@ The wind makes waves, and every wave is a small lens.
 <td width="50%" valign="top"><img src="images/manual/17b.jpg" width="100%" alt="Caustics after this step"></td>
 </tr></table>
 
-**Parts:** 1 × Value at Pool  
+**Parts:** new value at `Pool`  
 
 **Connect:**
 
@@ -95,7 +95,7 @@ It stands at the edge of the picture, that is where the light comes from.
 **Connect:**
 
 - `SunInkDraw.Sun` = -0.55, -0.45, the same value as at `PoolInk`
-- `SunInkDraw.Words` empty lassen
+- Leave `SunInkDraw.Words` empty
 - `SunInkDraw.Layer` and `HudDraw.Layer` → `Group`
 - `PoolInk` → `InkOver.Picture`, `Group` → `InkOver.Drawing`
 - `InkOver` → `TextureWindow.Input`

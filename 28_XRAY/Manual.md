@@ -11,7 +11,7 @@
 - Install vvvv gamma 8.1 or newer and download the **whole repository** ([how](../README.md#start-in-three-steps)).
 - The big nodes of this day are ready-made in [`28_XRAY.vl`](28_XRAY.vl). Here you put them together piece by piece.
 - Your own patch is a copy of the template. Bring in the nodes of this day: in your copy press `Ctrl+Shift+E` (*Add Existing Dependency*) and choose `28_XRAY/28_XRAY.vl`.
-- How the template works and four common traps: [`00_Common/Manual.md`](../00_Common/Manual.md).
+- New to vvvv? The words used here (node, pin, link, slot, seed …), how the template works and four common traps are in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 **How to read the plans.** **Yellow** is what you add in this step. **Black lines** are new links, gray lines are already there. The strip on top shows where you are in the patch: input, logic, drawing or window.
 
@@ -54,31 +54,31 @@ From outside you only see the closed watch.
 - `Movement.Zoom` and `Focus` → `WatchCase`
 - `WatchCase.Lines` → `XrayInkDraw.Case`
 
-**Check:** A pocket watch with a chain. Scale and beam are there already, nothing is behind them yet.
+**Check:** A pocket watch with a chain. Scale and bar are there already, nothing is behind them yet.
 
 ## Step 3 · The gears
 
-What lies in the beam becomes visible.
+What lies in the bar becomes visible.
 
 <table><tr>
 <td width="50%" valign="top"><img src="images/manual/step3.svg" width="100%" alt="Node plan of step 3: The gears"></td>
 <td width="50%" valign="top"><img src="images/manual/28b.jpg" width="100%" alt="X-ray after this step"></td>
 </tr></table>
 
-**Parts:** 1 × Link Gear Lines  
+**Parts:** new link: Gear Lines  
 
 **Connect:**
 
 - `XrayInkDraw`: `Beam` 0, `Width` 0.5
 - `Movement.Gear Lines` → `XrayInkDraw`
 
-**Check:** Gears turn only inside the beam. They are cut off at its edge.
+**Check:** Gears turn only inside the bar. They are cut off at its edge.
 
 > **Magnifying glass: Cut instead of calculate**
 >
 > <img src="images/manual/zoom3.svg" width="480" alt="Cut instead of calculate">
 >
-> The gears are always drawn whole. A clip lets only the strip inside the beam through. Skia does the work.
+> The gears are always drawn whole. A clip lets only the strip inside the bar through. Skia does the work.
 
 ## Step 4 · The hatching
 
@@ -89,7 +89,7 @@ The more metal lies behind each other, the denser it gets.
 <td width="50%" valign="top"><img src="images/manual/28c.jpg" width="100%" alt="X-ray after this step"></td>
 </tr></table>
 
-**Parts:** 1 × Links Plate, Outlines  
+**Parts:** new links: Plate, Outlines  
 
 **Connect:**
 
@@ -116,7 +116,7 @@ You move the scanner over it.
 - `Speed`, `Depth`, `View`, `Seed` → `Movement`
 - `Hud` → `HudDraw.Hud`
 
-**Check:** The mouse or the left stick moves the beam, the right stick changes its width. The trigger drives the clockwork, Y zooms in.
+**Check:** The mouse or the left stick moves the bar, the right stick changes its width. The trigger drives the clockwork, Y zooms in.
 
 ## Step 6 · The way back
 

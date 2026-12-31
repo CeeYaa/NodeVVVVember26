@@ -37,7 +37,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day16` in `16_WAVE.vl`. The notes in it are in German.*
@@ -50,6 +50,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Pond` | The wave equation. The memory is a picture: each pixel stores its height now and the height before. |
 | `StoneInkDraw` | Stones and target in ink. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -59,15 +63,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 16.1 Send a Wave Outward | Take the time and subtract the distance. Far points move later. |
 | 16.2 Let a Wave Get Smaller | Multiply the wave by a number below one, again and again per distance. |
 | 16.3 Make Two Waves Beat | Mix two waves that are almost equally fast, half and half. They help each other, then cancel. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -81,3 +76,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 15 · Pearl](../15_PEARL/README.md) · [All days](../README.md) · [Day 17 · Caustics →](../17_CAUSTICS/README.md)

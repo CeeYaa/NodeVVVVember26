@@ -33,7 +33,7 @@ Copy, rename, change two titles.
 
 **Connect:**
 
-- Copy `00_START.vl` ****inside this folder**** and give the copy a name, for example `MyDay.vl`. It looks for `Common.vl` right next to it.
+- Copy `00_START.vl` **inside this folder** and give the copy a name, for example `MyDay.vl`. It looks for `Common.vl` right next to it.
 - Change the title in `Renderer` and in `HudDraw`
 - If you need them, add dependencies with `Ctrl+Shift+E` (Add Existing Dependency): `Ink.vl` for `Clock` and more ink, `Shade.vl` for shaders, `NN_NAME/NN_NAME.vl` for the nodes of a day
 
@@ -73,6 +73,24 @@ The finished days have no window of their own. They are one process with a hand 
 - Three values go back through pads and arrive in the next frame: `Source` and `Client` of `SoloWindow`, `Rumble` of your day → `SoloHand`
 
 **Check:** Open `12_EROSION/Play12.vl` and compare: it is exactly this. Wait a moment without touching anything and the ghost plays.
+
+## Words you will meet
+
+| Word | What it means |
+|---|---|
+| Node | a box that does one job. Many nodes connected are a patch |
+| Pin | the small connectors of a node: inputs on top, outputs at the bottom. `Sheet.Seed` means the pin `Seed` of the node `Sheet` |
+| Link | the line from an output to an input. `A` → `B` in the text means: draw a link from A to B |
+| Dependency | another file or package whose nodes you may use. `Ctrl+Shift+E` adds a file |
+| Pad, slot | a place that keeps a value until the next frame. One part of the patch writes it, another reads it |
+| Region | a frame around nodes. `ForEach` runs them once per item of a list, `Cache` only when an input changes |
+| Frame | one picture. The whole patch is calculated new for every frame, about 60 times per second |
+| `Dt` | the time since the last frame, in seconds. With it things move equally fast on every computer |
+| Seed | the start number for chance. The same seed always gives the same result |
+| Layer | something drawn. A `Group` stacks layers: further right means further in front |
+| Place | the middle of the window is 0, 0. The top is −1, the bottom is 1, so y points down |
+| Angle | 1 is a full turn, not 360 |
+| Rumble | the vibration of the gamepad |
 
 ## Four traps
 

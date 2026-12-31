@@ -36,7 +36,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day19` in `19_SHIMMER.vl`. The notes in it are in German.*
@@ -48,6 +48,10 @@ Read it from top to bottom: input, logic, drawing.
 | `SequinWall` | Each sequin remembers only one number: 0 is white, 1 is black. |
 | `FlipShapes`, `ShimmerInkDraw` | Turning sequins are narrow ellipses, drawn as ink dots. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -57,15 +61,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 19.1 Turn a Coin Without 3D | A flat circle whose width follows a cosine looks like a turning coin. |
 | 19.2 Sparkle Only for a Moment | A high power keeps the top of a wave and presses the rest to zero. |
 | 19.3 Lay Bricks | DIV gives the row, MOD the column. Every second row moves by half. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -78,3 +73,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/19_SHIMMER.vls`](.vvvv/work/19_SHIMMER.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 18 · Prism](../18_PRISM/README.md) · [All days](../README.md) · [Day 20 · Smoke →](../20_SMOKE/README.md)

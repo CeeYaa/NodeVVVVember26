@@ -42,7 +42,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
@@ -68,9 +68,9 @@ The scene itself is a normal coloured 3D scene. Only the last step turns it into
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
-1. **Copy the template and add the packages.** `VL.Stride` and the physics package. The start file already passes the package folder.
+1. **Copy the template and add the packages.** `VL.Stride` and the physics package. `Play02.bat` already tells vvvv where the included physics package is.
 2. **Room.** `FurnitureDay`, `SceneTexture`, `TextureWindow`. Now you see the coloured scene.
 3. **Ink.** `InkOutline` between `SceneTexture` and window; a `Stopwatch` drives the tremble.
 4. **Title.** `HudDraw` → `SkiaTexture` → `HudOver`.
@@ -110,15 +110,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | Weight | `SpawnOne` | density 120 fabric and light parts, 500 wood |
 | Camera distance | `FurnitureDay` | 7 m, range 2.5 to 14 m |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026). The exported program starts on Windows.
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-
 ## Files in this folder
 
 | File | What it is |
@@ -131,3 +122,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 01 · Origami](../01_ORIGAMI/README.md) · [All days](../README.md) · [Day 03 · Stitch →](../03_STITCH/README.md)

@@ -38,7 +38,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day23` in `23_ANALOGUE.vl`. The notes in it are in German.*
@@ -49,6 +49,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Beam` | x and y are two sine waves. Their ratio makes the figure. |
 | `AnalogueInkDraw` | A screen made of paper. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -58,15 +62,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 23.1 Draw a Figure with Two Waves | One wave moves x, the other moves y. The ratio 3 to 2 draws the figure. |
 | 23.2 Draw a Tail That Fades | Ask where the point was a moment ago, once per slice. No memory needed. |
 | 23.3 Overdrive a Wave | Make the wave too loud, then clamp it. A sine becomes a square. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -79,3 +74,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/23_ANALOGUE.vls`](.vvvv/work/23_ANALOGUE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 22 · Lens](../22_LENS/README.md) · [All days](../README.md) · [Day 24 · Halation →](../24_HALATION/README.md)

@@ -38,7 +38,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
@@ -64,7 +64,7 @@ Each moth feels a few pushes: towards the light, away from close neighbours, tow
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
 1. **Copy the template.** Copy [`00_Common/00_START.vl`](../00_Common/00_START.vl), rename it (it has to stay in `00_Common`), change the titles.
 2. **Light.** A gray circle and a black dot.
@@ -104,17 +104,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | How much they stay together | pad `Cohesion` | 0.4 |
 | Circling around the light | pad `Orbit` | 0.7 |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026). The exported program starts on Windows.
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-- The help text mentions gyro through Steam Input. That needs a setting in Steam and has not been tested.
-- A version on the graphics card was planned but not built.
-
 ## Files in this folder
 
 | File | What it is |
@@ -126,3 +115,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/09_WINGED.vls`](.vvvv/work/09_WINGED.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 08 · Mycelium](../08_MYCELIUM/README.md) · [All days](../README.md) · [Day 10 · Geode →](../10_GEODE/README.md)

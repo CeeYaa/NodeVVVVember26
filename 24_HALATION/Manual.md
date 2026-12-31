@@ -11,7 +11,7 @@
 - Install vvvv gamma 8.1 or newer and download the **whole repository** ([how](../README.md#start-in-three-steps)).
 - The big nodes of this day are ready-made in [`24_HALATION.vl`](24_HALATION.vl). Here you put them together piece by piece.
 - Your own patch is a copy of the template. Bring in the nodes of this day: in your copy press `Ctrl+Shift+E` (*Add Existing Dependency*) and choose `24_HALATION/24_HALATION.vl`.
-- How the template works and four common traps: [`00_Common/Manual.md`](../00_Common/Manual.md).
+- New to vvvv? The words used here (node, pin, link, slot, seed …), how the template works and four common traps are in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 **How to read the plans.** **Yellow** is what you add in this step. **Black lines** are new links, gray lines are already there. The strip on top shows where you are in the patch: input, logic, drawing or window.
 
@@ -72,7 +72,7 @@ Lights move, the film only covers the right side.
 - `Street.Lines` and `Lit`, `Lights.Centres`, `Radii`, `Bright`, `Car` → `Film`
 - `Clock.Time` and `Dt` → `Lights`, `Clock.Time` → `Film`
 - `Film`: `Split` 0.15, `Strength` 1, `Seed` 24
-- `Film.Shaken` → `HalationInkDraw.Lines`, `Spots`, `Halo Radii`, `Gate`, `Split Line` → gleichnamig, plus `Lights.Radii`
+- `Film.Shaken` → `HalationInkDraw.Lines`, `Spots`, `Halo Radii`, `Gate`, `Split Line` → same-named inputs, plus `Lights.Radii`
 
 **Check:** Right of the line, moon, lamps and car have a gray halo. Not on the left.
 
@@ -91,7 +91,7 @@ Now it is film.
 <td width="50%" valign="top"><img src="images/manual/24c.jpg" width="100%" alt="Halation after this step"></td>
 </tr></table>
 
-**Parts:** 1 × Links Grain, Bleeds  
+**Parts:** new links: Grain, Bleeds  
 
 **Connect:**
 

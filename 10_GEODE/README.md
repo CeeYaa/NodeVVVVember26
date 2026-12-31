@@ -39,7 +39,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
@@ -67,7 +67,7 @@ The patch has no animation. It has one number, the crack. The gap follows it sof
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
 1. **Copy the template.** Copy [`00_Common/00_START.vl`](../00_Common/00_START.vl), rename it (it has to stay in `00_Common`), change the titles.
 2. **Stone.** `AgateRing`: a circle with noise, filled gray.
@@ -107,16 +107,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | Size of stone and cavity | `GeodeRings`, `RandomSpread (2d)` | 0.67 and 0.43 on average |
 | Number of knocks | `CrackRumble` | 12 |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-- The crack grows per frame, not per second. On a slower device it opens more slowly.
-
 ## Files in this folder
 
 | File | What it is |
@@ -128,3 +118,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/10_GEODE.vls`](.vvvv/work/10_GEODE.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 09 · Winged](../09_WINGED/README.md) · [All days](../README.md) · [Day 11 · Cavernous →](../11_CAVERNOUS/README.md)

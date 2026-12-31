@@ -36,7 +36,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day13` in `13_DUNE.vl`. The notes in it are in German.*
@@ -48,6 +48,10 @@ Read it from top to bottom: input, logic, drawing.
 | Shaders `DuneField`, `DuneInk` | The dunes have no memory: each height follows directly from place, wind and the way travelled. Then light, shadow and ink. |
 | `DuneInkDraw` | Grains, sun and wind arrow. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -57,15 +61,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 13.1 Lean a Wave with the Wind | Push each point sideways by its own height. The top moves most. |
 | 13.2 Cast a Long Shadow | Shadow length is cosine divided by sine of the sun angle, times the height. |
 | 13.3 Shade Only One Side | Where the curve goes up and where it goes down is the sign of its slope. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -79,3 +74,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 12 · Erosion](../12_EROSION/README.md) · [All days](../README.md) · [Day 14 · Shell →](../14_SHELL/README.md)

@@ -36,7 +36,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day20` in `20_SMOKE.vl`. The notes in it are in German.*
@@ -47,6 +47,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Smoke` | Air that cannot be compressed (Stable Fluids, Jos Stam 1999), in three shaders one after the other. |
 | `StickInkDraw` | Holder, stick, glow and ash. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -56,15 +60,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 20.1 Let Smoke Rise | Read noise at height plus time, and multiply it with the height. Calm below, wild above. |
 | 20.2 Turn Noise into Wind | Use noise as an angle. Neighbours then point in almost the same direction. |
 | 20.3 Push Points Out of the Way | Divide by the distance twice. Near points move far, far points stay. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -78,3 +73,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 19 · Shimmer](../19_SHIMMER/README.md) · [All days](../README.md) · [Day 21 · Sunbeam →](../21_SUNBEAM/README.md)

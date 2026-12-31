@@ -43,7 +43,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Flow](images/flow.svg)
 *The same order as in the patch.*
@@ -69,7 +69,7 @@ A stitch is not a drawing, it is a value from 0 to 2. From 0 to 1 the first diag
 
 ## How to build it, step by step
 
-The order is always: picture first, then style, then input, then logic. So you see something after every step.
+The order is always: picture first, then style, then input, then logic. So you see something after every step. This is the short version. [`Manual.md`](Manual.md) has every step with a plan and a picture.
 
 1. **Copy the template.** See [`00_Common/00_START.vl`](../00_Common/00_START.vl).
 2. **Cloth.** `StitchCloth` gives the holes; draw them as points.
@@ -111,16 +111,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | Motif | `StitchImage` (the formula) | winter picture |
 | Automatic sewing | `StitchBoard`, pin `Auto Speed` | LT |
 
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version. An older version of this day (with C#) ran there.
-- A plotter output was planned but not finished.
-
 ## Files in this folder
 
 | File | What it is |
@@ -132,3 +122,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/03_STITCH.vls`](.vvvv/work/03_STITCH.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 02 · Furniture](../02_FURNITURE/README.md) · [All days](../README.md) · [Day 04 · Brass →](../04_BRASS/README.md)

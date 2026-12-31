@@ -11,6 +11,7 @@
 - Install vvvv gamma 8.1 or newer and download the **whole repository** ([how](../README.md#start-in-three-steps)).
 - Make a new, empty patch and save it in `00_Common`, for example as `My01.vl`. There it finds its neighbours.
 - You only build steps 1 to 4 once. All other days start with the finished template [`00_Common/00_START.vl`](../00_Common/Manual.md). You can do that here too and begin with step 5.
+- New to vvvv? The words used here (node, pin, link, slot, seed …), how the template works and four common traps are in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 **How to read the plans.** **Yellow** is what you add in this step. **Black lines** are new links, gray lines are already there. The strip on top shows where you are in the patch: input, logic, drawing or window.
 
@@ -59,7 +60,7 @@ Square out, style in. From now on everything looks like the series.
 >
 > <img src="images/manual/zoom2.svg" width="480" alt="How StartInkDraw is built">
 >
-> The same square three times: shadow, paper, edge. Only the colour differs, and the shadow sits 0.04 to the side. You build this ****once****. After that you just take it along.
+> The same square three times: shadow, paper, edge. Only the colour differs, and the shadow sits 0.04 to the side. You build this **once**. After that you just take it along.
 
 ## Step 3 · The mouse
 
@@ -98,7 +99,7 @@ A second way, the same effect. The rest of the patch does not notice.
 - `PadInput.A` → `OR.Input 2`
 - `OR` → `Switch.Condition`
 
-**Check:** Holding A does the same as the mouse. ****This is exactly what `00_START.vl` contains, ready-made.****
+**Check:** Holding A does the same as the mouse. **This is exactly what `00_START.vl` contains, ready-made.**
 
 ## Step 5 · The sheet
 

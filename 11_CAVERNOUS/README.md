@@ -34,7 +34,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day11` in `11_CAVERNOUS.vl`. The notes in it are in German.*
@@ -46,6 +46,10 @@ Read it from top to bottom: input, logic, drawing.
 | `Torch` | Casts rays to see what the torch shows, and remembers what was seen. |
 | `CaveInkDraw` | White is light, gray is memory. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -55,15 +59,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 11.1 Light Only What Is Near | Compare the distance to the mouse with a radius. Every point decides for itself. |
 | 11.2 Remember What You Saw | A FlipFlop inside a region gives each point its own memory. |
 | 11.3 Cut a Cave Out of Noise | Noise above a limit is wall, below it is open. One comparison makes rock. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -76,3 +71,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`.vvvv/work/11_CAVERNOUS.vls`](.vvvv/work/11_CAVERNOUS.vls) | the same patch as text, only for reading (see [the main README](../README.md#vl-and-vls)) |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 10 · Geode](../10_GEODE/README.md) · [All days](../README.md) · [Day 12 · Erosion →](../12_EROSION/README.md)

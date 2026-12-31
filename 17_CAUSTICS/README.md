@@ -35,7 +35,7 @@ No gamepad? Arrow keys = left stick and D-pad, Space or Enter = A, Backspace = B
 
 ## How the patch works
 
-Read it from top to bottom: input, logic, drawing.
+Read it from top to bottom: input, logic, drawing. New to vvvv? The most important words are explained in [`00_Common/Manual.md`](../00_Common/Manual.md#words-you-will-meet).
 
 ![Patch](images/04_patch.jpg)
 *The patch `Day17` in `17_CAUSTICS.vl`. The notes in it are in German.*
@@ -47,6 +47,10 @@ Read it from top to bottom: input, logic, drawing.
 | Shader `PoolInk` | Refraction: where does the light land on the floor? |
 | `SunInkDraw` | The sun at the edge of the picture. |
 
+### Build it yourself
+
+[`Manual.md`](Manual.md) shows how to put this day together, step by step, with a plan and a picture for every step.
+
 ### Small help patches
 
 Each one shows a single trick from this day, small enough to copy. They are in [`help/`](help) and open on their own.
@@ -56,15 +60,6 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | 17.1 Bend Light Through Water | Every ray is pushed by the slope of the wave. Where rays meet it gets bright. |
 | 17.2 Wobble the Tiles | Move x with a wave of y. Straight lines start to swim. |
 | 17.3 Slide Along a Square Frame | Divide a direction by its longer side. The circle becomes a square. |
-
-## Tested and open
-
-**Tested:** runs in the vvvv editor on Windows 11 without errors (27 December 2026).
-
-**Open:**
-
-- Not tried with a real gamepad yet.
-- Not tried on a Steam Deck in this version.
 
 ## Files in this folder
 
@@ -78,3 +73,5 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | [`shaders/`](shaders) | the shaders (SDSL) of this day |
 | [`help/`](help) | three small patches, each one shows a single trick |
 | [`images/`](images) | the pictures of this page |
+
+[← Day 16 · Wave](../16_WAVE/README.md) · [All days](../README.md) · [Day 18 · Prism →](../18_PRISM/README.md)
