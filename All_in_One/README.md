@@ -6,17 +6,17 @@
 
 ## What happens
 
-1. The app starts with the screensaver: day after day, each one plays by itself.
-2. Touch the gamepad, the mouse or a key, and the menu comes. There are five menus. Chance decides which one you get.
-3. Choose a day and play.
-4. Nobody there for 30 seconds? The screensaver comes back.
+1. The app starts with a menu. There are five menus. Chance decides which one you get.
+2. Choose a day and play.
+3. Nobody there for 30 seconds? The screensaver starts: day after day, each one plays by itself. You can change the time in the settings.
+4. Touch the gamepad, the mouse or a key during the screensaver, and you play the day that is running.
 
 | Gamepad | Keyboard | What it does |
 |---|---|---|
 | Left stick, D-pad | arrows | choose |
 | A | Enter, Space | play this day |
-| B | Backspace | back |
-| Menu | Esc, M | settings |
+| B | Backspace | in the menu: start the screensaver. In the settings: back to the menu |
+| Menu | Esc, M | open the menu. In the menu: open the settings |
 
 The mouse works too. How each day is played is on the page of that day.
 
