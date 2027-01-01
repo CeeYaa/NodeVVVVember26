@@ -1,18 +1,97 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0059-g3ce8478fe6"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 
 application {
-    // Ink.vl – das Werkzeug der Serie
-    // Tuschestift, Tuschepfad, Beschriftung, Uhr und Vitrinen-Modus. Jeder Tag 11–20 benutzt diese Nodes.
-    // Doppelklick auf einen Node im Tagesdokument führt hierher.
     operation Create() {
     }
     operation Update() {
     }
+    // Kürzt Strecken auf einen Kreis, was ihn verfehlt, fällt weg. Der Stift zerlegt jede Linie in Stücke von 0,008: Was niemand sieht, soll er nicht zerlegen.
+
+    // Ink.vl – das Werkzeug der Serie
+    // Tuschestift, Tuschepfad, Beschriftung, Uhr und Vitrinen-Modus. Jeder Tag 11–20 benutzt diese Nodes.
+    // Doppelklick auf einen Node im Tagesdokument führt hierher.
+    static operation Trim(Lines as Spread<Spread<Vector2>>, Centre as Vector2, Radius as float) -> (`Lines Out` as Spread<Spread<Vector2>>) {
+        node square = Primitive.Float32.`*`(Input: Radius, `Input 2`: Radius)
+        cut = foreach input in Lines {
+                node a = Collections.Spread.GetSlice(Input: input, Index: 0 as int)
+                node b = Collections.Spread.GetSlice(Input: input, Index: 1 as int)
+                node way = `2D`.Vector2.`-`(Input: b.Result, `Input 2`: a.Result)
+                node to_ = `2D`.Vector2.`-`(Input: Centre, `Input 2`: a.Result)
+                node length = `2D`.Vector2.Length(Input: way)
+                node safe = Math.Max(Input: length.Result, `Input 2`: 0.00001 as float)
+                node inverse = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: safe)
+                node dir = `2D`.Vector2.`* (Scale)`(Input: way, Scalar: inverse)
+                node along = `2D`.Vector2.Dot(Input: to_, `Input 2`: dir)
+                node far = `2D`.Vector2.Dot(Input: to_, `Input 2`: to_)
+                node along2 = Primitive.Float32.`*`(Input: along.Result, `Input 2`: along.Result)
+                node off = Primitive.Float32.`-`(Input: far.Result, `Input 2`: along2)
+                node room = Primitive.Float32.`-`(Input: square, `Input 2`: off)
+                node room2 = Math.Max(Input: room, `Input 2`: 0 as float)
+                node half = Math.Sqrt(Input: room2)
+                node high = Primitive.Float32.`+`(Input: along.Result, `Input 2`: half)
+                node till = Math.Min(Input: high, `Input 2`: length.Result)
+                node low = Primitive.Float32.`-`(Input: along.Result, `Input 2`: half)
+                node from_ = Math.Max(Input: low, `Input 2`: 0 as float)
+                node step1 = `2D`.Vector2.`* (Scale)`(Input: dir, Scalar: from_)
+                node start = `2D`.Vector2.`+`(Input: a.Result, `Input 2`: step1)
+                node step2 = `2D`.Vector2.`* (Scale)`(Input: dir, Scalar: till)
+                node end_ = `2D`.Vector2.`+`(Input: a.Result, `Input 2`: step2)
+                node piece = Collections.Spread.Cons(Input: start, `Input 2`: end_)
+                node hit = till > from_
+                node b2i = Primitive.Boolean.ToInt32(Input: hit.Result)
+                node list = Collections.Spread.Cons(Input: piece.Result)
+                node kept = Collections.Spread.Take(Input: list.Result, Count: b2i.Result)
+                yield result = kept
+        }
+        node flat = Collections.Spread.Flatten(Input: cut.result)
+        `Lines Out` = flat
+    }
 
     layout {
-        pad `comment#1`  20,16,1100,95  valuebox[fontsize=9,stringtype=Comment]
+        pad `comment#1`  1160,20,420,34  valuebox[stringtype=Comment]
+        pad `comment Trim`  20,56,1100,95  valuebox[fontsize=9,stringtype=Comment]
+        operation Trim  1156,86,515,1395 {
+            input Lines  1249,111
+            input Centre  1396,131
+            region cut  1232,166,324,1203 {
+                border `input@top`  1056,-14
+                node a  1056,-14
+                node along  1056,-14
+                node along2  1056,-14
+                node b  1056,-14
+                node b2i  1056,-14
+                node dir  1056,-14
+                node end_  1056,-14
+                node far  1056,-14
+                node from_  1056,-14
+                node half  1056,-14
+                node high  1056,-14
+                node hit  1056,-14
+                node inverse  1056,-14
+                node kept  1056,-14
+                node length  1056,-14
+                node list  1056,-14
+                node low  1056,-14
+                node off  1056,-14
+                node piece  1056,-14
+                node room  1056,-14
+                node room2  1056,-14
+                node safe  1056,-14
+                node start  1056,-14
+                node step1  1056,-14
+                node step2  1056,-14
+                node till  1056,-14
+                node to_  1056,-14
+                node way  1056,-14
+                border `result@bottom`  1056,-14
+            }
+            input Radius  1592,561
+            node square  1570,596
+            node flat  1360,1399
+            output `Lines Out`  1362,1456
+        }
     }
 }
 
@@ -277,27 +356,27 @@ process Main.InkPaint {
     processNode
     operation Create() {
     }
-    operation Update(Width as float = 0.005, Deviation as float = 0.00175, Seed) -> (Paint) {
+    operation Update(Width as float = 0.005, Deviation as float = 0.00175, Seed, `Seg Length` as float = 0.008) -> (Paint) {
         // InkPaint – der Tuschestift: fast schwarz, runde Enden, zitternd
 
-        // Stroke gibt Farbe und Breite, Jitter verschiebt die Linie alle 0,008 um höchstens Deviation.
-        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Stroke Width`: Width, Join: "Round", Cap: "Round"]
-        node jitter = Graphics.Skia.Paint.PathEffects.Jitter[`Seg Length`: 0.008 as float, Deviation: Deviation, Seed: Seed]
+        // Stroke gibt Farbe und Breite, Jitter verschiebt die Linie alle Seg Length um höchstens Deviation.
+        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA, `Stroke Width`: Width, Join: "Bevel", Cap: "Round"]
+        node jitter = Graphics.Skia.Paint.PathEffects.Jitter[`Seg Length`: `Seg Length`, Deviation: Deviation, Seed: Seed]
         node paint2 = Graphics.Skia.Paint.SetPathEffect[Input: stroke, Effect: jitter]
         Paint = paint2
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,750,182  name=`1 Stift`  color=3
-        pad `comment stroke`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Width@Update`  416,155
-        input `Deviation@Update`  578,155
-        input `Seed@Update`  671,155
-        node stroke  390,179,65,19
-        node jitter  484,179,190,19
-        node paint2  390,218,98,19
-        output `Paint@Update`  392,257
+        pad `comment#1`  280,60  valuebox[stringtype=Comment]
+        input `Width@Update`  325,105
+        pad `comment stroke`  20,140,240,51  valuebox[stringtype=Comment]
+        node stroke  283,140
+        input `Seg Length@Update`  366,203
+        input `Deviation@Update`  388,222
+        input `Seed@Update`  410,241
+        node jitter  364,276
+        node paint2  283,328
+        output `Paint@Update`  285,385
     }
 }
 

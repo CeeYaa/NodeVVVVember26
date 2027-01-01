@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0059-g3ce8478fe6"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.IO.GamePad version="0.1.0-alpha"
@@ -410,7 +410,7 @@ process Main.InkPen {
     }
     operation Update(Width as float = 0.006, `Width Scale` as float = 1, Wobble as float = 0.004, `Wobble Scale` as float = 1, `Seg Length` as float = 0.03, Boil as float = 6) -> (Paint) {
         node strokeWidth = Primitive.Float32.`*`(Input: Width, `Input 2`: `Width Scale`)
-        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1), `Stroke Width`: strokeWidth, Join: "Round", Cap: "Round"]
+        node stroke = Graphics.Skia.Paint.Stroke[Color: (0.0706, 0.0706, 0.0706, 1), `Stroke Width`: strokeWidth, Join: "Bevel", Cap: "Round"]
         node deviation = Primitive.Float32.`*`(Input: Wobble, `Input 2`: `Wobble Scale`)
         node stopwatch = Animation.Stopwatch[Enabled: True]
         node boils = Primitive.Float32.`*`(Input: stopwatch.Time, `Input 2`: Boil)
@@ -447,27 +447,51 @@ process Main.InkLines {
     }
     operation Update(Starts as Spread<Vector2>, Ends as Spread<Vector2>, Paint) -> (Layer) {
         // InkLines – viele Striche: Anfang[i] nach Ende[i]
-        lines = foreach [pointA in Starts, pointB in Ends] {
-                node line = Graphics.Skia.Layers.Line[`Point A`: pointA, `Point B`: pointB, Paint: Paint]
-                yield result = line
+        // Alle Striche in einem Pfad. Die Tusche kocht nur sechsmal je Sekunde: Neu gerechnet wird, wenn sich Striche oder Stift ändern.
+        region ink = Primitive.Cache[] with [border = Starts, border2 = Ends, paint = Paint] {
+                node empty = Graphics.Skia.Paths.Create()
+                acc acc1 = empty
+                lines = foreach [input in border, input2 in border2] {
+                        node pair = Collections.Spread.Cons(Input: input, `Input 2`: input2)
+                        node addPoly = Graphics.Skia.Paths.AddPoly(Input: acc1, Points: pair.Result, Close: False)
+                        acc1 = addPoly
+                }
+                node ready = Graphics.Skia.Paint.GetFillPath(Input: acc1, Paint: paint, `Res Scale`: 400 as float)
+                out output = ready
         }
-        node group = Graphics.Skia.`Group (Spectral)`[Input: lines.result]
-        Layer = group
+        // Zittern und Strichbreite stecken schon im Pfad: Er wird nur noch gefüllt.
+        node flat = Graphics.Skia.Paint.SetStyle[Input: Paint, Value: "Fill"]
+        node plain = Graphics.Skia.Paint.SetPathEffect[Input: flat]
+        node drawPath = Graphics.Skia.Layers.DrawPath[Path: ink.output, Paint: plain]
+        Layer = drawPath
     }
 
     layout {
-        pad `comment lines`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Starts@Update`  61,109
-        input `Ends@Update`  141,109
-        input `Paint@Update`  221,109
-        region lines  40,133,275,75 {
-            border `pointA@top`  61,139
-            border `pointB@top`  141,139
-            node line  59,163,244,19
-            border `result@bottom`  61,202
+        pad `comment ink`  60,20,240,85  valuebox[stringtype=Comment]
+        input `Ends@Update`  207,139
+        input `Starts@Update`  155,171
+        input `Paint@Update`  291,185
+        region ink  56,220,219,341 {
+            border `border@top`  155,226
+            border `border2@top`  189,226
+            border `paint@top`  225,226
+            node empty  103,261
+            region lines  113,312,93,156 {
+                border `input@top`  155,318
+                border `input2@top`  189,318
+                border `acc1@top`  130,318
+                node pair  153,353
+                node addPoly  128,405
+                border `acc1@bottom`  130,462
+            }
+            node ready  188,498
+            border `output@bottom`  190,555
         }
-        node group  59,230,65,19
-        output `Layer@Update`  61,269
+        pad `comment flat`  290,440,240,34  valuebox[stringtype=Comment]
+        node flat  289,481
+        node plain  289,533
+        node drawPath  188,591
+        output `Layer@Update`  190,648
     }
 }
 
@@ -505,28 +529,50 @@ process Main.InkCircles {
     operation Create() {
     }
     operation Update(Centers as Spread<Vector2>, Radii as Spread<float>, Paint) -> (Layer) {
-        // InkCircles – viele Kreise: Mitte[i], Radius[i]
-        circles = foreach [position in Centers, radius in Radii] {
-                node circle = Graphics.Skia.Layers.Circle[Position: position, Radius: radius, Paint: Paint]
-                yield result = circle
+        // InkCircles – viele Kreise in einem einzigen Pfad: Mitte[i], Radius[i]
+        // Wie InkLines: Neu gerechnet wird nur, wenn sich Kreise oder Stift ändern.
+        region ink = Primitive.Cache[] with [border = Centers, border2 = Radii, paint = Paint] {
+                node empty = Graphics.Skia.Paths.Create()
+                acc acc1 = empty
+                circles = foreach [center in border, radius in border2] {
+                        node addCircle = Graphics.Skia.Paths.AddCircle(Input: acc1, Center: center, Radius: radius)
+                        acc1 = addCircle
+                }
+                node ready = Graphics.Skia.Paint.GetFillPath(Input: acc1, Paint: paint, `Res Scale`: 400 as float)
+                out output = ready
         }
-        node group = Graphics.Skia.`Group (Spectral)`[Input: circles.result]
-        Layer = group
+        // Zittern und Strichbreite stecken schon im Pfad: Er wird nur noch gefüllt.
+        node flat = Graphics.Skia.Paint.SetStyle[Input: Paint, Value: "Fill"]
+        node plain = Graphics.Skia.Paint.SetPathEffect[Input: flat]
+        node drawPath = Graphics.Skia.Layers.DrawPath[Path: ink.output, Paint: plain]
+        Layer = drawPath
     }
 
     layout {
-        pad `comment circles`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Centers@Update`  61,109
-        input `Radii@Update`  147,109
-        input `Paint@Update`  319,109
-        region circles  40,133,380,75 {
-            border `position@top`  61,139
-            border `radius@top`  147,139
-            node circle  59,163,349,19
-            border `result@bottom`  61,202
+        pad `comment ink`  290,10,240,68  valuebox[stringtype=Comment]
+        input `Radii@Update`  447,105
+        input `Centers@Update`  384,145
+        input `Paint@Update`  526,151
+        region ink  290,186,220,289 {
+            border `border@top`  384,192
+            border `border2@top`  424,192
+            border `paint@top`  460,192
+            node empty  316,227
+            region circles  347,278,94,104 {
+                border `center@top`  384,284
+                border `radius@top`  424,284
+                border `acc1@top`  364,284
+                node addCircle  362,319
+                border `acc1@bottom`  364,376
+            }
+            node ready  423,412
+            border `output@bottom`  425,469
         }
-        node group  59,230,65,19
-        output `Layer@Update`  61,269
+        node flat  524,395
+        pad `comment flat`  20,400,240,34  valuebox[stringtype=Comment]
+        node plain  524,447
+        node drawPath  423,505
+        output `Layer@Update`  425,562
     }
 }
 

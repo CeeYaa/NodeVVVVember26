@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
@@ -48,35 +48,35 @@ process Main.Day12 {
     }
 
     layout {
-        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,182,1487,140  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  461,253
-        input `Hand@Update`#2  777,253
-        node mouse  459,277,300,19
-        node padValue  775,277,572,19
-        frame `frame#2`  10,356,1487,186  name=`2 · Regen und Gelände`  color=7
-        pad `comment control`  20,402,300,68  valuebox[fontsize=9,stringtype=Comment]
-        node clock  1308,402,62,19
-        node control  557,448,785,19
-        output `Rumble@Update`  1416,495
-        node terrain  400,498,608,19
-        frame `frame#3`  10,576,1487,130  name=`3 · Karte`  color=9
-        pad `comment clockMap`  20,622,300,50  valuebox[fontsize=9,stringtype=Comment]
-        node clockMap  470,623,65,19
-        node map  400,662,100,19
-        frame `frame#4`  10,740,1487,260  name=`4 · Darüber zeichnen`  color=5
-        pad `comment clockDraw`  20,786,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  744,787
-        node clockDraw  661,804,65,19
-        node shown  742,811,65,19
-        node draw  471,850,255,19
-        node help  766,850,76,19
-        node group  471,889,720,19
-        node over  400,928,76,19
-        output `Picture@Update`  402,967
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        comment mouse  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,182,1487,140  name=`1 · Eingabe`  color=3
+        comment clock  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  461,238
+        input Hand@Update#2  777,238
+        node mouse  459,262,300,19
+        node padValue  775,262,572,19
+        frame #2  10,338,1487,204  name=`2 · Regen und Gelände`  color=7
+        node clock  1308,384,62,19
+        comment control  20,402,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node control  557,433,785,19
+        output Rumble@Update  1416,487
+        node terrain  557,494,608,19
+        frame #3  10,571,1644,139  name=`3 · Karte`  color=9
+        node clockMap  777,617,65,19
+        comment clockMap  20,622,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node map  557,666,100,19
+        frame #4  10,715,1487,285  name=`4 · Darüber zeichnen`  color=5
+        input Hand@Update#3  744,762
+        node clockDraw  661,779,65,19
+        comment clockDraw  20,786,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node shown  742,786,65,19
+        node draw  471,825,255,19
+        node help  766,825,76,19
+        node group  471,864,720,19
+        node over  400,913,76,19
+        output Picture@Update  402,967
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -241,211 +241,211 @@ process Main.ErosionControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment SeedStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3701,648  name=`1 Vitrine`  color=3
-        pad `comment either`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        comment SeedStart  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,102,3701,655  name=`1 Vitrine`  color=3
+        input A@Update#2  2305,145
+        input X@Update  2365,145
+        comment either  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
         pad SeedStart  433,155,35,15  comment=SeedStart
         pad PresetStart  662,155,35,15  comment=PresetStart
         pad LevelsStart  903,155,35,15  comment=LevelsStart
-        input `Time@Update`  1088,155
+        input Time@Update  1088,155
         pad RadiusStart  1223,155,35,15  comment=RadiusStart
         pad HelpStart  1452,155,35,15  comment=HelpStart
-        input `A@Update`#2  2305,155
-        input `X@Update`  2365,155
-        input `A@Update`  3398,155
+        input A@Update  3398,155
         pad CloudStart  3545,155,35,15  comment=CloudStart
-        node either  2303,179,65,19
+        node either  2303,169,65,19
         node tapA  3396,179,65,19
-        pad `this.Seed`  435,184
-        pad `this.Preset`  664,184
-        pad `this.Levels`  905,184
-        pad `this.Radius`  1225,184
-        pad `this.Help`  1454,184
-        pad `this.Cloud`  3547,184
-        input `B@Update`  2407,194
-        node either2  2303,218,107,19
-        output `Burst@Update`  3398,218
-        input `Y@Update`  2450,233
-        node either3  2303,257,150,19
-        input `Up@Update`  2492,272
-        node either4  2303,296,192,19
-        input `Down@Update`  2540,311
-        node either5  2303,335,240,19
-        input `L3@Update`  2602,350
-        node either6  2303,374,302,19
-        input `Menu@Update`  2650,389
-        node either7  2303,413,350,19
-        input `Left Stick@Update`  1981,428
-        input `Right Stick@Update`  2080,428
-        input `Right Trigger@Update`  2185,428
-        input `Mouse@Update`  2712,428
-        input `Mouse Down@Update`  2779,428
-        input `Dt@Update`  2878,428
-        node idle  1979,452,720,19
-        node ratio  3047,517,65,19
+        pad this.Seed  435,184
+        pad this.Preset  664,184
+        pad this.Levels  905,184
+        pad this.Radius  1225,184
+        pad this.Help  1454,184
+        input B@Update  2407,184
+        pad this.Cloud  3547,184
+        node either2  2303,208,107,19
+        output Burst@Update  3398,218
+        input Y@Update  2450,223
+        node either3  2303,247,150,19
+        input Up@Update  2492,262
+        node either4  2303,286,192,19
+        input Down@Update  2540,301
+        node either5  2303,325,240,19
+        input L3@Update  2602,340
+        node either6  2303,364,302,19
+        input Menu@Update  2650,379
+        node either7  2303,403,350,19
+        input `Left Stick`@Update  1981,418
+        input `Right Stick`@Update  2080,418
+        input `Right Trigger`@Update  2185,418
+        input Mouse@Update  2712,418
+        input `Mouse Down`@Update  2779,418
+        input Dt@Update  2878,418
+        node idle  1979,442,720,19
+        node ratio  3047,491,65,19
+        node frac  3047,530,65,19
         node turn  1860,556,65,19
-        node frac  3047,556,65,19
+        node isUnder  3107,569,65,19
         node product2  1860,595,65,19
-        node isUnder  3107,595,65,19
+        node beat  3105,624,65,19
         node sinValue  1769,634,65,19
         node sinValue2  1860,634,65,19
-        node beat  3107,634,65,19
         node product  1769,673,65,19
         node product3  1860,673,65,19
         node both  3007,673,105,19
         node isOver  3198,673,65,19
-        input `Y@Update`#2  3299,688
+        input Y@Update#2  3299,688
         node eight  1769,712,96,19
         node auto  3007,712,196,19
         node tapY  3297,712,65,19
-        frame `frame#2`  10,791,3701,563  name=`2 Wolke`  color=7
-        pad `comment swipe`  20,837,300,329  valuebox[fontsize=9,stringtype=Comment]
-        input `Left Stick@Update`#2  1369,837
-        input `Right Stick@Update`#2  3535,837
+        frame #2  10,791,3701,563  name=`2 Wolke`  color=7
+        comment swipe  20,837,300,329  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick`@Update#2  1369,837
+        input `Right Stick`@Update#2  3535,837
         node leftStickXY  1367,861,100,19
         node rightStickXY  3533,861,65,19
-        input `Dt@Update`#2  3655,876
-        input `Mouse@Update`#2  573,878
+        input Dt@Update#2  3655,876
+        input Mouse@Update#2  573,878
         node product6  3593,900,65,19
         node mouseXY  571,902,150,19
         node diff  1483,908,65,19
-        pad `this.Radius`#2  3506,915
-        input `Dt@Update`#3  1635,923
-        input `Dt@Update`#4  1807,923
+        pad this.Radius#2  3506,915
+        input Dt@Update#3  1635,923
+        input Dt@Update#4  1807,923
         node sum  3504,939,94,19
         node size  571,947,65,19
         node size2  747,947,65,19
         node point  1367,947,121,19
         node product4  1573,947,65,19
         node product5  1805,947,65,19
-        input `Mouse@Update`#3  830,962
+        input Mouse@Update#3  830,962
         node size3  3504,978,65,19
         node isUnder2  571,986,65,19
         node isUnder3  747,986,65,19
         node swipe  828,986,65,19
         node scaled  1367,986,211,19
         node minimum  1805,986,65,19
-        input `L3@Update`#2  3400,993
-        input `Mouse Down@Update`#2  909,1001
-        pad `this.Cloud`#2  1309,1001
-        pad `this.Cloud`#3  1735,1001
+        input L3@Update#2  3400,993
+        input `Mouse Down`@Update#2  909,1001
+        pad this.Cloud#2  1309,1001
+        pad this.Cloud#3  1735,1001
         node radius2  3398,1017,218,19
         node inside  571,1025,181,19
         node either8  828,1025,84,19
         node push  1307,1025,65,19
         node drift  1733,1025,77,19
-        output `Radius@Update`  3438,1050
+        output Radius@Update  3438,1050
         node both2  571,1064,262,19
         node byPad  1228,1064,511,19
-        pad `this.Radius`#3  3400,1070
-        input `Mouse@Update`#4  1886,1079
+        pad this.Radius#3  3400,1070
+        input Mouse@Update#4  1886,1079
         node carried  571,1103,1318,19
-        input `L3@Update`#3  522,1118
+        input L3@Update#3  522,1118
         node free  520,1142,106,19
         node freeXY  520,1181,65,19
         node clamped  440,1229,65,19
         node clamped2  580,1229,65,19
         node cloud2  440,1268,146,19
-        output `Cloud@Update`  480,1301
-        pad `this.Cloud`#4  442,1321
-        frame `frame#3`  10,1388,3701,406  name=`3 Regen`  color=9
-        pad `comment amounts`  20,1434,300,224  valuebox[fontsize=9,stringtype=Comment]
+        output Cloud@Update  480,1301
+        pad this.Cloud#4  442,1321
+        frame #3  10,1388,3701,406  name=`3 Regen`  color=9
+        comment amounts  20,1434,300,224  valuebox[fontsize=9,stringtype=Comment]
         node b2i  3297,1435,65,19
-        pad `this.Preset`#2  3239,1450
+        pad this.Preset#2  3239,1450
         node sum2  3237,1474,65,19
         node preset  3237,1513,65,19
         node amounts  2605,1533,120,19
-        pad `this.Preset`#3  3314,1546
+        pad this.Preset#3  3314,1546
         node slice  2605,1572,151,19
         node maximum  2605,1611,65,19
         node basic  2525,1650,85,19
-        input `Right Trigger@Update`#2  2781,1665
-        input `Mouse Down@Update`#3  2901,1665
+        input `Right Trigger`@Update#2  2781,1665
+        input `Mouse Down`@Update#3  2901,1665
         node maximum2  2525,1689,259,19
         node b2f  2899,1689,65,19
         node rain2  2525,1728,379,19
         node names  2379,1750,120,19
-        output `Rain@Update`  2565,1761
-        frame `frame#4`  10,1829,3701,313  name=`4 Insel`  color=5
-        pad `comment either9`  20,1875,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Up@Update`#2  508,1875
-        input `Down@Update`#2  568,1875
-        input `X@Update`#2  2949,1875
+        output Rain@Update  2565,1761
+        frame #4  10,1829,3701,313  name=`4 Insel`  color=5
+        comment either9  20,1875,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Up@Update#2  508,1875
+        input Down@Update#2  568,1875
+        input X@Update#2  2949,1875
         node lines  506,1899,65,19
         node either9  2947,1899,65,19
-        input `B@Update`#2  3034,1914
+        input B@Update#2  3034,1914
         node toFloat  506,1938,65,19
         node step  2947,1938,90,19
-        pad `this.Seed`#2  2889,1953
+        pad this.Seed#2  2889,1953
         node product7  506,1977,65,19
         node seed2  2887,1977,65,19
-        pad `this.Levels`#2  448,1992
-        pad `this.Seed`#3  2952,2010
-        output `Seed@Update`  2978,2010
+        pad this.Levels#2  448,1992
+        pad this.Seed#3  2952,2010
+        output Seed@Update  2978,2010
         node sum3  446,2016,65,19
         node levels2  446,2055,65,19
-        output `Levels@Update`  486,2088
-        pad `this.Levels`#3  448,2108
-        frame `frame#5`  10,2176,3701,262  name=`5 Text und Rumble`  color=2
-        pad `comment help`  20,2222,300,190  valuebox[fontsize=9,stringtype=Comment]
+        output Levels@Update  486,2088
+        pad this.Levels#3  448,2108
+        frame #5  10,2176,3701,262  name=`5 Text und Rumble`  color=2
+        comment help  20,2222,300,190  valuebox[fontsize=9,stringtype=Comment]
         node product8  2016,2222,65,19
-        pad `this.Help`#2  2160,2222
-        input `Menu@Update`#2  2220,2222
+        pad this.Help#2  2160,2222
+        input Menu@Update#2  2220,2222
         node mode  2291,2222,65,19
         node slice2  2379,2222,65,19
         node fmt  2525,2222,65,19
         node str  2887,2222,65,19
-        input `A@Update`#3  1893,2237
+        input A@Update#3  1893,2237
         node help  2158,2246,65,19
         node choice2  1891,2261,65,19
         node choice3  1979,2261,79,19
         node line  2291,2261,601,19
-        pad `this.Help`#3  2223,2279
+        pad this.Help#3  2223,2279
         node point2  1891,2300,93,19
         node long  2978,2326,65,19
-        output `Rumble@Update`  1893,2339
+        output Rumble@Update  1893,2339
         node choice  2158,2365,825,19
-        output `Hud@Update`  2160,2404
-        link `either.Input` <- `A@Update`#2
-        link `this.Seed` <- SeedStart
-        link `this.Preset` <- PresetStart
-        link `this.Levels` <- LevelsStart
-        link `this.Radius` <- RadiusStart
-        link `this.Help` <- HelpStart
-        link `this.Cloud` <- CloudStart
-        link `tapY.Value` <- `Y@Update`#2
-        link `leftStickXY.Input` <- `Left Stick@Update`#2
-        link `rightStickXY.Input` <- `Right Stick@Update`#2
-        link `product6.Input 3` <- `Dt@Update`#2
-        link `mouseXY.Input` <- `Mouse@Update`#2
-        link `sum.Input` <- `this.Radius`#2
-        link `product4.Input 2` <- `Dt@Update`#3
-        link `product5.Input` <- `Dt@Update`#4
-        link `swipe.Value` <- `Mouse@Update`#3
-        link `radius2.Condition` <- `L3@Update`#2
-        link `either8.Input 2` <- `Mouse Down@Update`#2
-        link `push.Input` <- `this.Cloud`#2
-        link `drift.Input` <- `this.Cloud`#3
-        link `this.Radius`#3 <- radius2
-        link `carried.Input 2` <- `Mouse@Update`#4
-        link `free.Condition` <- `L3@Update`#3
-        link `this.Cloud`#4 <- cloud2
-        link `sum2.Input` <- `this.Preset`#2
-        link `this.Preset`#3 <- preset
-        link `maximum2.Input 2` <- `Right Trigger@Update`#2
-        link `b2f.Input` <- `Mouse Down@Update`#3
-        link `lines.Minus` <- `Down@Update`#2
-        link `lines.Plus` <- `Up@Update`#2
-        link `either9.Input` <- `X@Update`#2
-        link `step.Minus` <- `B@Update`#2
-        link `seed2.Input` <- `this.Seed`#2
-        link `this.Seed`#3 <- seed2
-        link `sum3.Input` <- `this.Levels`#2
-        link `this.Levels`#3 <- levels2
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `choice2.Condition` <- `A@Update`#3
-        link `this.Help`#3 <- help
+        output Hud@Update  2160,2404
+        link either.Input <- A@Update#2
+        link this.Seed <- SeedStart
+        link this.Preset <- PresetStart
+        link this.Levels <- LevelsStart
+        link this.Radius <- RadiusStart
+        link this.Help <- HelpStart
+        link this.Cloud <- CloudStart
+        link tapY.Value <- Y@Update#2
+        link leftStickXY.Input <- `Left Stick`@Update#2
+        link rightStickXY.Input <- `Right Stick`@Update#2
+        link product6.`Input 3` <- Dt@Update#2
+        link mouseXY.Input <- Mouse@Update#2
+        link sum.Input <- this.Radius#2
+        link product4.`Input 2` <- Dt@Update#3
+        link product5.Input <- Dt@Update#4
+        link swipe.Value <- Mouse@Update#3
+        link radius2.Condition <- L3@Update#2
+        link either8.`Input 2` <- `Mouse Down`@Update#2
+        link push.Input <- this.Cloud#2
+        link drift.Input <- this.Cloud#3
+        link this.Radius#3 <- radius2
+        link carried.`Input 2` <- Mouse@Update#4
+        link free.Condition <- L3@Update#3
+        link this.Cloud#4 <- cloud2
+        link sum2.Input <- this.Preset#2
+        link this.Preset#3 <- preset
+        link maximum2.`Input 2` <- `Right Trigger`@Update#2
+        link b2f.Input <- `Mouse Down`@Update#3
+        link lines.Minus <- Down@Update#2
+        link lines.Plus <- Up@Update#2
+        link either9.Input <- X@Update#2
+        link step.Minus <- B@Update#2
+        link seed2.Input <- this.Seed#2
+        link this.Seed#3 <- seed2
+        link sum3.Input <- this.Levels#2
+        link this.Levels#3 <- levels2
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link choice2.Condition <- A@Update#3
+        link this.Help#3 <- help
     }
 }
 
@@ -494,44 +494,44 @@ process Main.Terrain {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1414,271  name=`1 Bild → Karte`  color=3
-        pad `comment cloudXY`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Cloud@Update`  776,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1414,271  name=`1 Bild → Karte`  color=3
+        comment cloudXY  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Cloud@Update  776,155
         node cloudXY  774,179,65,19
         node ratio  774,218,65,19
         node point  774,257,96,19
         node scaled  774,296,65,19
-        input `Radius@Update`  897,311
-        input `Rain@Update`  978,311
-        input `Burst@Update`  1059,311
+        input Radius@Update  897,311
+        input Rain@Update  978,311
+        input Burst@Update  1059,311
         node uv  774,335,65,19
         node radius2  895,335,65,19
         node water  976,335,65,19
         node flood  1057,335,65,19
-        frame `frame#2`  10,414,1414,232  name=`2 Neue Insel`  color=7
-        input `Seed@Update`  670,430
-        pad `comment fresh`  20,460,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,414,1414,232  name=`2 Neue Insel`  color=7
+        input Seed@Update  670,430
+        comment fresh  20,460,300,103  valuebox[fontsize=9,stringtype=Comment]
         node toFloat  668,484,65,19
         node product  668,523,65,19
-        input `Seed@Update`#2  409,538
+        input Seed@Update#2  409,538
         node fresh  407,562,65,19
         node island  668,562,65,19
-        pad `this.State`  540,577
+        pad this.State  540,577
         node before  407,601,266,19
-        frame `frame#3`  10,680,1414,200  name=`3 Viermal rechnen`  color=9
+        frame #3  10,680,1414,200  name=`3 Viermal rechnen`  color=9
         region steps  390,720,1004,89 {
-            border `acc1@top`  409,726
+            border acc1@top  409,726
             input Index  457,750
             node next  737,764,645,19
-            border `acc1@bottom`  699,803
+            border acc1@bottom  699,803
         }
-        pad `comment steps`  20,726,300,120  valuebox[fontsize=9,stringtype=Comment]
-        output `State@Update`  737,827
-        pad `this.State`#2  699,847
-        link `fresh.Value` <- `Seed@Update`#2
-        link `before.Input` <- `this.State`
-        link `this.State`#2 <- `acc1@bottom`
+        comment steps  20,726,300,120  valuebox[fontsize=9,stringtype=Comment]
+        output State@Update  737,827
+        pad this.State#2  699,847
+        link fresh.Value <- Seed@Update#2
+        link before.Input <- this.State
+        link this.State#2 <- acc1@bottom
     }
 }
 
@@ -612,51 +612,51 @@ process Main.CloudInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1954,751  name=`1 Wolke`  color=3
-        pad `comment product`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Radius@Update`  1113,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1954,772  name=`1 Wolke`  color=3
+        comment product  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Radius@Update  1113,155
         node product  1111,179,65,19
-        input `Burst@Update`  962,194
-        input `Radius@Update`#2  1037,194
-        input `Seed@Update`  1719,194
+        input Burst@Update  962,194
+        input Radius@Update#2  1037,194
+        input Seed@Update  1719,215
         node size  960,218,157,19
-        node pen  1657,218,65,19
-        input `Cloud@Update`  1216,229
-        input `Time@Update`  1578,229
-        region outline  1195,253,457,540 {
-            input Index  1286,283
-            node toFloat  1284,307,65,19
-            node turn  1284,346,65,19
-            node product2  1495,397,65,19
-            node product3  1576,397,65,19
-            node sum  1495,436,86,19
-            node sinValue  1495,475,65,19
-            node size2  1495,514,65,19
-            node bump  1495,553,65,19
-            node product4  1495,592,65,19
-            node sum2  1435,631,65,19
-            node way  1284,670,65,19
-            node product5  1375,670,65,19
-            node scaled  1284,709,96,19
-            node sum3  1214,748,74,19
-            border `result@bottom`  1216,787
+        input Time@Update  1578,239
+        node pen  1657,239,65,19
+        region outline  1195,274,457,550 {
+            input Index  1286,304
+            node toFloat  1284,328,65,19
+            node turn  1284,367,65,19
+            node product2  1495,418,65,19
+            node product3  1576,418,65,19
+            node sum  1495,467,86,19
+            node sinValue  1495,506,65,19
+            node size2  1495,545,65,19
+            node bump  1495,584,65,19
+            node product4  1495,623,65,19
+            node sum2  1435,662,65,19
+            node way  1284,691,65,19
+            node product5  1375,701,65,19
+            node scaled  1284,740,96,19
+            node sum3  1214,779,74,19
+            border result@bottom  1216,818
         }
-        node cloud2  1214,815,720,19
-        frame `frame#2`  10,894,1954,740  name=`2 Regen`  color=7
-        pad `comment thin`  20,940,300,190  valuebox[fontsize=9,stringtype=Comment]
-        input `Rain@Update`  392,940
+        input Cloud@Update  1100,744
+        node cloud2  1214,836,720,19
+        frame #2  10,894,1954,740  name=`2 Regen`  color=7
+        comment thin  20,940,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input Rain@Update  392,940
         node product7  390,964,65,19
-        input `Burst@Update`#2  473,979
-        input `Time@Update`#2  722,979
+        input Burst@Update#2  473,979
+        input Time@Update#2  722,979
         node round  390,1003,65,19
         node choice  471,1003,65,19
         node product6  720,1003,65,19
-        input `Seed@Update`#2  1614,1018
+        input Seed@Update#2  1614,1018
         node amount  390,1042,86,19
         node dice  720,1042,65,19
         node thin  1552,1042,65,19
-        input `Cloud@Update`#2  572,1053
+        input Cloud@Update#2  572,1053
         region drops  551,1077,1314,424 {
             node toFloat2  720,1107,65,19
             input Index  1790,1110
@@ -676,17 +676,17 @@ process Main.CloudInkDraw {
             node slope  1351,1378,65,19
             node sum6  1291,1417,65,19
             node line  1251,1456,456,19
-            border `result2@bottom`  1253,1495
-            link `toFloat3.Input` <- Index#2
-            link `top.Input` <- `Cloud@Update`#2
+            border result2@bottom  1253,1495
+            link toFloat3.Input <- Index#2
+            link top.Input <- Cloud@Update#2
         }
         node groups  1251,1523,65,19
         node group  1214,1562,116,19
-        output `Layer@Update`  1216,1601
-        link `size.Input` <- `Radius@Update`#2
-        link `choice.Condition` <- `Burst@Update`#2
-        link `product6.Input` <- `Time@Update`#2
-        link `thin.Seed` <- `Seed@Update`#2
+        output Layer@Update  1216,1601
+        link size.Input <- Radius@Update#2
+        link choice.Condition <- Burst@Update#2
+        link product6.Input <- Time@Update#2
+        link thin.Seed <- Seed@Update#2
     }
 }
 

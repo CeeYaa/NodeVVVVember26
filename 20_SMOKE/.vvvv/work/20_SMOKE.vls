@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
@@ -49,36 +49,36 @@ process Main.Day20 {
     }
 
     layout {
-        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,182,1286,140  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  511,253
-        input `Hand@Update`#2  677,253
+        comment mouse  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,182,1286,140  name=`1 · Eingabe`  color=3
+        comment clock  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  511,253
+        input Hand@Update#2  677,253
         node mouse  509,277,150,19
         node padValue  675,277,572,19
-        frame `frame#2`  10,356,1286,179  name=`2 · Luft und Rauch`  color=7
-        pad `comment control`  20,402,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,356,1286,179  name=`2 · Luft und Rauch`  color=7
+        comment control  20,402,300,50  valuebox[fontsize=9,stringtype=Comment]
         node clock  947,402,62,19
         node control  557,441,423,19
         node clockSmoke  1105,443,65,19
         node smoke  400,491,740,19
-        output `Rumble@Update`  1216,493
-        frame `frame#3`  10,569,1286,130  name=`3 · Tusche`  color=9
-        pad `comment clockInk`  20,615,300,50  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  1216,493
+        frame #3  10,569,1286,130  name=`3 · Tusche`  color=9
+        comment clockInk  20,615,300,50  valuebox[fontsize=9,stringtype=Comment]
         node clockInk  427,616,65,19
         node ink  400,655,221,19
-        frame `frame#4`  10,733,1286,260  name=`4 · Darüber zeichnen`  color=5
-        pad `comment clockDraw`  20,779,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  854,780
+        frame #4  10,733,1286,260  name=`4 · Darüber zeichnen`  color=5
+        comment clockDraw  20,779,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  854,780
         node clockDraw  771,797,65,19
         node shown  852,804,65,19
         node draw  471,843,365,19
         node help  876,843,76,19
         node group  471,882,720,19
         node over  400,921,76,19
-        output `Picture@Update`  402,960
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Picture@Update  402,960
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -218,30 +218,30 @@ process Main.SmokeControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment HelpStart`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,65,2609,427  name=`1 Vitrine`  color=3
-        pad `comment either`  20,111,300,120  valuebox[fontsize=9,stringtype=Comment]
+        comment HelpStart  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,65,2609,427  name=`1 Vitrine`  color=3
+        comment either  20,111,300,120  valuebox[fontsize=9,stringtype=Comment]
         pad AirStart  427,111,35,15  comment=AirStart
-        input `Mouse@Update`#2  676,111
+        input Mouse@Update#2  676,111
         pad HelpStart  805,111,35,15  comment=HelpStart
-        input `A@Update`  1892,111
-        input `B@Update`  1952,111
-        input `Mouse@Update`#3  2482,111
-        pad `this.Last Mouse`  676,135
+        input A@Update  1892,111
+        input B@Update  1952,111
+        input Mouse@Update#3  2482,111
+        pad this.`Last Mouse`  676,135
         node either  1890,135,65,19
-        output `Stir@Update`  2482,135
-        pad `this.Air`  429,140
-        pad `this.Help`  807,140
-        input `X@Update`  1994,150
+        output Stir@Update  2482,135
+        pad this.Air  429,140
+        pad this.Help  807,140
+        input X@Update  1994,150
         node either2  1890,174,107,19
-        input `Menu@Update`  2036,189
+        input Menu@Update  2036,189
         node either3  1890,213,150,19
-        input `Left Stick@Update`  1568,228
-        input `Right Stick@Update`  1666,228
-        input `Right Trigger@Update`  1772,228
-        input `Mouse@Update`  2098,228
-        input `Mouse Down@Update`  2165,228
-        input `Dt@Update`  2264,228
+        input `Left Stick`@Update  1568,228
+        input `Right Stick`@Update  1666,228
+        input `Right Trigger`@Update  1772,228
+        input Mouse@Update  2098,228
+        input `Mouse Down`@Update  2165,228
+        input Dt@Update  2264,228
         node idle  1566,252,720,19
         node sum  1923,291,65,19
         node ratio2  1923,330,65,19
@@ -252,82 +252,82 @@ process Main.SmokeControl {
         node isUnder  2383,408,65,19
         node auto  1536,447,392,19
         node side  2383,447,65,19
-        frame `frame#2`  10,526,2609,379  name=`2 Luftzug`  color=7
-        pad `comment scaled`  20,572,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Stick@Update`#2  2153,572
+        frame #2  10,526,2609,379  name=`2 Luftzug`  color=7
+        comment scaled  20,572,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick`@Update#2  2153,572
         node scaled  2151,596,65,19
-        input `Left Stick@Update`#2  2052,611
+        input `Left Stick`@Update#2  2052,611
         node sticks  2050,635,106,19
         node sticksXY  2050,674,220,19
         node diff  2286,721,65,19
         node slow  2524,721,65,19
-        input `Dt@Update`#2  2466,736
+        input Dt@Update#2  2466,736
         node wish  2050,760,241,19
         node point  2383,760,65,19
         node ratio3  2464,760,66,19
         node goal  2020,799,368,19
         node minimum  2464,799,65,19
-        pad `this.Draft`  1983,814
+        pad this.Draft  1983,814
         node draft2  1981,838,488,19
-        pad `this.Draft`#2  2052,871
-        output `Draft@Update`  2078,871
-        frame `frame#3`  10,939,2609,507  name=`3 Rühren`  color=9
-        pad `comment diff2`  20,985,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`#3  942,985
+        pad this.Draft#2  2052,871
+        output Draft@Update  2078,871
+        frame #3  10,939,2609,507  name=`3 Rühren`  color=9
+        comment diff2  20,985,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update#3  942,985
         node maximum  940,1009,65,19
-        input `Mouse@Update`#4  702,1024
-        pad `this.Last Mouse`#2  853,1024
+        input Mouse@Update#4  702,1024
+        pad this.`Last Mouse`#2  853,1024
         node diff2  700,1048,156,19
         node inverse  880,1048,65,19
         node moved  700,1087,184,19
-        pad `this.Speed`  672,1102
+        pad this.Speed  672,1102
         node smooth  670,1126,65,19
-        input `Mouse Down@Update`#2  522,1141
+        input `Mouse Down`@Update#2  522,1141
         node speed2  520,1165,156,19
-        pad `this.Speed`#2  591,1198
+        pad this.Speed#2  591,1198
         node length  520,1218,65,19
         node ratio4  520,1257,65,19
         node fast  520,1296,65,19
         node inverse2  460,1335,65,19
         node scaled2  400,1374,65,19
-        output `Speed@Update`  402,1413
-        frame `frame#4`  10,1481,2609,346  name=`4 Puff und neue Luft`  color=5
-        pad `comment isOver`  20,1527,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `B@Update`#2  392,1527
-        input `X@Update`#2  452,1527
-        input `X@Update`#3  1035,1527
-        input `Right Trigger@Update`#2  1411,1527
+        output Speed@Update  402,1413
+        frame #4  10,1481,2609,346  name=`4 Puff und neue Luft`  color=5
+        comment isOver  20,1527,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input B@Update#2  392,1527
+        input X@Update#2  452,1527
+        input X@Update#3  1035,1527
+        input `Right Trigger`@Update#2  1411,1527
         node either5  390,1551,65,19
         node b2i  1033,1551,65,19
         node isOver  1409,1551,65,19
-        pad `this.Air`#2  975,1566
-        output `Clear@Update`  392,1590
+        pad this.Air#2  975,1566
+        output Clear@Update  392,1590
         node air2  973,1590,65,19
         node trigger  1409,1590,65,19
-        input `A@Update`#2  1351,1605
-        pad `this.Puff`  1608,1605
-        input `Dt@Update`#4  1668,1605
-        pad `this.Air`#3  1031,1623
-        output `Air@Update`  1057,1623
+        input A@Update#2  1351,1605
+        pad this.Puff  1608,1605
+        input Dt@Update#4  1668,1605
+        pad this.Air#3  1031,1623
+        output Air@Update  1057,1623
         node either4  1349,1629,65,19
         node diff3  1606,1629,65,19
         node starts  1349,1668,192,19
         node maximum2  1606,1668,65,19
         node puff2  1349,1707,519,19
-        pad `this.Puff`#2  1413,1740
+        pad this.Puff#2  1413,1740
         node isOver2  1349,1760,65,19
-        output `Puff@Update`  1389,1793
-        frame `frame#5`  10,1861,2609,349  name=`5 Text und Rumble`  color=2
-        pad `comment length2`  20,1907,300,277  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Help`#2  435,1907
-        input `Menu@Update`#2  495,1907
+        output Puff@Update  1389,1793
+        frame #5  10,1861,2609,349  name=`5 Text und Rumble`  color=2
+        comment length2  20,1907,300,277  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Help#2  435,1907
+        input Menu@Update#2  495,1907
         node notIt  1142,1907,65,19
         node draft2XY  1981,1907,65,19
         node help  433,1931,65,19
         node both  1082,1946,65,19
         node length2  1893,1946,65,19
         node isOver3  1981,1946,65,19
-        pad `this.Help`#3  498,1964
+        pad this.Help#3  498,1964
         node mode  700,1972,65,19
         node fmt  791,1972,65,19
         node fmt2  882,1972,65,19
@@ -336,44 +336,44 @@ process Main.SmokeControl {
         node wind  1893,1985,65,19
         node origin  1981,1985,65,19
         node line  700,2011,278,19
-        output `Rumble@Update`  1084,2024
+        output Rumble@Update  1084,2024
         node calm  1893,2024,93,19
         node long  700,2050,65,19
         node busy  1349,2063,720,19
-        input `Mouse Down@Update`#3  1243,2078
+        input `Mouse Down`@Update#3  1243,2078
         node choice3  433,2089,271,19
         node choice  1241,2102,221,19
-        output `Hud@Update`  435,2128
-        output `Words@Update`  1243,2141
-        link `this.Last Mouse` <- `Mouse@Update`#2
-        link `Stir@Update` <- `Mouse@Update`#3
-        link `this.Air` <- AirStart
-        link `this.Help` <- HelpStart
-        link `scaled.Input` <- `Right Stick@Update`#2
-        link `sticks.Input` <- `Left Stick@Update`#2
-        link `ratio3.Input` <- `Dt@Update`#2
-        link `draft2.Input` <- `this.Draft`
-        link `this.Draft`#2 <- draft2
-        link `maximum.Input` <- `Dt@Update`#3
-        link `diff2.Input` <- `Mouse@Update`#4
-        link `diff2.Input 2` <- `this.Last Mouse`#2
-        link `smooth.Input` <- `this.Speed`
-        link `speed2.Condition` <- `Mouse Down@Update`#2
-        link `this.Speed`#2 <- speed2
-        link `either5.Input` <- `B@Update`#2
-        link `either5.Input 2` <- `X@Update`#2
-        link `b2i.Input` <- `X@Update`#3
-        link `isOver.Input` <- `Right Trigger@Update`#2
-        link `air2.Input` <- `this.Air`#2
-        link `this.Air`#3 <- air2
-        link `either4.Input` <- `A@Update`#2
-        link `diff3.Input` <- `this.Puff`
-        link `diff3.Input 2` <- `Dt@Update`#4
-        link `this.Puff`#2 <- puff2
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `this.Help`#3 <- help
-        link `choice.Condition` <- `Mouse Down@Update`#3
+        output Hud@Update  435,2128
+        output Words@Update  1243,2141
+        link this.`Last Mouse` <- Mouse@Update#2
+        link Stir@Update <- Mouse@Update#3
+        link this.Air <- AirStart
+        link this.Help <- HelpStart
+        link scaled.Input <- `Right Stick`@Update#2
+        link sticks.Input <- `Left Stick`@Update#2
+        link ratio3.Input <- Dt@Update#2
+        link draft2.Input <- this.Draft
+        link this.Draft#2 <- draft2
+        link maximum.Input <- Dt@Update#3
+        link diff2.Input <- Mouse@Update#4
+        link diff2.`Input 2` <- this.`Last Mouse`#2
+        link smooth.Input <- this.Speed
+        link speed2.Condition <- `Mouse Down`@Update#2
+        link this.Speed#2 <- speed2
+        link either5.Input <- B@Update#2
+        link either5.`Input 2` <- X@Update#2
+        link b2i.Input <- X@Update#3
+        link isOver.Input <- `Right Trigger`@Update#2
+        link air2.Input <- this.Air#2
+        link this.Air#3 <- air2
+        link either4.Input <- A@Update#2
+        link diff3.Input <- this.Puff
+        link diff3.`Input 2` <- Dt@Update#4
+        link this.Puff#2 <- puff2
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link this.Help#3 <- help
+        link choice.Condition <- `Mouse Down`@Update#3
     }
 }
 
@@ -415,42 +415,42 @@ process Main.Smoke {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1179,175  name=`1 Leere Luft`  color=3
-        pad `comment first`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1179,175  name=`1 Leere Luft`  color=3
+        comment first  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
         node first  440,161,65,19
-        input `Clear@Update`  520,176
+        input Clear@Update  520,176
         node either  440,200,84,19
         node flat  836,200,65,19
-        pad `this.State`  640,215
+        pad this.State  640,215
         node before  440,239,401,19
-        frame `frame#2`  10,318,1179,175  name=`2 Bewegen`  color=7
-        pad `comment amount`  20,364,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`  520,385
-        input `Puff@Update`  994,385
+        frame #2  10,318,1179,175  name=`2 Bewegen`  color=7
+        comment amount  20,364,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update  520,385
+        input Puff@Update  994,385
         node minimum  518,409,65,19
         node amount  992,409,65,19
-        input `Time@Update`  600,424
-        input `Draft@Update`  678,424
-        input `Stir@Update`  758,424
-        input `Speed@Update`  836,424
-        input `Air@Update`  1074,424
+        input Time@Update  600,424
+        input Draft@Update  678,424
+        input Stir@Update  758,424
+        input Speed@Update  836,424
+        input Air@Update  1074,424
         node move  440,448,720,19
-        frame `frame#3`  10,527,1179,175  name=`3 Druck`  color=9
+        frame #3  10,527,1179,175  name=`3 Druck`  color=9
         region passes  422,567,215,80 {
-            border `acc1@top`  442,573
+            border acc1@top  442,573
             input Index  580,597
             node next  482,602,65,19
-            border `acc1@bottom`  442,641
+            border acc1@bottom  442,641
         }
-        pad `comment passes`  20,573,300,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#4`  10,736,1179,140  name=`4 Fließen`  color=5
-        pad `comment flow`  20,782,300,68  valuebox[fontsize=9,stringtype=Comment]
+        comment passes  20,573,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,736,1179,140  name=`4 Fließen`  color=5
+        comment flow  20,782,300,68  valuebox[fontsize=9,stringtype=Comment]
         node flow  440,782,65,19
-        output `State@Update`  480,815
-        pad `this.State`#2  442,835
-        link `before.Input` <- `this.State`
-        link `this.State`#2 <- flow
+        output State@Update  480,815
+        pad this.State#2  442,835
+        link before.Input <- this.State
+        link this.State#2 <- flow
     }
 }
 
@@ -529,74 +529,74 @@ process Main.StickInkDraw {
 
     layout {
         manualsignatures[Update]
-        frame `frame#1`  10,109,3187,195  name=`1 Halter`  color=3
-        pad `comment gray`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        node gray  1410,155,65,19
-        node holder  703,166,180,19
-        pad `comment holder`  450,170,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Seed@Update`#2  961,196
-        node polygon  400,220,85,19
-        node translate  501,220,65,19
-        node fill  622,220,65,19
-        node thin  899,220,65,19
-        input `Seed@Update`  1178,235
-        node shadow  400,259,106,19
-        node body  592,259,65,19
-        node rim  703,259,397,19
-        node thick  1116,259,65,19
-        frame `frame#2`  10,338,3187,271  name=`2 Stäbchen und Glut`  color=7
-        pad `comment stick`  20,384,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`#2  1324,384
-        node product  1322,408,65,19
-        node flicker  1322,447,65,19
-        input `Puff@Update`  1244,462
-        node glow  1242,486,65,19
-        node product2  1322,486,65,19
-        node sum  1242,525,86,19
-        node fill2  1561,525,65,19
-        node stick  1076,564,65,19
-        node halo  1157,564,343,19
-        node ember  1516,564,65,19
-        frame `frame#3`  10,643,3187,726  name=`3 Asche`  color=9
-        pad `comment flakes`  20,689,300,190  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`  1545,689
-        input `Draft@Update`  2445,689
-        node stroke  2604,689,105,19
-        region flakes  1524,713,1076,522 {
-            input Index  1899,743
-            node toFloat  1897,767,65,19
-            node ratio  1543,820,65,19
-            node ratio2  1634,820,65,19
-            node life  1543,859,96,19
-            node floor  1988,917,65,19
-            node frac  1543,930,65,19
-            node toFloat2  1988,956,65,19
-            node age  1603,969,65,19
-            node luck  1897,995,96,19
-            node product3  1897,1034,65,19
-            node product4  2079,1034,65,19
-            node product5  2251,1034,65,19
-            node product6  2342,1034,85,19
-            node sum2  1715,1073,369,19
-            node sum3  2160,1073,187,19
-            node product7  2522,1073,65,19
-            node fall  1715,1112,450,19
-            node scaled  2443,1112,84,19
-            node isUnder  1603,1151,65,19
-            node blown  1715,1151,733,19
-            node choice  1603,1190,117,19
-            border `result@bottom`  1605,1229
+        frame #1  85,54,1919,374  name=`1 Halter`  color=3
+        comment gray  100,100,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  1656,105
+        input Seed@Update#2  1897,105
+        comment holder  530,115,720,36  valuebox[fontsize=14,stringtype=Comment]
+        node holder  1275,140,180,19
+        node thin  1614,140,65,19
+        node thick  1855,140,65,19
+        node fill  1317,181,65,19
+        node rim  1418,189,397,19
+        node body  1277,230,65,19
+        node gray  1315,285,65,19
+        node polygon  1275,334,85,19
+        node translate  1376,334,65,19
+        node shadow  1275,383,106,19
+        frame #2  824,482,1013,327  name=`2 Stäbchen und Glut`  color=7
+        comment stick  839,528,300,103  valuebox[fontsize=9,stringtype=Comment]
+        node stick  1547,528,65,19
+        node fill2  1712,528,65,19
+        input Time@Update  1331,533
+        node product  1329,568,65,19
+        node ember  1652,577,65,19
+        node flicker  1329,617,65,19
+        input Puff@Update  1249,631
+        node glow  1247,666,65,19
+        node product2  1329,666,65,19
+        node sum  1248,715,86,19
+        node halo  1164,764,343,19
+        frame #3  791,863,2174,1061  name=`3 Asche`  color=9
+        comment flakes  806,904,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update#2  2549,909
+        region flakes  1853,944,1011,659 {
+            input Index  2164,990
+            node toFloat  2162,1025,65,19
+            node ratio  2547,1074,65,19
+            node ratio2  2638,1074,65,19
+            node life  2547,1123,96,19
+            node frac  2547,1172,65,19
+            node floor  2253,1200,65,19
+            node age  2607,1221,65,19
+            node toFloat2  2253,1249,65,19
+            node luck  2162,1298,96,19
+            node product6  2607,1319,85,19
+            node product3  2162,1347,65,19
+            node product4  2344,1347,65,19
+            node product5  2516,1347,65,19
+            node sum2  1980,1396,369,19
+            node sum3  2425,1396,187,19
+            node product7  2787,1396,65,19
+            node isUnder  1868,1417,65,19
+            node fall  1980,1445,450,19
+            node scaled  2708,1445,84,19
+            node blown  1980,1494,733,19
+            node choice  1868,1543,117,19
+            border result@bottom  1870,1597
+            link ratio.Input <- Time@Update#2
         }
-        node fill3  3002,1179,65,19
-        node font  3002,1218,165,19
-        input `Words@Update`  2935,1233
-        node things  400,1257,720,19
-        node ash  1603,1257,720,19
-        node words2  2724,1257,352,19
-        node group  400,1296,720,19
-        output `Layer@Update`  402,1335
-        link `thin.Seed` <- `Seed@Update`#2
-        link `product.Input` <- `Time@Update`#2
+        input Draft@Update  2883,1410
+        node stroke  2404,1612,105,19
+        node ash  1868,1661,720,19
+        node things  1134,1667,720,19
+        node fill3  1889,1689,65,19
+        node font  1889,1738,165,19
+        input Words@Update  1821,1752
+        node words2  1611,1787,352,19
+        node group  1134,1836,720,19
+        output Layer@Update  1136,1890
+        link thick.Seed <- Seed@Update#2
     }
 }
 

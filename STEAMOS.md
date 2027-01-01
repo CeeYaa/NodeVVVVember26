@@ -16,7 +16,7 @@ SteamOS runs on the Steam Deck. It is a Linux. A layer called **Proton** runs Wi
 
 You do not have to install .NET on the Deck, it is part of the program.
 
-**Speed of the app on the Deck:** 18 of 29 measured days run at about 60 frames per second. Slower are day 09 (40), 14 (34), 08 (30) and 03 (27). Day 30 (16) and day 28 (6) are clearly too slow. Day 07 was not measured.
+**Speed of the app on the Deck:** 18 of 29 measured days run at about 60 frames per second. Slower are day 09 (40), 14 (34), 08 (30) and 03 (27). Day 30 had 16 and day 28 had 6. Both have been made faster since then (31 December 2026) and hold 60 on a PC, but they have not been measured on the Deck again. Day 07 was not measured.
 
 If you try it, please tell us in an issue how it went.
 
@@ -60,7 +60,7 @@ Copy the **whole folder** `export/SteamDeck/Play01`, for example with a USB stic
 | Nothing happens | Is Proton chosen in *Compatibility*? Is the whole folder there, not only the `.exe`? |
 | The second program does not start | Steam runs one game at a time. Close the first one and wait 20 seconds. |
 | The title has another letter shape | The font “Ink Free” belongs to Windows and is missing on SteamOS. Everything else looks the same. |
-| Jerky picture | Some days are heavy for the Deck, most of all 28 and 30. Press RB for the simpler quality, where the page of the day names it. |
+| Jerky picture | Some days are heavy for the Deck. Press RB for the simpler quality, where the page of the day names it. |
 
 To see a log: add `PROTON_LOG=1 %command%` to the launch options of the entry. The log is then in your home folder, `steam-<number>.log`.
 

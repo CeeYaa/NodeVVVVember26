@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
@@ -15,16 +15,94 @@ application {
     }
 
     layout {
-        pad `comment#1`  100,140  valuebox[stringtype=Comment]
+        comment #1  100,140  valuebox[stringtype=Comment]
     }
 }
 
 definitions {
     layout {
         process SoloHand  100,100
-        process SoloPointer  100,100
+        process SoloPointer  100,159
         process SoloMount  100,200
         process SoloWindow  100,300
+    }
+}
+
+process Main.SoloHand {
+    processNode
+    field Still as float
+    field Age as float
+    operation Create() {
+    }
+    operation Update(Day as int, Source as IInputSource, Rumble as Vector2, Client as Vector2) -> (Hand, Source as IInputSource) {
+        // The ghost plays days 01 to 10. Days 11 to 30 have their own show mode and get an empty hand.
+        node index = Primitive.Integer32.`-`(Input: Day, `Input 2`: 1 as int)
+        node ghost = Main.GhostHand[Day: index]
+        // Gamepad, mouse, finger and keyboard together: the hand of the person.
+        node human = Main.AppPad[Source: Source, Rumble: Rumble, Client: Client]
+        // Nobody touched anything for 12 seconds? Then the day plays itself. Any key brings it back.
+        node clock = Main.Clock[]
+        // The mouse counts after one second. Before that, the window reports it in the corner.
+        node age = Primitive.Float32.`+`(Input: this.Age, `Input 2`: clock.Dt)
+        node isReady = Math.`>`(Input: age, `Input 2`: 1 as float)
+        node sum = Primitive.Float32.`+`(Input: this.Still, `Input 2`: clock.Dt)
+        node still = Control.`Switch (Boolean)`(Condition: human.Touched, Input: sum, `Input 2`: 0 as float)
+        node isOver = Math.`>`(Input: still, `Input 2`: 12 as float)
+        node isAwake = NOT isOver.Result
+        node awake = isReady.Result AND isAwake
+        node place = Main.SoloPointer[Human: human.Hand, Ghost: ghost.Hand, Awake: awake]
+        node mouse = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: Source)
+        node moved = Main.Hand.SetPointer(Input: human.Hand, Place: place.Place)
+        // A person sees title and help, the ghost leaves the picture clean.
+        node told = Main.Hand.SetHelp(Input: moved, Help: isAwake)
+        node played = Main.Hand.SetPointer(Input: ghost.Hand, Place: place.Place)
+        node choice = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: told, `Input 2`: played)
+        this.Age = age
+        this.Still = still
+        Hand = choice
+        Source = mouse
+    }
+
+    layout {
+        manualsignatures[Update]
+        comment index  20,253,240,51  valuebox[stringtype=Comment]
+        comment clock  795,253,240,34  valuebox[stringtype=Comment]
+        node clock  795,295
+        pad this.Still  734,306
+        node sum  733,347
+        pad this.Age  814,358
+        comment age  859,390,240,34  valuebox[stringtype=Comment]
+        node age  813,393
+        node still  711,399
+        pad this.Age#2  814,450
+        pad this.Still#2  727,456
+        node isReady  827,493
+        input Day@Update  1010,529
+        node index  1008,564
+        node isOver  670,570
+        input Client@Update  738,599
+        node ghost  1008,622
+        input Rumble@Update  760,639
+        node isAwake  935,640
+        input Source@Update#2  694,642
+        node human  692,677
+        node awake  827,689
+        node place  757,738
+        input Source@Update  612,740
+        comment human  320,770,240,34  valuebox[stringtype=Comment]
+        node mouse  588,775
+        node moved  692,790
+        node played  796,796
+        output Source@Update  590,832
+        node told  692,842
+        node choice  670,894
+        comment told  733,894,240,34  valuebox[stringtype=Comment]
+        output Hand@Update  672,951
+        link sum.Input <- this.Still
+        link age.Input <- this.Age
+        link this.Age#2 <- age
+        link this.Still#2 <- still
+        link human.Source <- Source@Update#2
     }
 }
 
@@ -69,22 +147,22 @@ process Main.SoloPointer {
 
     layout {
         manualsignatures[Update]
-        pad `comment Centre`  30,100,240,34  valuebox[stringtype=Comment]
+        comment Centre  30,100,240,34  valuebox[stringtype=Comment]
         pad Centre  293,105  comment=Centre
-        pad `this.Kept`  293,161
-        input `Human@Update`  340,271
+        pad this.Kept  293,161
+        input Human@Update  340,271
         node mouse  338,306
-        pad `this.Last`  497,323
+        pad this.Last  497,323
         node diff  475,358
-        pad `this.Last`#2  360,369
+        pad this.Last#2  360,369
         node shift  475,410
-        pad `comment mouseXY`  70,456,240,51  valuebox[stringtype=Comment]
+        comment mouseXY  70,456,240,51  valuebox[stringtype=Comment]
         node mouseXY  334,459
-        input `Ghost@Update`  677,459
+        input Ghost@Update  677,459
         node isOver  475,462
-        pad `this.Follow`  451,474
+        pad this.Follow  451,474
         node dream  675,494
-        input `Awake@Update`#2  607,500
+        input Awake@Update#2  607,500
         node aside  334,511
         node either  449,514
         node upwards  382,515
@@ -96,101 +174,23 @@ process Main.SoloPointer {
         node isInside  334,622
         node stays  605,650
         node leads  334,671
-        pad `comment dreamLength`  16,677,240,51  valuebox[stringtype=Comment]
-        input `Awake@Update`  275,682
-        pad `this.Kept`#2  651,683
+        comment dreamLength  16,677,240,51  valuebox[stringtype=Comment]
+        input Awake@Update  275,682
+        pad this.Kept#2  651,683
         node still  605,718
         node follow  273,727
         node place2  445,776
-        pad `this.Follow`#2  275,781
-        pad `this.Kept`#3  447,833
-        output `Place@Update`  492,833
-        link `this.Kept` <- Centre
-        link `diff.Input 2` <- `this.Last`
-        link `this.Last`#2 <- `mouse.Position In World`
-        link `either.Input` <- `this.Follow`
-        link `stays.Input` <- `Awake@Update`#2
-        link `still.Input 2` <- `this.Kept`#2
-        link `this.Follow`#2 <- follow
-        link `this.Kept`#3 <- place2
-    }
-}
-
-process Main.SoloHand {
-    processNode
-    field Still as float
-    field Age as float
-    operation Create() {
-    }
-    operation Update(Day as int, Source as IInputSource, Rumble as Vector2, Client as Vector2) -> (Hand, Source as IInputSource) {
-        // The ghost plays days 01 to 10. Days 11 to 30 have their own show mode and get an empty hand.
-        node index = Primitive.Integer32.`-`(Input: Day, `Input 2`: 1 as int)
-        node ghost = Main.GhostHand[Day: index]
-        // Gamepad, mouse, finger and keyboard together: the hand of the person.
-        node human = Main.AppPad[Source: Source, Rumble: Rumble, Client: Client]
-        // Nobody touched anything for 12 seconds? Then the day plays itself. Any key brings it back.
-        node clock = Main.Clock[]
-        // The mouse counts after one second. Before that, the window reports it in the corner.
-        node age = Primitive.Float32.`+`(Input: this.Age, `Input 2`: clock.Dt)
-        node isReady = Math.`>`(Input: age, `Input 2`: 1 as float)
-        node sum = Primitive.Float32.`+`(Input: this.Still, `Input 2`: clock.Dt)
-        node still = Control.`Switch (Boolean)`(Condition: human.Touched, Input: sum, `Input 2`: 0 as float)
-        node isOver = Math.`>`(Input: still, `Input 2`: 12 as float)
-        node isAwake = NOT isOver.Result
-        node awake = isReady.Result AND isAwake
-        node place = Main.SoloPointer[Human: human.Hand, Ghost: ghost.Hand, Awake: awake]
-        node mouse = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: Source)
-        node moved = Main.Hand.SetPointer(Input: human.Hand, Place: place.Place)
-        // A person sees title and help, the ghost leaves the picture clean.
-        node told = Main.Hand.SetHelp(Input: moved, Help: isAwake)
-        node played = Main.Hand.SetPointer(Input: ghost.Hand, Place: place.Place)
-        node choice = Control.`Switch (Boolean)`(Condition: isOver.Result, Input: told, `Input 2`: played)
-        this.Age = age
-        this.Still = still
-        Hand = choice
-        Source = mouse
-    }
-
-    layout {
-        manualsignatures[Update]
-        pad `comment index`  20,253,240,51  valuebox[stringtype=Comment]
-        pad `comment clock`  795,253,240,34  valuebox[stringtype=Comment]
-        node clock  795,295
-        pad `this.Still`  734,306
-        node sum  733,347
-        pad `this.Age`  814,358
-        pad `comment age`  859,390,240,34  valuebox[stringtype=Comment]
-        node age  813,393
-        node still  711,399
-        pad `this.Age`#2  814,450
-        pad `this.Still`#2  727,456
-        node isReady  827,493
-        input `Day@Update`  1010,529
-        node index  1008,564
-        node isOver  670,570
-        input `Client@Update`  738,599
-        node ghost  1008,622
-        input `Rumble@Update`  760,639
-        node isAwake  935,640
-        input `Source@Update`#2  694,642
-        node human  692,677
-        node awake  827,689
-        node place  757,738
-        input `Source@Update`  612,740
-        pad `comment human`  320,770,240,34  valuebox[stringtype=Comment]
-        node mouse  588,775
-        node moved  692,790
-        node played  796,796
-        output `Source@Update`  590,832
-        node told  692,842
-        node choice  670,894
-        pad `comment told`  733,894,240,34  valuebox[stringtype=Comment]
-        output `Hand@Update`  672,951
-        link `sum.Input` <- `this.Still`
-        link `age.Input` <- `this.Age`
-        link `this.Age`#2 <- age
-        link `this.Still`#2 <- still
-        link `human.Source` <- `Source@Update`#2
+        pad this.Follow#2  275,781
+        pad this.Kept#3  447,833
+        output Place@Update  492,833
+        link this.Kept <- Centre
+        link diff.`Input 2` <- this.Last
+        link this.Last#2 <- mouse.`Position In World`
+        link either.Input <- this.Follow
+        link stays.Input <- Awake@Update#2
+        link still.`Input 2` <- this.Kept#2
+        link this.Follow#2 <- follow
+        link this.Kept#3 <- place2
     }
 }
 
@@ -221,11 +221,11 @@ process Main.SoloMount {
 
     layout {
         manualsignatures[Update]
-        input `Client@Update`  282,105
-        pad `comment frame_`  22,140,240,51  valuebox[stringtype=Comment]
+        input Client@Update  282,105
+        comment frame_  22,140,240,51  valuebox[stringtype=Comment]
         node frame_  280,140
         node frame_ScaleXY  280,192
-        input `Client@Update`#2  409,214
+        input Client@Update#2  409,214
         node diff  260,244
         node wide  300,244
         node clientXY  407,249
@@ -239,10 +239,10 @@ process Main.SoloMount {
         node h  470,392
         node rect  260,412
         node size  407,463
-        input `Input@Update`  165,526
+        input Input@Update  165,526
         node page  163,561
-        output `Output@Update`  165,618
-        link `clientXY.Input` <- `Client@Update`#2
+        output Output@Update  165,618
+        link clientXY.Input <- Client@Update#2
     }
 }
 
@@ -268,25 +268,25 @@ process Main.SoloWindow {
 
     layout {
         manualsignatures[Update]
-        input `Is Picture@Update`#2  414,105
-        input `Is Picture@Update`  312,111
+        input `Is Picture`@Update#2  414,105
+        input `Is Picture`@Update  312,111
         node clear  412,140
-        pad `comment clear`  475,140,240,34  valuebox[stringtype=Comment]
-        input `Layer@Update`  334,157
+        comment clear  475,140,240,34  valuebox[stringtype=Comment]
+        input Layer@Update  334,157
         node ink  332,192
-        input `Picture@Update`  356,228
+        input Picture@Update  356,228
         node plain  310,263
-        input `Client In@Update`  372,299
+        input `Client In`@Update  571,299
         node mount  310,334
-        input `Title@Update`  332,370
+        input Title@Update  332,370
         node window  290,405
         node picture  284,457
-        pad `comment picture`  20,460,240,51  valuebox[stringtype=Comment]
+        comment picture  20,460,240,51  valuebox[stringtype=Comment]
         node pictureSize  304,509
         node bounds  390,561
-        output `Source@Update`  492,566
-        output `Client@Update`  392,618
-        link `clear.Condition` <- `Is Picture@Update`#2
+        output Source@Update  492,566
+        output Client@Update  392,618
+        link clear.Condition <- `Is Picture`@Update#2
     }
 }
 

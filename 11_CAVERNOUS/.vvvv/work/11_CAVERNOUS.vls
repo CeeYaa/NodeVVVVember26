@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.IO.GamePad version="0.1.0-alpha"
@@ -40,6 +40,8 @@ definitions {
 
     // Die Figur ist 0,6 Zellen breit. Frei heißt: Alle vier Ecken stehen auf Boden.
     static operation IsFree(Walls as Spread<bool>, Place as Vector2) -> (Free as bool) {
+        node sum4 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (0.3, 0.3) as Vector2)
+        node d = Main.IsWall(Walls: Walls, Place: sum4)
         node sum = `2D`.Vector2.`+`(Input: Place, `Input 2`: (-0.3, -0.3) as Vector2)
         node a = Main.IsWall(Walls: Walls, Place: sum)
         node sum2 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (0.3, -0.3) as Vector2)
@@ -48,13 +50,12 @@ definitions {
         node sum3 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (-0.3, 0.3) as Vector2)
         node c = Main.IsWall(Walls: Walls, Place: sum3)
         node either2 = either OR c.Wall
-        node sum4 = `2D`.Vector2.`+`(Input: Place, `Input 2`: (0.3, 0.3) as Vector2)
-        node d = Main.IsWall(Walls: Walls, Place: sum4)
         node either3 = either2 OR d.Wall
         node notIt = NOT either3
         Free = notIt
     }
 
+    // Ein Strahl: in halben Zellen laufen, bis Fels kommt.
     static operation CountWalls(Walls as Spread<bool>, Index as int) -> (Amount as int) {
         node x = Primitive.Integer32.MOD(Input: Index, `Input 2`: 52 as int)
         node y = Primitive.Integer32.DIV(Input: Index, `Input 2`: 52 as int)
@@ -87,7 +88,7 @@ definitions {
         Amount = acc1
     }
 
-    // Ein Strahl: in halben Zellen laufen, bis Fels kommt.
+    // Abstand zum nächsten Punkt einer Liste. 99, wenn die Liste leer ist.
     static operation FreeWay(Place as Vector2, Way as Vector2, Radius as float, Walls as Spread<bool>) -> (Reach as float) {
         node product = Primitive.Float32.`*`(Input: Radius, `Input 2`: 2 as float)
         node toInt = Primitive.Float32.ToInt32(Input: product)
@@ -112,7 +113,6 @@ definitions {
         Reach = acc2
     }
 
-    // Abstand zum nächsten Punkt einer Liste. 99, wenn die Liste leer ist.
     static operation Closest(Points as Spread<Vector2>, Place as Vector2) -> (Distance as float) {
         data nearestStart = 99 as float
         acc acc1 = nearestStart
@@ -142,8 +142,8 @@ definitions {
 
     // Vitrine: 24 Richtungen prüfen. Punkte = freier Weg + 5 · wie sehr es geradeaus geht.
     static operation LongestWay(Place as Vector2, Heading as Vector2, Walls as Spread<bool>) -> (Way as Vector2) {
-        data choiceStart = (1, 0) as Vector2
         data bestStart = -99 as float
+        data choiceStart = (1, 0) as Vector2
         acc acc1 = bestStart
         acc acc2 = choiceStart
         ways = repeat 24 {
@@ -270,6 +270,7 @@ definitions {
         Far = acc2
     }
 
+    // Fluten: Die Mitte hat Schritt 1. In jeder Runde bekommt trockener Boden neben Wasser die nächste Nummer. Nach 110 Runden ist alles Trockene Fels.
     static operation Scribble(Rock as Spread<bool>) -> (Lines as Spread<Spread<Vector2>>) {
         acc acc1 as Spread<Spread<Vector2>>
         scan3 = foreach condition in Rock {
@@ -309,7 +310,7 @@ definitions {
         Lines = acc1
     }
 
-    // Fluten: Die Mitte hat Schritt 1. In jeder Runde bekommt trockener Boden neben Wasser die nächste Nummer. Nach 110 Runden ist alles Trockene Fels.
+    // Funde verstecken: weit weg vom Start und mindestens 9 Zellen voneinander entfernt. Fünf Runden, je Runde gewinnt die beste Zelle.
     static operation Flood(Rock as Spread<bool>) -> (Walls as Spread<bool>, Steps as Spread<int>, Farthest as int) {
         start = foreach item in Rock {
             on Update(Index) {
@@ -363,7 +364,6 @@ definitions {
         Farthest = acc2
     }
 
-    // Funde verstecken: weit weg vom Start und mindestens 9 Zellen voneinander entfernt. Fünf Runden, je Runde gewinnt die beste Zelle.
     static operation HideItems(Steps as Spread<int>, Farthest as int, Seed as int) -> (Items as Spread<Vector2>) {
         acc acc1 as Spread<Vector2>
         rounds2 = repeat 5 {
@@ -408,420 +408,438 @@ definitions {
     }
 
     layout {
-        process Day11  100,0
-        pad `comment#1`  1440,0,240,34  valuebox[stringtype=Comment]
-        pad `comment#2`  1000,60,420,34  valuebox[stringtype=Comment]
-        operation IsWall  1440,60,213,512 {
-            input Place  1530,90
-            node placeXY  1528,150
-            node floor  1500,210
-            node floor2  1590,210
-            node y  1590,270
-            node x  1470,330
-            node product  1560,330
-            node sum  1540,390
-            input Walls  1458,420
-            node slice  1456,476
-            output Wall  1458,536
+        process Day11  210,121
+        comment #1  1558,121,240,34  valuebox[stringtype=Comment]
+        comment #2  1110,181,420,34  valuebox[stringtype=Comment]
+        operation IsWall  1558,193,211,402 {
+            input Place  1696,218
+            node placeXY  1694,253
+            node floor2  1636,305
+            node y  1636,357
+            node floor  1695,357
+            node product  1636,409
+            node x  1694,409
+            node sum  1636,461
+            input Walls  1583,478
+            node slice  1581,513
+            output Wall  1583,570
         }
-        pad `comment#4`  1100,160  valuebox[stringtype=Comment]
-        process CaveControl  900,210
-        operation ToCell  1100,210,94,240 {
-            input Place  1118,240
-            node scaled  1116,294
-            node sum  1116,354
-            output Cell  1118,414
+        comment #4  1210,281  valuebox[stringtype=Comment]
+        process CaveControl  940,327
+        operation ToCell  1210,336,98,194 {
+            input Place  1235,361
+            node scaled  1233,396
+            node sum  1233,448
+            output Cell  1235,505
         }
-        pad `comment#3`  160,230,240,34  valuebox[stringtype=Comment]
-        operation ToWorld  1260,230,94,240 {
-            input Cell  1278,260
-            node diff  1276,314
-            node scaled  1276,374
-            output Place  1278,434
+        operation ToWorld  1374,351,98,194 {
+            input Cell  1399,376
+            node diff  1397,411
+            node scaled  1397,463
+            output Place  1399,520
         }
-        process CaveMap  900,310
-        process Walker  900,410
-        process Torch  900,510
-        process CaveInkDraw  900,610
-        pad `comment#5`  530,700,351,34  valuebox[stringtype=Comment]
-        operation IsFree  900,700,361,480 {
-            input Place  1118,734
-            node sum  1008,784
-            node sum2  1078,784
-            node sum3  1148,784
-            node sum4  1218,784
-            input Walls  948,794
-            node a  918,844
-            node b  1008,844
-            node either  982,904
-            node c  1098,904
-            node either2  1022,964
-            node d  1188,964
-            node either3  1042,1024
-            node notIt  1022,1084
-            output Free  1024,1144
+        comment #3  270,356,240,34  valuebox[stringtype=Comment]
+        process CaveMap  940,436
+        process Walker  940,536
+        process Torch  940,636
+        process CaveInkDraw  940,736
+        comment #5  640,826,351,34  valuebox[stringtype=Comment]
+        operation IsFree  1011,826,169,796  manualsignature {
+            input Walls  1037,851
+            input Place  1081,870
+            node sum  1079,905
+            node sum2  1118,926
+            node a  1035,957
+            input Walls#2  1063,1020
+            node b  1061,1086
+            node either  1035,1138
+            input Place#2  1107,1171
+            input Walls#3  1063,1198
+            node sum3  1105,1212
+            node c  1061,1264
+            node either2  1035,1316
+            input Place#3  1106,1349
+            input Walls#4  1062,1376
+            node sum4  1104,1390
+            node d  1060,1442
+            node either3  1034,1494
+            node notIt  1034,1543
+            output Free  1036,1597
+            link b.Walls <- Walls#2
+            link sum3.Input <- Place#2
+            link c.Walls <- Walls#3
+            link sum4.Input <- Place#3
+            link d.Walls <- Walls#4
         }
-        operation CountWalls  1490,800,466,890 {
-            input Index  1628,834
-            node x  1598,884
-            node y  1678,884
-            region ring  1508,944,361,670 {
-                border `acc1@top`  1736,950
-                input Index  1676,978
-                node wrapped  1636,1028
-                node whole  1716,1028
-                node sum2  1596,1088
-                node sum3  1706,1088
-                node nx  1556,1148
-                node ny  1726,1148
-                node isOver  1526,1208
-                node isUnder  1596,1208
-                node isUnder2  1666,1208
-                node product  1736,1208
-                node isOver2  1826,1208
-                node either  1606,1268
-                node sum4  1706,1268
-                node either2  1606,1328
-                node clamped  1726,1328
-                node outside  1626,1388
-                node rock  1706,1388
-                node either3  1636,1448
-                node b2i  1656,1508
-                node sum5  1716,1568
-                border `acc1@bottom`  1756,1608
+        operation CountWalls  1600,926,424,984  manualsignature {
+            input Index  1789,951
+            input Index#2  1859,997
+            node y  1787,1032
+            node x  1857,1032
+            region ring  1670,1084,262,766 {
+                border acc1@top  1687,1090
+                input Index  1881,1130
+                node whole  1807,1165
+                node wrapped  1879,1165
+                node sum2  1857,1263
+                node sum3  1787,1294
+                node nx  1857,1321
+                node ny  1787,1346
+                node isUnder  1687,1352
+                node isUnder2  1737,1398
+                node isOver  1809,1414
+                node either  1687,1450
+                node product  1787,1478
+                node either2  1687,1499
+                node sum4  1787,1530
+                node isOver2  1706,1551
+                node clamped  1787,1582
+                node outside  1687,1610
+                node rock  1732,1634
+                node either3  1706,1686
+                node b2i  1706,1735
+                node sum5  1685,1787
+                border acc1@bottom  1687,1844
             }
-            input Walls  1880,1360
-            output Amount  1590,1654
+            input Walls  1951,1578
+            output Amount  1687,1885
+            link x.Input <- Index#2
         }
-        pad `comment#6`  980,1500  valuebox[stringtype=Comment]
-        operation FreeWay  980,1550,446,900 {
-            input Radius  1170,1580
-            node product  1168,1640
-            node toInt  1150,1700
-            pad openStart  1000,1740  comment=openStart
-            region walk  1118,1764,230,610 {
-                border `acc1@top`  1116,1770
-                border `acc2@top`  1216,1770
-                input Index  1246,1798
-                node sum  1244,1848
-                node toFloat  1266,1908
-                node t  1286,1968
-                node scaled  1256,2028
-                node sum2  1216,2088
-                node hit  1166,2148
-                node notIt  1166,2208
-                node still  1136,2268
-                node choice  1216,2328
-                border `acc1@bottom`  1138,2368
-                border `acc2@bottom`  1206,2368
+        comment #7  809,1797,241,34  valuebox[stringtype=Comment]
+        operation FreeWay  1070,1797,414,847 {
+            input Radius  1142,1822
+            node product  1140,1857
+            node toInt  1140,1909
+            pad openStart  1157,1966  comment=openStart
+            input Walls  1293,1989
+            input Way  1357,1989
+            region walk  1140,2024,252,560 {
+                border acc1@top  1157,2030
+                border acc2@top  1238,2030
+                input Index  1170,2070
+                node sum  1168,2105
+                node toFloat  1168,2157
+                node t  1247,2209
+                node scaled  1355,2261
+                node sum2  1335,2313
+                node hit  1291,2365
+                node notIt  1291,2417
+                node still  1155,2472
+                node choice  1203,2521
+                border acc1@bottom  1157,2578
+                border acc2@bottom  1205,2578
             }
-            input Way  1350,2000
-            input Place  1350,2060
-            input Walls  1050,2120
-            output Reach  1200,2414
+            input Place  1411,2278
+            output Reach  1205,2619
         }
-        pad `comment#7`  1600,1720,241,34  valuebox[stringtype=Comment]
-        operation Closest  1600,1780,358,360 {
-            input Points  1800,1810
-            pad nearestStart  1620,1840  comment=nearestStart
-            input Place  1882,1860
-            region scan  1740,1864,125,200 {
-                border `input@top`  1800,1870
-                border `acc1@top`  1758,1870
-                node diff  1798,1898
-                node length  1798,1958
-                node minimum  1758,2018
-                border `acc1@bottom`  1738,2058
+        comment #6  1650,1946  valuebox[stringtype=Comment]
+        operation Closest  1650,2012,215,394 {
+            pad nearestStart  1743,2040  comment=nearestStart
+            input Points  1772,2062
+            input Place  1792,2103
+            region scan  1726,2138,105,208 {
+                border input@top  1772,2144
+                border acc1@top  1743,2144
+                node diff  1770,2179
+                node length  1770,2231
+                node minimum  1741,2283
+                border acc1@bottom  1743,2340
             }
-            output Distance  1772,2104
+            output Distance  1743,2381
         }
-        pad `comment#8`  960,2500  valuebox[stringtype=Comment]
-        pad `comment#9`  1500,2510  valuebox[stringtype=Comment]
-        operation CastRays  960,2550,302,496 {
-            region rays  1048,2584,120,370 {
-                input Index  1086,2618
-                node toFloat  1084,2668
-                node sum  1084,2728
-                node ratio  1084,2788
-                node way  1084,2848
-                node free  1066,2908
-                border `result@bottom`  1068,2948
+        comment #8  1070,2694  valuebox[stringtype=Comment]
+        comment #9  1600,2694  valuebox[stringtype=Comment]
+        operation CastRays  1070,2749,342,478 {
+            input Place  1236,2774
+            region rays  1140,2809,174,358 {
+                input Index  1157,2855
+                node toFloat  1155,2890
+                node sum  1155,2942
+                node ratio  1155,2994
+                node way  1155,3046
+                node free  1234,3104
+                border result@bottom  1236,3161
             }
-            input Radius  1180,2880
-            input Place  980,2900
-            input Walls  1180,2900
-            output Reach  1040,3010
+            input Radius  1333,3037
+            input Walls  1333,3083
+            output Reach  1236,3202
         }
-        operation LongestWay  1500,2560,438,886 {
-            pad choiceStart  1520,2590  comment=choiceStart
-            pad bestStart  1870,2600  comment=bestStart
-            region ways  1638,2624,198,550 {
-                border `acc1@top`  1716,2630
-                border `acc2@top`  1796,2630
-                input Index  1716,2658
-                node toFloat  1714,2708
-                node ratio  1714,2768
-                node way2  1714,2828
-                node free  1656,2888
-                node dot  1766,2888
-                node product  1716,2948
-                node score  1676,3008
-                node isOver  1676,3068
-                node maximum  1746,3068
-                node choice2  1746,3128
-                border `acc1@bottom`  1716,3168
-                border `acc2@bottom`  1806,3168
+        operation LongestWay  1600,2749,426,786 {
+            pad bestStart  1813,2777  comment=bestStart
+            pad choiceStart  1885,2820  comment=choiceStart
+            input Place  1687,2857
+            input Walls  1747,2857
+            region ways  1670,2892,252,583 {
+                border acc1@top  1813,2898
+                border acc2@top  1885,2898
+                input Index  1816,2938
+                node toFloat  1814,2973
+                node ratio  1814,3025
+                node way2  1814,3077
+                node dot  1766,3135
+                node free  1685,3175
+                node product  1766,3187
+                node score  1764,3239
+                node maximum  1694,3305
+                node isOver  1764,3363
+                node choice2  1861,3412
+                border acc1@bottom  1696,3469
+                border acc2@bottom  1863,3469
             }
-            input Walls  1850,2840
-            input Place  1570,2860
-            input Heading  1850,2860
-            output Way  1760,3410
+            input Heading  1941,3079
+            output Way  1863,3510
         }
-        pad `comment#10`  820,3260,350,34  valuebox[stringtype=Comment]
-        pad `comment#11`  380,3320,420,51  valuebox[stringtype=Comment]
-        operation RoughPoint  820,3320,333,770 {
-            input Y  988,3354
-            node product  898,3424
-            input X  938,3434
-            node number  888,3484
-            node toFloat  888,3544
-            node toFloat2  962,3606
-            node toFloat3  1070,3610
-            node b  1000,3710
-            node a  908,3754
-            node product2  840,3814
-            node product3  908,3814
-            node product5  1028,3814
-            node product4  1100,3814
-            node sum  888,3874
-            node sum2  988,3874
-            node point  918,3934
-            node world  898,3994
-            output Place  900,4054
+        comment #10  860,3347,350,34  valuebox[stringtype=Comment]
+        comment #11  420,3407,420,51  valuebox[stringtype=Comment]
+        operation RoughPoint  860,3419,291,524  manualsignature {
+            input Y#2  1068,3444
+            node product  1066,3479
+            input X#2  1088,3514
+            input Y  967,3548
+            node number  1066,3549
+            node toFloat3  965,3583
+            node toFloat  1066,3601
+            input X  885,3606
+            node toFloat2  883,3641
+            node a  968,3653
+            node b  1066,3653
+            node product2  883,3693
+            node product3  923,3705
+            node product4  965,3705
+            node product5  1066,3705
+            node sum  883,3757
+            node sum2  965,3757
+            node point  883,3809
+            node world  883,3861
+            output Place  885,3918
+            link product.Input <- Y#2
+            link number.`Input 2` <- X#2
         }
-        pad `comment#12`  -10,4150,420,34  valuebox[stringtype=Comment]
-        operation WallLines  430,4150,1620,1576 {
-            node fromSide  1370,4180
-            node toSide  1164,4224
-            node shiftX  1514,4224
-            node shiftY  1624,4224
-            input Walls  716,4230
-            input Lit  654,4234
-            region scan2  446,4284,1517,1328 {
-                border `input@top`  716,4290
-                border `acc1@top`  1284,4290
-                border `acc2@top`  1174,4290
-                input Index  904,4318
-                node sum2  574,4368
-                node sum  644,4368
-                node b2i  714,4368
-                node slice4  814,4368
-                node sum3  914,4368
-                node wrapped  984,4368
-                node isUnder3  1064,4368
-                node right  594,4428
-                node below  694,4428
-                node product  774,4428
-                node corner  904,4428
-                node isUnder2  984,4428
-                node slice  464,4488
-                node slice5  564,4488
-                node slice3  664,4488
-                node slice7  764,4488
-                node slice2  864,4488
-                node slice6  964,4488
-                node b2i2  514,4548
-                node either  634,4548
-                node b2i4  714,4548
-                node b2i3  814,4548
-                node product2  574,4608
-                node product3  704,4608
-                node either2  774,4608
-                node number  614,4668
-                node bright  734,4668
-                node isUnder  564,4728
-                node isOver  634,4728
-                node both  594,4788
-                node both2  574,4848
-                node both3  854,4908
-                node draw  1014,4968
-                region visible  1294,5028,651,560 {
-                    border `acc3@top`  1602,5034
-                    border `acc4@top`  1632,5034
-                    node a  1342,5062
-                    node b  1452,5062
-                    node column  1552,5062
-                    node whole  1652,5062
-                    node here  1732,5062
-                    node product4  1902,5062
-                    node slice8  1312,5122
-                    node slice9  1412,5122
-                    node slice10  1512,5122
-                    node slice11  1612,5122
-                    node line  1712,5122
-                    node sum4  1402,5182
-                    node sum5  1482,5182
-                    node sum6  1552,5182
-                    node sum7  1622,5182
-                    node p  1422,5242
-                    node q  1532,5242
-                    node pair  1462,5302
-                    node diff  1542,5302
-                    node addn  1452,5362
-                    node length  1532,5362
-                    node addn2  1622,5362
-                    node distance  1502,5422
-                    node close  1502,5482
-                    node choice  1452,5542
-                    node choice2  1542,5542
-                    border `acc3@bottom`  1512,5582
-                    border `acc4@bottom`  1582,5582
+        comment #12  100,3951,420,34  valuebox[stringtype=Comment]
+        operation WallLines  540,3981,1802,1740 {
+            input Walls  1428,4006
+            input Lit  686,4026
+            input Place  1261,4026
+            region scan2  669,4061,1255,1600 {
+                border input@top  1428,4067
+                border acc1@top  1222,4067
+                border acc2@top  1094,4067
+                input Index  1036,4107
+                node sum3  1057,4206
+                node corner  1057,4258
+                node sum  1018,4264
+                node right  1053,4316
+                node sum2  1046,4374
+                node slice  1125,4374
+                node slice2  1320,4374
+                node slice4  684,4394
+                node slice5  782,4412
+                node below  1046,4449
+                node b2i3  1320,4449
+                node either  684,4464
+                node b2i  1448,4470
+                node slice6  878,4474
+                node b2i2  1125,4488
+                node slice3  1419,4507
+                node product3  1320,4528
+                node either2  852,4532
+                node product  1360,4538
+                node product2  1125,4540
+                node slice7  991,4558
+                node b2i4  1419,4559
+                node bright  1024,4610
+                node number  1359,4611
+                node isOver  1056,4651
+                node both  1024,4703
+                node wrapped  1381,4721
+                node isUnder  1056,4731
+                node isUnder3  957,4769
+                node isUnder2  1145,4824
+                node both2  1024,4827
+                node both3  1024,4876
+                node draw  1024,4956
+                region visible  1024,5008,795,612 {
+                    border acc3@top  1200,5014
+                    border acc4@top  1087,5014
+                    node a  1574,5049
+                    node slice9  1542,5107
+                    node whole  1654,5108
+                    node slice8  1445,5148
+                    node column  1386,5154
+                    node line  1654,5160
+                    node sum4  1457,5206
+                    node sum5  1522,5215
+                    node b  1745,5218
+                    node p  1456,5267
+                    node slice10  1601,5270
+                    node slice11  1698,5276
+                    node here  1259,5279
+                    node sum7  1667,5328
+                    node diff  1237,5331
+                    node sum6  1468,5337
+                    node length  1237,5389
+                    node q  1468,5392
+                    node product4  1141,5441
+                    node distance  1199,5441
+                    node pair  1434,5444
+                    node close  1199,5493
+                    node addn  1353,5496
+                    node addn2  1093,5502
+                    node choice2  1085,5554
+                    node choice  1199,5557
+                    border acc3@bottom  1200,5614
+                    border acc4@bottom  1087,5614
                 }
-                border `acc1@bottom`  1304,5606
-                border `acc2@bottom`  1274,5606
+                border acc1@bottom  1199,5655
+                border acc2@bottom  1086,5655
             }
-            input Place  1968,4990
-            input Radius  1968,5020
-            output Far  846,5654
-            output Near  938,5690
+            node fromSide  1938,4997
+            node shiftY  2257,5055
+            node shiftX  1938,5110
+            node toSide  2017,5166
+            input Radius  565,5229
+            output Far  1086,5695
+            output Near  1199,5696
         }
-        operation Scribble  1100,5830,696,1000 {
-            input Rock  1118,5864
-            region scan3  1116,5914,662,838 {
-                border `condition@top`  1104,5920
-                border `acc1@top`  1074,5920
-                input Index  1204,5948
-                node x  1134,5998
-                node y  1212,5998
-                node start  1294,5998
-                region draw  1204,6058,556,670 {
-                    border `acc2@top`  1192,6064
-                    region zigzag  1242,6092,500,550 {
-                        input Index  1340,6126
-                        node wrapped  1260,6176
-                        node sum  1338,6176
-                        node toFloat2  1410,6176
-                        node toFloat3  1520,6176
-                        node toFloat4  1660,6176
-                        node isEqual  1280,6236
-                        node toFloat  1370,6236
-                        node product  1480,6236
-                        node up  1320,6296
-                        node luck  1410,6296
-                        node sum2  1500,6296
-                        node product2  1410,6356
-                        node sum3  1390,6416
-                        node diff  1430,6476
-                        node point  1400,6536
-                        node world  1400,6596
-                        border `result@bottom`  1402,6636
+        operation Scribble  1210,5805,668,1069 {
+            input Rock  1317,5830
+            region scan3  1286,5864,572,950 {
+                border condition@top  1317,5870
+                border acc1@top  1803,5870
+                input Index  1384,5910
+                node x  1382,6034
+                node y  1485,6034
+                node start  1709,6034
+                region draw  1315,6086,531,687 {
+                    border acc2@top  1787,6092
+                    region zigzag  1367,6127,420,514 {
+                        input Index  1631,6173
+                        node wrapped  1629,6208
+                        node sum  1710,6214
+                        node toFloat2  1565,6254
+                        node toFloat  1710,6266
+                        node isEqual  1629,6312
+                        node luck  1710,6318
+                        node toFloat4  1486,6336
+                        node product  1565,6336
+                        node toFloat3  1382,6364
+                        node up  1629,6364
+                        node product2  1710,6370
+                        node sum3  1670,6422
+                        node sum2  1626,6474
+                        node diff  1670,6474
+                        node point  1626,6526
+                        node world  1626,6578
+                        border result@bottom  1628,6635
                     }
-                    node addn  1222,6682
-                    border `acc2@bottom`  1202,6722
+                    node addn  1801,6710
+                    border acc2@bottom  1803,6767
                 }
-                border `acc1@bottom`  1194,6746
+                border acc1@bottom  1803,6808
             }
-            output Lines  1118,6794
+            output Lines  1803,6849
         }
-        pad `comment#13`  1050,6860,420,34  valuebox[stringtype=Comment]
-        operation Flood  1050,6920,673,1330 {
-            input Rock  1318,6954
-            region start  1158,7004,120,190 {
-                border `item@top`  1176,7010
-                input Index  1176,7038
-                node isEqual  1174,7088
-                node choice  1174,7148
-                border `result@bottom`  1176,7188
+        comment #13  1110,6904,420,34  valuebox[stringtype=Comment]
+        operation Flood  1110,6976,631,1355  manualsignature {
+            input Rock  1500,7001
+            region start  1391,7035,126,196 {
+                border item@top  1500,7041
+                input Index  1408,7081
+                node isEqual  1406,7116
+                node choice  1406,7168
+                border result@bottom  1408,7225
             }
-            region rounds  1158,7254,547,778 {
-                border `acc1@top`  1146,7260
-                input Index  1176,7288
-                node number  1174,7338
-                region cells  1174,7398,511,610 {
-                    border `input@top`  1562,7404
-                    border `input2@top`  1576,7404
-                    input Index  1312,7432
-                    node diff  1222,7482
-                    node sum  1310,7482
-                    node diff2  1382,7482
-                    node sum2  1452,7482
-                    node notIt  1562,7482
-                    node isEqual2  1642,7482
-                    node maximum  1232,7542
-                    node minimum  1310,7542
-                    node maximum2  1402,7542
-                    node minimum2  1482,7542
-                    node left  1192,7602
-                    node right  1292,7602
-                    node top  1392,7602
-                    node down  1492,7602
-                    node maximum3  1252,7662
-                    node maximum4  1362,7662
-                    node maximum5  1302,7722
-                    node wet  1302,7782
-                    node both  1352,7842
-                    node fills  1432,7902
-                    node choice2  1452,7962
-                    border `result2@bottom`  1454,8002
+            input Rock#2  1546,7226
+            region rounds  1180,7261,541,837 {
+                border acc1@top  1408,7267
+                region cells  1237,7302,392,755 {
+                    border input@top  1570,7308
+                    border input2@top  1546,7308
+                    input Index  1425,7348
+                    node sum2  1487,7442
+                    node diff2  1423,7457
+                    node diff  1289,7463
+                    node sum  1359,7463
+                    node minimum2  1487,7494
+                    node maximum2  1423,7509
+                    node maximum  1289,7521
+                    node minimum  1359,7521
+                    node left  1251,7573
+                    node right  1327,7579
+                    node top  1406,7579
+                    node down  1480,7591
+                    node maximum3  1251,7631
+                    node maximum4  1451,7646
+                    node maximum5  1453,7704
+                    node isEqual2  1553,7750
+                    node wet  1454,7756
+                    node both  1502,7808
+                    node notIt  1544,7890
+                    node fills  1502,7945
+                    node choice2  1565,7994
+                    border result2@bottom  1567,8051
+                    link input2@top <- Rock#2
                 }
-                border `acc1@bottom`  1166,8026
+                input Index  1670,7907
+                node number  1668,7942
+                border acc1@bottom  1567,8092
             }
-            output Steps  1260,8090
-            region resultValue  1088,8094,121,80 {
-                border `input22@top`  1155,8100
-                border `acc2@top`  1125,8100
-                node maximum6  1105,8128
-                node isEqual3  1165,8128
-                border `acc2@bottom`  1145,8168
-                border `result3@bottom`  1175,8168
+            output Steps  1577,8133
+            region resultValue  1485,8148,117,104 {
+                border input22@top  1567,8154
+                border acc2@top  1502,8154
+                node maximum6  1500,8189
+                node isEqual3  1565,8189
+                border acc2@bottom  1502,8246
+                border result3@bottom  1567,8246
             }
-            output Walls  1068,8214
-            output Farthest  1148,8214
+            output Walls  1567,8287
+            output Farthest  1502,8306
         }
-        pad `comment#14`  1000,8280,420,34  valuebox[stringtype=Comment]
-        operation HideItems  1000,8340,704,1060 {
-            input Steps  1330,8370
-            region rounds2  1018,8424,586,900 {
-                border `acc1@top`  1106,8430
-                input Index  1136,8458
-                pad spotStart  1196,8498  comment=spotStart
-                pad bestStart  1036,8508  comment=bestStart
-                node shift  1134,8508
-                region scan4  1134,8568,450,670 {
-                    border `input@top`  1354,8574
-                    border `acc2@top`  1222,8574
-                    border `acc3@top`  1382,8574
-                    input Index  1242,8602
-                    node wrapped  1162,8652
-                    node whole  1252,8652
-                    node sum3  1342,8652
-                    node whole2  1412,8652
-                    node toFloat3  1512,8652
-                    node toFloat  1142,8712
-                    node toFloat2  1252,8712
-                    node far  1362,8712
-                    node toFloat4  1412,8712
-                    node product  1512,8712
-                    node sum  1232,8772
-                    node sum2  1312,8772
-                    node luck  1422,8772
-                    node place  1302,8832
-                    node gap  1242,8892
-                    node isOver  1242,8952
-                    node both  1352,9012
-                    node score  1372,9072
-                    node maximum  1312,9132
-                    node isOver2  1422,9132
-                    node choice  1332,9192
-                    border `acc2@bottom`  1272,9232
-                    border `acc3@bottom`  1392,9232
+        comment #14  1110,8349,420,34  valuebox[stringtype=Comment]
+        operation HideItems  1110,8421,627,975 {
+            input Steps  1380,8446
+            input Seed  1253,8473
+            input Farthest  1402,8473
+            region rounds2  1180,8508,537,828 {
+                border acc1@top  1419,8514
+                input Index  1322,8554
+                pad spotStart  1446,8569  comment=spotStart
+                pad bestStart  1592,8576  comment=bestStart
+                node shift  1320,8589
+                region scan4  1237,8641,468,602 {
+                    border input@top  1380,8647
+                    border acc2@top  1490,8647
+                    border acc3@top  1446,8647
+                    input Index  1551,8687
+                    node wrapped  1549,8722
+                    node whole  1628,8722
+                    node toFloat  1549,8774
+                    node toFloat2  1628,8774
+                    node toFloat3  1251,8801
+                    node sum  1549,8826
+                    node sum2  1628,8832
+                    node sum3  1300,8859
+                    node place  1549,8884
+                    node toFloat4  1300,8911
+                    node gap  1485,8917
+                    node whole2  1400,8920
+                    node product  1251,8930
+                    node isOver  1485,8969
+                    node far  1379,8972
+                    node luck  1300,8988
+                    node both  1379,9021
+                    node score  1379,9070
+                    node maximum  1447,9122
+                    node isOver2  1401,9131
+                    node choice  1422,9180
+                    border acc2@bottom  1500,9237
+                    border acc3@bottom  1424,9237
                 }
-                node addn  1096,9278
-                border `acc1@bottom`  1076,9318
+                node addn  1393,9273
+                border acc1@bottom  1395,9330
             }
-            input Farthest  1610,8590
-            input Seed  1610,8610
-            output Items  1020,9364
+            output Items  1395,9371
         }
     }
 }
@@ -855,33 +873,33 @@ process Main.Day11 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,182,1844,122  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  840,235
-        input `Hand@Update`#2  1156,235
+        comment #1  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,182,1844,122  name=`1 · Eingabe`  color=3
+        comment clock  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  840,235
+        input Hand@Update#2  1156,235
         node mouse  838,259,300,19
         node padValue  1154,259,572,19
-        frame `frame#2`  10,338,1844,305  name=`2 · Höhle und Weg`  color=7
-        pad `comment control`  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,338,1844,305  name=`2 · Höhle und Weg`  color=7
+        comment control  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
         node clock  1490,384,100,19
         node control  998,429,544,19
         node map  1402,468,76,19
-        output `Rumble@Update`  1676,478
+        output Rumble@Update  1676,478
         node clockWalker  827,494,65,19
         node walker  437,533,425,19
         node torch  918,598,703,19
-        frame `frame#3`  10,677,1844,220  name=`3 · Zeichnen`  color=9
-        pad `comment clockDraw`  20,723,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1726,723
+        frame #3  10,677,1844,220  name=`3 · Zeichnen`  color=9
+        comment clockDraw  20,723,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  1726,723
         node clockDraw  1643,747,65,19
         node shown  1724,747,65,19
         node draw  400,786,1308,19
         node help  1748,786,76,19
         node group  400,825,720,19
-        output `Layer@Update`  402,864
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  402,864
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -992,77 +1010,77 @@ process Main.CaveControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment ReachStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2318,277  name=`1 Laufen`  color=3
-        pad `comment sum`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Left Stick@Update`#2  432,155
+        comment ReachStart  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2318,277  name=`1 Laufen`  color=3
+        comment sum  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick`@Update#2  432,155
         pad ReachStart  614,155,35,15  comment=ReachStart
-        input `A@Update`  794,155
-        input `X@Update`  854,155
-        input `Mouse Down@Update`#2  1762,155
-        input `Mouse@Update`#2  1879,155
+        input A@Update  794,155
+        input X@Update  854,155
+        input `Mouse Down`@Update#2  1762,155
+        input Mouse@Update#2  1879,155
         pad SeedStart  2007,155,35,15  comment=SeedStart
         pad HelpStart  2223,155,35,15  comment=HelpStart
         node leftStickXY  430,179,100,19
         node either  792,179,65,19
-        output `Follow@Update`  1762,179
-        output `Aim@Update`  1879,179
-        pad `this.Reach`  616,184
-        pad `this.Seed`  2009,184
-        pad `this.Help`  2225,184
-        input `B@Update`  1425,217
+        output Follow@Update  1762,179
+        output Aim@Update  1879,179
+        pad this.Reach  616,184
+        pad this.Seed  2009,184
+        pad this.Help  2225,184
+        input B@Update  1425,217
         node diff  465,218,65,19
         node either2  1363,241,65,19
-        input `Left Trigger@Update`  1123,256
-        input `Right Trigger@Update`#2  1235,256
-        input `Menu@Update`  1467,256
+        input `Left Trigger`@Update  1123,256
+        input `Right Trigger`@Update#2  1235,256
+        input Menu@Update  1467,256
         node point  400,257,70,19
         node sum  1121,280,117,19
         node either3  1363,280,107,19
-        input `Left Stick@Update`  917,295
-        input `Right Stick@Update`  1016,295
-        input `Mouse@Update`  1528,295
-        input `Mouse Down@Update`  1596,295
-        input `Dt@Update`  1695,295
-        output `Move@Update`  402,296
+        input `Left Stick`@Update  917,295
+        input `Right Stick`@Update  1016,295
+        input Mouse@Update  1528,295
+        input `Mouse Down`@Update  1596,295
+        input Dt@Update  1695,295
+        output Move@Update  402,296
         node idle  915,319,720,19
-        output `Alone@Update`  955,352
-        frame `frame#2`  10,420,2318,442  name=`2 Fackel`  color=7
-        pad `comment diff2`  20,466,300,242  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Trigger@Update`  1298,466
-        input `Left Trigger@Update`#2  1416,466
-        input `Right Stick@Update`#2  1530,466
+        output Alone@Update  955,352
+        frame #2  10,420,2318,442  name=`2 Fackel`  color=7
+        comment diff2  20,466,300,242  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger`@Update  1298,466
+        input `Left Trigger`@Update#2  1416,466
+        input `Right Stick`@Update#2  1530,466
         node diff2  1296,490,123,19
         node rightStickXY  1528,490,65,19
-        input `Time@Update`  1855,525
-        input `Time@Update`#2  1936,525
+        input Time@Update  1855,525
+        input Time@Update#2  1936,525
         node change  1296,529,297,19
-        input `Dt@Update`#2  1635,544
+        input Dt@Update#2  1635,544
         node product2  1853,549,65,19
         node product4  1934,549,65,19
         node product  1296,568,342,19
-        pad `this.Reach`#2  1238,583
+        pad this.Reach#2  1238,583
         node sinValue  1853,588,65,19
         node sinValue2  1934,588,65,19
         node sum2  1236,607,65,19
-        input `Time@Update`#3  2236,609
+        input Time@Update#3  2236,609
         node product3  1853,627,65,19
         node product5  1934,627,65,19
         node product8  2234,633,65,19
         node reach  1236,646,65,19
         node flicker  1772,666,167,19
         node sinValue3  2234,672,65,19
-        pad `this.Reach`#3  1307,679
+        pad this.Reach#3  1307,679
         node product6  1712,705,65,19
         node product7  2093,711,65,19
         node product9  2234,711,65,19
-        output `Radius@Update`  1714,744
+        output Radius@Update  1714,744
         node sum3  2033,750,65,19
         node sum4  2174,750,65,19
         node product10  2033,789,146,19
-        output `Halo@Update`  2035,828
-        frame `frame#3`  10,896,2318,581  name=`3 Neue Höhle`  color=9
-        pad `comment ratio`  20,942,300,172  valuebox[fontsize=9,stringtype=Comment]
+        output Halo@Update  2035,828
+        frame #3  10,896,2318,581  name=`3 Neue Höhle`  color=9
+        comment ratio  20,942,300,172  valuebox[fontsize=9,stringtype=Comment]
         node ratio  955,942,65,19
         node frac  955,981,65,19
         node isUnder  1015,1020,65,19
@@ -1071,58 +1089,58 @@ process Main.CaveControl {
         node isOver  1106,1098,65,19
         node auto  915,1137,196,19
         node either4  855,1176,65,19
-        input `B@Update`#2  1187,1191
-        pad `this.Bump`  1417,1210
-        input `Dt@Update`#3  1477,1210
+        input B@Update#2  1187,1191
+        pad this.Bump  1417,1210
+        input Dt@Update#3  1477,1210
         node step  855,1215,335,19
-        pad `this.Seed`#2  797,1230
+        pad this.Seed#2  797,1230
         node diff3  1415,1234,65,19
         node seed2  795,1254,65,19
         node isOther  1291,1273,65,19
         node maximum  1415,1273,65,19
-        pad `this.Seed`#3  860,1287
-        output `Seed@Update`  886,1287
+        pad this.Seed#3  860,1287
+        output Seed@Update  886,1287
         node bump  1291,1312,253,19
-        pad `this.Bump`#2  1356,1345
+        pad this.Bump#2  1356,1345
         node isOver2  1291,1365,65,19
         node choice  1291,1404,65,19
-        output `Rumble@Update`  1293,1443
-        frame `frame#4`  10,1511,2318,236  name=`4 Text`  color=5
-        pad `comment help`  20,1557,300,137  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Help`#2  442,1557
-        input `Menu@Update`#2  502,1557
+        output Rumble@Update  1293,1443
+        frame #4  10,1511,2318,236  name=`4 Text`  color=5
+        comment help  20,1557,300,137  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Help#2  442,1557
+        input Menu@Update#2  502,1557
         node mode  707,1557,65,19
         node str  795,1557,65,19
         node fmt  1236,1557,65,19
         node help  440,1581,65,19
         node line  707,1596,534,19
-        pad `this.Help`#3  505,1614
+        pad this.Help#3  505,1614
         node long  707,1635,65,19
         node choice2  440,1674,271,19
-        output `Hud@Update`  442,1713
-        link `leftStickXY.Input` <- `Left Stick@Update`#2
-        link `Follow@Update` <- `Mouse Down@Update`#2
-        link `Aim@Update` <- `Mouse@Update`#2
-        link `this.Reach` <- ReachStart
-        link `this.Seed` <- SeedStart
-        link `this.Help` <- HelpStart
-        link `sum.Input 2` <- `Right Trigger@Update`#2
-        link `diff2.Input 2` <- `Left Trigger@Update`#2
-        link `rightStickXY.Input` <- `Right Stick@Update`#2
-        link `product4.Input` <- `Time@Update`#2
-        link `product.Input 3` <- `Dt@Update`#2
-        link `sum2.Input` <- `this.Reach`#2
-        link `product8.Input` <- `Time@Update`#3
-        link `this.Reach`#3 <- reach
-        link `step.Minus` <- `B@Update`#2
-        link `diff3.Input` <- `this.Bump`
-        link `diff3.Input 2` <- `Dt@Update`#3
-        link `seed2.Input` <- `this.Seed`#2
-        link `this.Seed`#3 <- seed2
-        link `this.Bump`#2 <- bump
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `this.Help`#3 <- help
+        output Hud@Update  442,1713
+        link leftStickXY.Input <- `Left Stick`@Update#2
+        link Follow@Update <- `Mouse Down`@Update#2
+        link Aim@Update <- Mouse@Update#2
+        link this.Reach <- ReachStart
+        link this.Seed <- SeedStart
+        link this.Help <- HelpStart
+        link sum.`Input 2` <- `Right Trigger`@Update#2
+        link diff2.`Input 2` <- `Left Trigger`@Update#2
+        link rightStickXY.Input <- `Right Stick`@Update#2
+        link product4.Input <- Time@Update#2
+        link product.`Input 3` <- Dt@Update#2
+        link sum2.Input <- this.Reach#2
+        link product8.Input <- Time@Update#3
+        link this.Reach#3 <- reach
+        link step.Minus <- B@Update#2
+        link diff3.Input <- this.Bump
+        link diff3.`Input 2` <- Dt@Update#3
+        link seed2.Input <- this.Seed#2
+        link this.Seed#3 <- seed2
+        link this.Bump#2 <- bump
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link this.Help#3 <- help
     }
 }
 
@@ -1196,61 +1214,61 @@ process Main.CaveMap {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1468,894  name=`1 Nur bei neuem Seed`  color=3
-        pad `comment cave`  20,155,300,294  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  1410,155
-        region cave  390,179,1171,769 {
-            border `input@top`  1410,185
-            region dust  580,209,713,411 {
+        comment #1  20,19,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,72,1468,971  name=`1 Nur bei neuem Seed`  color=3
+        input Seed@Update  1410,118
+        comment cave  20,129,300,294  valuebox[fontsize=9,stringtype=Comment]
+        region cave  390,153,1171,835 {
+            border input@top  1410,158
+            region dust  580,169,713,481 {
+                input Index  1218,228
                 node y  1216,263,65,19
-                input Index  1136,278
                 node x  1134,302,65,19
                 node toFloat4  1216,302,65,19
                 node toFloat3  1134,341,65,19
                 node diff2  1216,341,65,19
-                node toFloat  690,380,65,19
+                node isEqual2  890,363,65,19
+                node isEqual4  1052,369,65,19
                 node isEqual  780,380,65,19
-                node isEqual2  872,380,65,19
                 node diff  1134,380,65,19
                 node product2  1216,380,65,19
+                node toFloat  690,391,65,19
                 node toFloat2  598,419,65,19
-                node product  690,419,65,19
-                node either  780,419,96,19
                 node isEqual3  962,419,65,19
                 node point  1134,419,86,19
-                node chance  598,458,96,19
-                node either2  780,458,187,19
-                node isEqual4  1054,458,65,19
+                node either  780,429,96,19
+                node product  690,440,65,19
                 node length  1134,458,65,19
-                node isUnder  598,497,65,19
-                node border  780,497,278,19
+                node either2  780,478,187,19
+                node chance  598,479,96,19
                 node middle  1134,497,65,19
-                node either3  598,536,187,19
+                node border  780,517,278,19
+                node isUnder  598,518,65,19
                 node notIt  1134,536,65,19
-                node both  598,575,541,19
-                border `result@bottom`  600,614
+                node either3  598,566,187,19
+                node both  598,605,541,19
+                border result@bottom  600,644
             }
-            region smooth  472,638,1071,197 {
-                border `acc1@top`  600,644
-                region cells  488,669,1037,138 {
-                    border `item@top`  506,675
-                    input Index  1450,680
-                    input Index#2  1296,699
-                    node around  598,723,701,19
-                    node isAtLeast  598,762,65,19
-                    border `result2@bottom`  600,801
-                    link `around.Index` <- Index#2
+            region smooth  472,678,1071,197 {
+                border acc1@top  600,684
+                region cells  488,709,1037,138 {
+                    border item@top  506,715
+                    input Index  1450,720
+                    input Index#2  1296,739
+                    node around  598,763,701,19
+                    node isAtLeast  598,802,65,19
+                    border result2@bottom  600,841
+                    link around.Index <- Index#2
                 }
-                border `acc1@bottom`  566,829
+                border acc1@bottom  566,869
             }
-            node flood  564,857,520,19
-            node hidden  822,903,591,19
-            border `walls@bottom`  409,942
-            border `items@bottom`  824,942
+            node flood  564,897,520,19
+            node hidden  822,943,591,19
+            border walls@bottom  409,982
+            border items@bottom  824,982
         }
-        output `Walls@Update`  409,970
-        output `Items@Update`  824,970
+        output Walls@Update  409,1010
+        output Items@Update  824,1010
     }
 }
 
@@ -1349,104 +1367,104 @@ process Main.Walker {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2966,349  name=`1 Wohin?`  color=3
-        pad `comment aim2`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Aim@Update`  707,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2966,349  name=`1 Wohin?`  color=3
+        comment aim2  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Aim@Update  707,155
         pad HeadingStart  1246,155,35,15  comment=HeadingStart
         pad PlaceStart  1488,155,35,15  comment=PlaceStart
         node aim2  705,179,65,19
-        pad `this.Heading`  1248,184
-        pad `this.Place`  1490,184
-        pad `this.Place`#2  838,194
+        pad this.Heading  1248,184
+        pad this.Place  1490,184
+        pad this.Place#2  838,194
         node way  705,218,136,19
         node scaled  705,257,65,19
-        pad `this.Place`#3  916,272
-        pad `this.Heading`#2  1007,272
-        input `Walls@Update`#2  1098,272
+        pad this.Place#3  916,272
+        pad this.Heading#2  1007,272
+        input Walls@Update#2  1098,272
         node near  705,296,65,19
         node wide  914,296,187,19
-        input `Follow@Update`  560,311
-        input `Move@Update`  633,311
+        input Follow@Update  560,311
+        input Move@Update  633,311
         node byMouse  558,335,153,19
         node scaled2  914,335,65,19
-        input `Alone@Update`  490,350
+        input Alone@Update  490,350
         node wish  488,374,431,19
         node go  488,413,65,19
-        frame `frame#2`  10,492,2966,618  name=`2 Schritt`  color=7
-        pad `comment fresh`  20,538,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`  2813,538
+        frame #2  10,492,2966,618  name=`2 Schritt`  color=7
+        comment fresh  20,538,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update  2813,538
         node minimum  2811,562,65,19
-        input `Seed@Update`  1699,565
+        input Seed@Update  1699,565
         node fresh  1697,589,65,19
         node product  2751,601,65,19
-        pad `this.Place`#4  2373,628
+        pad this.Place#4  2373,628
         node step  2691,640,65,19
         node origin  2291,652,164,19
         node stepXY  2691,679,150,19
         node originXY  2291,691,150,19
         node sum  2291,730,195,19
         node point  2012,784,65,19
-        input `Walls@Update`  1934,799
+        input Walls@Update  1934,799
         node freeX  1932,823,84,19
         node x  1932,862,364,19
         node sum2  2651,887,190,19
         node point2  2591,926,65,19
-        input `Walls@Update`#3  2513,941
+        input Walls@Update#3  2513,941
         node freeY  2511,965,84,19
         node y  2511,1004,436,19
         node place2  1932,1043,584,19
-        pad `this.Place`#5  2003,1076
-        output `Place@Update`  2029,1076
-        frame `frame#3`  10,1144,2966,616  name=`3 Einsammeln`  color=9
-        pad `comment items2`  20,1190,300,224  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Heading`#3  454,1190
-        pad `this.Items`  1775,1190
-        input `Hidden@Update`  1852,1190
+        pad this.Place#5  2003,1076
+        output Place@Update  2029,1076
+        frame #3  10,1144,2966,616  name=`3 Einsammeln`  color=9
+        comment items2  20,1190,300,224  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Heading#3  454,1190
+        pad this.Items  1775,1190
+        input Hidden@Update  1852,1190
         node turned  452,1214,77,19
         node fill  1448,1214,65,19
         node items2  1697,1214,158,19
         region pick  1256,1249,1003,247 {
-            border `input@top`  1699,1255
-            border `acc1@top`  1309,1255
+            border input@top  1699,1255
+            border acc1@top  1309,1255
             node diff  1697,1279,241,19
             node length  1697,1318,65,19
             node taken  1697,1357,65,19
             node b2i  1367,1412,65,19
             node sum3  1307,1451,65,19
             node choice  1697,1451,551,19
-            border `acc1@bottom`  1275,1490
-            border `result@bottom`  1699,1490
+            border acc1@bottom  1275,1490
+            border result@bottom  1699,1490
         }
-        pad `this.Heading`#4  454,1253
-        pad `this.Found`  1165,1455
+        pad this.Heading#4  454,1253
+        pad this.Found  1165,1455
         node before  1083,1479,164,19
-        output `Items@Update`  1737,1514
+        output Items@Update  1737,1514
         node found  1083,1518,195,19
-        pad `this.Items`#2  1699,1534
-        pad `this.Found`#2  1154,1551
+        pad this.Items#2  1699,1534
+        pad this.Found#2  1154,1551
         node str  1083,1571,65,19
         node isAtLeast  992,1610,65,19
         node sum4  1083,1610,65,19
         node words  992,1649,187,19
         node font  1448,1649,165,19
         node text  563,1688,720,19
-        output `Status@Update`  565,1727
-        link `this.Heading` <- HeadingStart
-        link `this.Place` <- PlaceStart
-        link `way.Input 2` <- `this.Place`#2
-        link `wide.Heading` <- `this.Heading`#2
-        link `wide.Place` <- `this.Place`#3
-        link `wide.Walls` <- `Walls@Update`#2
-        link `origin.Input` <- `this.Place`#4
-        link `freeY.Walls` <- `Walls@Update`#3
-        link `this.Place`#5 <- place2
-        link `turned.Input` <- `this.Heading`#3
-        link `items2.Input` <- `this.Items`
-        link `this.Heading`#4 <- turned
-        link `before.Input` <- `this.Found`
-        link `this.Items`#2 <- `pick.result`
-        link `this.Found`#2 <- found
+        output Status@Update  565,1727
+        link this.Heading <- HeadingStart
+        link this.Place <- PlaceStart
+        link way.`Input 2` <- this.Place#2
+        link wide.Heading <- this.Heading#2
+        link wide.Place <- this.Place#3
+        link wide.Walls <- Walls@Update#2
+        link origin.Input <- this.Place#4
+        link freeY.Walls <- Walls@Update#3
+        link this.Place#5 <- place2
+        link turned.Input <- this.Heading#3
+        link items2.Input <- this.Items
+        link this.Heading#4 <- turned
+        link before.Input <- this.Found
+        link this.Items#2 <- pick.result
+        link this.Found#2 <- found
     }
 }
 
@@ -1542,33 +1560,33 @@ process Main.Torch {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2679,140  name=`1 Strahlen`  color=3
-        pad `comment rays`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Place@Update`  1645,180
-        input `Radius@Update`  1719,180
-        input `Walls@Update`#2  1793,180
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2679,140  name=`1 Strahlen`  color=3
+        comment rays  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Place@Update  1645,180
+        input Radius@Update  1719,180
+        input Walls@Update#2  1793,180
         node rays  1643,204,153,19
-        frame `frame#2`  10,283,2679,1106  name=`2 Zellen`  color=7
-        pad `comment fresh`  20,329,300,346  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Seen`  435,329
+        frame #2  10,283,2679,1106  name=`2 Zellen`  color=7
+        comment fresh  20,329,300,346  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Seen  435,329
         node count  433,353,65,19
-        input `Seed@Update`  516,368
+        input Seed@Update  516,368
         node isUnder  433,392,65,19
         node fresh  514,392,65,19
         node blank  433,431,86,19
         node empty  844,431,65,19
-        pad `this.Seen`#2  640,446
+        pad this.Seen#2  640,446
         node known  433,470,415,19
         pad Away  1305,474,35,15  comment=Away
-        input `Radius@Update`#2  1057,481
-        input `Place@Update`#2  1832,481
-        input `Walls@Update`  1905,481
-        input `Radius@Update`#3  2326,481
-        input `Radius@Update`#4  2608,481
+        input Radius@Update#2  1057,481
+        input Place@Update#2  1832,481
+        input Walls@Update  1905,481
+        input Radius@Update#3  2326,481
+        input Radius@Update#4  2608,481
         region cells  414,505,2209,813 {
-            border `input@top`  1905,511
-            border `input2@top`  435,511
+            border input@top  1905,511
+            border input2@top  435,511
             input Index  1672,535
             input Index#2  1753,535
             node wrapped  1670,559,65,19
@@ -1613,38 +1631,38 @@ process Main.Torch {
             node isUnder5  2405,1234,86,19
             node choice  1164,1273,287,19
             node both5  2012,1273,398,19
-            border `result@bottom`  1557,1312
-            border `result2@bottom`  435,1312
-            border `result3@bottom`  1166,1312
-            border `result4@bottom`  2014,1312
-            link `whole.Input` <- Index#2
-            link `ray.Input 2` <- `Place@Update`#2
-            link `product2.Input` <- `Radius@Update`#2
-            link `ratio.Input 2` <- `Radius@Update`#4
-            link `product4.Input` <- `Radius@Update`#3
-            link `toFloat3.Input` <- Index#3
+            border result@bottom  1557,1312
+            border result2@bottom  435,1312
+            border result3@bottom  1166,1312
+            border result4@bottom  2014,1312
+            link whole.Input <- Index#2
+            link ray.`Input 2` <- Place@Update#2
+            link product2.Input <- Radius@Update#2
+            link ratio.`Input 2` <- Radius@Update#4
+            link product4.Input <- Radius@Update#3
+            link toFloat3.Input <- Index#3
         }
-        output `Seen@Update`  473,1336
-        output `Lit@Update`  1595,1336
-        output `Memory@Update`  1166,1340
-        pad `this.Seen`#3  435,1356
-        frame `frame#3`  10,1423,2679,152  name=`3 Linien`  color=9
-        pad `comment lines`  20,1469,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Walls@Update`#3  1480,1470
-        input `Place@Update`#3  1633,1470
-        input `Radius@Update`#5  1710,1470
+        output Seen@Update  473,1336
+        output Lit@Update  1595,1336
+        output Memory@Update  1166,1340
+        pad this.Seen#3  435,1356
+        frame #3  10,1423,2679,152  name=`3 Linien`  color=9
+        comment lines  20,1469,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Walls@Update#3  1480,1470
+        input Place@Update#3  1633,1470
+        input Radius@Update#5  1710,1470
         node scribble  2012,1470,65,19
         node lines  1478,1494,234,19
-        output `Hatch@Update`  2014,1509
-        output `Near@Update`  1480,1533
-        output `Far@Update`  1813,1542
-        link `rays.Walls` <- `Walls@Update`#2
-        link `count.Input` <- `this.Seen`
-        link `known.Input` <- `this.Seen`#2
-        link `this.Seen`#3 <- `cells.result2`
-        link `lines.Place` <- `Place@Update`#3
-        link `lines.Radius` <- `Radius@Update`#5
-        link `lines.Walls` <- `Walls@Update`#3
+        output Hatch@Update  2014,1509
+        output Near@Update  1480,1533
+        output Far@Update  1813,1542
+        link rays.Walls <- Walls@Update#2
+        link count.Input <- this.Seen
+        link known.Input <- this.Seen#2
+        link this.Seen#3 <- cells.result2
+        link lines.Place <- Place@Update#3
+        link lines.Radius <- Radius@Update#5
+        link lines.Walls <- Walls@Update#3
     }
 }
 
@@ -1708,33 +1726,33 @@ process Main.CaveInkDraw {
 
     layout {
         manualsignatures[Update]
-        frame `frame#1`  10,109,2757,175  name=`1 Fels`  color=3
-        pad `comment#1`  20,110,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment gray`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  900,176
-        input `Seed@Update`#2  1083,176
-        input `Seed@Update`#3  1269,176
+        frame #1  10,109,2757,175  name=`1 Fels`  color=3
+        comment #1  20,110,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment gray  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  900,176
+        input Seed@Update#2  1083,176
+        input Seed@Update#3  1269,176
         node gray  473,200,105,19
         node thin  838,200,65,19
         node middle  1021,200,65,19
         node thick  1207,200,65,19
-        input `Memory@Update`  399,215
-        input `Hatch@Update`  770,215
-        input `Far@Update`  963,215
-        input `Near@Update`  1146,215
+        input Memory@Update  399,215
+        input Hatch@Update  770,215
+        input Far@Update  963,215
+        input Near@Update  1146,215
         node memory2  397,239,106,19
         node hatch2  768,239,74,19
         node far2  961,239,65,19
         node near2  1144,239,68,19
         node black  2563,239,105,19
-        frame `frame#2`  10,318,2757,579  name=`2 Funde`  color=7
-        pad `comment Away`  20,364,300,137  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,318,2757,579  name=`2 Funde`  color=7
+        comment Away  20,364,300,137  valuebox[fontsize=9,stringtype=Comment]
         pad Away  2272,364,35,15  comment=Away
-        input `Lit@Update`  1355,371
-        input `Items@Update`  1733,371
-        input `Seen@Update`  2080,371
+        input Lit@Update  1355,371
+        input Items@Update  1733,371
+        input Seen@Update  2080,371
         region finds  1253,395,1290,426 {
-            border `input@top`  1733,401
+            border input@top  1733,401
             node itemXY  1420,438,100,19
             node floor  1515,477,65,19
             node product  1515,516,65,19
@@ -1751,27 +1769,27 @@ process Main.CaveInkDraw {
             node both3  2018,737,178,19
             node choice  1272,776,464,19
             node choice2  2018,776,513,19
-            border `result@bottom`  1274,815
-            border `result2@bottom`  2020,815
+            border result@bottom  1274,815
+            border result2@bottom  2020,815
         }
         node halos  1181,852,65,19
         node bright2  1272,852,720,19
         node faint2  2018,852,720,19
-        frame `frame#3`  10,931,2757,260  name=`3 Fackel`  color=9
-        pad `comment here`  20,977,300,33  valuebox[fontsize=9,stringtype=Comment]
-        input `Place@Update`  426,977
+        frame #3  10,931,2757,260  name=`3 Fackel`  color=9
+        comment here  20,977,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input Place@Update  426,977
         node here  424,1001,65,19
         node fill  661,1001,65,19
-        input `Halo@Update`  505,1016
+        input Halo@Update  505,1016
         node halo2  424,1040,321,19
         node fill2  2100,1040,65,19
         node rock  397,1079,720,19
         node torch  2055,1079,65,19
-        input `Status@Update`  2181,1094
+        input Status@Update  2181,1094
         node group  397,1118,720,19
-        output `Layer@Update`  399,1157
-        link `middle.Seed` <- `Seed@Update`#2
-        link `thick.Seed` <- `Seed@Update`#3
+        output Layer@Update  399,1157
+        link middle.Seed <- Seed@Update#2
+        link thick.Seed <- Seed@Update#3
     }
 }
 

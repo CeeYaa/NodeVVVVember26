@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep document "../00_Common/Common.vl"
@@ -15,58 +15,48 @@ application {
     }
 
     layout {
-        pad `comment#1`  20,16,1100,95  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,16,1100,95  valuebox[fontsize=9,stringtype=Comment]
     }
 }
 
 definitions {
+    // Wo eine Station des Fadens liegt: 0,62 je Tag nach rechts, zwei Wellen für die Höhe.
+
+    // Punkt auf dem Faden: Catmull-Rom durch die vier nächsten Stationen.
+
     // Name, Nummer und Schriftgröße eines Tages. Der längste Name (26) braucht eine kleinere Schrift.
 
-    // Wo eine Station des Fadens liegt: 0,62 je Tag nach rechts, zwei Wellen für die Höhe.
+    // Umriss einer Karteikarte mit Reiter, acht Ecken.
 
     // Wo auf der Karte Nummer, Linie, Emblem und Name sitzen.
 
     // Halbe Kantenlänge eines Spiral-Quadrats.
 
-    // Punkt auf dem Faden: Catmull-Rom durch die vier nächsten Stationen.
-
-    // Umriss einer Karteikarte mit Reiter, acht Ecken.
-
     // Die sieben Zahlen als Bündel Options.
-
-    // Den Wert einer Zeile weiterdrehen, nach dem letzten kommt der erste.
-
-    // Tresor und Spirale lassen sich im Kreis drehen.
-
-    // Nummer irgendeines Tages → 0 bis 29. Auch negative Nummern laufen im Kreis.
-
-    // Zwei Achsen aus einer: Under steht senkrecht auf Right.
-
-    // Platz eines Emblems im Tresor. Near ist der kürzeste Weg im Kreis, oben (Near = 0) wird es größer.
-
-    // Größe, Fuß und Oberkante einer Karteikarte. Hintere Karten sind kleiner und höher, vordere kippen.
 
     // Linke Kante des Reiters: fünf Plätze nebeneinander.
 
-    // Ecken, Emblem-Achsen und Strichbreite eines Spiral-Quadrats.
+    // Platz eines Emblems im Tresor. Near ist der kürzeste Weg im Kreis, oben (Near = 0) wird es größer.
+
+    // Den Wert einer Zeile weiterdrehen, nach dem letzten kommt der erste.
 
     static operation Thread(U as float) -> (Place as Vector2) {
         node i = Math.Floor(Input: U)
         node float = Primitive.Integer32.ToFloat32(Input: i.Result)
         node t = Primitive.Float32.`-`(Input: U, `Input 2`: float.Result)
+        node diff = Primitive.Integer32.`-`(Input: i.Result, `Input 2`: 1 as int)
+        node a = Main.Station(Number: diff)
         node diff2 = Primitive.Float32.`-`(Input: 2 as float, `Input 2`: t)
         node product = Primitive.Float32.`*`(Input: t, `Input 2`: diff2)
         node diff3 = Primitive.Float32.`-`(Input: product, `Input 2`: 1 as float)
         node wa = Primitive.Float32.`*`(Input: t, `Input 2`: diff3, `Input 3`: 0.5 as float)
-        node diff = Primitive.Integer32.`-`(Input: i.Result, `Input 2`: 1 as int)
-        node a = Main.Station(Number: diff)
         node scaled = `2D`.Vector2.`* (Scale)`(Input: a.Place, Scalar: wa)
-        node b = Main.Station(Number: i.Result)
         node product2 = Primitive.Float32.`*`(Input: 3 as float, `Input 2`: t)
         node diff4 = Primitive.Float32.`-`(Input: product2, `Input 2`: 5 as float)
         node product3 = Primitive.Float32.`*`(Input: t, `Input 2`: t, `Input 3`: diff4)
         node sum3 = Primitive.Float32.`+`(Input: product3, `Input 2`: 2 as float)
         node wb = Primitive.Float32.`*`(Input: sum3, `Input 2`: 0.5 as float)
+        node b = Main.Station(Number: i.Result)
         node scaled2 = `2D`.Vector2.`* (Scale)`(Input: b.Place, Scalar: wb)
         node sum = Primitive.Integer32.`+`(Input: i.Result, `Input 2`: 1 as int)
         node c = Main.Station(Number: sum)
@@ -109,9 +99,9 @@ definitions {
         Value = diff2
     }
 
-    // Kürzester Weg von Cursor zu Number im Kreis der 30 Tage: -15 bis 15.
+    // Wie viele Werte jede der sieben Einstellungen hat.
 
-    // Linker Stick, y nach unten.
+    // Tresor und Spirale lassen sich im Kreis drehen.
     static operation DayName(Number as int) -> (Name as string, `Number Text` as string, Size as float) {
         node wrapped = Primitive.Integer32.MOD(Input: Number, `Input 2`: 30 as int)
         node sum = Primitive.Integer32.`+`(Input: wrapped, `Input 2`: 30 as int)
@@ -128,6 +118,7 @@ definitions {
         Size = choice
     }
 
+    // Ecken, Emblem-Achsen und Strichbreite eines Spiral-Quadrats.
     static operation IsRing(Look as int) -> (Yes as bool) {
         node isEqual = Math.`=`(Input: Look, `Input 2`: 0 as int)
         node isEqual2 = Math.`=`(Input: Look, `Input 2`: 3 as int)
@@ -143,6 +134,7 @@ definitions {
         Stick = point
     }
 
+    // Kürzester Weg von Cursor zu Number im Kreis der 30 Tage: -15 bis 15.
     static operation DayIndex(Number as int) -> (Day as int) {
         node wrapped = Primitive.Integer32.MOD(Input: Number, `Input 2`: 30 as int)
         node sum = Primitive.Integer32.`+`(Input: wrapped, `Input 2`: 30 as int)
@@ -150,7 +142,7 @@ definitions {
         Day = wrapped2
     }
 
-    // Wie weit der Stick zur Seite zeigt. Im Kreis-Menü zählt nur ein waagerechter Stick, sonst auch hoch und runter.
+    // Nummer irgendeines Tages → 0 bis 29. Auch negative Nummern laufen im Kreis.
     static operation StickSide(Hand, Look as int) -> (Side as float, Sign as float) {
         node stick = Main.MenuStick(Hand: Hand)
         node stickStickXY = `2D`.Vector2.`Vector (Split)`(Input: stick.Stick)
@@ -166,15 +158,14 @@ definitions {
         Sign = choice
     }
 
-    // Aufrechte Achsen der Länge Size.
+    // Kreuz und Schultertasten: +1, -1 oder 0.
     static operation SquareAxes(Size as float) -> (Right as Vector2, Under as Vector2) {
-        node point = `2D`.Vector2.`Vector (Join)`(X: Size, Y: 0 as float)
         node point2 = `2D`.Vector2.`Vector (Join)`(X: 0 as float, Y: Size)
+        node point = `2D`.Vector2.`Vector (Join)`(X: Size, Y: 0 as float)
         Right = point
         Under = point2
     }
 
-    // Kreuz und Schultertasten: +1, -1 oder 0.
     static operation MenuCross(Hand) -> (Value as int) {
         node padValue = Main.Hand.Split(Input: Hand)
         node either2 = padValue.Up OR padValue.`Left Shoulder`
@@ -185,7 +176,9 @@ definitions {
         Value = step.Value
     }
 
-    // Klick in die Mitte oder daneben?
+    // Wie weit der Stick zur Seite zeigt. Im Kreis-Menü zählt nur ein waagerechter Stick, sonst auch hoch und runter.
+
+    // Aufrechte Achsen der Länge Size.
     static operation ClickSpot(Place as Vector2) -> (Middle as bool, Step as float) {
         node placeXY = `2D`.Vector2.`Vector (Split)`(Input: Place)
         node size = Math.Abs(Input: placeXY.X)
@@ -197,7 +190,6 @@ definitions {
         Step = choice
     }
 
-    // Das große Emblem ploppt auf, wenn ein Tag einrastet, und kippt dazwischen leicht.
     static operation DialPop(Cursor as float) -> (Right as Vector2, Under as Vector2) {
         node sum = Primitive.Float32.`+`(Input: Cursor, `Input 2`: 0.5 as float)
         node frac = Primitive.Float32.FracSawtooth(Input: sum)
@@ -217,7 +209,7 @@ definitions {
         Under = scaled3
     }
 
-    // Vier Ecken einer Leporello-Seite. Jede zweite ist grau, solange sie nicht offen ist.
+    // Klick in die Mitte oder daneben?
     static operation DialPlace(Number as int, Cursor as float) -> (Right as Vector2, Under as Vector2, Place as Vector2, Halo as float) {
         node float = Primitive.Integer32.ToFloat32(Input: Number)
         node d = Main.Near(Number: float.Result, Cursor: Cursor)
@@ -243,6 +235,7 @@ definitions {
         Halo = product3
     }
 
+    // Zwei Achsen aus einer: Under steht senkrecht auf Right.
     static operation Axes(Right as Vector2) -> (Right as Vector2, Under as Vector2) {
         node scaled = `2D`.Vector2.`* (Scale)`(Input: Right, Scalar: 1 as float)
         node rightXY = `2D`.Vector2.`Vector (Split)`(Input: Right)
@@ -252,6 +245,9 @@ definitions {
         Under = point
     }
 
+    // Das große Emblem ploppt auf, wenn ein Tag einrastet, und kippt dazwischen leicht.
+
+    // Größe, Fuß und Oberkante einer Karteikarte. Hintere Karten sind kleiner und höher, vordere kippen.
     static operation FoldShape(Number as int, Open as float, Left as float, Wide as float) -> (Points as Spread<Vector2>, Gray as bool, Seen as bool) {
         node wrapped = Primitive.Integer32.MOD(Input: Number, `Input 2`: 2 as int)
         node up = Math.`!=`(Input: wrapped, `Input 2`: 0 as int)
@@ -265,14 +261,14 @@ definitions {
         node diff3 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: hb)
         node right = Primitive.Float32.`+`(Input: Left, `Input 2`: Wide)
         node point2 = `2D`.Vector2.`Vector (Join)`(X: right, Y: diff3)
+        node isUnder2 = Math.`<`(Input: Left, `Input 2`: 1.75 as float)
+        node isOver = Math.`>`(Input: right, `Input 2`: -1.75 as float)
+        node both2 = isOver.Result AND isUnder2.Result
         node diff2 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: ha)
         node point = `2D`.Vector2.`Vector (Join)`(X: Left, Y: diff2)
         node point4 = `2D`.Vector2.`Vector (Join)`(X: Left, Y: ha)
         node point3 = `2D`.Vector2.`Vector (Join)`(X: right, Y: hb)
         node list = Collections.Spread.Cons(Input: point, `Input 2`: point2, `Input 3`: point3, `Input 4`: point4)
-        node isUnder2 = Math.`<`(Input: Left, `Input 2`: 1.75 as float)
-        node isOver = Math.`>`(Input: right, `Input 2`: -1.75 as float)
-        node both2 = isOver.Result AND isUnder2.Result
         Points = list.Result
         Gray = both
         Seen = both2
@@ -280,9 +276,11 @@ definitions {
 
     // Wo auf der Seite Emblem, Nummer und Name sitzen.
     static operation FoldSpots(Open as float, Left as float, Wide as float) -> (Right as Vector2, Under as Vector2, `Sign Place` as Vector2, `Number Place` as Vector2, `Number Size` as float, `Name Place` as Vector2, Grow as float) {
-        node product2 = Primitive.Float32.`*`(Input: 0.06 as float, `Input 2`: Open)
-        node sum = Primitive.Float32.`+`(Input: 0.24 as float, `Input 2`: product2)
-        node point2 = `2D`.Vector2.`Vector (Join)`(X: 0 as float, Y: sum)
+        node product4 = Primitive.Float32.`*`(Input: 0.01 as float, `Input 2`: Open)
+        node sum3 = Primitive.Float32.`+`(Input: 0.045 as float, `Input 2`: product4)
+        node diff2 = Primitive.Float32.`-`(Input: Open, `Input 2`: 0.7 as float)
+        node product5 = Primitive.Float32.`*`(Input: diff2, `Input 2`: 3.4 as float)
+        node grow2 = Main.Smooth(Input: product5)
         node product3 = Primitive.Float32.`*`(Input: 0.065 as float, `Input 2`: Open)
         node diff = Primitive.Float32.`-`(Input: product3, `Input 2`: 0.51 as float)
         node ratio = Primitive.Float32.`/`(Input: Wide, `Input 2`: 2 as float)
@@ -292,11 +290,9 @@ definitions {
         node point = `2D`.Vector2.`Vector (Join)`(X: product, Y: 0 as float)
         node point3 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: -0.1 as float)
         node point5 = `2D`.Vector2.`Vector (Join)`(X: sum2, Y: 0.37 as float)
-        node product4 = Primitive.Float32.`*`(Input: 0.01 as float, `Input 2`: Open)
-        node sum3 = Primitive.Float32.`+`(Input: 0.045 as float, `Input 2`: product4)
-        node diff2 = Primitive.Float32.`-`(Input: Open, `Input 2`: 0.7 as float)
-        node product5 = Primitive.Float32.`*`(Input: diff2, `Input 2`: 3.4 as float)
-        node grow2 = Main.Smooth(Input: product5)
+        node product2 = Primitive.Float32.`*`(Input: 0.06 as float, `Input 2`: Open)
+        node sum = Primitive.Float32.`+`(Input: 0.24 as float, `Input 2`: product2)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: 0 as float, Y: sum)
         Right = point
         Under = point2
         `Sign Place` = point3
@@ -318,20 +314,20 @@ definitions {
     }
 
     static operation CardPose(Ahead as float) -> (Size as float, Foot as float, Top as float, Wide as float, Stand as float) {
-        node deep = Math.Max(Input: Ahead, `Input 2`: 0 as float)
-        node product = Primitive.Float32.`*`(Input: deep, `Input 2`: 0.12 as float)
-        node sum = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: product)
-        node s = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: sum)
-        node diff = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: s)
-        node product2 = Primitive.Float32.`*`(Input: 0.74 as float, `Input 2`: diff)
-        node diff2 = Primitive.Float32.`-`(Input: 0.34 as float, `Input 2`: product2)
-        node product3 = Primitive.Float32.`*`(Input: 0.07 as float, `Input 2`: deep, `Input 3`: s)
-        node foot2 = Primitive.Float32.`-`(Input: diff2, `Input 2`: product3)
         node diff3 = Primitive.Float32.`-`(Input: 0 as float, `Input 2`: Ahead)
         node maximum = Math.Max(Input: diff3, `Input 2`: 0 as float)
         node flip = Primitive.Float32.`*`(Input: maximum, `Input 2`: 0.25 as float)
         node stand2 = Math.CosineWave(Phase: flip)
+        node deep = Math.Max(Input: Ahead, `Input 2`: 0 as float)
+        node product = Primitive.Float32.`*`(Input: deep, `Input 2`: 0.12 as float)
+        node sum = Primitive.Float32.`+`(Input: 1 as float, `Input 2`: product)
+        node s = Primitive.Float32.`/`(Input: 1 as float, `Input 2`: sum)
         node product4 = Primitive.Float32.`*`(Input: 0.74 as float, `Input 2`: s, `Input 3`: stand2)
+        node product3 = Primitive.Float32.`*`(Input: 0.07 as float, `Input 2`: deep, `Input 3`: s)
+        node diff = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: s)
+        node product2 = Primitive.Float32.`*`(Input: 0.74 as float, `Input 2`: diff)
+        node diff2 = Primitive.Float32.`-`(Input: 0.34 as float, `Input 2`: product2)
+        node foot2 = Primitive.Float32.`-`(Input: diff2, `Input 2`: product3)
         node diff4 = Primitive.Float32.`-`(Input: foot2, `Input 2`: product4)
         node lean = Math.SineWave(Phase: flip)
         node product5 = Primitive.Float32.`*`(Input: lean, `Input 2`: 0.12 as float)
@@ -372,7 +368,14 @@ definitions {
         Points = list.Result
     }
 
-    // Um so viel wird der Faden verschoben, damit der Cursor in der Mitte liegt.
+    // Linker Stick, y nach unten.
+    static operation SpiralSize(Ahead as float) -> (Size as float) {
+        node pow = Math.Pow(Input: 0.64 as float, Exponent: Ahead)
+        node product = Primitive.Float32.`*`(Input: 0.8 as float, `Input 2`: pow)
+        Size = product
+    }
+
+    // Vier Ecken einer Leporello-Seite. Jede zweite ist grau, solange sie nicht offen ist.
     static operation CardSpots(Number as int, Ahead as float) -> (`Tab Place` as Vector2, `Tab Size` as float, `Rule Left` as Vector2, `Rule Right` as Vector2, `Sign Under` as Vector2, `Sign Place` as Vector2, `Name Place` as Vector2, `Name Scale` as float) {
         node pose = Main.CardPose(Ahead: Ahead)
         node tab = Main.CardTab(Number: Number, Size: pose.Size)
@@ -406,12 +409,6 @@ definitions {
         `Sign Place` = point5
         `Name Place` = point6
         `Name Scale` = maximum
-    }
-
-    static operation SpiralSize(Ahead as float) -> (Size as float) {
-        node pow = Math.Pow(Input: 0.64 as float, Exponent: Ahead)
-        node product = Primitive.Float32.`*`(Input: 0.8 as float, `Input 2`: pow)
-        Size = product
     }
 
     static operation SpiralShape(Ahead as float) -> (Points as Spread<Vector2>, Right as Vector2, Under as Vector2, Corner as Vector2, Width as float) {
@@ -454,9 +451,9 @@ definitions {
         Values = written
     }
 
-    // Ort und Radius einer Station im Bild.
+    // Um so viel wird der Faden verschoben, damit der Cursor in der Mitte liegt.
 
-    // Wie viele Werte jede der sieben Einstellungen hat.
+    // Ort und Radius einer Station im Bild.
     static operation StopPlace(Number as int, Cursor as float) -> (Place as Vector2, Radius as float) {
         node spot = Main.Station(Number: Number)
         node home = Main.ThreadHome(Cursor: Cursor)
@@ -479,10 +476,10 @@ definitions {
     }
 
     static operation SettingsRead(Values as Spread<int>) -> (Options) {
-        node slice = Collections.Spread.GetSlice(Input: Values, Index: 0 as int)
-        node picked = Control.Switch(Index: slice.Result, Input: 30 as float, `Input 2`: 60 as float, `Input 3`: 120 as float, `Input 4`: 300 as float)
         node slice2 = Collections.Spread.GetSlice(Input: Values, Index: 1 as int)
         node isEqual = Math.`=`(Input: slice2.Result, `Input 2`: 1 as int)
+        node slice = Collections.Spread.GetSlice(Input: Values, Index: 0 as int)
+        node picked = Control.Switch(Index: slice.Result, Input: 30 as float, `Input 2`: 60 as float, `Input 3`: 120 as float, `Input 4`: 300 as float)
         node slice3 = Collections.Spread.GetSlice(Input: Values, Index: 2 as int)
         node picked2 = Control.Switch(Index: slice3.Result, Input: 30 as float, `Input 2`: 60 as float, `Input 3`: 120 as float)
         node slice4 = Collections.Spread.GetSlice(Input: Values, Index: 3 as int)
@@ -499,554 +496,603 @@ definitions {
 
     // Name und Werte einer Zeile.
     static operation SettingsText(Row as int) -> (Name as string, Words as Spread<string>) {
+        node product = Primitive.Integer32.`*`(Input: Row, `Input 2`: 4 as int)
+        node words2 = Collections.Spread.Cons(Input: "30 S", `Input 2`: "1 MIN", `Input 3`: "2 MIN", `Input 4`: "5 MIN", `Input 5`: "01 – 30", `Input 6`: "SHUFFLE", `Input 7`: "", `Input 8`: "", `Input 9`: "30 S", `Input 10`: "1 MIN", `Input 11`: "2 MIN", `Input 12`: "", `Input 13`: "VL", `Input 14`: "RIVE", `Input 15`: "", `Input 16`: "", `Input 17`: "ON", `Input 18`: "OFF", `Input 19`: "", `Input 20`: "", `Input 21`: "ON", `Input 22`: "OFF", `Input 23`: "", `Input 24`: "", `Input 25`: "OFF", `Input 26`: "ON", `Input 27`: "", `Input 28`: "")
+        node skipn = Collections.Spread.Skip(Input: words2.Result, Count: product)
+        node amount = Main.SettingsCount(Row: Row)
+        node taken = Collections.Spread.Take(Input: skipn, Count: amount.Count)
         node names = Collections.Spread.Cons(Input: "TIME PER DAY", `Input 2`: "ORDER", `Input 3`: "START AFTER", `Input 4`: "MENU ENGINE", `Input 5`: "HELP TEXT", `Input 6`: "RUMBLE", `Input 7`: "FULLSCREEN")
         node slice = Collections.Spread.GetSlice(Input: names.Result, Index: Row)
-        node amount = Main.SettingsCount(Row: Row)
-        node words2 = Collections.Spread.Cons(Input: "30 S", `Input 2`: "1 MIN", `Input 3`: "2 MIN", `Input 4`: "5 MIN", `Input 5`: "01 – 30", `Input 6`: "SHUFFLE", `Input 7`: "", `Input 8`: "", `Input 9`: "30 S", `Input 10`: "1 MIN", `Input 11`: "2 MIN", `Input 12`: "", `Input 13`: "VL", `Input 14`: "RIVE", `Input 15`: "", `Input 16`: "", `Input 17`: "ON", `Input 18`: "OFF", `Input 19`: "", `Input 20`: "", `Input 21`: "ON", `Input 22`: "OFF", `Input 23`: "", `Input 24`: "", `Input 25`: "OFF", `Input 26`: "ON", `Input 27`: "", `Input 28`: "")
-        node product = Primitive.Integer32.`*`(Input: Row, `Input 2`: 4 as int)
-        node skipn = Collections.Spread.Skip(Input: words2.Result, Count: product)
-        node taken = Collections.Spread.Take(Input: skipn, Count: amount.Count)
         Name = slice.Result
         Words = taken
     }
 
     layout {
-        pad `comment#1`  780,0,420,34  valuebox[stringtype=Comment]
-        pad `comment#2`  780,40,240,34  valuebox[stringtype=Comment]
-        pad `comment#3`  780,90  valuebox[stringtype=Comment]
-        pad `comment#4`  560,140  valuebox[stringtype=Comment]
-        operation Thread  780,140,683,740 {
-            input U  980,170
-            node i  1028,224
-            node float  838,284
-            node sum2  1280,300
-            node diff  998,304
-            node sum  1168,304
-            node t  978,344
-            node product2  878,404
-            node diff2  1040,420
-            node diff6  1158,424
-            node diff5  830,480
-            node product  1090,480
-            node diff4  998,484
-            node wd  1208,484
-            node d  1390,484
-            node product4  820,540
-            node product3  968,544
-            node diff3  1168,544
-            node sum4  800,600
-            node sum3  978,604
-            node a  1048,604
-            node wa  1148,604
-            node b  878,664
-            node wc  978,664
-            node wb  1068,664
-            node c  1178,664
-            node scaled3  988,724
-            node scaled2  1058,724
-            node scaled4  1208,724
-            node scaled  1278,724
-            node sum5  1108,784
-            output Place  1118,844
+        comment #1  892,100,420,34  valuebox[stringtype=Comment]
+        comment #2  892,142,240,34  valuebox[stringtype=Comment]
+        comment #3  892,192  valuebox[stringtype=Comment]
+        operation Thread  892,247,567,613  manualsignature {
+            input U  975,272
+            node i  973,307
+            input U#2  1082,343
+            node float  1099,359
+            node sum2  1354,359
+            node t  1080,411
+            node product2  1217,463
+            node diff  973,469
+            node diff2  1099,494
+            node diff6  1414,494
+            node diff4  1217,497
+            node diff5  1298,506
+            node sum  1002,518
+            node product  1079,546
+            node d  1354,546
+            node product3  1160,549
+            node product4  1278,558
+            node a  973,561
+            node diff3  1079,598
+            node sum3  1160,601
+            node sum4  1278,610
+            node b  912,619
+            node wa  1059,650
+            node wb  1160,653
+            node c  1223,656
+            node wc  1293,662
+            node wd  1374,668
+            node scaled  1041,702
+            node scaled2  1219,705
+            node scaled4  1354,720
+            node scaled3  1273,726
+            node sum5  1294,778
+            output Place  1296,835
+            link t.Input <- U#2
         }
-        operation Station  1580,160,206,540 {
-            input Number  1658,190
-            node n  1656,244
-            node product2  1666,304
-            node product4  1738,304
-            node sinValue  1638,364
-            node sum  1738,364
-            node sinValue2  1708,424
-            node product3  1618,484
-            node product5  1688,484
-            node product  1598,544
-            node sum2  1668,544
-            node point  1628,604
-            output Place  1630,664
+        comment #4  1479,247  valuebox[stringtype=Comment]
+        operation Station  1777,262,221,466 {
+            input Number  1846,287
+            node n  1844,322
+            node product4  1918,374
+            node sum  1918,426
+            node product2  1844,432
+            node sinValue2  1918,478
+            node sinValue  1844,484
+            node product  1800,505
+            node product3  1844,536
+            node product5  1918,542
+            node sum2  1844,594
+            node point  1800,646
+            output Place  1802,703
         }
-        pad `comment#5`  350,340,240,34  valuebox[stringtype=Comment]
-        record Signs  610,340
-        pad `comment#6`  350,380  valuebox[stringtype=Comment]
-        pad `comment#7`  400,420  valuebox[stringtype=Comment]
-        process MenuPick  610,440
-        process MenuControl  610,540
-        process MenuIdle  610,640
-        process StickTurn  610,740
-        process StickPush  610,840
-        pad `comment#8`  780,890  valuebox[stringtype=Comment]
-        process Finger  610,940
-        process MenuShow  610,1040
-        operation Near  780,1090,174,518 {
-            input Number  800,1124
-            input Cursor  820,1160
-            node diff  798,1212
-            node sum  798,1272
-            node ratio  798,1332
-            node frac  798,1392
-            node product  868,1452
-            node diff2  868,1512
-            output Value  878,1572
+        comment #5  470,329,240,34  valuebox[stringtype=Comment]
+        record Signs  758,350
+        comment #6  470,390  valuebox[stringtype=Comment]
+        comment #7  520,429  valuebox[stringtype=Comment]
+        process MenuPick  754,450
+        process MenuControl  732,550
+        process MenuIdle  732,650
+        process StickTurn  732,790
+        process StickPush  732,914
+        comment #8  892,940  valuebox[stringtype=Comment]
+        process Finger  732,990
+        process MenuShow  732,1090
+        operation Near  892,1140,173,421 {
+            input Number  917,1165
+            input Cursor  937,1184
+            node diff  915,1219
+            node sum  915,1271
+            node ratio  915,1323
+            node frac  915,1375
+            node product  990,1427
+            node diff2  990,1479
+            output Value  992,1536
         }
-        pad `comment#16`  1050,1090,240,34  valuebox[stringtype=Comment]
-        process Emblems  610,1140
-        operation DayName  1050,1150,990,650 {
-            input Number  1958,1180
-            node wrapped  1956,1234
-            node sum  1798,1294
-            node names  1068,1354
-            node day  1698,1354
-            node slice  1598,1414
-            node isEqual  1698,1414
-            output Name  1590,1474
-            node choice  1698,1474
-            output Size  1700,1534
-            node sum2  1668,1584
-            node float  1668,1644
-            node fmt  1648,1704
-            output `Number Text`  1650,1764
+        comment #11  1482,1140,240,34  valuebox[stringtype=Comment]
+        process Emblems  732,1190
+        operation DayName  1482,1212,817,402 {
+            input Number  1592,1237
+            node wrapped  1590,1272
+            node sum  1590,1324
+            node day  1590,1376
+            node names  1694,1413
+            node isEqual  1505,1428
+            node sum2  1590,1428
+            node slice  1694,1465
+            node choice  1505,1480
+            node float  1590,1480
+            output Name  1696,1522
+            node fmt  1590,1532
+            output Size  1507,1537
+            output `Number Text`  1592,1589
         }
-        pad `comment#17`  2060,1150  valuebox[stringtype=Comment]
-        process Word  610,1240
-        process Note  610,1340
-        process Nib  610,1440
-        process Paper  610,1540
-        process Shadow  610,1640
-        pad `comment#9`  580,1700  valuebox[stringtype=Comment]
-        operation IsRing  830,1700,131,240 {
-            input Look  888,1734
-            node isEqual  848,1784
-            node isEqual2  918,1784
-            node either  868,1844
-            output Yes  858,1904
+        comment #12  2319,1212  valuebox[stringtype=Comment]
+        process Word  732,1290
+        process Note  732,1390
+        process Nib  732,1490
+        process Paper  732,1590
+        comment #13  952,1684  valuebox[stringtype=Comment]
+        process Shadow  732,1690
+        operation IsRing  952,1750,107,262 {
+            input Look  977,1775
+            node isEqual  975,1810
+            node isEqual2  1014,1816
+            node either  975,1933
+            output Yes  977,1987
         }
-        process Disc  610,1740
-        operation MenuStick  1050,1800,459,360 {
-            input Hand  1088,1830
-            node padValue  1086,1884
-            node padValueLeftStickXY  1086,1944
-            node diff  1118,2004
-            node point  1068,2064
-            output Stick  1078,2124
+        process Disc  732,1790
+        process Emblem  732,1890
+        operation MenuStick  1212,1899,448,298 {
+            input Hand  1237,1924
+            node padValue  1235,1959
+            node padValueLeftStickXY  1235,2011
+            node diff  1279,2063
+            node point  1235,2115
+            output Stick  1237,2172
         }
-        process Emblem  610,1840
-        process MenuDial  610,1940
-        process DialPlate  610,2040
-        process DialTicks  610,2140
-        pad `comment#10`  160,2150,240,34  valuebox[stringtype=Comment]
-        operation DayIndex  830,2150,100,300 {
-            input Number  848,2180
-            node wrapped  846,2234
-            node sum  846,2294
-            node wrapped2  846,2354
-            output Day  848,2414
+        process MenuDial  732,1990
+        process DialPlate  732,2112
+        comment #14  952,2155  valuebox[stringtype=Comment]
+        process DialTicks  732,2212
+        operation DayIndex  952,2221,104,246 {
+            input Number  977,2246
+            node wrapped  975,2281
+            node sum  975,2333
+            node wrapped2  975,2385
+            output Day  977,2442
         }
-        pad `comment#18`  990,2180,247,51  valuebox[stringtype=Comment]
-        process DialRing  610,2240
-        operation StickSide  990,2240,244,600 {
-            input Hand  1030,2270
-            input Look  1138,2270
-            node stick  1028,2324
-            node stickStickXY  1048,2384
-            node size  1136,2444
-            node isUnder  1116,2504
-            node both  1008,2564
-            node flat_  1076,2564
-            node ring  1166,2564
-            node side2  1046,2624
-            node isOver  1046,2684
-            output Side  1106,2684
-            node choice  1026,2744
-            output Sign  1028,2804
+        comment #15  1161,2291,247,51  valuebox[stringtype=Comment]
+        process DialRing  732,2312
+        operation StickSide  1161,2380,255,533 {
+            input Hand  1186,2405
+            node stick  1184,2440
+            node stickStickXY  1184,2492
+            node size  1346,2544
+            node isUnder  1346,2596
+            input Look  1223,2613
+            node ring  1221,2648
+            node flat_  1346,2648
+            node both  1285,2654
+            node side2  1221,2706
+            output Side  1238,2763
+            node isOver  1221,2779
+            node choice  1221,2831
+            output Sign  1223,2888
         }
-        process DialCore  610,2340
-        process MenuLeporello  610,2440
-        process FoldSheets  610,2540
-        pad `comment#19`  1600,2590  valuebox[stringtype=Comment]
-        process FoldPage  610,2640
-        operation SquareAxes  1600,2640,176,180 {
-            input Size  1678,2674
-            node point  1618,2724
-            node point2  1708,2724
-            output Right  1620,2784
-            output Under  1698,2784
+        process DialCore  732,2412
+        process MenuLeporello  732,2512
+        process FoldSheets  732,2612
+        comment #16  2136,2646,240,34  valuebox[stringtype=Comment]
+        process FoldPage  732,2703
+        operation SquareAxes  2136,2712,228,142  manualsignature {
+            input Size  2161,2737
+            input Size#2  2297,2737
+            node point  2159,2772
+            node point2  2251,2772
+            output Right  2161,2829
+            output Under  2253,2829
+            link point2.Y <- Size#2
         }
-        process DotRow  610,2740
-        pad `comment#21`  1340,2790  valuebox[stringtype=Comment]
-        pad `comment#11`  160,2840,240,34  valuebox[stringtype=Comment]
-        process MenuDrawer  610,2840
-        operation MenuCross  800,2840,439,410 {
-            input Hand  818,2870
-            node padValue  816,2924
-            node either2  968,3034
-            node either  1048,3034
-            node plus  1018,3094
-            node minus  1098,3094
-            node step  1008,3154
-            output Value  1010,3214
+        process DotRow  732,2812
+        operation MenuCross  1448,2885,448,369 {
+            input Hand  1473,2910
+            node padValue  1471,2945
+            node either  1597,2997
+            node plus  1597,3046
+            node either2  1631,3074
+            node minus  1631,3123
+            node step  1597,3172
+            output Value  1599,3229
         }
-        operation ClickSpot  1340,2840,206,360 {
-            input Place  1428,2870
-            node placeXY  1426,2924
-            node size  1408,2984
-            node isOver  1488,2984
-            node middle2  1408,3044
-            node side  1478,3044
-            output Middle  1356,3104
-            node choice  1456,3104
-            output Step  1458,3164
+        process MenuDrawer  732,2903
+        comment #9  280,2912,240,34  valuebox[stringtype=Comment]
+        operation ClickSpot  1916,2912,197,381 {
+            input Place  2040,2937
+            node placeXY  2038,2972
+            node size  1999,3024
+            node middle2  1999,3076
+            node isOver  2021,3107
+            output Middle  1941,3133
+            node side  2021,3159
+            node choice  1999,3211
+            output Step  2001,3268
         }
-        pad `comment#12`  50,2880,350,34  valuebox[stringtype=Comment]
-        process MenuCard  610,2940
-        process DrawerBox  610,3040
-        process MenuSpiral  610,3140
-        pad `comment#22`  1470,3230,243,34  valuebox[stringtype=Comment]
-        process SpiralSheet  610,3240
-        pad `comment#20`  800,3260  valuebox[stringtype=Comment]
-        operation DialPop  1470,3270,254,790 {
-            input Cursor  1502,3300
-            node sum  1500,3360
-            node frac  1500,3420
-            node off  1578,3484
-            node product3  1538,3544
-            node size  1608,3544
-            node product  1628,3604
-            node diff  1598,3664
-            node product2  1598,3724
-            node tilt  1488,3784
-            node grow  1598,3784
-            node scaled  1578,3844
-            node axes  1578,3904
-            node scaled2  1568,3964
-            node scaled3  1638,3964
-            output Right  1558,4024
-            output Under  1648,4024
+        comment #17  2133,2912,243,34  valuebox[stringtype=Comment]
+        process MenuCard  732,3014
+        process DrawerBox  732,3114
+        process MenuSpiral  732,3214
+        comment #18  1916,3318  valuebox[stringtype=Comment]
+        process SpiralSheet  732,3333
+        comment #19  1161,3337  valuebox[stringtype=Comment]
+        comment #20  892,3357  valuebox[stringtype=Comment]
+        operation DialPop  1916,3384,251,668 {
+            input Cursor  1941,3409
+            node sum  1939,3444
+            node frac  1939,3496
+            node off  2014,3548
+            node size  2113,3600
+            node product  2113,3652
+            node diff  2093,3704
+            node product3  2014,3725
+            node product2  2093,3756
+            node grow  2093,3808
+            node tilt  2014,3814
+            node scaled  2014,3866
+            node axes  2014,3918
+            node scaled2  2014,3970
+            node scaled3  2092,3970
+            output Right  2016,4027
+            output Under  2093,4027
         }
-        operation DialPlace  990,3310,388,892 {
-            input Number  1252,3340
-            node float  1250,3400
-            input Cursor  1274,3470
-            node d  1238,3522
-            node size  1188,3582
-            node ratio  1268,3582
-            node diff  1188,3642
-            node grow  1218,3702
-            node product  1158,3762
-            node product3  1298,3762
-            node turn  1010,3822
-            node sum  1118,3822
-            output Halo  1308,3822
-            node diff2  1268,3850
-            node scaled  1068,3882
-            node product2  1198,3926
-            node axes  1088,3942
-            node diff3  1218,3986
-            node way  1290,3986
-            output Right  1068,4002
-            output Under  1148,4002
-            node scaled2  1238,4046
-            node sum2  1258,4106
-            output Place  1260,4166
+        operation DialPlace  1161,3403,292,660 {
+            input Number  1299,3428
+            node float  1297,3463
+            input Cursor  1333,3499
+            node d  1297,3534
+            node size  1399,3629
+            node ratio  1297,3669
+            node diff  1379,3681
+            node diff2  1297,3721
+            node turn  1184,3727
+            node grow  1379,3733
+            node way  1297,3773
+            node product  1224,3785
+            node product2  1337,3804
+            node sum  1204,3837
+            node diff3  1317,3856
+            node product3  1379,3862
+            node scaled  1184,3889
+            node scaled2  1297,3908
+            output Halo  1381,3919
+            node axes  1184,3941
+            node sum2  1297,3981
+            output Under  1220,3998
+            output Right  1186,4017
+            output Place  1298,4038
         }
-        operation Axes  780,3330,136,540 {
-            node scaled  798,3364
-            input Right  800,3424
-            node rightXY  818,3474
-            node diff  818,3534
-            node point  838,3594
-            output Under  840,3654
-            output Right  798,3834
+        operation Axes  892,3423,200,246  manualsignature {
+            input Right  927,3448
+            input Right#2  1019,3448
+            node rightXY  925,3483
+            node scaled  1017,3483
+            node diff  915,3535
+            output Right  1019,3540
+            node point  915,3587
+            output Under  917,3644
+            link scaled.Input <- Right#2
         }
-        process MenuThread  610,3340
-        process ThreadLine  610,3440
-        process ThreadStop  610,3540
-        process MenuDice  610,3640
-        process MenuWords  610,3740
-        process Settings  610,3840
-        process SettingsKeys  610,3940
-        process SettingsClick  610,4040
-        process SettingsFile  610,4140
-        pad `comment#23`  990,4210,401,34  valuebox[stringtype=Comment]
-        process SettingsRow  610,4240
-        operation FoldShape  770,4290,623,832 {
-            input Left  890,4320
-            input Wide  1290,4380
-            input Open  1008,4434
-            node right  1268,4436
-            input Number  910,4440
-            node wrapped  908,4496
-            node diff  988,4496
-            node isOver  1268,4506
-            node isUnder2  1350,4506
-            node product  938,4556
-            node isUnder  1068,4556
-            node up  1138,4556
-            node both2  1268,4566
-            node both  918,4616
-            node skew  998,4616
-            output Seen  1228,4626
-            output Gray  920,4676
-            node hb  1088,4676
-            node ha  978,4726
-            node diff2  868,4906
-            node diff3  1118,4906
-            node point4  788,4966
-            node point  878,4966
-            node point3  978,4966
-            node point2  1068,4966
-            node list  938,5026
-            output Points  940,5086
+        process MenuThread  732,3433
+        process ThreadLine  732,3533
+        process ThreadStop  732,3633
+        process MenuDice  732,3733
+        process MenuWords  732,3833
+        process Settings  732,3933
+        process SettingsKeys  732,4033
+        process SettingsClick  732,4133
+        process SettingsFile  732,4233
+        comment #21  1161,4303,401,34  valuebox[stringtype=Comment]
+        process SettingsRow  732,4324
+        operation FoldShape  892,4383,478,756  manualsignature {
+            input Open#2  1303,4408
+            node diff  1281,4443
+            input Number  989,4454
+            node wrapped  987,4489
+            node product  1261,4495
+            node up  987,4541
+            node skew  1240,4567
+            input Left  981,4617
+            node hb  1178,4619
+            input Wide  1001,4636
+            node right  979,4671
+            node diff3  1158,4671
+            node ha  1267,4677
+            node point2  1114,4723
+            input Open  949,4735
+            node point3  1164,4764
+            node isUnder  947,4770
+            node diff2  1228,4781
+            node both  915,4822
+            input Left#2  1097,4833
+            input Left#3  1198,4844
+            node isOver  979,4849
+            node point  1095,4868
+            output Gray  917,4876
+            node point4  1196,4879
+            node list  1135,4931
+            input Left#4  1013,4967
+            output Points  1137,4988
+            node isUnder2  1011,5002
+            node both2  979,5054
+            output Seen  981,5114
+            link diff.`Input 2` <- Open#2
+            link point.X <- Left#2
+            link point4.X <- Left#3
+            link isUnder2.Input <- Left#4
         }
-        process SettingsDraw  610,4340
-        process DayCard  610,4440
-        process TitleCard  610,4540
-        pad `comment#13`  -20,4560,420,34  valuebox[stringtype=Comment]
-        operation FoldSpots  780,4560,688,398 {
-            input Wide  1038,4594
-            input Open  1188,4594
-            node product  968,4644
-            node product2  1038,4644
-            node product3  1178,4644
-            node ratio  1110,4680
-            node product4  1250,4680
-            node diff2  1320,4680
-            input Left  1050,4750
-            node point  858,4802
-            node sum  958,4802
-            node sum2  1048,4802
-            node diff  1168,4802
-            node sum3  1238,4802
-            node product5  1348,4802
-            output Right  798,4862
-            node point2  888,4862
-            node point3  978,4862
-            node point5  1068,4862
-            node point4  1158,4862
-            output `Number Size`  1240,4862
-            node grow2  1388,4862
-            output Under  878,4922
-            output `Sign Place`  958,4922
-            output `Name Place`  1078,4922
-            output `Number Place`  1188,4922
-            output Grow  1398,4922
+        comment #22  1390,4383,350,34  valuebox[stringtype=Comment]
+        process SettingsDraw  732,4433
+        process DayCard  732,4533
+        process TitleCard  732,4633
+        operation FoldSpots  1586,4642,946,344  manualsignature {
+            input Open  1695,4667
+            input Open#2  1936,4667
+            input Wide  2191,4667
+            input Wide#2  2459,4667
+            node product2  1673,4702
+            node diff2  1934,4702
+            node ratio  2189,4702
+            node product  2457,4702
+            input Open#3  1813,4719
+            input Left  2133,4719
+            input Open#4  2337,4719
+            node sum  1653,4754
+            node product4  1791,4754
+            node product5  1934,4754
+            node sum2  2131,4754
+            node product3  2315,4754
+            node point  2457,4754
+            node point2  1609,4806
+            node sum3  1771,4806
+            node grow2  1934,4806
+            node point3  2131,4806
+            node diff  2315,4806
+            output Right  2459,4811
+            node point4  2271,4858
+            output Under  1611,4863
+            output `Number Size`  1773,4863
+            output Grow  1936,4863
+            output `Sign Place`  2133,4863
+            node point5  2123,4904
+            output `Number Place`  2273,4915
+            output `Name Place`  2125,4961
+            link diff2.Input <- Open#2
+            link product.Input <- Wide#2
+            link product4.`Input 2` <- Open#3
+            link product3.`Input 2` <- Open#4
         }
-        pad `comment#24`  1490,4560  valuebox[stringtype=Comment]
-        pad `comment#14`  160,4600,240,34  valuebox[stringtype=Comment]
-        process TitleSheet  610,4640
-        process Invite  610,4740
-        process PlaceShape  610,4840
-        process EmblemAt  610,4940
-        process OneShape  610,5040
-        operation CardTab  1450,5080,122,608 {
-            input Number  1490,5110
-            node wrapped  1488,5170
-            node sum  1488,5230
-            node slot  1488,5290
-            node toFloat  1488,5350
-            node product  1488,5410
-            node diff  1470,5470
-            input Size  1490,5540
-            node product2  1468,5592
-            output Left  1470,5652
+        comment #10  100,4653,420,34  valuebox[stringtype=Comment]
+        comment #23  2561,4653  valuebox[stringtype=Comment]
+        process TitleSheet  732,4733
+        process Invite  732,4835
+        process PlaceShape  732,4935
+        process EmblemAt  732,5035
+        process OneShape  732,5135
+        operation CardTab  1647,5175,112,473 {
+            input Number  1672,5200
+            node wrapped  1670,5235
+            node sum  1670,5287
+            node slot  1670,5339
+            node toFloat  1670,5391
+            node product  1670,5443
+            node diff  1670,5495
+            input Size  1692,5531
+            node product2  1670,5566
+            output Left  1672,5623
         }
-        process EmblemData  610,5140
-        process ReadNumber  610,5240
-        operation CardPose  630,5350,536,720 {
-            input Ahead  948,5384
-            node deep  888,5434
-            node diff3  968,5434
-            node product  858,5494
-            node maximum  978,5494
-            node sum  798,5554
-            node flip  998,5554
-            node s  758,5614
-            node stand2  978,5614
-            node lean  1088,5614
-            node diff  648,5674
-            output Size  708,5674
-            output Stand  988,5674
-            node product6  1078,5694
-            node product2  698,5734
-            node sum3  1048,5754
-            node diff2  718,5794
-            node product3  868,5794
-            node product7  1008,5814
-            node foot2  758,5854
-            node product4  828,5854
-            output Wide  1010,5874
-            output Foot  760,5914
-            node diff4  830,5914
-            node product5  958,5914
-            node sum2  850,5974
-            output Top  852,6034
+        process EmblemData  732,5235
+        process ReadNumber  732,5335
+        operation CardPose  752,5445,493,855  manualsignature {
+            input Ahead  1000,5470
+            node deep  998,5505
+            node product  998,5557
+            node sum  978,5609
+            node s  958,5661
+            output Size  975,5697
+            node product3  849,5739
+            input Ahead#2  1165,5763
+            node diff  939,5785
+            node diff3  1143,5798
+            node product2  919,5837
+            node maximum  1143,5850
+            node diff2  898,5889
+            node flip  1143,5902
+            node stand2  1155,5954
+            node foot2  898,5978
+            node product4  1079,6006
+            output Stand  1157,6011
+            output Foot  900,6035
+            node lean  1143,6085
+            node diff4  1059,6108
+            node product6  837,6114
+            node product5  1104,6137
+            node sum3  817,6166
+            node sum2  1059,6189
+            node product7  775,6218
+            output Top  1061,6246
+            output Wide  777,6275
+            link diff3.`Input 2` <- Ahead#2
         }
-        operation CardShape  630,5790,886,490 {
-            input Ahead  1118,5820
-            node pose  1116,5874
-            input Number  648,5950
-            node product6  1280,5960
-            node tab  646,6004
-            node product  748,6004
-            node product2  838,6004
-            node product3  908,6004
-            node diff  978,6004
-            node product4  1048,6004
-            node product5  1116,6004
-            node sum  708,6064
-            node sum3  778,6064
-            node sum2  848,6064
-            node ear  1098,6064
-            node point3  818,6124
-            node point4  908,6124
-            node point5  998,6124
-            node point6  1088,6124
-            node point  1178,6124
-            node point2  1268,6124
-            node point7  1358,6124
-            node point8  1448,6124
-            node list  988,6184
-            output Points  990,6244
+        operation CardShape  1282,5750,774,499 {
+            input Ahead  1843,5775
+            node pose  1841,5810
+            node product2  1302,5862
+            node product  1542,5889
+            input Number  1630,5891
+            node product3  1462,5895
+            node point  1302,5914
+            node tab  1628,5926
+            node product4  1714,5947
+            node product5  1773,5947
+            node ear  1522,5966
+            node product6  1833,5966
+            node sum  1442,5978
+            node sum3  1753,5978
+            node diff  1986,5993
+            node sum2  1661,5999
+            node point8  1833,6018
+            node point7  1901,6024
+            node point4  1442,6030
+            node point6  1753,6030
+            node point3  1629,6032
+            node point5  1462,6092
+            node point2  1986,6115
+            node list  1382,6167
+            output Points  1384,6224
         }
-        pad `comment#25`  830,6300,240,34  valuebox[stringtype=Comment]
-        operation CardSpots  830,6340,1133,796 {
-            input Ahead  1378,6370
-            node pose  1376,6424
-            node product3  1350,6510
-            node product4  1440,6510
-            input Number  868,6560
-            node sum2  1220,6570
-            node product5  1562,6574
-            node line  1668,6574
-            node product2  1060,6610
-            node product8  1470,6610
-            node tab  866,6614
-            node product  968,6614
-            output `Tab Size`  1150,6630
-            node point2  1680,6650
-            node sum3  1440,6670
-            node sum  866,6674
-            node diff  1288,6674
-            node product9  1920,6700
-            output `Rule Left`  1690,6710
-            node point6  1560,6730
-            node point  848,6734
-            node maximum  1712,6766
-            node product6  1400,6790
-            output `Name Place`  1600,6790
-            output `Tab Place`  850,6794
-            node product7  1260,6830
-            output `Name Scale`  1720,6830
-            node point4  1070,6890
-            node point3  1660,6910
-            output `Sign Under`  940,6950
-            output `Rule Right`  1680,6970
-            node between  1442,6976
-            node point5  1398,7040
-            output `Sign Place`  1400,7100
+        comment #24  550,6384,240,34  valuebox[stringtype=Comment]
+        comment #25  952,6384,240,34  valuebox[stringtype=Comment]
+        operation SpiralSize  550,6450,147,194 {
+            input Ahead  624,6475
+            node pow  593,6510
+            node product  573,6562
+            output Size  575,6619
         }
-        operation SpiralSize  430,6370,145,240 {
-            input Ahead  499,6400
-            node pow  468,6454
-            node product  448,6514
-            output Size  450,6574
+        operation CardSpots  952,6450,853,485 {
+            input Ahead  1206,6475
+            node pose  1204,6510
+            input Number  977,6527
+            node tab  975,6562
+            node product  995,6593
+            node product2  1039,6593
+            node product3  1151,6599
+            node product7  1360,6599
+            node product9  1425,6599
+            node product4  1673,6605
+            node between  1211,6620
+            node sum  975,6645
+            node diff  1019,6645
+            node sum2  1151,6651
+            node point4  1316,6651
+            node maximum  1425,6651
+            node product5  1601,6657
+            node line  1653,6657
+            node product6  1701,6666
+            node point  975,6697
+            output `Tab Size`  1153,6708
+            output `Sign Under`  1318,6708
+            output `Name Scale`  1427,6708
+            node point2  1601,6709
+            node point3  1701,6718
+            node product8  1289,6749
+            output `Tab Place`  977,6754
+            node point5  1167,6755
+            output `Rule Left`  1603,6766
+            output `Rule Right`  1703,6775
+            node sum3  1270,6801
+            output `Sign Place`  1169,6812
+            node point6  1226,6853
+            output `Name Place`  1228,6910
         }
-        pad `comment#15`  100,6600  valuebox[stringtype=Comment]
-        operation SpiralShape  920,6600,414,576 {
-            input Ahead  1078,6634
-            node size  1038,6684
-            node ratio  1148,6684
-            node product  998,6744
-            node turn  1118,6744
-            node clamped  998,6804
-            node scaled  1098,6804
-            output Width  1008,6864
-            node axes  1098,6864
-            node sum  978,6924
-            node diff  1098,6924
-            node scaled4  1168,6924
-            node scaled5  1238,6924
-            node scaled2  978,6984
-            node scaled3  1048,6984
-            output Right  1170,6984
-            output Under  1258,6984
-            node list  1038,7044
-            node scaled6  942,7076
-            output Points  1048,7104
-            output Corner  944,7140
+        operation SpiralShape  2189,6450,313,485  manualsignature {
+            input Ahead  2290,6475
+            input Ahead#2  2414,6481
+            node ratio  2288,6510
+            node size  2412,6516
+            node turn  2288,6562
+            node product  2392,6568
+            node scaled  2288,6614
+            node clamped  2392,6620
+            node axes  2288,6666
+            output Width  2394,6677
+            node sum  2288,6718
+            node scaled5  2412,6718
+            node scaled4  2212,6724
+            node diff  2348,6749
+            output Under  2414,6775
+            output Right  2214,6781
+            node scaled2  2288,6801
+            node scaled3  2348,6801
+            node scaled6  2400,6816
+            node list  2288,6853
+            output Corner  2402,6873
+            output Points  2290,6910
+            link size.Ahead <- Ahead#2
         }
-        operation ThreadHome  1450,6820,101,360 {
-            input Cursor  1468,6850
-            node home  1466,6904
-            node homePlaceXY  1466,6964
-            node product  1508,7024
-            node point  1468,7084
-            output Shift  1470,7144
+        operation ThreadHome  2849,6794,112,298 {
+            input Cursor  2874,6819
+            node home  2872,6854
+            node homePlaceXY  2872,6906
+            node product  2916,6958
+            node point  2872,7010
+            output Shift  2874,7067
         }
-        pad `comment#26`  630,7260  valuebox[stringtype=Comment]
-        operation SettingsTurn  1400,7280,392,634 {
-            input Row  1690,7310
-            node slice  1580,7390
-            node amount  1688,7390
-            input Change  1532,7450
-            node sum  1510,7502
-            node value  1588,7578
-            node written  1618,7638
-            input Values  1558,7698
-            output Values  1418,7878
+        comment #26  752,7162  valuebox[stringtype=Comment]
+        operation SettingsTurn  1586,7192,241,394  manualsignature {
+            input Row#2  1723,7217
+            input Values  1638,7223
+            node slice  1636,7258
+            node amount  1721,7323
+            input Change  1658,7346
+            node sum  1636,7381
+            node value  1636,7433
+            input Row  1666,7469
+            node written  1609,7504
+            output Values  1611,7561
+            link slice.Index <- Row#2
+            link amount.Row <- Row#2
         }
-        pad `comment#27`  370,7310,240,34  valuebox[stringtype=Comment]
-        operation StopPlace  630,7310,311,540 {
-            input Number  718,7344
-            input Cursor  808,7344
-            node spot  648,7394
-            node home  748,7394
-            node float  858,7394
-            node diff  668,7454
-            node diff2  788,7454
-            output Place  670,7514
-            node size  808,7514
-            node diff3  788,7574
-            node grow  788,7634
-            node product  768,7694
-            node sum  748,7754
-            output Radius  758,7814
+        comment #27  470,7222,240,34  valuebox[stringtype=Comment]
+        operation StopPlace  752,7222,302,473  manualsignature {
+            input Number  837,7247
+            input Number#2  946,7247
+            node float  835,7282
+            node spot  944,7282
+            input Cursor  857,7318
+            input Cursor#2  966,7318
+            node diff2  835,7353
+            node home  964,7353
+            node size  835,7405
+            node diff  944,7405
+            node diff3  815,7457
+            output Place  946,7462
+            node grow  815,7509
+            node product  795,7561
+            node sum  775,7613
+            output Radius  777,7670
+            link spot.Number <- Number#2
+            link home.Cursor <- Cursor#2
         }
-        operation SettingsCount  1160,7470,173,248 {
-            node counts  1190,7500
-            input Row  1235,7570
-            node slice  1178,7622
-            output Count  1180,7682
+        operation SettingsCount  1282,7382,168,173 {
+            node counts  1305,7402
+            input Row  1362,7438
+            node slice  1305,7473
+            output Count  1307,7530
         }
-        operation SettingsRead  570,7940,736,320 {
-            input Values  898,7974
-            node slice  618,8044
-            node slice2  718,8044
-            node slice3  818,8044
-            node slice4  926,8044
-            node slice5  1028,8044
-            node slice6  1128,8044
-            node slice7  1228,8044
-            node picked  588,8104
-            node isEqual  718,8104
-            node picked2  788,8104
-            node isEqual2  898,8104
-            node isEqual3  968,8104
-            node isEqual4  1038,8104
-            node isEqual5  1108,8104
-            node createValue  838,8164
-            output Options  840,8224
+        operation SettingsRead  680,7785,430,461  manualsignature {
+            input Values#2  787,7810
+            node slice2  785,7845
+            input Values#3  950,7856
+            node slice5  948,7891
+            input Values#4  829,7908
+            input Values  705,7935
+            node slice3  827,7943
+            input Values#5  992,7954
+            node slice  703,7970
+            input Values#6  893,7979
+            node slice6  990,7989
+            node slice4  891,8014
+            node picked  703,8022
+            input Values#7  1031,8025
+            node slice7  1029,8060
+            node isEqual  785,8066
+            node picked2  827,8066
+            node isEqual3  948,8072
+            node isEqual2  891,8103
+            node isEqual4  990,8112
+            node isEqual5  1029,8112
+            node createValue  909,8164
+            output Options  911,8221
+            link slice2.Input <- Values#2
+            link slice5.Input <- Values#3
+            link slice3.Input <- Values#4
+            link slice6.Input <- Values#5
+            link slice4.Input <- Values#6
+            link slice7.Input <- Values#7
         }
-        pad `comment#28`  490,8310  valuebox[stringtype=Comment]
-        operation SettingsText  490,8360,931,446 {
-            node names  1278,8394
-            input Row  1228,8404
-            node slice  1248,8454
-            output Name  1250,8514
-            node words2  510,8526
-            node product  1226,8526
-            node skipn  1046,8586
-            node amount  1130,8586
-            node taken  1066,8646
-            output Words  1068,8770
+        comment #28  610,8296  valuebox[stringtype=Comment]
+        operation SettingsText  610,8351,756,379  manualsignature {
+            node words2  633,8371
+            node names  1221,8402
+            input Row#2  669,8438
+            input Row#3  1278,8438
+            node product  667,8473
+            node slice  1221,8473
+            node skipn  633,8525
+            output Name  1223,8530
+            input Row  669,8561
+            node amount  667,8596
+            node taken  633,8648
+            output Words  635,8705
+            link product.Input <- Row#2
+            link slice.Index <- Row#3
         }
     }
 }
@@ -1068,25 +1114,25 @@ record Main.Signs {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `this.First`  92,109
-        input `Many@Create`  222,109
-        pad `this.Many`  347,109
-        input `First@Create`  477,109
-        pad `this.Shapes`  621,109
-        input `Shapes@Create`  770,109
-        output `First@Split`  92,133
-        pad `this.Many`#2  222,133
-        output `Many@Split`  347,133
-        pad `this.First`#2  477,133
-        output `Shapes@Split`  621,133
-        pad `this.Shapes`#2  770,133
-        link `First@Split` <- `this.First`
-        link `this.Many`#2 <- `Many@Create`
-        link `Many@Split` <- `this.Many`
-        link `this.First`#2 <- `First@Create`
-        link `Shapes@Split` <- `this.Shapes`
-        link `this.Shapes`#2 <- `Shapes@Create`
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        pad this.First  92,109
+        input Many@Create  222,109
+        pad this.Many  347,109
+        input First@Create  477,109
+        pad this.Shapes  621,109
+        input Shapes@Create  770,109
+        output First@Split  92,133
+        pad this.Many#2  222,133
+        output Many@Split  347,133
+        pad this.First#2  477,133
+        output Shapes@Split  621,133
+        pad this.Shapes#2  770,133
+        link First@Split <- this.First
+        link this.Many#2 <- Many@Create
+        link Many@Split <- this.Many
+        link this.First#2 <- First@Create
+        link Shapes@Split <- this.Shapes
+        link this.Shapes#2 <- Shapes@Create
     }
 }
 
@@ -1107,21 +1153,21 @@ process Main.MenuPick {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,825,199  name=`1 Bedienen und würfeln`  color=3
-        input `Mode@Update`  742,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,825,199  name=`1 Bedienen und würfeln`  color=3
+        input Mode@Update  742,155
         node isOver  740,179,65,19
         node dice  740,218,65,19
-        input `Hand@Update`  392,240
-        input `Touched@Update`  472,240
-        input `Mode@Update`#2  552,240
-        input `Day@Update`  632,240
+        input Hand@Update  392,240
+        input Touched@Update  472,240
+        input Mode@Update#2  552,240
+        input Day@Update  632,240
         node control  390,264,325,19
-        frame `frame#2`  10,342,825,156  name=`2 Bündel`  color=7
-        pad `comment createValue`  20,388,300,85  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,342,825,156  name=`2 Bündel`  color=7
+        comment createValue  20,388,300,85  valuebox[fontsize=9,stringtype=Comment]
         node createValue  513,389,292,19
-        output `Pick@Update`  515,428
-        link `control.Mode` <- `Mode@Update`#2
+        output Pick@Update  515,428
+        link control.Mode <- Mode@Update#2
     }
 }
 
@@ -1177,65 +1223,65 @@ process Main.MenuControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1441,143  name=`1 Vier Wege zu blättern`  color=3
-        pad `comment idle`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  1286,155
-        input `Mode@Update`#2  1347,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1441,143  name=`1 Vier Wege zu blättern`  color=3
+        comment idle  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  1286,155
+        input Mode@Update#2  1347,155
+        input Touched@Update  399,173
+        input Mode@Update  479,173
+        input Hand@Update  560,173
+        input Look@Update  622,173
+        input Hand@Update#3  1143,173
+        input Look@Update#2  1205,173
         node finger  1284,179,66,19
-        input `Touched@Update`  399,183
-        input `Mode@Update`  479,183
-        input `Hand@Update`  560,183
-        input `Look@Update`  622,183
-        input `Hand@Update`#3  1143,183
-        input `Look@Update`#2  1205,183
-        node idle  397,207,85,19
-        node push  558,207,66,19
-        node turn  1141,207,66,19
-        output `Click@Update`  1347,218
-        frame `frame#2`  10,286,1441,297  name=`2 Ziel`  color=7
-        pad `comment moved`  20,332,300,172  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Target`  742,332
-        node moved  397,356,348,19
-        node either  1143,421,65,19
-        node round  1280,421,65,19
-        node busy  1143,460,102,19
-        node float  1280,460,65,19
-        input `Mode@Update`#3  871,475
+        node idle  397,197,85,19
+        node push  558,197,66,19
+        node turn  1141,197,66,19
+        output Click@Update  1347,218
+        frame #2  10,276,1441,317  name=`2 Ziel`  color=7
+        comment moved  20,322,300,172  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Target  742,322
+        node moved  397,346,348,19
+        node either  1125,384,65,19
+        node round  1280,411,65,19
+        node busy  1162,439,102,19
+        node float  1280,450,65,19
+        input Mode@Update#3  871,475
         node isEqual  869,499,65,19
         node settled  1143,499,279,19
-        pad `this.Target`#2  1008,514
-        node wanted  869,538,279,19
-        frame `frame#3`  10,617,1441,305  name=`3 Cursor`  color=9
-        pad `comment isOver`  20,663,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Mode@Update`#4  423,663
-        input `Day@Update`  534,665
+        pad this.Target#2  1008,514
+        node wanted  869,548,279,19
+        frame #3  10,617,1441,305  name=`3 Cursor`  color=9
+        comment isOver  20,663,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Mode@Update#4  423,663
+        input Day@Update  534,665
         node clock  904,679,65,19
         node isOver  421,687,65,19
         node float2  532,689,65,19
         node product  934,718,65,19
         node next  789,743,85,19
         node minimum  934,757,65,19
-        pad `this.At`  646,772
-        pad `this.Target`#3  866,776
+        pad this.At  646,772
+        pad this.Target#3  866,776
         node soft  644,796,295,19
         node round2  1043,796,65,19
         node at_  421,835,228,19
         node number2  1043,835,65,19
-        output `Cursor@Update`  461,868
-        output `Number@Update`  1045,874
-        pad `this.At`#2  423,888
-        link `finger.Hand` <- `Hand@Update`#2
-        link `finger.Mode` <- `Mode@Update`#2
-        link `turn.Hand` <- `Hand@Update`#3
-        link `turn.Look` <- `Look@Update`#2
-        link `moved.Input 5` <- `this.Target`
-        link `isEqual.Input` <- `Mode@Update`#3
-        link `wanted.Input` <- `this.Target`#2
-        link `isOver.Input` <- `Mode@Update`#4
-        link `this.Target`#3 <- next
-        link `soft.Input` <- `this.At`
-        link `this.At`#2 <- at_
+        output Cursor@Update  461,868
+        output Number@Update  1045,874
+        pad this.At#2  423,888
+        link finger.Hand <- Hand@Update#2
+        link finger.Mode <- Mode@Update#2
+        link turn.Hand <- Hand@Update#3
+        link turn.Look <- Look@Update#2
+        link moved.`Input 5` <- this.Target
+        link isEqual.Input <- Mode@Update#3
+        link wanted.Input <- this.Target#2
+        link isOver.Input <- Mode@Update#4
+        link this.Target#3 <- next
+        link soft.Input <- this.At
+        link this.At#2 <- at_
     }
 }
 
@@ -1262,25 +1308,25 @@ process Main.MenuIdle {
     }
 
     layout {
-        pad `comment isOther`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Mode@Update`  215,109
+        comment isOther  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Mode@Update  215,109
         node isOther  213,133,65,19
         node clock  374,133,65,19
-        input `Touched@Update`  133,148
-        pad `this.Quiet`  346,148
+        input Touched@Update  133,148
+        pad this.Quiet  346,148
         node either  131,172,87,19
         node sum  344,172,65,19
         node quiet  131,211,430,19
-        pad `this.Quiet`#2  202,244
+        pad this.Quiet#2  202,244
         node ratio  50,264,65,19
         node floor  50,303,65,19
         node beat  50,342,65,19
         node isOver  131,342,65,19
         node both  50,381,86,19
         node choice  50,420,65,19
-        output `Move@Update`  52,459
-        link `sum.Input` <- `this.Quiet`
-        link `this.Quiet`#2 <- quiet
+        output Move@Update  52,459
+        link sum.Input <- this.Quiet
+        link this.Quiet#2 <- quiet
     }
 }
 
@@ -1319,36 +1365,36 @@ process Main.StickTurn {
     }
 
     layout {
-        pad `comment stick`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,750,262  name=`1 Kreist der Stick?`  color=3
-        pad `comment ring`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  589,155
+        comment stick  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,750,262  name=`1 Kreist der Stick?`  color=3
+        comment ring  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  589,155
         node stick  587,179,65,19
         node length  488,227,65,19
-        input `Look@Update`  399,242
+        input Look@Update  399,242
         node ring  397,266,65,19
         node isOver  488,266,65,19
         node circle  397,305,96,19
-        pad `this.Round`  468,338
-        output `Busy@Update`  494,338
-        frame `frame#2`  10,405,750,367  name=`2 Wie weit seit dem letzten Bild?`  color=7
-        pad `comment way`  20,451,300,103  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Round  468,338
+        output Busy@Update  494,338
+        frame #2  10,405,750,367  name=`2 Wie weit seit dem letzten Bild?`  color=7
+        comment way  20,451,300,103  valuebox[fontsize=9,stringtype=Comment]
         node way  512,452,65,19
-        pad `this.Angle`  673,481
-        pad `this.Angle`#2  584,485
+        pad this.Angle  673,481
+        pad this.Angle#2  584,485
         node diff  512,505,164,19
         node sum  512,544,65,19
         node frac  512,583,65,19
         node jump  572,622,65,19
-        pad `this.Round`#2  476,637
+        pad this.Round#2  476,637
         node both  397,661,82,19
         node product  572,661,65,19
         node choice  397,700,180,19
-        output `Move@Update`  399,739
-        link `this.Round` <- circle
-        link `this.Angle`#2 <- `way.Result`
-        link `diff.Input 2` <- `this.Angle`
-        link `both.Input 2` <- `this.Round`#2
+        output Move@Update  399,739
+        link this.Round <- circle
+        link this.Angle#2 <- way.Result
+        link diff.`Input 2` <- this.Angle
+        link both.`Input 2` <- this.Round#2
     }
 }
 
@@ -1395,26 +1441,26 @@ process Main.StickPush {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,872,193  name=`1 Schiebt der Stick?`  color=3
-        pad `comment side`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  399,155
-        input `Look@Update`  460,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,872,193  name=`1 Schiebt der Stick?`  color=3
+        comment side  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  399,155
+        input Look@Update  460,155
         node side  397,179,66,19
         node size  397,218,65,19
         node pushes  397,257,65,19
-        frame `frame#2`  10,336,872,252  name=`2 Gehalten`  color=7
-        pad `comment clock`  20,382,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,336,872,252  name=`2 Gehalten`  color=7
+        comment clock  20,382,300,103  valuebox[fontsize=9,stringtype=Comment]
         node clock  787,382,65,19
-        pad `this.Held`  681,405
+        pad this.Held  681,405
         node sum  679,429,65,19
         node held  606,468,78,19
-        pad `this.Held`#2  671,501
+        pad this.Held#2  671,501
         node long_  606,521,65,19
-        output `Busy@Update`  646,554
-        frame `frame#3`  10,622,872,299  name=`3 Tipp oder Lauf`  color=9
-        pad `comment tap`  20,668,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  520,668
+        output Busy@Update  646,554
+        frame #3  10,622,872,299  name=`3 Tipp oder Lauf`  color=9
+        comment tap  20,668,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  520,668
         node tap  397,692,65,19
         node cross  518,692,65,19
         node first  397,731,96,19
@@ -1424,10 +1470,10 @@ process Main.StickPush {
         node one  397,809,65,19
         node run  606,809,65,19
         node sum3  397,848,214,19
-        output `Move@Update`  399,887
-        link `sum.Input` <- `this.Held`
-        link `this.Held`#2 <- held
-        link `cross.Hand` <- `Hand@Update`#2
+        output Move@Update  399,887
+        link sum.Input <- this.Held
+        link this.Held#2 <- held
+        link cross.Hand <- Hand@Update#2
     }
 }
 
@@ -1484,57 +1530,57 @@ process Main.Finger {
     }
 
     layout {
-        pad `comment#1`  20,45,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,112,1540,458  name=`1 Ziehen`  color=3
-        pad `comment mouse`  20,158,300,190  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  577,158
+        comment #1  20,45,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,112,1540,458  name=`1 Ziehen`  color=3
+        comment mouse  20,158,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  577,158
         node mouse  575,182,100,19
-        pad `this.Grip`  535,211
-        pad `this.Was Down`  728,215
-        output `Busy@Update`  754,215
+        pad this.Grip  535,211
+        pad this.`Was Down`  728,215
+        output Busy@Update  754,215
         node place  460,235,151,19
-        pad `this.Grip`#2  525,268
-        pad `this.Grip`#3  1457,276
+        pad this.Grip#2  525,268
+        pad this.Grip#3  1457,276
         node placeXY  1331,300,65,19
         node thisGripXY  1455,300,65,19
-        pad `this.Was Down`#2  1294,315
+        pad this.`Was Down`#2  1294,315
         node both  1194,339,103,19
         node diff  1331,339,129,19
         node drag  1194,378,142,19
         node size  1103,426,65,19
-        pad `this.Pulled`  1045,441
+        pad this.Pulled  1045,441
         node sum  1043,465,65,19
-        pad `this.Was Down`#3  873,480
+        pad this.`Was Down`#3  873,480
         node pulled  871,504,177,19
-        pad `this.Pulled`#2  948,537
-        frame `frame#2`  10,604,1540,290  name=`2 Klick`  color=7
-        pad `comment notIt`  20,650,300,120  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Pulled#2  948,537
+        frame #2  10,604,1540,290  name=`2 Klick`  color=7
+        comment notIt  20,650,300,120  valuebox[fontsize=9,stringtype=Comment]
         node notIt  783,651,65,19
-        pad `this.Was Down`#4  725,666
+        pad this.`Was Down`#4  725,666
         node both2  723,690,65,19
         node isUnder  871,690,65,19
-        input `Mode@Update`  954,705
+        input Mode@Update  954,705
         node both3  723,729,153,19
         node isEqual  952,729,65,19
         node clean  723,768,234,19
         node spot  460,783,150,19
         node both4  400,822,65,19
         node aside  723,850,325,19
-        output `Click@Update`  402,861
-        frame `frame#3`  10,929,1540,158  name=`3 Bewegung`  color=9
-        pad `comment product`  20,975,300,50  valuebox[fontsize=9,stringtype=Comment]
+        output Click@Update  402,861
+        frame #3  10,929,1540,158  name=`3 Bewegung`  color=9
+        comment product  20,975,300,50  valuebox[fontsize=9,stringtype=Comment]
         node product  1194,975,65,19
         node diff2  723,1014,476,19
-        output `Move@Update`  725,1053
-        link `this.Was Down` <- `mouse.Left Pressed`
-        link `place.Input` <- `this.Grip`
-        link `this.Grip`#2 <- place
-        link `thisGripXY.Input` <- `this.Grip`#3
-        link `both.Input 2` <- `this.Was Down`#2
-        link `sum.Input` <- `this.Pulled`
-        link `pulled.Condition` <- `this.Was Down`#3
-        link `this.Pulled`#2 <- pulled
-        link `both2.Input` <- `this.Was Down`#4
+        output Move@Update  725,1053
+        link this.`Was Down` <- mouse.`Left Pressed`
+        link place.Input <- this.Grip
+        link this.Grip#2 <- place
+        link thisGripXY.Input <- this.Grip#3
+        link both.`Input 2` <- this.`Was Down`#2
+        link sum.Input <- this.Pulled
+        link pulled.Condition <- this.`Was Down`#3
+        link this.Pulled#2 <- pulled
+        link both2.Input <- this.`Was Down`#4
     }
 }
 
@@ -1570,12 +1616,12 @@ process Main.MenuShow {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1068,209  name=`1 Fünf Menüs`  color=3
-        pad `comment choice`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Pick@Update`  803,160
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1068,209  name=`1 Fünf Menüs`  color=3
+        comment choice  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Pick@Update  803,160
         node choice  801,184,65,19
-        input `Pick@Update`#2  500,210
+        input Pick@Update#2  500,210
         node look  498,234,65,19
         node dial  619,234,65,19
         node leporello  710,234,65,19
@@ -1583,16 +1629,16 @@ process Main.MenuShow {
         node spiral  892,234,65,19
         node thread  983,234,65,19
         node shown  528,273,460,19
-        frame `frame#2`  10,352,1068,197  name=`2 Schriftzug`  color=7
-        pad `comment words`  20,398,300,68  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,352,1068,197  name=`2 Schriftzug`  color=7
+        comment words  20,398,300,68  valuebox[fontsize=9,stringtype=Comment]
         node words  555,398,65,19
-        input `Options@Update`  392,413
+        input Options@Update  392,413
         node set_  390,437,65,19
         node drawn  528,437,86,19
         node group  636,437,65,19
         node choice2  420,476,221,19
-        output `Layer@Update`  422,515
-        link `look.Input` <- `Pick@Update`#2
+        output Layer@Update  422,515
+        link look.Input <- Pick@Update#2
     }
 }
 
@@ -1619,22 +1665,22 @@ process Main.Emblems {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,750,294  name=`1 Einmal bauen`  color=3
-        pad `comment key`  20,155,300,33  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,750,294  name=`1 Einmal bauen`  color=3
+        comment key  20,155,300,33  valuebox[fontsize=9,stringtype=Comment]
         pad key  492,155,35,15  comment=key
         region book  390,186,269,84 {
-            border `key2@top`  494,192
+            border key2@top  494,192
             node made  492,216,65,19
-            border `shapes@bottom`  409,264
-            border `first@bottom`  524,264
-            border `many@bottom`  639,264
+            border shapes@bottom  409,264
+            border first@bottom  524,264
+            border many@bottom  639,264
         }
         node skipn  407,292,65,19
         node skipn2  522,292,65,19
         node skipn3  637,292,65,19
         node createValue  407,331,235,19
-        output `Signs@Update`  409,370
+        output Signs@Update  409,370
     }
 }
 
@@ -1652,17 +1698,17 @@ process Main.Word {
     }
 
     layout {
-        pad `comment tone`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Pencil@Update`  451,109
+        comment tone  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Pencil@Update  451,109
         node tone  449,133,65,19
         node fill  196,185,65,19
-        input `Size@Update`  388,200
+        input Size@Update  388,200
         node font  196,224,511,19
-        input `Position@Update`  42,239
-        input `Text @Update`  128,239
-        input `Enabled@Update`  722,239
+        input Position@Update  42,239
+        input `Text `@Update  128,239
+        input Enabled@Update  722,239
         node text2  40,263,685,19
-        output `Layer@Update`  42,302
+        output Layer@Update  42,302
     }
 }
 
@@ -1680,16 +1726,16 @@ process Main.Note {
     }
 
     layout {
-        pad `comment tone`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Pencil@Update`  573,109
+        comment tone  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Pencil@Update  573,109
         node tone  571,133,65,19
         node fill  318,185,65,19
-        input `Size@Update`  510,200
+        input Size@Update  510,200
         node font  318,224,511,19
-        input `Position@Update`  42,239
-        input `Text @Update`  250,239
+        input Position@Update  42,239
+        input `Text `@Update  250,239
         node text2  40,263,352,19
-        output `Layer@Update`  42,302
+        output Layer@Update  42,302
     }
 }
 
@@ -1709,19 +1755,19 @@ process Main.Nib {
 
     layout {
         manualsignatures[Update]
-        pad `comment product`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Width@Update`  202,109
+        comment product  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Width@Update  202,109
         node product  200,133,65,19
-        input `Width@Update`#2  283,148
+        input Width@Update#2  283,148
         node sum  200,172,65,19
         node product2  281,172,65,19
         node shake  200,211,86,19
-        input `Width@Update`#3  42,226
-        input `Seed@Update`  362,226
+        input Width@Update#3  42,226
+        input Seed@Update  362,226
         node ink  40,250,325,19
-        output `Paint@Update`  42,289
-        link `product2.Input` <- `Width@Update`#2
-        link `ink.Width` <- `Width@Update`#3
+        output Paint@Update  42,289
+        link product2.Input <- Width@Update#2
+        link ink.Width <- Width@Update#3
     }
 }
 
@@ -1742,23 +1788,23 @@ process Main.Paper {
 
     layout {
         manualsignatures[Update]
-        pad `comment tone`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Gray@Update`  181,109
+        comment tone  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Gray@Update  181,109
         node tone  179,133,65,19
-        input `Width@Update`  471,148
-        input `Seed@Update`  538,148
+        input Width@Update  471,148
+        input Seed@Update  538,148
         node fill  149,172,65,19
         node nib  469,172,72,19
-        input `Points@Update`  42,187
-        input `Enabled@Update`  260,187
-        input `Points@Update`#2  342,187
-        input `Enabled@Update`#2  600,187
+        input Points@Update  42,187
+        input Enabled@Update  260,187
+        input Points@Update#2  342,187
+        input Enabled@Update#2  600,187
         node sheet  40,211,223,19
         node edge  340,211,262,19
         node group  40,250,720,19
-        output `Layer@Update`  42,289
-        link `edge.Enabled` <- `Enabled@Update`#2
-        link `edge.Points` <- `Points@Update`#2
+        output Layer@Update  42,289
+        link edge.Enabled <- Enabled@Update#2
+        link edge.Points <- Points@Update#2
     }
 }
 
@@ -1776,15 +1822,15 @@ process Main.Shadow {
     }
 
     layout {
-        pad `comment gray`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment gray  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         node gray  119,109,65,19
-        input `Points@Update`  42,124
-        input `Enabled@Update`  200,124
-        input `Offset@Update`  342,124
+        input Points@Update  42,124
+        input Enabled@Update  200,124
+        input Offset@Update  342,124
         node sheet  40,148,163,19
         node translate  280,148,65,19
         node shift  40,187,245,19
-        output `Layer@Update`  42,226
+        output Layer@Update  42,226
     }
 }
 
@@ -1807,29 +1853,29 @@ process Main.Disc {
 
     layout {
         manualsignatures[Update]
-        pad `comment sum`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Place@Update`  42,109
-        input `Offset@Update`  110,109
-        input `Width@Update`  865,109
-        input `Seed@Update`  933,109
+        comment sum  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Place@Update  42,109
+        input Offset@Update  110,109
+        input Width@Update  865,109
+        input Seed@Update  933,109
         node sum  40,133,72,19
         node gray  257,133,65,19
         node white  553,133,65,19
         node nib  863,133,72,19
-        input `Radius@Update`  183,148
-        input `Place@Update`#2  352,148
-        input `Radius@Update`#2  420,148
-        input `Place@Update`#3  663,148
-        input `Radius@Update`#3  730,148
+        input Radius@Update  183,148
+        input Place@Update#2  352,148
+        input Radius@Update#2  420,148
+        input Place@Update#3  663,148
+        input Radius@Update#3  730,148
         node shade  40,172,294,19
         node sheet  350,172,275,19
         node edge  661,172,275,19
         node group  40,211,720,19
-        output `Layer@Update`  42,250
-        link `sheet.Position` <- `Place@Update`#2
-        link `sheet.Radius` <- `Radius@Update`#2
-        link `edge.Position` <- `Place@Update`#3
-        link `edge.Radius` <- `Radius@Update`#3
+        output Layer@Update  42,250
+        link sheet.Position <- Place@Update#2
+        link sheet.Radius <- Radius@Update#2
+        link edge.Position <- Place@Update#3
+        link edge.Radius <- Radius@Update#3
     }
 }
 
@@ -1846,18 +1892,18 @@ process Main.Emblem {
     }
 
     layout {
-        pad `comment one`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Signs@Update`  42,109
-        input `Number@Update`  116,109
-        input `Right@Update`  190,109
-        input `Under@Update`  263,109
-        input `Place@Update`  337,109
-        input `Width@Update`  407,109
-        input `Seed@Update`  474,109
+        comment one  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Signs@Update  42,109
+        input Number@Update  116,109
+        input Right@Update  190,109
+        input Under@Update  263,109
+        input Place@Update  337,109
+        input Width@Update  407,109
+        input Seed@Update  474,109
         node one  40,133,300,19
         node nib  405,133,72,19
         node path  40,172,370,19
-        output `Layer@Update`  42,211
+        output Layer@Update  42,211
     }
 }
 
@@ -1880,23 +1926,23 @@ process Main.MenuDial {
     }
 
     layout {
-        pad `comment list`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1099,197  name=`1 Von hinten nach vorn`  color=3
-        pad `comment plate`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        comment list  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1099,197  name=`1 Von hinten nach vorn`  color=3
+        comment plate  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
         node list  633,155,80,19
         node black  729,155,65,19
-        input `Cursor@Update`  473,170
-        input `Cursor@Update`#2  554,170
-        input `Cursor@Update`#3  848,170
+        input Cursor@Update  473,170
+        input Cursor@Update#2  554,170
+        input Cursor@Update#3  848,170
         node plate  390,194,65,19
         node ticks  471,194,65,19
         node ring  552,194,65,19
         node pointer  633,194,197,19
         node core  846,194,65,19
         node group  390,233,689,19
-        output `Layer@Update`  392,272
-        link `ring.Cursor` <- `Cursor@Update`#2
-        link `core.Cursor` <- `Cursor@Update`#3
+        output Layer@Update  392,272
+        link ring.Cursor <- Cursor@Update#2
+        link core.Cursor <- Cursor@Update#3
     }
 }
 
@@ -1915,13 +1961,13 @@ process Main.DialPlate {
     }
 
     layout {
-        pad `comment clock`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment clock  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         node clock  40,109,65,19
-        node nib  166,158,65,19
-        node disc  40,197,65,19
-        node inner  121,197,65,19
-        node group  40,236,248,19
-        output `Layer@Update`  42,275
+        node nib  179,158,65,19
+        node disc  20,197,65,19
+        node inner  119,207,65,19
+        node group  20,256,248,19
+        output Layer@Update  22,310
     }
 }
 
@@ -1957,8 +2003,8 @@ process Main.DialTicks {
     }
 
     layout {
-        pad `comment clock`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Cursor@Update`  221,109
+        comment clock  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Cursor@Update  221,109
         node clock  376,109,65,19
         region ticks  40,133,332,419 {
             input Index  142,163
@@ -1977,12 +2023,12 @@ process Main.DialTicks {
             node sum  59,468,65,19
             node sum2  140,468,65,19
             node list  59,507,86,19
-            border `result@bottom`  61,546
-            link `wrapped.Input` <- Index#2
+            border result@bottom  61,546
+            link wrapped.Input <- Index#2
         }
         node nib  376,600,65,19
         node marks  59,639,322,19
-        output `Layer@Update`  61,678
+        output Layer@Update  61,678
     }
 }
 
@@ -2017,11 +2063,11 @@ process Main.DialRing {
     }
 
     layout {
-        pad `comment ring`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1194,298  name=`1 Je Tag`  color=3
-        pad `comment signs`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        comment ring  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1194,298  name=`1 Je Tag`  color=3
+        comment signs  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
         node signs  768,155,65,19
-        input `Cursor@Update`  478,166
+        input Cursor@Update  478,166
         region ring  390,190,713,189 {
             input Index  411,220
             node spot  409,244,72,19
@@ -2030,18 +2076,18 @@ process Main.DialRing {
             input Index#2  850,310
             node circle  454,334,234,19
             node one  768,334,323,19
-            border `result@bottom`  456,373
-            border `result2@bottom`  770,373
-            link `one.Number` <- Index#2
+            border result@bottom  456,373
+            border result2@bottom  770,373
+            link one.Number <- Index#2
         }
-        frame `frame#2`  10,441,1194,235  name=`2 Zeichnen`  color=7
+        frame #2  10,441,1194,235  name=`2 Zeichnen`  color=7
         node clock  849,487,65,19
         node flat  768,526,65,19
         node nib  849,526,65,19
         node groups  454,565,65,19
         node small  768,565,86,19
         node group  454,604,720,19
-        output `Layer@Update`  456,643
+        output Layer@Update  456,643
     }
 }
 
@@ -2066,22 +2112,22 @@ process Main.DialCore {
     }
 
     layout {
-        pad `comment round`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Cursor@Update`#2  204,109
+        comment round  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Cursor@Update#2  204,109
         node round  202,133,65,19
-        node name  720,194,300,19
-        input `Cursor@Update`  285,199
+        node name  720,184,300,19
+        input Cursor@Update  285,199
         node clock  40,215,65,19
         node pose  283,223,150,19
-        node signs  121,233,65,19
-        node sum  868,233,65,19
-        node disc  40,272,65,19
-        node big  121,272,383,19
+        node sum  802,239,65,19
+        node signs  134,244,65,19
+        node disc  20,264,65,19
+        node big  132,272,383,19
         node word  529,272,165,19
-        node count_  852,272,65,19
-        node group  40,311,720,19
-        output `Layer@Update`  42,350
-        link `round.Input` <- `Cursor@Update`#2
+        node count_  782,288,65,19
+        node group  24,337,720,19
+        output Layer@Update  26,391
+        link round.Input <- Cursor@Update#2
     }
 }
 
@@ -2122,10 +2168,10 @@ process Main.MenuLeporello {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1339,297  name=`1 Zwanzig Seiten`  color=3
-        pad `comment fold`  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Cursor@Update`  686,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1339,297  name=`1 Zwanzig Seiten`  color=3
+        comment fold  20,155,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Cursor@Update  686,155
         node fold  684,179,65,19
         node signs  1153,179,65,19
         node clock  1242,179,65,19
@@ -2139,21 +2185,21 @@ process Main.MenuLeporello {
             node left  854,268,65,19
             node wide  1004,268,65,19
             node page  555,307,752,19
-            border `result@bottom`  409,372
-            border `result2@bottom`  497,372
-            link `open_.Index` <- Index#2
-            link `left.Index` <- Index#3
-            link `wide.Index` <- Index#4
+            border result@bottom  409,372
+            border result2@bottom  497,372
+            link open_.Index <- Index#2
+            link left.Index <- Index#3
+            link wide.Index <- Index#4
         }
-        frame `frame#2`  10,440,1339,182  name=`2 Übereinander`  color=7
-        pad `comment dots`  20,486,300,33  valuebox[fontsize=9,stringtype=Comment]
-        input `Cursor@Update`#2  585,486
+        frame #2  10,440,1339,182  name=`2 Übereinander`  color=7
+        comment dots  20,486,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input Cursor@Update#2  585,486
         node groups  407,510,65,19
         node groups2  495,510,65,19
         node dots  583,510,65,19
         node group  407,549,357,19
-        output `Layer@Update`  409,588
-        link `dots.Cursor` <- `Cursor@Update`#2
+        output Layer@Update  409,588
+        link dots.Cursor <- Cursor@Update#2
     }
 }
 
@@ -2226,16 +2272,16 @@ process Main.FoldSheets {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1521,650  name=`1 Breiten`  color=3
-        pad `comment floor`  20,155,300,190  valuebox[fontsize=9,stringtype=Comment]
-        input `Cursor@Update`  392,155
-        node floor  390,179,65,19
-        node begin2  390,218,65,19
-        input `Cursor@Update`#2  1450,229
-        output `Begin@Update`  430,251
+        comment #1  20,24,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,88,1521,671  name=`1 Breiten`  color=3
+        comment floor  20,134,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input Cursor@Update  392,134
+        node floor  390,158,65,19
+        node begin2  390,197,65,19
+        input Cursor@Update#2  1450,229
+        output Begin@Update  412,251
         region sheets  510,253,956,478 {
-            border `acc1@top`  623,259
+            border acc1@top  623,259
             input Index  1383,283
             node sum  1321,307,65,19
             node float  1321,346,65,19
@@ -2247,36 +2293,36 @@ process Main.FoldSheets {
             node sum2  793,601,65,19
             node wide  733,640,65,19
             node sum3  621,686,65,19
-            border `acc1@bottom`  589,725
-            border `result@bottom`  1163,725
-            border `result2@bottom`  529,725
-            border `result3@bottom`  735,725
-            link `d.Input 2` <- `Cursor@Update`#2
+            border acc1@bottom  589,725
+            border result@bottom  1163,725
+            border result2@bottom  529,725
+            border result3@bottom  735,725
+            link d.`Input 2` <- Cursor@Update#2
         }
-        frame `frame#2`  10,793,1521,506  name=`2 Mitte`  color=7
-        pad `comment sum4`  20,839,300,224  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,793,1521,527  name=`2 Mitte`  color=7
+        comment sum4  20,839,300,224  valuebox[fontsize=9,stringtype=Comment]
         node skipn3  956,839,65,19
-        input `Cursor@Update`#3  1057,839
+        input Cursor@Update#3  1057,839
         node skipn  1161,839,65,19
         node sum4  1055,863,65,19
-        output `Widths@Update`  958,878
-        output `Opens@Update`  1163,878
+        output Widths@Update  958,878
+        output Opens@Update  1163,878
         node floor2  847,914,65,19
         node inside  587,967,65,19
-        node float2  847,978,65,19
+        node float2  847,989,65,19
         node slice2  687,1017,65,19
-        node part  787,1017,65,19
+        node part  787,1038,65,19
         node slice  527,1056,65,19
-        node product3  687,1056,105,19
-        node middle  527,1095,165,19
-        region moved  448,1130,96,75 {
-            border `input@top`  469,1136
-            node diff2  467,1160,65,19
-            border `result4@bottom`  469,1199
+        node product3  687,1077,105,19
+        node middle  527,1116,165,19
+        region moved  448,1151,96,75 {
+            border input@top  469,1157
+            node diff2  467,1181,65,19
+            border result4@bottom  469,1220
         }
-        node skipn2  467,1227,65,19
-        output `Lefts@Update`  469,1266
-        link `sum4.Input` <- `Cursor@Update`#3
+        node skipn2  467,1248,65,19
+        output Lefts@Update  469,1287
+        link sum4.Input <- Cursor@Update#3
     }
 }
 
@@ -2310,60 +2356,60 @@ process Main.FoldPage {
 
     layout {
         manualsignatures[Update]
-        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2234,190  name=`1 Blatt`  color=3
-        pad `comment shape`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`#2  501,155
-        input `Open@Update`  575,155
-        input `Left@Update`  649,155
-        input `Wide@Update`  722,155
+        comment #2  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2234,190  name=`1 Blatt`  color=3
+        comment shape  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update#2  501,155
+        input Open@Update  575,155
+        input Left@Update  649,155
+        input Wide@Update  722,155
         node shape  499,179,226,19
         node shade  400,227,65,19
-        input `Seed@Update`  824,231
+        input Seed@Update  824,231
         node paper  499,255,401,19
-        output `Shadow@Update`  402,266
-        frame `frame#2`  10,333,2234,299  name=`2 Darauf`  color=7
-        pad `comment spots`  20,379,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`#3  1640,380
-        input `Open@Update`#2  1956,380
-        input `Left@Update`#2  2017,380
-        input `Wide@Update`#2  2078,380
+        output Shadow@Update  402,266
+        frame #2  10,333,2234,299  name=`2 Darauf`  color=7
+        comment spots  20,379,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update#3  1640,380
+        input Open@Update#2  1956,380
+        input Left@Update#2  2017,380
+        input Wide@Update#2  2078,380
         node name  1638,404,300,19
         node foot  1954,404,127,19
         node product  1932,443,148,19
-        input `Open@Update`#3  1192,445
-        input `Left@Update`#3  1253,445
-        input `Wide@Update`#3  1314,445
-        input `Open@Update`#4  711,451
-        input `Left@Update`#4  772,451
-        input `Wide@Update`#4  834,451
-        input `Number@Update`#4  1111,458
+        input Open@Update#3  1192,445
+        input Left@Update#3  1253,445
+        input Wide@Update#3  1314,445
+        input Open@Update#4  711,451
+        input Left@Update#4  772,451
+        input Wide@Update#4  834,451
+        input Number@Update#4  1111,458
         node top  1190,469,127,19
         node spots  709,475,127,19
         node digits  1109,482,65,19
         node maximum  1932,482,65,19
         node isOver  2149,482,65,19
-        input `Signs@Update`  528,497
-        input `Number@Update`  596,497
-        input `Seed@Update`#2  935,497
+        input Signs@Update  528,497
+        input Number@Update  596,497
+        input Seed@Update#2  935,497
         node sign_  526,521,412,19
         node label  1006,521,535,19
         node title  1568,521,587,19
         node group  499,560,720,19
-        output `Page@Update`  501,599
-        link `shape.Number` <- `Number@Update`#2
-        link `name.Number` <- `Number@Update`#3
-        link `foot.Left` <- `Left@Update`#2
-        link `foot.Open` <- `Open@Update`#2
-        link `foot.Wide` <- `Wide@Update`#2
-        link `top.Left` <- `Left@Update`#3
-        link `top.Open` <- `Open@Update`#3
-        link `top.Wide` <- `Wide@Update`#3
-        link `spots.Left` <- `Left@Update`#4
-        link `spots.Open` <- `Open@Update`#4
-        link `spots.Wide` <- `Wide@Update`#4
-        link `digits.Number` <- `Number@Update`#4
-        link `sign_.Seed` <- `Seed@Update`#2
+        output Page@Update  501,599
+        link shape.Number <- Number@Update#2
+        link name.Number <- Number@Update#3
+        link foot.Left <- Left@Update#2
+        link foot.Open <- Open@Update#2
+        link foot.Wide <- Wide@Update#2
+        link top.Left <- Left@Update#3
+        link top.Open <- Open@Update#3
+        link top.Wide <- Wide@Update#3
+        link spots.Left <- Left@Update#4
+        link spots.Open <- Open@Update#4
+        link spots.Wide <- Wide@Update#4
+        link digits.Number <- Number@Update#4
+        link sign_.Seed <- Seed@Update#2
     }
 }
 
@@ -2397,13 +2443,13 @@ process Main.DotRow {
     }
 
     layout {
-        pad `comment round`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Cursor@Update`  494,109
+        comment round  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Cursor@Update  494,109
         node round  492,133,65,19
         node clock  704,133,65,19
         node now  492,172,65,19
         node nib  704,172,65,19
-        region dots  40,207,751,316 {
+        region dots  40,207,751,337 {
             input Index#2  61,237
             node toFloat  59,261,65,19
             node product  59,300,65,19
@@ -2412,15 +2458,15 @@ process Main.DotRow {
             node diff  59,339,65,19
             node place  59,378,65,19
             node size  150,380,65,19
-            node black  332,400,65,19
-            node circle  59,439,369,19
+            node black  332,423,65,19
             node circle2  584,439,165,19
-            node group  59,478,720,19
-            border `result@bottom`  61,517
-            link `toFloat.Input` <- Index#2
+            node circle  59,450,369,19
+            node group  59,499,720,19
+            border result@bottom  61,538
+            link toFloat.Input <- Index#2
         }
-        node groups  59,545,65,19
-        output `Layer@Update`  61,584
+        node groups  59,573,65,19
+        output Layer@Update  61,612
     }
 }
 
@@ -2453,28 +2499,28 @@ process Main.MenuDrawer {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1149,433  name=`1 Zwölf Karten`  color=3
-        pad `comment signs`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1149,433  name=`1 Zwölf Karten`  color=3
+        comment signs  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
         node signs  702,155,65,19
         node clock  788,155,65,19
-        input `Cursor@Update`  411,166
-        input `Cursor@Update`#2  558,166
+        input Cursor@Update  411,166
+        input Cursor@Update#2  558,166
         region cards  390,190,476,192 {
             node floor  409,220,65,19
             node sum  409,259,65,19
             input Index  490,274
             node number  409,298,84,19
             node card  409,337,444,19
-            border `result@bottom`  411,376
-            link `card.Cursor` <- `Cursor@Update`#2
+            border result@bottom  411,376
+            link card.Cursor <- Cursor@Update#2
         }
-        input `Cursor@Update`#3  872,406
+        input Cursor@Update#3  872,406
         node groups  409,430,65,19
         node box  870,430,65,19
         node group  409,469,720,19
-        output `Layer@Update`  411,508
-        link `box.Cursor` <- `Cursor@Update`#3
+        output Layer@Update  411,508
+        link box.Cursor <- Cursor@Update#3
     }
 }
 
@@ -2518,34 +2564,34 @@ process Main.MenuCard {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2382,266  name=`1 Karte`  color=3
-        pad `comment float`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`#2  1316,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2382,266  name=`1 Karte`  color=3
+        comment float  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update#2  1316,155
         node float  1314,179,65,19
-        input `Cursor@Update`  1395,194
+        input Cursor@Update  1395,194
         node ahead  1314,218,84,19
-        input `Number@Update`  492,259
+        input Number@Update  492,259
         node isUnder  1314,266,65,19
         node shape  490,283,91,19
-        input `Seed@Update`  606,307
+        input Seed@Update  606,307
         node shade  400,331,65,19
         node paper  490,331,157,19
-        frame `frame#2`  10,409,2382,274  name=`2 Darauf`  color=7
-        pad `comment ear`  20,455,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`#3  1838,456
-        input `Number@Update`#4  1661,461
-        input `Number@Update`#5  1954,461
+        frame #2  10,409,2382,274  name=`2 Darauf`  color=7
+        comment ear  20,455,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update#3  1838,456
+        input Number@Update#4  1661,461
+        input Number@Update#5  1954,461
         node head  1836,480,91,19
         node spots  1659,485,91,19
         node name  1952,485,220,19
-        input `Number@Update`#6  519,498
-        input `Number@Update`#7  975,499
-        input `Number@Update`#8  635,509
-        input `Seed@Update`#2  1205,509
-        input `Signs@Update`  1478,509
-        input `Number@Update`#9  1545,509
-        input `Seed@Update`#3  1775,509
+        input Number@Update#6  519,498
+        input Number@Update#7  975,499
+        input Number@Update#8  635,509
+        input Seed@Update#2  1205,509
+        input Signs@Update  1478,509
+        input Number@Update#9  1545,509
+        input Seed@Update#3  1775,509
         node ear  517,522,91,19
         node rail  973,523,91,19
         node digits  633,533,65,19
@@ -2560,17 +2606,17 @@ process Main.MenuCard {
         node front  1314,572,167,19
         node title  1910,572,393,19
         node group2  400,611,720,19
-        output `Layer@Update`  402,650
-        link `float.Input` <- `Number@Update`#2
-        link `head.Number` <- `Number@Update`#3
-        link `spots.Number` <- `Number@Update`#4
-        link `name.Number` <- `Number@Update`#5
-        link `ear.Number` <- `Number@Update`#6
-        link `rail.Number` <- `Number@Update`#7
-        link `digits.Number` <- `Number@Update`#8
-        link `nib.Seed` <- `Seed@Update`#2
-        link `sign_.Number` <- `Number@Update`#9
-        link `sign_.Seed` <- `Seed@Update`#3
+        output Layer@Update  402,650
+        link float.Input <- Number@Update#2
+        link head.Number <- Number@Update#3
+        link spots.Number <- Number@Update#4
+        link name.Number <- Number@Update#5
+        link ear.Number <- Number@Update#6
+        link rail.Number <- Number@Update#7
+        link digits.Number <- Number@Update#8
+        link nib.Seed <- Seed@Update#2
+        link sign_.Number <- Number@Update#9
+        link sign_.Seed <- Seed@Update#3
     }
 }
 
@@ -2601,8 +2647,8 @@ process Main.DrawerBox {
     }
 
     layout {
-        pad `comment clock`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Cursor@Update`  824,109
+        comment clock  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Cursor@Update  824,109
         node round  822,133,65,19
         node now  822,172,65,19
         node clock  156,185,65,19
@@ -2620,7 +2666,7 @@ process Main.DrawerBox {
         node words  807,289,65,19
         node grip  1063,289,237,19
         node group  40,328,720,19
-        output `Layer@Update`  42,367
+        output Layer@Update  42,367
     }
 }
 
@@ -2651,24 +2697,24 @@ process Main.MenuSpiral {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,885,368  name=`1 Zwölf Quadrate`  color=3
-        pad `comment signs`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,885,368  name=`1 Zwölf Quadrate`  color=3
+        comment signs  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
         node signs  702,155,65,19
         node clock  788,155,65,19
-        input `Cursor@Update`  411,166
-        input `Cursor@Update`#2  558,166
+        input Cursor@Update  411,166
+        input Cursor@Update#2  558,166
         region frames  390,190,476,192 {
             node floor  409,220,65,19
             node diff  409,259,65,19
             input Index  490,274
             node number  409,298,84,19
             node sheet  409,337,444,19
-            border `result@bottom`  411,376
-            link `sheet.Cursor` <- `Cursor@Update`#2
+            border result@bottom  411,376
+            link sheet.Cursor <- Cursor@Update#2
         }
         node groups  409,404,65,19
-        output `Layer@Update`  411,443
+        output Layer@Update  411,443
     }
 }
 
@@ -2713,27 +2759,27 @@ process Main.SpiralSheet {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1745,277  name=`1 Blatt`  color=3
-        pad `comment float`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`#2  1521,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1745,277  name=`1 Blatt`  color=3
+        comment float  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update#2  1521,155
         node float  1519,179,65,19
-        input `Cursor@Update`  1600,194
+        input Cursor@Update  1600,194
         node ahead  1519,218,84,19
-        input `Number@Update`  493,240
+        input Number@Update  493,240
         node wrapped  491,264,65,19
         node shape  938,280,65,19
         node odd  491,303,65,19
-        input `Seed@Update`  675,318
-        input `Signs@Update`  787,318
-        input `Number@Update`#3  854,318
-        input `Seed@Update`#2  1139,318
+        input Seed@Update  675,318
+        input Signs@Update  787,318
+        input Number@Update#3  854,318
+        input Seed@Update#2  1139,318
         node paper  400,342,369,19
         node sign_  785,342,357,19
-        frame `frame#2`  10,420,1745,365  name=`2 Schrift`  color=7
-        pad `comment name`  20,466,300,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,420,1745,365  name=`2 Schrift`  color=7
+        comment name  20,466,300,33  valuebox[fontsize=9,stringtype=Comment]
         node size  1209,467,65,19
-        input `Number@Update`#4  904,518
+        input Number@Update#4  904,518
         node product  1028,518,65,19
         node product2  1340,518,65,19
         node isOver  1431,518,65,19
@@ -2751,11 +2797,11 @@ process Main.SpiralSheet {
         node spin  1600,635,65,19
         node words  812,674,793,19
         node group2  400,713,720,19
-        output `Layer@Update`  402,752
-        link `float.Input` <- `Number@Update`#2
-        link `sign_.Number` <- `Number@Update`#3
-        link `sign_.Seed` <- `Seed@Update`#2
-        link `name.Number` <- `Number@Update`#4
+        output Layer@Update  402,752
+        link float.Input <- Number@Update#2
+        link sign_.Number <- Number@Update#3
+        link sign_.Seed <- Seed@Update#2
+        link name.Number <- Number@Update#4
     }
 }
 
@@ -2791,35 +2837,35 @@ process Main.MenuThread {
     }
 
     layout {
-        pad `comment stops`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,958,366  name=`1 Faden und Stationen`  color=3
-        pad `comment line`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        comment stops  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,958,366  name=`1 Faden und Stationen`  color=3
+        comment line  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
         node signs  775,155,65,19
         node clock  862,155,65,19
-        input `Cursor@Update`#2  484,166
-        input `Cursor@Update`#3  630,166
+        input Cursor@Update#2  484,166
+        input Cursor@Update#3  630,166
         region stops  463,190,476,192 {
             node floor  482,220,65,19
             node diff  482,259,65,19
             input Index  563,274
             node number  482,298,84,19
             node stop  482,337,444,19
-            border `result@bottom`  484,376
-            link `floor.Input` <- `Cursor@Update`#2
-            link `stop.Cursor` <- `Cursor@Update`#3
+            border result@bottom  484,376
+            link floor.Input <- Cursor@Update#2
+            link stop.Cursor <- Cursor@Update#3
         }
-        input `Cursor@Update`  399,406
+        input Cursor@Update  399,406
         node line  397,430,65,19
-        frame `frame#2`  10,509,958,299  name=`2 Name`  color=7
-        input `Cursor@Update`#4  689,555
+        frame #2  10,509,958,299  name=`2 Name`  color=7
+        input Cursor@Update#4  689,555
         node round  687,579,65,19
         node now  687,618,65,19
         node product  747,657,65,19
         node groups  482,696,65,19
         node title  567,696,365,19
         node group  397,735,345,19
-        output `Layer@Update`  399,774
-        link `round.Input` <- `Cursor@Update`#4
+        output Layer@Update  399,774
+        link round.Input <- Cursor@Update#4
     }
 }
 
@@ -2868,44 +2914,45 @@ process Main.ThreadLine {
     }
 
     layout {
-        pad `comment stitches`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1165,493  name=`1 Stiche`  color=3
-        pad `comment home`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Cursor@Update`  1082,155
-        node home  1080,179,65,19
-        input `Cursor@Update`#2  731,190
-        region stitches  390,214,659,360 {
-            node floor  729,244,65,19
-            input Index  812,259
-            node diff  729,283,65,19
-            node toFloat  810,283,65,19
-            node float  729,322,65,19
-            node ratio  810,322,65,19
-            node u  729,361,86,19
-            node sum  729,412,65,19
-            node sum2  941,412,65,19
-            node a  409,437,65,19
-            node b  729,451,65,19
-            node c  941,451,65,19
-            node diff2  409,476,96,19
-            node diff3  729,490,177,19
-            node diff4  941,490,96,19
-            node list  699,529,247,19
-            border `result@bottom`  411,568
-            border `result2@bottom`  701,568
-            link `floor.Input` <- `Cursor@Update`#2
+        manualsignatures[Update]
+        comment stitches  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  100,196,965,564  name=`1 Stiche`  color=3
+        comment home  115,242,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Cursor@Update  682,247
+        region stitches  480,282,473,450 {
+            node floor  680,323,65,19
+            input Index  765,331
+            node toFloat  763,366,65,19
+            node diff  680,372,65,19
+            node ratio  763,415,65,19
+            node float  680,421,65,19
+            node u  680,470,86,19
+            node sum  651,525,65,19
+            node sum2  842,525,65,19
+            node a  530,574,65,19
+            node b  651,574,65,19
+            node c  842,574,65,19
+            node diff2  530,623,96,19
+            node diff3  651,623,177,19
+            node diff4  842,623,96,19
+            node list  530,672,247,19
+            border result@bottom  497,726
+            border result2@bottom  518,726
         }
-        frame `frame#2`  10,636,1165,236  name=`2 Zeichnen`  color=7
-        node skipn  409,682,65,19
-        node soft  490,682,105,19
-        node clock  759,682,65,19
-        node polygon  409,721,167,19
-        node translate  611,721,65,19
-        node nib  759,721,65,19
-        node shadow  409,760,207,19
-        node sewn  699,760,65,19
-        node group  409,799,720,19
-        output `Layer@Update`  411,838
+        input Cursor@Update#2  972,539
+        node home  970,574,65,19
+        frame #2  215,814,829,281  name=`2 Zeichnen`  color=7
+        node skipn  278,860,65,19
+        node soft  359,860,105,19
+        node clock  576,860,65,19
+        node polygon  278,909,167,19
+        node translate  478,909,65,19
+        node nib  576,909,65,19
+        node shadow  278,958,207,19
+        node sewn  516,958,65,19
+        node group  278,1007,720,19
+        output Layer@Update  280,1061
+        link home.Cursor <- Cursor@Update#2
     }
 }
 
@@ -2931,29 +2978,29 @@ process Main.ThreadStop {
 
     layout {
         manualsignatures[Update]
-        pad `comment product`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Number@Update`  803,109
-        input `Cursor@Update`  877,109
+        comment product  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Number@Update  803,109
+        input Cursor@Update  877,109
         node spot  801,133,79,19
         node sum  1011,182,65,19
         node product  579,213,65,19
         node point  951,221,65,19
-        input `Number@Update`#2  1094,236
+        input Number@Update#2  1094,236
         node axes  579,252,65,19
         node diff  801,260,155,19
         node name  1092,260,65,19
-        input `Seed@Update`#2  212,275
-        input `Signs@Update`  428,275
-        input `Number@Update`#3  495,275
-        input `Seed@Update`  740,275
+        input Signs@Update  428,275
+        input Number@Update#3  495,275
+        input Seed@Update  740,275
+        input Seed@Update#2  212,285
         node disc  50,299,165,19
         node sign_  426,299,317,19
         node small  801,299,720,19
         node group  50,338,720,19
-        output `Layer@Update`  52,377
-        link `name.Number` <- `Number@Update`#2
-        link `disc.Seed` <- `Seed@Update`#2
-        link `sign_.Number` <- `Number@Update`#3
+        output Layer@Update  52,377
+        link name.Number <- Number@Update#2
+        link disc.Seed <- Seed@Update#2
+        link sign_.Number <- Number@Update#3
     }
 }
 
@@ -2994,38 +3041,38 @@ process Main.MenuDice {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,930,250  name=`1 Würfeln`  color=3
-        pad `comment throw`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,930,250  name=`1 Würfeln`  color=3
+        comment throw  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
         node throw  588,155,65,19
         pad StartedValue  851,155,35,15  comment=StartedValue
-        pad `this.Started`  853,184
+        pad this.Started  853,184
         node floor  588,194,65,19
-        input `Open@Update`  435,209
-        pad `this.Started`#2  560,209
+        input Open@Update  435,209
+        pad this.Started#2  560,209
         node both  433,233,130,19
         node face  588,233,65,19
-        pad `this.Look`  744,248
+        pad this.Look  744,248
         node look2  433,272,314,19
-        output `Look@Update`  473,305
-        pad `this.Look`#2  435,325
-        frame `frame#2`  10,393,930,250  name=`2 Bereit`  color=7
-        pad `comment clock`  20,439,300,120  valuebox[fontsize=9,stringtype=Comment]
+        output Look@Update  473,305
+        pad this.Look#2  435,325
+        frame #2  10,393,930,250  name=`2 Bereit`  color=7
+        comment clock  20,439,300,120  valuebox[fontsize=9,stringtype=Comment]
         node clock  533,439,65,19
-        pad `this.Since`  505,454
+        pad this.Since  505,454
         node sum  503,478,65,19
-        input `Open@Update`#2  392,493
+        input Open@Update#2  392,493
         node since  390,517,118,19
-        pad `this.Since`#2  461,550
+        pad this.Since#2  461,550
         node isOver  390,570,65,19
-        output `Ready@Update`  392,609
-        link `this.Started` <- StartedValue
-        link `both.Input 2` <- `this.Started`#2
-        link `look2.Input 2` <- `this.Look`
-        link `this.Look`#2 <- look2
-        link `sum.Input` <- `this.Since`
-        link `since.Condition` <- `Open@Update`#2
-        link `this.Since`#2 <- since
+        output Ready@Update  392,609
+        link this.Started <- StartedValue
+        link both.`Input 2` <- this.Started#2
+        link look2.`Input 2` <- this.Look
+        link this.Look#2 <- look2
+        link sum.Input <- this.Since
+        link since.Condition <- Open@Update#2
+        link this.Since#2 <- since
     }
 }
 
@@ -3038,21 +3085,21 @@ process Main.MenuWords {
         node white = Graphics.Skia.Paint.Fill[Color: (1, 1, 1, 1) as RGBA]
         node rect = Graphics.Skia.Layers.Rectangle[Position: (-1.17, -0.91) as Vector2, Size: (0.84, 0.1) as Vector2, Paint: white]
         node rect2 = Graphics.Skia.Layers.Rectangle[Position: (-1.07, 0.945) as Vector2, Size: (1.04, 0.065) as Vector2, Paint: white]
-        node title = Main.Note[Position: (-1.55, -0.91) as Vector2, `Text `: "NODEVVVVEMBER 26", Size: 0.06 as float, Pencil: False]
+        node title = Main.Note[Position: (-1.55, -0.91) as Vector2, `Text `: "NODEVVVVITRINE", Size: 0.06 as float, Pencil: False]
         node help = Main.Note[Position: (-1.55, 0.945) as Vector2, `Text `: "A PLAY    MENU SETTINGS    B SCREENSAVER", Size: 0.034 as float, Pencil: True]
         node group = Graphics.Skia.Group[Input: rect, `Input 2`: rect2, `Input 3`: title.Layer, `Input 4`: help.Layer]
         Layer = group
     }
 
     layout {
-        pad `comment white`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment white  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         node white  40,109,65,19
         node rect  139,161,65,19
         node rect2  220,161,65,19
         node title  301,161,65,19
         node help  382,161,65,19
         node group  139,200,410,19
-        output `Layer@Update`  141,239
+        output Layer@Update  141,239
     }
 }
 
@@ -3091,41 +3138,41 @@ process Main.Settings {
     }
 
     layout {
-        pad `comment sum`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,988,265  name=`1 Zeile wählen`  color=3
-        pad `comment keys`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  742,155
-        input `Mode@Update`  804,155
+        comment sum  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,988,265  name=`1 Zeile wählen`  color=3
+        comment keys  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  742,155
+        input Mode@Update  804,155
         node keys  740,179,66,19
-        pad `this.Row`  511,206
+        pad this.Row  511,206
         node sum  509,230,83,19
         node walked  509,269,65,19
         node row  400,308,223,19
-        pad `this.Row`#2  459,341
-        frame `frame#2`  10,408,988,215  name=`2 Ändern und merken`  color=7
-        pad `comment store`  20,454,300,68  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Values`  591,455
+        pad this.Row#2  459,341
+        frame #2  10,408,988,215  name=`2 Ändern und merken`  color=7
+        comment store  20,454,300,68  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Values  591,455
         pad StartedValue  909,455,35,15  comment=StartedValue
         node store  589,479,65,19
-        pad `this.Started`  911,484
-        pad `this.Started`#2  454,494
-        pad `this.Values`#2  728,494
+        pad this.Started  911,484
+        pad this.Started#2  454,494
+        pad this.Values#2  728,494
         node kept  452,518,279,19
         node values  452,557,355,19
-        pad `this.Values`#3  529,590
-        frame `frame#3`  10,657,988,122  name=`3 Bündel und Blatt`  color=9
-        pad `comment read`  20,703,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Values#3  529,590
+        frame #3  10,657,988,122  name=`3 Bündel und Blatt`  color=9
+        comment read  20,703,300,50  valuebox[fontsize=9,stringtype=Comment]
         node page2  400,704,65,19
         node read  518,704,65,19
-        output `Page@Update`  402,743
-        output `Options@Update`  520,743
-        link `sum.Input` <- `this.Row`
-        link `this.Row`#2 <- row
-        link `store.Values` <- `this.Values`
-        link `this.Started` <- StartedValue
-        link `kept.Condition` <- `this.Started`#2
-        link `kept.Input 2` <- `this.Values`#2
-        link `this.Values`#3 <- `values.Values`
+        output Page@Update  402,743
+        output Options@Update  520,743
+        link sum.Input <- this.Row
+        link this.Row#2 <- row
+        link store.Values <- this.Values
+        link this.Started <- StartedValue
+        link kept.Condition <- this.Started#2
+        link kept.`Input 2` <- this.Values#2
+        link this.Values#3 <- values.Values
     }
 }
 
@@ -3175,34 +3222,34 @@ process Main.SettingsKeys {
 
     layout {
         manualsignatures[Update]
-        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1000,391  name=`1 Hoch und runter`  color=3
-        pad `comment padValue`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  432,155
+        comment #2  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1000,391  name=`1 Hoch und runter`  color=3
+        comment padValue  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  432,155
         node padValue  430,179,220,19
         node padValueLeftStickXY  430,218,65,19
         node isUnder  490,272,65,19
         node isOver  776,272,65,19
         node either  400,311,95,19
         node either2  716,311,65,19
-        input `Mode@Update`  917,312
+        input Mode@Update  917,312
         node isEqual  915,336,65,19
         node down  400,350,65,19
         node up  716,350,65,19
         node both  400,389,281,19
         node both2  716,389,156,19
         node walk2  400,428,321,19
-        output `Walk@Update`  402,467
-        frame `frame#2`  10,534,1000,158  name=`2 Maus`  color=7
-        pad `comment click`  20,580,300,33  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  724,581
-        input `Mode@Update`#2  785,581
+        output Walk@Update  402,467
+        frame #2  10,534,1000,158  name=`2 Maus`  color=7
+        comment click  20,580,300,33  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  724,581
+        input Mode@Update#2  785,581
         node click  722,605,66,19
-        output `Hit@Update`  823,638
-        output `Spot@Update`  402,659
-        frame `frame#3`  10,727,1000,455  name=`3 Links und rechts`  color=9
-        pad `comment side`  20,773,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  462,773
+        output Hit@Update  823,638
+        output Spot@Update  402,659
+        frame #3  10,727,1000,455  name=`3 Links und rechts`  color=9
+        comment side  20,773,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  462,773
         node side  460,797,220,19
         node sideLeftStickXY  460,836,65,19
         node isOver2  460,875,65,19
@@ -3216,10 +3263,10 @@ process Main.SettingsKeys {
         node either6  400,1070,388,19
         node both4  820,1070,156,19
         node change2  400,1109,425,19
-        output `Change@Update`  402,1148
-        link `padValue.Input` <- `Hand@Update`#2
-        link `click.Mode` <- `Mode@Update`#2
-        link `side.Input` <- `Hand@Update`#3
+        output Change@Update  402,1148
+        link padValue.Input <- Hand@Update#2
+        link click.Mode <- Mode@Update#2
+        link side.Input <- Hand@Update#3
     }
 }
 
@@ -3247,24 +3294,24 @@ process Main.SettingsClick {
     }
 
     layout {
-        pad `comment mouse`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Hand@Update`  305,109
+        comment mouse  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Hand@Update  305,109
         node mouse  303,133,150,19
-        node mousePositionInWorldXY  351,172,65,19
-        node sum  411,211,65,19
-        node ratio  411,250,65,19
-        input `Mode@Update`  133,277
-        node spot  411,289,65,19
+        node mousePositionInWorldXY  351,182,65,19
+        node sum  411,231,65,19
+        node ratio  411,270,65,19
+        input Mode@Update  133,277
         node press  50,301,65,19
         node isEqual  131,301,65,19
-        node clamped  520,337,65,19
+        node spot  411,309,65,19
         node both  50,340,86,19
-        node isOver  222,340,65,19
-        output `Row@Update`  522,376
-        node both2  50,379,177,19
+        node clamped  520,357,65,19
+        node isOver  222,358,65,19
         node isUnder  411,379,65,19
-        node both3  50,418,366,19
-        output `Hit@Update`  52,457
+        output Row@Update  522,396
+        node both2  50,397,177,19
+        node both3  50,436,366,19
+        output Hit@Update  52,475
     }
 }
 
@@ -3329,40 +3376,40 @@ process Main.SettingsFile {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1232,225  name=`1 Eine Zahl`  color=3
-        pad `comment#2`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1232,225  name=`1 Eine Zahl`  color=3
+        comment #2  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
         pad placeStart  1119,155,35,15  comment=placeStart
-        input `Values@Update`  944,162
+        input Values@Update  944,162
         region sum_  830,186,366,121 {
-            border `input@top`  944,192
-            border `acc1@top`  884,192
-            border `acc2@top`  1121,192
+            border input@top  944,192
+            border acc1@top  884,192
+            border acc2@top  1121,192
             node product  942,223,91,19
             node sum  882,262,65,19
             node product2  1119,262,65,19
-            border `acc1@bottom`  850,301
-            border `acc2@bottom`  1087,301
+            border acc1@bottom  850,301
+            border acc2@bottom  1087,301
         }
-        frame `frame#2`  10,368,1232,255  name=`2 Datei`  color=7
-        pad `comment folder`  20,414,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,368,1232,255  name=`2 Datei`  color=7
+        comment folder  20,414,300,103  valuebox[fontsize=9,stringtype=Comment]
         node folder  678,415,65,19
         node name  760,415,65,19
         node change  938,415,65,19
         pad ReadyValue  1166,415,35,15  comment=ReadyValue
-        pad `this.Ready`  1071,430
-        pad `this.Ready`#2  1168,444
+        pad this.Ready  1071,430
+        pad this.Ready#2  1168,444
         node file_  678,454,86,19
         node str  848,454,65,19
         node write  938,454,136,19
-        pad `this.Ready`#3  490,478
+        pad this.Ready#3  490,478
         node save  678,493,265,19
         node first  488,502,65,19
         node there  580,502,65,19
         node both  488,541,96,19
         node text  409,580,84,19
-        frame `frame#3`  10,658,1232,431  name=`3 Zahl zerlegen`  color=9
-        pad `comment number`  20,704,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,658,1232,431  name=`3 Zahl zerlegen`  color=9
+        comment number  20,704,300,103  valuebox[fontsize=9,stringtype=Comment]
         node number  409,705,65,19
         region digits  390,740,237,255 {
             input Index  552,770
@@ -3371,13 +3418,13 @@ process Main.SettingsFile {
             node toInt  490,872,65,19
             node whole  409,911,86,19
             node wrapped  409,950,65,19
-            border `result@bottom`  411,989
+            border result@bottom  411,989
         }
         node skipn  409,1017,65,19
-        output `Loaded@Update`  411,1056
-        link `this.Ready`#2 <- ReadyValue
-        link `write.Input 2` <- `this.Ready`
-        link `first.Input` <- `this.Ready`#3
+        output Loaded@Update  411,1056
+        link this.Ready#2 <- ReadyValue
+        link write.`Input 2` <- this.Ready
+        link first.Input <- this.Ready#3
     }
 }
 
@@ -3393,7 +3440,7 @@ process Main.SettingsRow {
                 node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.42 as float)
                 node x = Primitive.Float32.`-`(Input: product, `Input 2`: 0.18 as float)
                 node point = `2D`.Vector2.`Vector (Join)`(X: x, Y: Y)
-                node now = cells.Index == Chosen
+                node now = Index == Chosen
                 node notIt = NOT now.Result
                 node text2 = Main.Word[Position: point, `Text `: text, Size: 0.045 as float, Pencil: notIt]
                 node frame_ = Graphics.Skia.Layers.Rectangle[Position: point, Size: (0.38, 0.1) as Vector2, Paint: Pen, Enabled: now.Result]
@@ -3406,29 +3453,27 @@ process Main.SettingsRow {
     }
 
     layout {
-        pad `comment cells`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Words@Update`  96,109
-        input `Chosen@Update`  233,109
-        input `Y@Update`  388,109
-        input `Pen@Update`  509,109
-        region cells  40,133,751,307 {
-            border `text@top`  96,139
-            input Index  309,163
-            node toFloat  307,187,65,19
-            node product  307,226,65,19
-            input Index#2  165,254
-            node x  307,265,65,19
-            node now  163,278,72,19
-            node point  307,304,84,19
-            node notIt  163,317,65,19
-            node text2  59,356,144,19
-            node frame_  307,356,273,19
-            node group  59,395,720,19
-            border `result@bottom`  61,434
-            link `now.Input` <- Index#2
+        comment cells  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Words@Update  207,201
+        input Y@Update  392,242
+        input Chosen@Update  544,242
+        input Pen@Update  611,242
+        region cells  155,277,747,523 {
+            border text@top  207,283
+            input Index  313,323
+            node toFloat  311,418,65,19
+            node product  311,467,65,19
+            node x  311,538,65,19
+            node now  475,566,72,19
+            node point  311,587,84,19
+            node notIt  274,642,65,19
+            node frame_  408,670,273,19
+            node text2  170,691,144,19
+            node group  170,740,720,19
+            border result@bottom  172,794
         }
-        node groups  59,462,65,19
-        output `Layer@Update`  61,501
+        node groups  170,830,65,19
+        output Layer@Update  172,884
     }
 }
 
@@ -3473,45 +3518,45 @@ process Main.SettingsDraw {
     }
 
     layout {
-        pad `comment clock`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1765,169  name=`1 Kopf`  color=3
+        comment clock  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1765,169  name=`1 Kopf`  color=3
         node clock  518,155,65,19
         node thick  518,194,65,19
         node title  397,233,65,19
         node rule  478,233,65,19
-        frame `frame#2`  10,312,1765,422  name=`2 Zeilen`  color=7
-        pad `comment fine`  20,358,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,312,1765,443  name=`2 Zeilen`  color=7
+        comment fine  20,358,300,103  valuebox[fontsize=9,stringtype=Comment]
         node fine  1680,358,65,19
-        input `Row@Update`  952,369
-        input `Values@Update`  1499,369
-        region rows  540,393,1157,314 {
+        input Row@Update  952,369
+        input Values@Update  1499,369
+        region rows  540,393,1157,335 {
             input Index  1075,423
             node toFloat  1073,447,65,19
             node product  1073,486,65,19
             node y  1073,525,65,19
-            input Index#2  1156,549
-            input Index#3  885,560
-            input Index#4  1573,560
-            node text  1154,573,150,19
+            input Index#2  1171,549
+            input Index#3  1573,560
+            input Index#4  886,570
             node point  559,584,65,19
             node gray  802,584,65,19
-            node isEqual  883,584,72,19
             node point2  1013,584,65,19
+            node text  1169,584,150,19
             node now  1497,584,79,19
-            node bar  559,623,329,19
-            node name  1013,623,428,19
-            node row_  1467,623,218,19
-            node group  559,662,720,19
-            border `result@bottom`  561,701
-            link `text.Row` <- Index#2
-            link `isEqual.Input` <- Index#3
-            link `now.Index` <- Index#4
+            node isEqual  883,605,72,19
+            node name  1013,633,428,19
+            node row_  1467,633,218,19
+            node bar  559,644,329,19
+            node group  559,683,720,19
+            border result@bottom  561,722
+            link text.Row <- Index#2
+            link now.Index <- Index#3
+            link isEqual.Input <- Index#4
         }
-        frame `frame#3`  10,768,1765,158  name=`3 Zusammen`  color=9
+        frame #3  10,768,1765,158  name=`3 Zusammen`  color=9
         node groups  559,815,65,19
         node help  640,815,65,19
         node group2  397,854,410,19
-        output `Layer@Update`  399,893
+        output Layer@Update  399,893
     }
 }
 
@@ -3530,14 +3575,14 @@ process Main.DayCard {
     }
 
     layout {
-        pad `comment now`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Scene@Update`  112,109
+        comment now  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Scene@Update  112,109
         node now  110,133,220,19
-        node isEqual  110,172,65,19
+        node isEqual  110,182,65,19
         node invite  50,211,65,19
         node card  356,211,65,19
         node group  50,250,720,19
-        output `Layer@Update`  52,289
+        output Layer@Update  52,289
     }
 }
 
@@ -3573,30 +3618,30 @@ process Main.TitleCard {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,905,289  name=`1 Zeit`  color=3
-        pad `comment isEqual`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Day@Update`  468,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,905,289  name=`1 Zeit`  color=3
+        comment isEqual  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Day@Update  468,155
         node isEqual  466,179,65,19
         node hold  466,218,65,19
-        input `Since@Update`  399,233
+        input Since@Update  399,233
         node late  397,257,74,19
         node ratio  820,315,65,19
         node lift  820,354,65,19
-        frame `frame#2`  10,432,905,314  name=`2 Blatt`  color=7
-        pad `comment sheet`  20,478,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,432,905,314  name=`2 Blatt`  color=7
+        comment sheet  20,478,300,50  valuebox[fontsize=9,stringtype=Comment]
         node product  820,479,65,19
         node diff  760,518,65,19
         node point  700,557,65,19
-        input `Day@Update`#2  561,572
+        input Day@Update#2  561,572
         node sheet  559,596,65,19
         node translate  640,596,65,19
         node isUnder  397,635,65,19
         node group  478,635,65,19
         node moved  559,635,86,19
         node choice  397,674,167,19
-        output `Layer@Update`  399,713
-        link `sheet.Day` <- `Day@Update`#2
+        output Layer@Update  399,713
+        link sheet.Day <- Day@Update#2
     }
 }
 
@@ -3623,8 +3668,8 @@ process Main.TitleSheet {
     }
 
     layout {
-        pad `comment name`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Day@Update`  585,109
+        comment name  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Day@Update  585,109
         node name  583,133,65,19
         node clock  206,146,65,19
         node fill  85,185,65,19
@@ -3632,15 +3677,15 @@ process Main.TitleSheet {
         node signs  287,185,65,19
         node product  643,185,65,19
         node sum  859,185,65,19
-        input `Day@Update`#2  368,200
+        input Day@Update#2  368,200
         node paper  40,224,65,19
         node edge  166,224,65,19
         node sign_  287,224,151,19
         node title  463,224,365,19
         node number  844,224,65,19
         node group  40,263,720,19
-        output `Layer@Update`  42,302
-        link `sign_.Number` <- `Day@Update`#2
+        output Layer@Update  42,302
+        link sign_.Number <- Day@Update#2
     }
 }
 
@@ -3661,17 +3706,17 @@ process Main.Invite {
     }
 
     layout {
-        pad `comment name`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Day@Update`  214,109
+        comment name  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Day@Update  214,109
         node name  212,133,65,19
         node sum  242,181,66,19
         node left  222,220,65,19
         node right  333,220,65,19
         node group2  131,259,65,19
         node group  222,259,338,19
-        input `Visible@Update`  42,274
+        input Visible@Update  42,274
         node choice  40,298,187,19
-        output `Layer@Update`  42,337
+        output Layer@Update  42,337
     }
 }
 
@@ -3692,20 +3737,20 @@ process Main.PlaceShape {
     }
 
     layout {
-        input `Place@Update`  61,65
-        input `Right@Update`  170,65
-        input `Under@Update`  280,65
-        input `Shape@Update`  354,65
+        input Place@Update  61,65
+        input Right@Update  170,65
+        input Under@Update  280,65
+        input Shape@Update  354,65
         region dots  40,89,388,162 {
-            border `input@top`  354,95
+            border input@top  354,95
             node pXY  352,119,65,19
             node aside  168,167,84,19
             node below  278,167,138,19
             node spot  59,206,224,19
-            border `result@bottom`  61,245
+            border result@bottom  61,245
         }
         node skipn  59,273,65,19
-        output `Points@Update`  61,312
+        output Points@Update  61,312
     }
 }
 
@@ -3732,27 +3777,27 @@ process Main.EmblemAt {
     }
 
     layout {
-        pad `comment#1`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`  282,65
+        comment #1  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update  282,65
         node wrapped  280,89,65,19
         node sum  280,128,65,19
-        input `Signs@Update`  91,152
+        input Signs@Update  91,152
         node day  280,167,65,19
         node book  89,176,65,19
         node slice  119,215,66,19
         node skipn  59,254,65,19
         node slice2  220,254,65,19
         node part  59,293,166,19
-        input `Right@Update`  361,304
-        input `Under@Update`  428,304
-        input `Place@Update`  496,304
+        input Right@Update  361,304
+        input Under@Update  428,304
+        input Place@Update  496,304
         region all  40,328,471,75 {
-            border `shape@top`  61,334
+            border shape@top  61,334
             node one  59,358,440,19
-            border `result@bottom`  61,397
+            border result@bottom  61,397
         }
         node skipn2  59,425,65,19
-        output `Lines@Update`  61,464
+        output Lines@Update  61,464
     }
 }
 
@@ -3778,10 +3823,10 @@ process Main.OneShape {
 
     layout {
         manualsignatures[Update]
-        input `Count @Update`  42,65
-        input `XY@Update`  140,65
-        input `XY@Update`#2  230,65
-        input `Start@Update`  290,65
+        input `Count `@Update  42,65
+        input XY@Update  140,65
+        input XY@Update#2  230,65
+        input Start@Update  290,65
         region dots  119,89,296,255 {
             input Index  358,119
             node sum  288,143,72,19
@@ -3790,11 +3835,11 @@ process Main.OneShape {
             node slice  138,260,66,19
             node slice2  228,260,65,19
             node point  138,299,96,19
-            border `result@bottom`  140,338
-            link `slice2.Input` <- `XY@Update`#2
+            border result@bottom  140,338
+            link slice2.Input <- XY@Update#2
         }
         node skipn  138,366,65,19
-        output `Points@Update`  140,405
+        output Points@Update  140,405
     }
 }
 
@@ -3820,23 +3865,23 @@ process Main.EmblemData {
     }
 
     layout {
-        pad `comment list2`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        comment list2  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
         node list  40,65,620,19
         node list2  694,65,620,19
         node xy  1352,65,30340,19
         node starts  31712,65,2380,19
         node lengths  34112,65,2380,19
-        input `Key@Update`  36526,65
+        input Key@Update  36526,65
         region all  1333,100,32801,75 {
-            border `start@top`  31714,106
-            border `count@top`  34114,106
+            border start@top  31714,106
+            border count@top  34114,106
             node one  1352,130,32765,19
-            border `result@bottom`  1354,169
+            border result@bottom  1354,169
         }
-        output `First@Update`  42,104
-        output `Many@Update`  696,104
+        output First@Update  42,104
+        output Many@Update  696,104
         node skipn  1352,197,65,19
-        output `Shapes@Update`  1354,236
+        output Shapes@Update  1354,236
     }
 }
 
@@ -3850,9 +3895,9 @@ process Main.ReadNumber {
     }
 
     layout {
-        input `Text@Update`  42,65
+        input Text@Update  42,65
         node parsed  40,89,65,19
-        output `Number@Update`  102,128
+        output Number@Update  102,128
     }
 }
 

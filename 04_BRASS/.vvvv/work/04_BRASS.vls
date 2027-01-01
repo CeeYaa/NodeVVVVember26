@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep document "../00_Common/Common.vl"
@@ -29,21 +29,21 @@ definitions Nodevember.Days {
     layout {
         oldRegionBounds
         process Day04  100,0
-        pad `comment#1`  300,40,240,68  valuebox[stringtype=Comment]
-        pad `comment#2`  300,100,560,51  valuebox[stringtype=Comment]
-        pad `comment#3`  300,160,240,102  valuebox[stringtype=Comment]
-        pad `comment#4`  300,200,240,68  valuebox[stringtype=Comment]
-        pad `comment#5`  300,240,240,68  valuebox[stringtype=Comment]
+        comment #1  300,40,240,68  valuebox[stringtype=Comment]
+        comment #2  554,100,560,51  valuebox[stringtype=Comment]
+        comment #3  300,160,240,102  valuebox[stringtype=Comment]
+        comment #4  300,200,240,68  valuebox[stringtype=Comment]
+        comment #5  300,240,240,68  valuebox[stringtype=Comment]
         process BrassTube  500,300
         process BrassInkDraw  1300,300
-        pad `comment#6`  40,400,240,102  valuebox[stringtype=Comment]
+        comment #6  40,400,240,102  valuebox[stringtype=Comment]
         process BrassValveSpots  300,400
         process BrassFit  300,500
         process BrassEdges  300,600
         process BrassProfile  300,700
         process BrassSpline  300,800
         process BrassControlPoints  300,900
-        pad `comment#7`  40,1000,240,102  valuebox[stringtype=Comment]
+        comment #7  40,1000,240,102  valuebox[stringtype=Comment]
         process BrassInstrument  300,1000
         process BrassControl  300,1100
         process ValveMotion  300,1200
@@ -92,30 +92,30 @@ process Nodevember.Days.Day04 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#3`  20,171,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,238,1460,201  name=`1 · Eingabe`  color=3
-        pad `comment mouse`  20,284,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  691,284
-        input `Hand@Update`  392,295
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
+        comment #3  20,171,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,238,1460,201  name=`1 · Eingabe`  color=3
+        comment mouse  20,284,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  691,284
+        input Hand@Update  392,295
         node padInput  689,308,520,19
         node mouse  390,319,125,19
         node brassControl  470,358,864,19
-        output `Rumble@Update`  1389,405
-        frame `frame#2`  10,473,1460,140  name=`2 · Logik`  color=7
-        pad `comment brassTube`  20,519,300,68  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  1389,405
+        frame #2  10,473,1460,140  name=`2 · Logik`  color=7
+        comment brassTube  20,519,300,68  valuebox[fontsize=9,stringtype=Comment]
         node brassTube  635,568,205,19
-        frame `frame#3`  10,647,1460,221  name=`3 · Zeichnen`  color=9
-        pad `comment brassInkDraw`  20,693,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1138,693
+        frame #3  10,647,1460,221  name=`3 · Zeichnen`  color=9
+        comment brassInkDraw  20,693,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  1138,693
         node shown  1136,717,65,19
         node brassInkDraw  635,756,485,19
         node hudDraw  1165,756,67,19
         node group  635,795,720,19
-        output `Layer@Update`  637,834
-        link `padInput.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  637,834
+        link padInput.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -143,30 +143,30 @@ process Nodevember.Days.BrassTube {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1192,162  name=Bauplan  color=3
-        pad `comment scale`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1192,163  name=Bauplan  color=3
+        comment scale  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
         pad scale  793,208,35,15  comment=scale
-        input `Seed@Update`  656,213
-        input `Flare@Update`  726,213
+        input Seed@Update  656,213
+        input Flare@Update  726,213
         node horn  654,237,144,19
-        output `Valve Bases@Update`  750,270
-        output `Tube Line@Update`  402,290
-        output `Bell Outline@Update`  525,290
-        frame `frame#2`  10,358,1192,143  name=Ventile  color=7
-        pad `comment valves`  20,404,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Valve 1@Update`  955,404
-        input `Valve 2@Update`  1035,404
-        input `Valve 3@Update`  1115,404
+        output `Tube Line`@Update  402,290
+        output `Bell Outline`@Update  525,290
+        output `Valve Bases`@Update  650,291
+        frame #2  10,358,1192,143  name=Ventile  color=7
+        comment valves  20,404,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Valve 1`@Update  955,404
+        input `Valve 2`@Update  1035,404
+        input `Valve 3`@Update  1115,404
         node valves  793,428,325,19
-        output `Valve Tops@Update`  795,467
-        frame `frame#3`  10,535,1192,151  name=Klangringe  color=9
-        pad `comment rings`  20,581,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Air@Update`  814,581
+        output `Valve Tops`@Update  795,467
+        frame #3  10,535,1192,151  name=Klangringe  color=9
+        comment rings  20,581,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Air@Update  814,581
         node rings  738,605,79,19
-        output `Ring Centers@Update`  740,644
-        output `Ring Radii@Update`  899,653
+        output `Ring Centers`@Update  740,644
+        output `Ring Radii`@Update  899,653
     }
 }
 
@@ -210,81 +210,81 @@ process Nodevember.Days.BrassInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1682,271  name=Schatten  color=3
-        pad `comment wide`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Tube Width@Update`  696,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1682,271  name=Schatten  color=3
+        comment wide  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Tube Width`@Update  696,208
         node wide  694,232,65,19
-        input `Gray Color@Update`  595,247
-        input `Gray Color@Update`#2  1163,247
+        input `Gray Color`@Update  595,247
+        input `Gray Color`@Update#2  1163,247
         node tubeGray  492,271,510,19
         node bellGray  1131,271,65,19
-        input `Tube Line@Update`  399,286
-        input `Bell Outline@Update`  1020,286
+        input `Tube Line`@Update  399,286
+        input `Bell Outline`@Update  1020,286
         node tubeSoft  397,310,194,19
         node bellSoft  1018,310,232,19
         node soft  397,349,720,19
-        input `Shadow Offset@Update`  1266,364
+        input `Shadow Offset`@Update  1266,364
         node shadow  397,388,872,19
-        frame `frame#2`  10,467,1682,193  name=Instrument  color=7
-        pad `comment paper`  20,513,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Paper Color@Update`  577,513
-        input `Tube Width@Update`#2  971,513
-        input `Wobble@Update`  1070,513
-        input `Boil@Update`  1218,513
-        input `Tube Width@Update`#3  1376,513
-        input `Wobble@Update`#2  1475,513
-        input `Boil@Update`#2  1624,513
+        frame #2  10,467,1682,193  name=Instrument  color=7
+        comment paper  20,513,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Paper Color`@Update  577,513
+        input `Tube Width`@Update#2  971,513
+        input Wobble@Update  1070,513
+        input Boil@Update  1218,513
+        input `Tube Width`@Update#3  1376,513
+        input Wobble@Update#2  1475,513
+        input Boil@Update#2  1624,513
         node paper  545,537,65,19
         node finePen  969,537,252,19
         node tubePen  1374,537,252,19
-        input `Bell Outline@Update`#2  433,552
-        input `Bell Outline@Update`#3  857,552
-        input `Tube Line@Update`#2  1282,552
+        input `Bell Outline`@Update#2  433,552
+        input `Bell Outline`@Update#3  857,552
+        input `Tube Line`@Update#2  1282,552
         node bellFill  431,576,232,19
         node bellEdge  855,576,232,19
         node tube  1280,576,194,19
         node horn  431,615,720,19
-        frame `frame#3`  10,694,1682,193  name=Ventile  color=9
-        pad `comment valvePen`  20,740,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Tube Width@Update`#4  678,740
-        input `Wobble@Update`#3  777,740
-        input `Boil@Update`#3  926,740
+        frame #3  10,694,1682,193  name=Ventile  color=9
+        comment valvePen  20,740,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Tube Width`@Update#4  678,740
+        input Wobble@Update#3  777,740
+        input Boil@Update#3  926,740
         node headInk  1284,740,105,19
         node valvePen  676,764,252,19
-        input `Valve Bases@Update`  467,779
-        input `Valve Tops@Update`  572,779
-        input `Valve Tops@Update`#2  989,779
-        input `Head Size@Update`  1088,779
+        input `Valve Bases`@Update  467,779
+        input `Valve Tops`@Update  572,779
+        input `Valve Tops`@Update#2  989,779
+        input `Head Size`@Update  1088,779
         node stems  465,803,216,19
         node heads  987,803,401,19
         node valves  465,842,720,19
-        frame `frame#4`  10,921,1682,260  name=`Klangringe und alles zusammen`  color=5
-        pad `comment thin`  20,967,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Tube Width@Update`#5  926,967
+        frame #4  10,921,1682,260  name=`Klangringe und alles zusammen`  color=5
+        comment thin  20,967,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Tube Width`@Update#5  926,967
         node thin  924,991,65,19
-        input `Gray Color@Update`#3  825,1006
+        input `Gray Color`@Update#3  825,1006
         node ringGray  722,1030,510,19
-        input `Ring Centers@Update`  501,1045
-        input `Ring Radii@Update`  613,1045
+        input `Ring Centers`@Update  501,1045
+        input `Ring Radii`@Update  613,1045
         node rings  499,1069,228,19
         node all  397,1108,175,19
-        output `Layer@Update`  399,1147
-        link `bellGray.Color` <- `Gray Color@Update`#2
-        link `finePen.Width` <- `Tube Width@Update`#2
-        link `tubePen.Boil` <- `Boil@Update`#2
-        link `tubePen.Width` <- `Tube Width@Update`#3
-        link `tubePen.Wobble` <- `Wobble@Update`#2
-        link `bellFill.Points` <- `Bell Outline@Update`#2
-        link `bellEdge.Points` <- `Bell Outline@Update`#3
-        link `tube.Points` <- `Tube Line@Update`#2
-        link `valvePen.Boil` <- `Boil@Update`#3
-        link `valvePen.Width` <- `Tube Width@Update`#4
-        link `valvePen.Wobble` <- `Wobble@Update`#3
-        link `heads.Points` <- `Valve Tops@Update`#2
-        link `thin.Input` <- `Tube Width@Update`#5
-        link `ringGray.Color` <- `Gray Color@Update`#3
+        output Layer@Update  399,1147
+        link bellGray.Color <- `Gray Color`@Update#2
+        link finePen.Width <- `Tube Width`@Update#2
+        link tubePen.Boil <- Boil@Update#2
+        link tubePen.Width <- `Tube Width`@Update#3
+        link tubePen.Wobble <- Wobble@Update#2
+        link bellFill.Points <- `Bell Outline`@Update#2
+        link bellEdge.Points <- `Bell Outline`@Update#3
+        link tube.Points <- `Tube Line`@Update#2
+        link valvePen.Boil <- Boil@Update#3
+        link valvePen.Width <- `Tube Width`@Update#4
+        link valvePen.Wobble <- Wobble@Update#3
+        link heads.Points <- `Valve Tops`@Update#2
+        link thin.Input <- `Tube Width`@Update#5
+        link ringGray.Color <- `Gray Color`@Update#3
     }
 }
 
@@ -332,55 +332,55 @@ process Nodevember.Days.BrassValveSpots {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1464,358  name=Schnitt  color=3
-        pad `comment none`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1464,358  name=Schnitt  color=3
+        comment none  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
         pad none  1124,155,35,15  comment=none
-        input `Cum@Update`  1252,162
-        input `Total@Update`  1312,162
+        input Cum@Update  1252,162
+        input Total@Update  1312,162
         region counting  1073,186,254,192 {
-            border `input@top`  1252,192
-            border `acc1@top`  1126,192
+            border input@top  1252,192
+            border acc1@top  1126,192
             node share  1250,216,65,19
             node below  1250,255,65,19
             node one  1250,294,65,19
             node next  1124,333,131,19
-            border `acc1@bottom`  1092,372
+            border acc1@bottom  1092,372
         }
-        input `Path@Update`  1382,298
+        input Path@Update  1382,298
         node count  1380,322,65,19
         node last  1380,361,65,19
         node cut  1090,400,294,19
-        output `Cut@Update`  1130,433
-        frame `frame#2`  10,501,1464,456  name=`Drei Ventile`  color=7
-        pad `comment farAway`  20,547,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output Cut@Update  1130,433
+        frame #2  10,501,1464,515  name=`Drei Ventile`  color=7
+        comment farAway  20,547,300,56  valuebox[fontsize=9,stringtype=Comment]
         pad three  390,547,35,15  comment=three
         node farAway  580,547,65,19
-        input `Cum@Update`#2  664,558
-        input `Path@Update`#2  853,558
-        input `Cum@Update`#3  914,558
-        input `Total@Update`#2  976,558
-        input `Total@Update`#3  1220,558
-        region valves  530,582,808,280 {
-            border `acc2@top`  582,588
-            node flat  728,622,250,19
-            input Index  1152,637
-            node missing  728,661,65,19
-            node fallback  1090,661,65,19
-            node spot  728,700,366,19
-            node length2  662,739,72,19
-            node share2  662,778,561,19
-            node more  580,817,86,19
-            border `acc2@bottom`  548,856
-            border `result@bottom`  1317,856
-            link `flat.Cum` <- `Cum@Update`#3
-            link `flat.Path` <- `Path@Update`#2
-            link `flat.Total` <- `Total@Update`#2
-            link `length2.Input` <- `Cum@Update`#2
-            link `share2.Input 2` <- `Total@Update`#3
+        input Cum@Update#2  664,558
+        input Path@Update#2  852,569
+        input Cum@Update#3  914,569
+        input Total@Update#2  975,569
+        input Total@Update#3  1220,569
+        region valves  530,604,808,310 {
+            border acc2@top  582,610
+            node flat  728,644,250,19
+            input Index  1152,659
+            node fallback  1090,683,65,19
+            node missing  728,693,65,19
+            node spot  728,732,366,19
+            node length2  662,771,72,19
+            node share2  662,820,561,19
+            node more  580,869,86,19
+            border acc2@bottom  548,908
+            border result@bottom  1317,908
+            link flat.Cum <- Cum@Update#3
+            link flat.Path <- Path@Update#2
+            link flat.Total <- Total@Update#2
+            link length2.Input <- Cum@Update#2
+            link share2.`Input 2` <- Total@Update#3
         }
-        node sorted  1315,884,65,19
-        output `Spots@Update`  1317,923
+        node sorted  1315,943,65,19
+        output Spots@Update  1317,982
     }
 }
 
@@ -411,18 +411,18 @@ process Nodevember.Days.BrassFit {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,848,266  name=Bereich  color=3
-        pad `comment all`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Left@Update`  432,155
-        input `Right@Update`  493,155
-        node all  430,179,66,19
+        comment #1  20,35,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,99,848,297  name=Bereich  color=3
+        comment all  20,145,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Left@Update  432,145
+        input Right@Update  493,145
+        node all  430,169,66,19
         node bounds  430,218,65,19
-        node sum  400,264,95,19
-        node center  400,303,65,19
-        output `Center@Update`  402,342
-        frame `frame#2`  10,409,848,327  name=Maßstab  color=7
-        pad `comment extent`  20,455,300,56  valuebox[fontsize=9,stringtype=Comment]
+        node sum  400,275,95,19
+        node center  400,324,65,19
+        output Center@Update  402,363
+        frame #2  10,409,848,327  name=Maßstab  color=7
+        comment extent  20,455,300,56  valuebox[fontsize=9,stringtype=Comment]
         node extent  763,456,65,19
         node xy  763,495,65,19
         node width  513,547,65,19
@@ -430,9 +430,9 @@ process Nodevember.Days.BrassFit {
         node fitX  453,586,65,19
         node fitY  594,586,65,19
         node fit  453,625,146,19
-        input `Size@Update`  392,640
+        input Size@Update  392,640
         node factor  390,664,68,19
-        output `Factor@Update`  392,703
+        output Factor@Update  392,703
     }
 }
 
@@ -473,47 +473,47 @@ process Nodevember.Days.BrassEdges {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Path@Update`  434,109
-        node count  432,133,65,19
-        pad `comment count`  873,133,280,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Path@Update`#2  61,144
-        input `Path@Update`#3  290,144
-        input `Path@Update`#4  515,144
-        input `Radii@Update`  699,144
-        region repeat1  40,168,784,465 {
-            input Index#2  353,198
-            input Index  578,198
-            node after  351,222,65,19
-            node last  432,222,65,19
-            node before  576,222,65,19
-            node nextIndex  351,261,86,19
-            node prevIndex  576,261,65,19
-            node b  288,300,68,19
-            node a  513,300,68,19
-            node diff  288,339,230,19
-            node tangent  288,378,65,19
-            node axis  288,417,220,19
-            node minusY  503,456,65,19
-            input Index#3  767,471
-            node normal  503,495,169,19
-            node radius  697,495,72,19
-            input Index#4  122,513
-            node offset  503,534,199,19
-            node p  59,537,66,19
-            node l  59,588,146,19
-            node r  258,588,250,19
-            border `result@bottom`  61,627
-            border `result2@bottom`  260,627
-            link `after.Input` <- Index#2
-            link `b.Input` <- `Path@Update`#3
-            link `a.Input` <- `Path@Update`#4
-            link `radius.Index` <- Index#3
-            link `p.Index` <- Index#4
-            link `p.Input` <- `Path@Update`#2
+        comment #1  120,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Path@Update  534,109
+        node count  532,133,65,19
+        input Path@Update#2  615,165
+        input Path@Update#3  390,186
+        input Radii@Update  799,186
+        comment count  1041,200,280,56  valuebox[fontsize=9,stringtype=Comment]
+        region repeat1  140,221,784,515 {
+            input Index#2  453,251
+            input Index  678,251
+            node after  451,275,65,19
+            node last  532,275,65,19
+            node before  676,275,65,19
+            node nextIndex  451,314,86,19
+            node prevIndex  676,314,65,19
+            node b  388,353,68,19
+            node a  613,353,68,19
+            node diff  388,392,230,19
+            node tangent  388,431,65,19
+            node axis  388,480,220,19
+            node minusY  594,523,65,19
+            input Index#3  867,544
+            node normal  603,578,169,19
+            node radius  797,578,72,19
+            input Index#4  222,586
+            node p  159,621,66,19
+            node offset  603,627,199,19
+            node l  159,676,146,19
+            node r  358,691,250,19
+            border result@bottom  161,730
+            border result2@bottom  360,730
+            link after.Input <- Index#2
+            link b.Input <- Path@Update#3
+            link a.Input <- Path@Update#2
+            link radius.Index <- Index#3
+            link p.Index <- Index#4
+            link p.Input <- Path@Update#4
         }
-        output `Left@Update`  61,655
-        output `Right@Update`  260,655
+        input Path@Update#4  45,565
+        output Left@Update  161,770
+        output Right@Update  360,770
     }
 }
 
@@ -564,15 +564,15 @@ process Nodevember.Days.BrassProfile {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Path@Update`  42,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Path@Update  42,109
         node count  40,133,65,19
-        pad `comment count`  1031,133,280,91  valuebox[fontsize=9,stringtype=Comment]
+        comment count  1031,133,280,91  valuebox[fontsize=9,stringtype=Comment]
         pad noLength  562,137,35,15  comment=noLength
-        input `Path@Update`#2  712,144
-        input `Path@Update`#3  843,144
+        input Path@Update#2  712,144
+        input Path@Update#3  843,144
         region repeat1  404,168,577,304 {
-            border `acc1@top`  564,174
+            border acc1@top  564,174
             input Index  906,198
             node before  904,222,65,19
             node prevIndex  904,261,65,19
@@ -582,19 +582,19 @@ process Nodevember.Days.BrassProfile {
             node step  710,339,136,19
             node length  710,378,65,19
             node sum  562,417,153,19
-            border `acc1@bottom`  530,466
-            border `result@bottom`  423,466
-            link `cur.Index` <- Index#2
-            link `cur.Input` <- `Path@Update`#2
-            link `prev.Input` <- `Path@Update`#3
+            border acc1@bottom  530,466
+            border result@bottom  423,466
+            link cur.Index <- Index#2
+            link cur.Input <- Path@Update#2
+            link prev.Input <- Path@Update#3
         }
-        input `Flare@Update`  232,406
+        input Flare@Update  232,406
         node bellGain0  230,430,65,19
         node bellGain  230,469,65,19
-        output `Cum@Update`  461,490
-        output `Total@Update`  568,490
+        output Cum@Update  461,490
+        output Total@Update  568,490
         region foreach1  130,504,415,357 {
-            border `input@top`  423,510
+            border input@top  423,510
             node t  421,534,112,19
             node over  421,573,65,19
             node share  421,612,65,19
@@ -605,9 +605,9 @@ process Nodevember.Days.BrassProfile {
             node r0  149,777,65,19
             node flareR  230,777,96,19
             node r  149,816,86,19
-            border `result2@bottom`  151,855
+            border result2@bottom  151,855
         }
-        output `Radii@Update`  151,883
+        output Radii@Update  151,883
     }
 }
 
@@ -641,14 +641,14 @@ process Nodevember.Days.BrassSpline {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,829,427  name=Kurve  color=3
-        pad `comment count`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `P@Update`  392,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,829,427  name=Kurve  color=3
+        comment count  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input P@Update  392,155
         node count  390,179,65,19
         node segments  390,218,65,19
         node samples  390,257,65,19
-        input `P@Update`#2  610,268
+        input P@Update#2  610,268
         region curve  480,292,329,216 {
             input Index#2  734,322
             node sample  732,346,65,19
@@ -658,17 +658,17 @@ process Nodevember.Days.BrassSpline {
             node points  529,416,84,19
             node t  732,424,65,19
             node point  499,463,238,19
-            border `result@bottom`  501,502
-            link `sample.Input` <- Index#2
-            link `points.P` <- `P@Update`#2
+            border result@bottom  501,502
+            link sample.Input <- Index#2
+            link points.P <- P@Update#2
         }
-        frame `frame#2`  10,570,829,182  name=Ende  color=7
-        pad `comment end`  20,616,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `P@Update`#3  561,616
+        frame #2  10,570,829,182  name=Ende  color=7
+        comment end  20,616,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input P@Update#3  561,616
         node end  559,640,65,19
         node path  499,679,65,19
-        output `Path@Update`  501,718
-        link `end.Input` <- `P@Update`#3
+        output Path@Update  501,718
+        link end.Input <- P@Update#3
     }
 }
 
@@ -707,27 +707,27 @@ process Nodevember.Days.BrassControlPoints {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1160,407  name=Schlaufen  color=3
-        pad `comment first`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `R@Update`  392,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1160,407  name=Schlaufen  color=3
+        comment first  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input R@Update  392,155
         node first  390,179,65,19
         node scaled  390,218,65,19
         node whole  390,257,65,19
         node loops  390,296,65,19
         pad startX  622,300,35,15  comment=startX
-        input `R@Update`#2  757,307
+        input R@Update#2  757,307
         region rounds  470,331,475,118 {
-            border `acc1@top`  624,337
+            border acc1@top  624,337
             input Index  491,361
             node loop  489,385,271,19
-            border `acc1@bottom`  925,443
-            border `result@bottom`  757,443
-            link `loop.R` <- `R@Update`#2
+            border acc1@bottom  925,443
+            border result@bottom  757,443
+            link loop.R <- R@Update#2
         }
         node body  755,471,65,19
-        frame `frame#2`  10,550,1160,236  name=`Einlauf und Auslauf`  color=7
-        pad `comment mouthpiece`  20,596,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,550,1160,236  name=`Einlauf und Auslauf`  color=7
+        comment mouthpiece  20,596,300,56  valuebox[fontsize=9,stringtype=Comment]
         node x1  923,596,65,19
         node x2  1014,596,65,19
         pad bellEnd  1105,631,35,29  comment=bellEnd
@@ -736,7 +736,7 @@ process Nodevember.Days.BrassControlPoints {
         pad mouthpiece  587,666,35,33  comment=mouthpiece
         node tail  923,674,187,19
         node all  587,713,341,19
-        output `Points@Update`  589,752
+        output Points@Update  589,752
     }
 }
 
@@ -774,38 +774,38 @@ process Nodevember.Days.BrassInstrument {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1386,294  name=Form  color=3
-        pad `comment random`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  511,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1386,294  name=Form  color=3
+        comment random  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  511,155
         node random  469,179,65,19
         node points  469,218,65,19
-        input `Flare@Update`  644,242
+        input Flare@Update  644,242
         node path  469,257,65,19
         node flare  642,266,65,19
         node profile  582,305,65,19
         node edges  850,358,65,19
-        frame `frame#2`  10,437,1386,158  name=Einpassen  color=7
-        pad `comment horn`  20,483,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Update`  1003,483
+        frame #2  10,437,1386,158  name=Einpassen  color=7
+        comment horn  20,483,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Update  1003,483
         node horn  637,507,369,19
-        output `Mouth@Update`  1094,560
-        output `Mouth Radius@Update`  1192,560
-        output `Fit@Update`  1334,562
-        frame `frame#3`  10,630,1386,212  name=`Ventile und Schnitt`  color=9
-        pad `comment valves`  20,676,300,50  valuebox[fontsize=9,stringtype=Comment]
+        output Mouth@Update  1094,560
+        output `Mouth Radius`@Update  1192,560
+        output Fit@Update  1334,562
+        frame #3  10,630,1386,212  name=`Ventile und Schnitt`  color=9
+        comment valves  20,676,300,50  valuebox[fontsize=9,stringtype=Comment]
         node valves  469,676,231,19
         region anchors  390,711,101,75 {
-            border `index@top`  471,717
+            border index@top  471,717
             node point  409,741,65,19
-            border `result@bottom`  411,780
+            border result@bottom  411,780
         }
-        output `Anchors@Update`  411,808
-        frame `frame#4`  10,876,1386,126  name=`Rohr und Trichter`  color=5
-        pad `comment parts`  20,922,300,50  valuebox[fontsize=9,stringtype=Comment]
+        output Anchors@Update  411,808
+        frame #4  10,876,1386,126  name=`Rohr und Trichter`  color=5
+        comment parts  20,922,300,50  valuebox[fontsize=9,stringtype=Comment]
         node parts  703,922,125,19
-        output `Tube Line@Update`  705,961
-        output `Bell Outline@Update`  883,969
+        output `Tube Line`@Update  705,961
+        output `Bell Outline`@Update  883,969
     }
 }
 
@@ -847,48 +847,48 @@ process Nodevember.Days.BrassControl {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1418,274  name=Luft  color=3
-        pad `comment blow`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `B Down@Update`  390,155
-        input `Mouse Down@Update`  649,155
-        input `Right Trigger@Update`  748,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1418,274  name=Luft  color=3
+        comment blow  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `B Down`@Update  390,155
+        input `Mouse Down`@Update  649,155
+        input `Right Trigger`@Update  748,155
         node frameTime  1144,155,65,19
-        input `Y@Update`  1243,155
-        input `X Down@Update`  1341,155
-        output `Valve 3@Update`  390,179
+        input Y@Update  1243,155
+        input `X Down`@Update  1341,155
+        output `Valve 3`@Update  390,179
         node blow  647,179,203,19
-        output `Valve 2@Update`  1243,179
-        output `Valve 1@Update`  1341,179
+        output `Valve 2`@Update  1243,179
+        output `Valve 1`@Update  1341,179
         node air  647,218,463,19
-        output `Air@Update`  687,251
+        output Air@Update  687,251
         node hum  548,271,65,19
         node rumble  488,310,65,19
-        output `Rumble@Update`  490,349
-        frame `frame#2`  10,417,1418,332  name=Trichter  color=7
-        pad `comment stick`  20,463,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Stick@Update`  931,463
+        output Rumble@Update  490,349
+        frame #2  10,417,1418,332  name=Trichter  color=7
+        comment stick  20,463,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick`@Update  931,463
         node stick  929,487,65,19
         node bell  989,526,177,19
         node fifty  989,565,65,19
         node round  989,604,65,19
         node roundF  989,643,65,19
         node flare  989,682,65,19
-        output `Flare@Update`  1029,715
-        frame `frame#3`  10,783,1418,137  name=`Ventile und Instrument`  color=9
-        pad `comment seed`  20,829,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`  512,829
-        input `Left Shoulder@Update`  554,829
+        output Flare@Update  1029,715
+        frame #3  10,783,1418,137  name=`Ventile und Instrument`  color=9
+        comment seed  20,829,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update  512,829
+        input `Left Shoulder`@Update  554,829
         node seed  510,853,216,19
-        output `Seed@Update`  550,886
-        frame `frame#4`  10,954,1418,197  name=Statuszeile  color=5
+        output Seed@Update  550,886
+        frame #4  10,954,1418,197  name=Statuszeile  color=5
         node seedText  510,1000,65,19
         node airText  749,1000,65,19
         node bellText  989,1000,65,19
         node text  390,1039,604,19
-        input `Menu@Update`  1070,1054
+        input Menu@Update  1070,1054
         node hud  390,1078,683,19
-        output `Hud@Update`  392,1117
+        output Hud@Update  392,1117
     }
 }
 
@@ -928,24 +928,24 @@ process Nodevember.Days.ValveMotion {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1226,154  name=Zustand  color=3
-        pad `comment one`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Valve 1@Update`  591,208
-        input `Valve 2@Update`  673,208
-        input `Valve 3@Update`  755,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1226,154  name=Zustand  color=3
+        comment one  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Valve 1`@Update  591,208
+        input `Valve 2`@Update  673,208
+        input `Valve 3`@Update  755,208
         node one  589,232,65,19
         node two  671,232,65,19
         node three  753,232,65,19
         node targets  589,271,169,19
-        frame `frame#2`  10,350,1226,570  name=Kolben  color=7
-        pad `comment valves`  20,396,300,56  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Pistons`  454,396
-        input `Anchors@Update`  703,396
-        input `Fit@Update`  1052,396
+        frame #2  10,350,1226,570  name=Kolben  color=7
+        comment valves  20,396,300,56  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Pistons  454,396
+        input Anchors@Update  703,396
+        input Fit@Update  1052,396
         region valves  433,420,773,444 {
-            border `input@top`  591,426
+            border input@top  591,426
             input Index  514,450
             node piston  452,474,65,19
             node rest  589,525,65,19
@@ -958,14 +958,14 @@ process Nodevember.Days.ValveMotion {
             node anchor  701,780,85,19
             node up  851,780,65,19
             node top  701,819,155,19
-            border `result@bottom`  454,858
-            border `result2@bottom`  703,858
-            link `piston.Input` <- `this.Pistons`
-            link `anchor.Index` <- Index#2
+            border result@bottom  454,858
+            border result2@bottom  703,858
+            link piston.Input <- this.Pistons
+            link anchor.Index <- Index#2
         }
-        pad `this.Pistons`#2  454,886
-        output `Tops@Update`  703,886
-        link `this.Pistons`#2 <- `valves.result`
+        pad this.Pistons#2  454,886
+        output Tops@Update  703,886
+        link this.Pistons#2 <- valves.result
     }
 }
 
@@ -1013,24 +1013,24 @@ process Nodevember.Days.SoundRings {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,962,193  name=Takt  color=3
-        pad `comment time`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Air@Update`#2  399,225
-        pad `this.Time`  776,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,962,193  name=Takt  color=3
+        comment time  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Air@Update#2  399,225
+        pad this.Time  776,225
         node blows  397,249,65,19
         node time  774,249,65,19
-        input `Air@Update`  880,264
-        pad `this.Time`#2  839,282
+        input Air@Update  880,264
+        pad this.Time#2  839,282
         node one  397,288,65,19
         node speed  878,288,65,19
         node count  397,327,65,19
         node way  774,327,108,19
-        frame `frame#2`  10,406,962,576  name=Ringe  color=7
-        pad `comment rings`  20,452,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Radius@Update`  448,452
-        input `Mouth@Update`  637,452
+        frame #2  10,406,962,576  name=Ringe  color=7
+        comment rings  20,452,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Radius@Update  448,452
+        input Mouth@Update  637,452
         region rings  427,476,484,450 {
             input Index  836,506
             node i  834,530,65,19
@@ -1046,14 +1046,14 @@ process Nodevember.Days.SoundRings {
             node right  714,842,65,19
             node radius  446,881,91,19
             node center  635,881,84,19
-            border `result@bottom`  637,920
-            border `result2@bottom`  448,920
+            border result@bottom  637,920
+            border result2@bottom  448,920
         }
-        output `Radii@Update`  448,948
-        output `Centers@Update`  637,948
-        link `blows.Input` <- `Air@Update`#2
-        link `time.Input` <- `this.Time`
-        link `this.Time`#2 <- time
+        output Radii@Update  448,948
+        output Centers@Update  637,948
+        link blows.Input <- Air@Update#2
+        link time.Input <- this.Time
+        link this.Time#2 <- time
     }
 }
 
@@ -1080,29 +1080,29 @@ process Nodevember.Days.FitHorn {
 
     layout {
         manualsignatures[Update]
-        pad `comment fit`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Left@Update`  431,109
-        input `Right@Update`  499,109
-        input `Size@Update`  566,109
-        input `Radii@Update`  894,128
+        comment fit  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Left@Update  431,109
+        input Right@Update  499,109
+        input Size@Update  566,109
+        input Radii@Update  894,128
         node fit  429,133,140,19
         node radius  892,152,65,19
-        input `Right@Update`#2  236,162
-        input `Path@Update`  700,164
-        input `Left@Update`#2  42,165
-        output `Factor@Update`  604,166
+        input Right@Update#2  236,162
+        input Path@Update  700,164
+        input Left@Update#2  42,165
+        output Factor@Update  604,166
         node right  234,186,335,19
         node path  698,188,151,19
         node left  40,189,151,19
         node mouthRadius  892,191,96,19
-        output `Path@Update`  738,221
-        output `Right@Update`  236,225
-        output `Left@Update`  42,228
-        output `Mouth Radius@Update`  894,230
+        output Path@Update  738,221
+        output Right@Update  236,225
+        output Left@Update  42,228
+        output `Mouth Radius`@Update  894,230
         node mouth  698,241,65,19
-        output `Mouth@Update`  700,280
-        link `right.Points` <- `Right@Update`#2
-        link `left.Points` <- `Left@Update`#2
+        output Mouth@Update  700,280
+        link right.Points <- Right@Update#2
+        link left.Points <- Left@Update#2
     }
 }
 
@@ -1124,23 +1124,23 @@ process Nodevember.Days.CutHorn {
 
     layout {
         manualsignatures[Update]
-        pad `comment lineCount`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Cut@Update`  105,109
-        input `Right@Update`  322,109
-        input `Cut@Update`#2  390,109
+        comment lineCount  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Cut@Update  105,109
+        input Right@Update  322,109
+        input Cut@Update#2  390,109
         node lineCount  103,133,65,19
         node rightPart  320,133,72,19
-        input `Path@Update`  42,148
-        input `Left@Update`  204,148
-        input `Cut@Update`#3  265,148
+        input Path@Update  42,148
+        input Left@Update  204,148
+        input Cut@Update#3  265,148
         node tube  40,172,68,19
         node leftPart  202,172,66,19
         node back  320,172,65,19
-        output `Tube@Update`  42,211
+        output Tube@Update  42,211
         node bell  202,211,123,19
-        output `Bell@Update`  204,250
-        link `rightPart.Count` <- `Cut@Update`#2
-        link `leftPart.Count` <- `Cut@Update`#3
+        output Bell@Update  204,250
+        link rightPart.Count <- Cut@Update#2
+        link leftPart.Count <- Cut@Update#3
     }
 }
 
@@ -1159,17 +1159,17 @@ process Nodevember.Days.FitLine {
     }
 
     layout {
-        pad `comment line`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Points@Update`  61,109
-        input `Center@Update`  135,109
-        input `Factor@Update`  209,109
+        comment line  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Points@Update  61,109
+        input Center@Update  135,109
+        input Factor@Update  209,109
         region line  40,133,184,114 {
-            border `input@top`  61,139
+            border input@top  61,139
             node way  59,163,79,19
             node fitted  59,202,153,19
-            border `result@bottom`  61,241
+            border result@bottom  61,241
         }
-        output `Line@Update`  61,269
+        output Line@Update  61,269
     }
 }
 
@@ -1197,13 +1197,13 @@ process Nodevember.Days.PointBounds {
     }
 
     layout {
-        pad `comment axes`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Points@Update`  246,109
+        comment axes  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Points@Update  246,109
         region axes  225,133,217,82 {
-            border `input@top`  246,139
+            border input@top  246,139
             node xy  244,163,150,19
-            border `result@bottom`  246,209
-            border `result2@bottom`  422,209
+            border result@bottom  246,209
+            border result2@bottom  422,209
         }
         node sortX  244,237,65,19
         node sortY  420,237,65,19
@@ -1213,8 +1213,8 @@ process Nodevember.Days.PointBounds {
         node top  141,290,65,19
         node high  244,315,181,19
         node low  50,329,96,19
-        output `Maximum@Update`  246,354
-        output `Minimum@Update`  52,368
+        output Maximum@Update  246,354
+        output Minimum@Update  52,368
     }
 }
 
@@ -1243,38 +1243,38 @@ process Nodevember.Days.FourPoints {
 
     layout {
         manualsignatures[Update]
-        pad `comment after`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Segment@Update`#2  102,109
-        input `Segment@Update`  262,109
-        input `P@Update`#2  504,109
-        input `P@Update`#3  603,109
-        input `Segment@Update`#3  663,109
+        comment after  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Segment@Update#2  102,109
+        input Segment@Update  262,109
+        input P@Update#2  504,109
+        input P@Update#3  603,109
+        input Segment@Update#3  663,109
         node after  100,133,65,19
         node before  260,133,65,19
         node count  502,133,65,19
         node p1  601,133,65,19
-        input `P@Update`#4  42,148
-        input `Segment@Update`#4  422,148
+        input P@Update#4  42,148
+        input Segment@Update#4  422,148
         node p2  40,172,65,19
         node first  260,172,65,19
         node second  420,172,65,19
         node end  502,172,65,19
-        output `P1@Update`  603,172
-        input `P@Update`  202,187
-        output `P2@Update`  42,211
+        output P1@Update  603,172
+        input P@Update  202,187
+        output P2@Update  42,211
         node p0  200,211,65,19
         node last  420,211,87,19
-        input `P@Update`#5  362,226
-        output `P0@Update`  202,250
+        input P@Update#5  362,226
+        output P0@Update  202,250
         node p3  360,250,65,19
-        output `P3@Update`  362,289
-        link `after.Input` <- `Segment@Update`#2
-        link `count.Input` <- `P@Update`#2
-        link `p1.Index` <- `Segment@Update`#3
-        link `p1.Input` <- `P@Update`#3
-        link `p2.Input` <- `P@Update`#4
-        link `second.Input` <- `Segment@Update`#4
-        link `p3.Input` <- `P@Update`#5
+        output P3@Update  362,289
+        link after.Input <- Segment@Update#2
+        link count.Input <- P@Update#2
+        link p1.Index <- Segment@Update#3
+        link p1.Input <- P@Update#3
+        link p2.Input <- P@Update#4
+        link second.Input <- Segment@Update#4
+        link p3.Input <- P@Update#5
     }
 }
 
@@ -1327,22 +1327,22 @@ process Nodevember.Days.TubeLoop {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1080,408  name=Maße  color=3
-        pad `comment first`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  850,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1080,408  name=Maße  color=3
+        comment first  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  850,225
         node first  848,249,65,19
         node slotX  706,298,65,19
-        input `R@Update`  648,313
+        input R@Update  648,313
         node randomX  646,337,65,19
         node moreX  646,376,65,19
         node rx  646,415,65,19
         node slotTurn  848,426,65,19
         node slotY  996,426,65,19
-        input `R@Update`#2  790,441
-        input `R@Update`#3  938,441
-        input `Start@Update`  392,442
+        input R@Update#2  790,441
+        input R@Update#3  938,441
+        input Start@Update  392,442
         node randomTurn  788,465,65,19
         node randomY  936,465,65,19
         node cx  390,466,84,19
@@ -1351,9 +1351,9 @@ process Nodevember.Days.TubeLoop {
         node end  528,515,85,19
         node direction  788,543,65,19
         node ry  936,543,65,19
-        output `End@Update`  530,554
-        frame `frame#2`  10,621,1080,517  name=Kreis  color=7
-        pad `comment nine`  20,667,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output End@Update  530,554
+        frame #2  10,621,1080,517  name=Kreis  color=7
+        comment nine  20,667,300,39  valuebox[fontsize=9,stringtype=Comment]
         pad nine  390,668,35,15  comment=nine
         region points  540,699,413,385 {
             input Index  850,729
@@ -1368,11 +1368,11 @@ process Nodevember.Days.TubeLoop {
             node x  558,1000,130,19
             node y  788,1000,65,19
             node point  558,1039,234,19
-            border `result@bottom`  560,1078
+            border result@bottom  560,1078
         }
-        output `Points@Update`  560,1106
-        link `randomTurn.Input` <- `R@Update`#2
-        link `randomY.Input` <- `R@Update`#3
+        output Points@Update  560,1106
+        link randomTurn.Input <- R@Update#2
+        link randomY.Input <- R@Update#3
     }
 }
 
@@ -1394,18 +1394,18 @@ process Nodevember.Days.EvenSpot {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  42,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  42,162
         node number  40,186,65,19
-        input `Cut@Update`  121,201
+        input Cut@Update  121,201
         node scaled  40,225,84,19
         node quarter  40,264,65,19
         node least  40,303,65,19
-        input `Cut@Update`#2  176,318
+        input Cut@Update#2  176,318
         node spot  40,342,139,19
-        output `Spot@Update`  42,381
-        link `spot.Input 2` <- `Cut@Update`#2
+        output Spot@Update  42,381
+        link spot.`Input 2` <- Cut@Update#2
     }
 }
 
@@ -1440,19 +1440,19 @@ process Nodevember.Days.FlattestSpot {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
         pad steep  57,179,35,15  comment=steep
         pad noSpot  1081,179,35,15  comment=noSpot
-        input `Path@Update`  393,186
-        input `Cum@Update`  522,186
-        input `Total@Update`  582,186
-        input `Taken@Update`  650,186
-        input `Cut@Update`  787,186
+        input Path@Update  393,186
+        input Cum@Update  522,186
+        input Total@Update  582,186
+        input Taken@Update  650,186
+        input Cut@Update  787,186
         region loop  40,210,1063,240 {
-            border `input@top`  522,216
-            border `acc1@top`  59,216
-            border `acc2@top`  1083,216
+            border input@top  522,216
+            border acc1@top  59,216
+            border acc2@top  1083,216
             input Index  326,240
             node slope  324,264,72,19
             node share  520,264,65,19
@@ -1464,12 +1464,12 @@ process Nodevember.Days.FlattestSpot {
             input Index#3  992,381
             node nextBest  196,405,85,19
             node nextSpot  910,405,85,19
-            border `acc1@bottom`  59,444
-            border `acc2@bottom`  872,444
-            link `inside.Index` <- Index#2
-            link `nextSpot.Input 2` <- Index#3
+            border acc1@bottom  59,444
+            border acc2@bottom  872,444
+            link inside.Index <- Index#2
+            link nextSpot.`Input 2` <- Index#3
         }
-        output `Spot@Update`  872,472
+        output Spot@Update  872,472
     }
 }
 
@@ -1487,16 +1487,16 @@ process Nodevember.Days.IsOnTube {
     }
 
     layout {
-        pad `comment end`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Cut@Update`  192,109
+        comment end  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Cut@Update  192,109
         node end  190,133,65,19
-        input `Index@Update`  42,148
-        input `Index@Update`#2  123,148
+        input Index@Update  42,148
+        input Index@Update#2  123,148
         node late  40,172,65,19
         node early  121,172,74,19
         node both  40,211,86,19
-        output `Inside@Update`  42,250
-        link `early.Input` <- `Index@Update`#2
+        output Inside@Update  42,250
+        link early.Input <- Index@Update#2
     }
 }
 
@@ -1520,21 +1520,21 @@ process Nodevember.Days.IsFree {
     }
 
     layout {
-        pad `comment no`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment no  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         pad no  91,109,35,15  comment=no
-        input `Taken@Update`  206,116
-        input `Share@Update`  274,116
+        input Taken@Update  206,116
+        input Share@Update  274,116
         region loop  40,140,248,192 {
-            border `input@top`  206,146
-            border `acc1@top`  93,146
+            border input@top  206,146
+            border acc1@top  93,146
             node way  204,170,72,19
             node distance  204,209,65,19
             node close  204,248,65,19
             node any  91,287,118,19
-            border `acc1@bottom`  59,326
+            border acc1@bottom  59,326
         }
         node free  57,354,65,19
-        output `Free@Update`  59,393
+        output Free@Update  59,393
     }
 }
 
@@ -1559,23 +1559,23 @@ process Nodevember.Days.PathSlope {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  105,162
-        input `Index@Update`#2  249,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  105,162
+        input Index@Update#2  249,162
         node after  103,186,65,19
         node before  247,186,65,19
-        input `Path@Update`  42,201
-        input `Path@Update`#2  186,201
+        input Path@Update  42,201
+        input Path@Update#2  186,201
         node b  40,225,68,19
         node a  184,225,68,19
         node way  40,264,149,19
         node direction  40,303,65,19
         node xy  40,342,65,19
         node slope  100,381,65,19
-        output `Slope@Update`  102,420
-        link `before.Input` <- `Index@Update`#2
-        link `a.Input` <- `Path@Update`#2
+        output Slope@Update  102,420
+        link before.Input <- Index@Update#2
+        link a.Input <- Path@Update#2
     }
 }
 
@@ -1598,23 +1598,23 @@ process Nodevember.Days.SmoothTo {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Delta@Update`  331,162
-        input `Rate@Update`  399,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Delta@Update  331,162
+        input Rate@Update  399,162
         node speed  329,186,72,19
-        input `Target@Update`  164,201
-        pad `this.Current`  302,201
+        input Target@Update  164,201
+        pad this.Current  302,201
         node way  162,225,143,19
         node part  329,225,65,19
         node step  162,264,172,19
-        pad `this.Current`#2  104,279
+        pad this.Current#2  104,279
         node value  102,303,65,19
-        output `Value@Update`  142,336
-        pad `this.Current`#3  104,356
-        link `way.Input 2` <- `this.Current`
-        link `value.Input` <- `this.Current`#2
-        link `this.Current`#3 <- value
+        output Value@Update  142,336
+        pad this.Current#3  104,356
+        link way.`Input 2` <- this.Current
+        link value.Input <- this.Current#2
+        link this.Current#3 <- value
     }
 }
 

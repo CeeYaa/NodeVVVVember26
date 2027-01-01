@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
@@ -20,11 +20,11 @@ application {
     field Mode as int
     field Day as int
     field Client as Vector2
-    node window = Stride.Textures.TextureWindow[Bounds: (120, 120, 1280, 800), Title: "NodeVVVVember 26", `Clear Color`: (1, 1, 1, 1)]
+    node window = Stride.Textures.TextureWindow[Bounds: (120, 120, 1280, 800), Title: "nodeVVVVitrine", `Clear Color`: (1, 1, 1, 1)]
     operation Create() {
         data ModeStart = 2 as int
         this.Mode = ModeStart
-        // NODEVVVVEMBER 26 – alle dreißig Tage in einem Patch
+        // nodeVVVVitrine – alle dreißig Tage in einem Patch
         // Storyboard: Start mit dem Menü → wer nichts tut, sieht den Bildschirmschoner: ein Tag nach dem anderen spielt sich langsam selbst → wer das Pad in die Hand nimmt, spielt den Tag, der gerade läuft → Menü-Taste führt zurück ins Menü, dort noch einmal in die Einstellungen.
         // Liest sich von oben nach unten. Vier Bündel laufen als je eine Linie: Pick (Wahl im Menü), Options (Einstellungen), Scene (was läuft), Show (was der Tag liefert). Pads merken sich, was erst im nächsten Bild gebraucht wird.
         data ClientStart = (1280, 800) as Vector2
@@ -75,75 +75,75 @@ application {
     }
 
     layout {
-        pad `comment ClientStart`  20,45,720,137  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,216,1739,122  name=`1 · Eingabe`  color=3
-        pad `comment human`  20,262,300,50  valuebox[fontsize=9,stringtype=Comment]
+        comment ClientStart  20,45,720,137  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,216,1739,122  name=`1 · Eingabe`  color=3
+        comment human  20,262,300,50  valuebox[fontsize=9,stringtype=Comment]
         pad ClientStart  446,262,35,15  comment=ClientStart
         pad ModeStart  1237,262,35,15  comment=ModeStart
-        pad `this.Source`  979,269
-        pad `this.Rumble`  1064,269
-        pad `this.Client`  1149,269
-        pad `this.Client`#2  448,291
-        pad `this.Mode`  1239,291
+        pad this.Source  979,269
+        pad this.Rumble  1064,269
+        pad this.Client  1149,269
+        pad this.Client#2  448,291
+        pad this.Mode  1239,291
         node human  977,293,175,19
-        frame `frame#2`  10,372,1739,122  name=`2 · Menü und Einstellungen`  color=7
-        pad `comment menu`  20,418,300,50  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Mode`#2  1332,425
-        pad `this.Day`  1405,425
-        pad `this.Mode`#3  1536,425
+        frame #2  10,372,1739,122  name=`2 · Menü und Einstellungen`  color=7
+        comment menu  20,418,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Mode#2  1332,425
+        pad this.Day  1405,425
+        pad this.Mode#3  1536,425
         node menu  1184,449,225,19
         node settings  1460,449,78,19
-        frame `frame#3`  10,528,1739,209  name=`3 · Regie`  color=9
-        pad `comment stage`  20,574,300,137  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,528,1739,209  name=`3 · Regie`  color=9
+        comment stage  20,574,300,137  valuebox[fontsize=9,stringtype=Comment]
         node stage  1110,574,116,19
         node next  952,624,65,19
-        pad `this.Day`#2  966,663
-        pad `this.Source`#2  791,668
-        pad `this.Mode`#4  881,671
+        pad this.Day#2  966,663
+        pad this.Source#2  791,668
+        pad this.Mode#4  881,671
         node player  617,692,177,19
-        frame `frame#4`  10,771,1739,274  name=`4 · Räume`  color=5
-        pad `comment living`  20,817,300,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,771,1739,274  name=`4 · Räume`  color=5
+        comment living  20,817,300,103  valuebox[fontsize=9,stringtype=Comment]
         node living  654,817,65,19
         node matter  400,871,85,19
         node water  557,871,65,19
         node light  714,871,65,19
         node exhibit  400,910,476,19
         node shake  975,973,85,19
-        pad `this.Rumble`#2  977,1012
-        frame `frame#5`  10,1079,1739,244  name=`5 · Bild`  color=2
-        pad `comment front`  20,1125,300,68  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Rumble#2  977,1012
+        frame #5  10,1079,1739,244  name=`5 · Bild`  color=2
+        comment front  20,1125,300,68  valuebox[fontsize=9,stringtype=Comment]
         node rive  1224,1126,85,19
         node front  990,1134,125,19
         node finish  833,1173,476,19
-        pad `this.Client`#3  1392,1188
+        pad this.Client#3  1392,1188
         node mount  833,1212,562,19
         node window  827,1251,220,19
-        pad `comment picture`  100,1290,300,103  valuebox[fontsize=9,stringtype=Comment]
+        comment picture  100,1290,300,103  valuebox[fontsize=9,stringtype=Comment]
         node picture  416,1290
-        pad `this.Source`#3  1044,1290
-        frame `frame#6`  10,1295,1739,238  name=`6 · Fenster`  color=8
-        node pictureSize  436,1342
+        pad this.Source#3  1044,1290
+        frame #6  10,1295,1739,238  name=`6 · Fenster`  color=8
+        node pictureSize  506,1373
         node bounds  446,1404,65,19
         node full  1460,1404,65,19
-        pad `this.Client`#4  448,1443
+        pad this.Client#4  448,1443
         node wide  1520,1443,65,19
         node screen  1423,1489,296,19
-        link `this.Client`#2 <- ClientStart
-        link `this.Mode` <- ModeStart
-        link `human.Client` <- `this.Client`
-        link `human.Rumble` <- `this.Rumble`
-        link `human.Source` <- `this.Source`
-        link `menu.Day` <- `this.Day`
-        link `menu.Mode` <- `this.Mode`#2
-        link `settings.Mode` <- `this.Mode`#3
-        link `this.Day`#2 <- `next.Day`
-        link `this.Mode`#4 <- `next.Mode`
-        link `player.Source` <- `this.Source`#2
-        link `this.Rumble`#2 <- `shake.Rumble`
-        link `mount.Client` <- `this.Client`#3
-        link `this.Source`#3 <- `window.Input Source`
-        link `bounds.Input` <- `this.Client`
-        link `this.Client`#4 <- bounds
+        link this.Client#2 <- ClientStart
+        link this.Mode <- ModeStart
+        link human.Client <- this.Client
+        link human.Rumble <- this.Rumble
+        link human.Source <- this.Source
+        link menu.Day <- this.Day
+        link menu.Mode <- this.Mode#2
+        link settings.Mode <- this.Mode#3
+        link this.Day#2 <- next.Day
+        link this.Mode#4 <- next.Mode
+        link player.Source <- this.Source#2
+        link this.Rumble#2 <- shake.Rumble
+        link mount.Client <- this.Client#3
+        link this.Source#3 <- window.`Input Source`
+        link bounds.Input <- this.Client
+        link this.Client#4 <- bounds
     }
 }
 
@@ -153,19 +153,19 @@ definitions {
     // Nächster Modus. Berühren holt den Tag aus dem Bildschirmschoner. Menü öffnet das Menü, im Menü die Einstellungen. Wer lange nichts tut, landet wieder im Bildschirmschoner.
 
     static operation NextMode(Mode as int, Touched as bool, Start as bool, Back as bool, Menu as bool, Tired as bool) -> (Mode as int) {
-        node isEqual = Math.`=`(Input: Mode, `Input 2`: 0 as int)
-        node both = isEqual.Result AND Touched
         node isEqual2 = Math.`=`(Input: Mode, `Input 2`: 2 as int)
         node both2 = isEqual2.Result AND Start
+        node isEqual = Math.`=`(Input: Mode, `Input 2`: 0 as int)
+        node both = isEqual.Result AND Touched
         node either = both OR both2
+        node a = Control.`Switch (Boolean)`(Condition: either, Input: Mode, `Input 2`: 1 as int)
         node both3 = isEqual2.Result AND Back
+        node either2 = both3 OR Tired
+        node b = Control.`Switch (Boolean)`(Condition: either2, Input: a, `Input 2`: 0 as int)
         node isEqual3 = Math.`=`(Input: Mode, `Input 2`: 3 as int)
         node both4 = isEqual3.Result AND Back
         node either3 = Menu OR both4
         node both5 = isEqual2.Result AND Menu
-        node either2 = both3 OR Tired
-        node a = Control.`Switch (Boolean)`(Condition: either, Input: Mode, `Input 2`: 1 as int)
-        node b = Control.`Switch (Boolean)`(Condition: either2, Input: a, `Input 2`: 0 as int)
         node c = Control.`Switch (Boolean)`(Condition: either3, Input: b, `Input 2`: 2 as int)
         node choice = Control.`Switch (Boolean)`(Condition: both5, Input: c, `Input 2`: 3 as int)
         Mode = choice
@@ -200,76 +200,90 @@ definitions {
     }
 
     layout {
-        pad `comment#1`  340,0,275,34  valuebox[stringtype=Comment]
-        pad `comment#2`  340,60,420,51  valuebox[stringtype=Comment]
-        pad `comment#3`  1120,90  valuebox[stringtype=Comment]
-        operation NextMode  340,140,483,1106 {
-            node isEqual3  730,170
-            input Back  688,284
-            node isEqual  430,290
-            node isEqual2  640,300
-            input Menu  680,320
-            input Start  562,390
-            node both4  768,442
-            input Tired  358,452
-            input Touched  484,510
-            node both  450,562
-            node both2  528,562
-            node both3  610,582
-            node either  508,700
-            node a  538,760
-            node either2  628,760
-            node b  618,820
-            node either3  708,820
-            node c  678,880
-            node both5  768,880
-            node choice  558,940
-            input Mode  418,1000
-            output Mode  668,1210
+        comment #1  450,100,275,34  valuebox[stringtype=Comment]
+        comment #2  450,160,420,51  valuebox[stringtype=Comment]
+        comment #3  1099,190  valuebox[stringtype=Comment]
+        operation NextMode  450,249,529,525  manualsignature {
+            input Mode#2  654,274
+            node isEqual2  652,309
+            input Mode#3  800,336
+            input Start  906,351
+            node isEqual  798,371
+            input Touched  848,388
+            input Back  622,407
+            node both  798,423
+            node both2  859,438
+            input Mode  590,440
+            input Back#2  686,449
+            node isEqual3  588,475
+            node both3  652,484
+            node either  798,487
+            input Tired  721,498
+            input Mode#4  854,498
+            node both4  588,527
+            node either2  652,536
+            node a  798,536
+            input Menu  541,547
+            node both5  473,582
+            node either3  539,582
+            node b  652,588
+            node c  539,640
+            node choice  473,692
+            output Mode  475,749
+            link isEqual2.Input <- Mode#2
+            link isEqual.Input <- Mode#3
+            link both3.`Input 2` <- Back#2
+            link a.Input <- Mode#4
         }
-        operation SceneOf  1120,140,242,456 {
-            input Mode  1140,170
-            node isUnder  1150,230
-            node isEqual  1248,264
-            input Day  1178,304
-            input Help  1292,330
-            node choice  1176,386
-            node both  1290,386
-            input Since  1200,440
-            node createValue  1138,500
-            output Scene  1140,560
+        operation SceneOf  1099,249,220,328  manualsignature {
+            input Mode#2  1140,274
+            input Help  1247,280
+            node isUnder  1138,309
+            input Day#2  1184,326
+            input Mode#3  1252,326
+            node choice  1138,361
+            node isEqual  1250,361
+            input Since  1206,410
+            input Mode  1124,429
+            node both  1245,435
+            input Day  1142,460
+            node createValue  1145,495
+            output Scene  1147,552
+            link isUnder.Input <- Mode#2
+            link choice.`Input 2` <- Day#2
+            link isEqual.Input <- Mode#3
         }
-        process Stage  200,160
-        process MenuPress  200,260
-        process Tired  200,360
-        process NextDay  200,460
-        process Player  200,560
-        process TakeOver  200,660
-        process Exhibit  200,760
-        process Front  200,860
-        process Mount  200,960
-        process Finish  200,1060
-        pad `comment#4`  -10,1260,261,51  valuebox[stringtype=Comment]
-        operation FromMenu  870,1290,252,382 {
-            input `Old Mode`  960,1320
-            input Mode  1052,1380
-            node isEqual2  1050,1432
-            input Start  960,1460
-            node isEqual  888,1516
-            node either  958,1516
-            node both  928,1576
-            output Yes  930,1636
+        process Stage  310,260
+        process MenuPress  310,360
+        process Tired  310,460
+        process NextDay  310,560
+        process Player  310,664
+        process TakeOver  310,764
+        process Exhibit  310,864
+        process Front  310,964
+        process Mount  310,1064
+        process Finish  310,1164
+        comment #4  100,1292,261,51  valuebox[stringtype=Comment]
+        operation FromMenu  1024,1322,150,278 {
+            input `Old Mode`  1049,1347
+            input Start  1081,1366
+            input Mode  1107,1385
+            node isEqual2  1105,1420
+            node isEqual  1047,1441
+            node either  1079,1472
+            node both  1047,1521
+            output Yes  1049,1575
         }
-        operation Shake  -10,1340,419,300 {
-            input Scene  118,1370
-            input Options  258,1370
-            input Show  12,1400
-            node now  116,1424
-            node set_  266,1424
-            node day  10,1484
-            node both  198,1484
-            node choice  178,1544
-            output Rumble  180,1604
+        operation Shake  100,1381,251,314 {
+            input Options  137,1406
+            node set_  135,1441
+            input Scene  125,1477
+            node now  123,1512
+            input Show  268,1523
+            node day  266,1558
+            node both  203,1564
+            node choice  203,1613
+            output Rumble  205,1670
         }
     }
 }
@@ -304,41 +318,41 @@ process Main.Stage {
 
     layout {
         manualsignatures[Update]
-        pad `comment ModeStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,975,175  name=`1 Eingaben`  color=3
-        pad `comment choice`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        comment ModeStart  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,975,175  name=`1 Eingaben`  color=3
+        comment choice  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
         pad ModeStart  433,155,35,15  comment=ModeStart
-        input `Options@Update`  892,168
-        input `Pick@Update`  671,176
-        pad `this.Mode`  435,184
+        input Options@Update  892,168
+        input Pick@Update  671,176
+        pad this.Mode  435,184
         node set_  890,192,65,19
         node choice  669,200,65,19
-        input `Hand@Update`  608,215
-        input `Touched@Update`  752,215
+        input Hand@Update  608,215
+        input Touched@Update  752,215
         node press  606,239,113,19
         node tired  750,239,97,19
-        frame `frame#2`  10,318,975,137  name=`2 Nächster Modus`  color=7
-        pad `comment mode`  20,364,300,50  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Mode`#2  520,364
-        input `Touched@Update`#2  547,364
+        frame #2  10,318,975,137  name=`2 Nächster Modus`  color=7
+        comment mode  20,364,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Mode#2  520,364
+        input Touched@Update#2  547,364
         node mode  518,388,237,19
-        pad `this.Mode`#3  583,421
-        frame `frame#3`  10,489,975,137  name=`3 Welcher Tag?`  color=9
-        pad `this.Mode`#4  495,535
-        pad `this.Day`  896,535
+        pad this.Mode#3  583,421
+        frame #3  10,489,975,137  name=`3 Welcher Tag?`  color=9
+        pad this.Mode#4  495,535
+        pad this.Day  896,535
         node day  493,559,406,19
-        pad `this.Day`#2  551,592
-        frame `frame#4`  10,660,975,122  name=`4 Ausgabe`  color=5
-        pad `comment sceneOf`  20,706,300,50  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Day#2  551,592
+        frame #4  10,660,975,122  name=`4 Ausgabe`  color=5
+        comment sceneOf  20,706,300,50  valuebox[fontsize=9,stringtype=Comment]
         node sceneOf  456,706,479,19
-        output `Scene@Update`  458,745
-        link `this.Mode` <- ModeStart
-        link `mode.Mode` <- `this.Mode`#2
-        link `mode.Touched` <- `Touched@Update`#2
-        link `this.Mode`#3 <- `mode.Mode`
-        link `day.Day` <- `this.Day`
-        link `day.Old Mode` <- `this.Mode`#4
-        link `this.Day`#2 <- `day.Day`
+        output Scene@Update  458,745
+        link this.Mode <- ModeStart
+        link mode.Mode <- this.Mode#2
+        link mode.Touched <- Touched@Update#2
+        link this.Mode#3 <- mode.Mode
+        link day.Day <- this.Day
+        link day.`Old Mode` <- this.Mode#4
+        link this.Day#2 <- day.Day
     }
 }
 
@@ -362,17 +376,17 @@ process Main.MenuPress {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,750,230  name=`1 Tasten`  color=3
-        pad `comment padValue`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  570,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,750,230  name=`1 Tasten`  color=3
+        comment padValue  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  570,155
         node padValue  568,179,65,19
-        output `Back@Update`  586,218
-        output `Menu@Update`  680,226
+        output Back@Update  586,218
+        output Menu@Update  680,226
         node press  470,227,65,19
-        input `Click@Update`  392,242
+        input Click@Update  392,242
         node either  390,266,84,19
-        output `Start@Update`  392,305
+        output Start@Update  392,305
     }
 }
 
@@ -392,18 +406,18 @@ process Main.Tired {
     }
 
     layout {
-        pad `comment clock`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment clock  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         node clock  202,109,65,19
-        pad `this.Still`  174,124
+        pad this.Still  174,124
         node sum  172,148,65,19
-        input `Touched@Update`  42,163
+        input Touched@Update  42,163
         node still  40,187,268,19
-        input `Wait@Update`  324,216
-        pad `this.Still`#2  111,220
+        input Wait@Update  324,216
+        pad this.Still#2  111,220
         node isOver  40,240,287,19
-        output `Tired@Update`  42,279
-        link `sum.Input` <- `this.Still`
-        link `this.Still`#2 <- still
+        output Tired@Update  42,279
+        link sum.Input <- this.Still
+        link this.Still#2 <- still
     }
 }
 
@@ -446,45 +460,45 @@ process Main.NextDay {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1050,244  name=`1 Weiter?`  color=3
-        pad `comment isEqual`  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
-        input `Shuffle@Update`  968,167
-        input `Old Mode@Update`  442,189
-        pad `this.Since`  579,189
-        input `Seconds@Update`  639,189
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1050,244  name=`1 Weiter?`  color=3
+        comment isEqual  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input Shuffle@Update  968,167
+        input `Old Mode`@Update  442,189
+        pad this.Since  579,189
+        input Seconds@Update  639,189
         node stride  966,191,65,19
-        input `Day@Update`#2  908,206
+        input Day@Update#2  908,206
         node isEqual  440,213,65,19
         node isOver  577,213,65,19
         node sum  906,230,65,19
         node over  440,252,143,19
         node follow  906,269,65,19
         node moved  792,308,119,19
-        frame `frame#2`  10,387,1050,196  name=`2 Aus dem Menü`  color=7
-        pad `comment fresh`  20,433,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Old Mode@Update`#2  486,433
-        input `Mode@Update`  573,433
-        input `Start@Update`  659,433
+        frame #2  10,387,1050,196  name=`2 Aus dem Menü`  color=7
+        comment fresh  20,433,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Old Mode`@Update#2  486,433
+        input Mode@Update  573,433
+        input Start@Update  659,433
         node fresh  484,457,178,19
-        input `Chosen@Update`  831,486
+        input Chosen@Update  831,486
         node choice  755,510,79,19
-        output `Day@Update`  757,549
-        input `Day@Update`  680,570
-        frame `frame#3`  10,617,1050,210  name=`3 Zeit`  color=9
-        pad `comment clock`  20,663,300,68  valuebox[fontsize=9,stringtype=Comment]
+        output Day@Update  757,549
+        input Day@Update  680,570
+        frame #3  10,617,1050,210  name=`3 Zeit`  color=9
+        comment clock  20,663,300,68  valuebox[fontsize=9,stringtype=Comment]
         node clock  609,663,65,19
-        pad `this.Since`#2  581,678
+        pad this.Since#2  581,678
         node either  440,702,65,19
         node sum2  579,702,65,19
         node since2  440,741,284,19
-        output `Since@Update`  480,774
-        pad `this.Since`#3  442,794
-        link `isOver.Input` <- `this.Since`
-        link `sum.Input` <- `Day@Update`#2
-        link `fresh.Old Mode` <- `Old Mode@Update`#2
-        link `sum2.Input` <- `this.Since`#2
-        link `this.Since`#3 <- since2
+        output Since@Update  480,774
+        pad this.Since#3  442,794
+        link isOver.Input <- this.Since
+        link sum.Input <- Day@Update#2
+        link fresh.`Old Mode` <- `Old Mode`@Update#2
+        link sum2.Input <- this.Since#2
+        link this.Since#3 <- since2
     }
 }
 
@@ -519,29 +533,29 @@ process Main.Player {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,936,205  name=`1 Wer spielt?`  color=3
-        pad `comment now`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Scene@Update`  690,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,936,205  name=`1 Wer spielt?`  color=3
+        comment now  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Scene@Update  690,155
         node now  688,179,150,19
         node isOver  569,230,65,19
         node ghost  400,269,65,19
         node awake  509,269,65,19
-        frame `frame#2`  10,348,936,260  name=`2 Hand weitergeben`  color=7
-        pad `comment place`  20,394,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Human@Update`  552,394
+        frame #2  10,348,936,260  name=`2 Hand weitergeben`  color=7
+        comment place  20,394,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Human@Update  552,394
         node place  550,418,164,19
-        input `Human@Update`#2  482,433
+        input Human@Update#2  482,433
         node moved  480,457,74,19
         node mine  480,496,274,19
         node choice  400,535,85,19
-        output `Hand@Update`  402,574
-        frame `frame#3`  10,642,936,143  name=`3 Fenster-Maus`  color=9
-        pad `comment none`  20,688,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Source@Update`  866,688
+        output Hand@Update  402,574
+        frame #3  10,642,936,143  name=`3 Fenster-Maus`  color=9
+        comment none  20,688,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Source@Update  866,688
         node none  804,712,65,19
-        output `Source@Update`  806,751
-        link `moved.Input` <- `Human@Update`#2
+        output Source@Update  806,751
+        link moved.Input <- Human@Update#2
     }
 }
 
@@ -581,39 +595,39 @@ process Main.TakeOver {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,112,864,385  name=`1 Bewegt sich die Maus?`  color=3
-        pad `comment mouse`  20,158,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Human@Update`  723,158
+        comment #1  20,45,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,112,864,385  name=`1 Bewegt sich die Maus?`  color=3
+        comment mouse  20,158,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Human@Update  723,158
         node mouse  721,182,65,19
-        pad `this.Last`  694,211
-        pad `this.Last`#2  806,215
+        pad this.Last  694,211
+        pad this.Last#2  806,215
         node diff  618,235,78,19
         node shift  618,274,65,19
         node isOver  618,313,65,19
-        pad `this.Follow`  560,328
+        pad this.Follow  560,328
         node either  558,352,65,19
         node either2  558,391,207,19
-        input `Awake@Update`  435,406
+        input Awake@Update  435,406
         node follow  433,430,130,19
-        pad `this.Follow`#2  510,463
-        frame `frame#2`  10,531,864,235  name=`2 Ort`  color=7
-        pad `comment dream`  20,577,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Ghost@Update`  546,577
+        pad this.Follow#2  510,463
+        frame #2  10,531,864,235  name=`2 Ort`  color=7
+        comment dream  20,577,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Ghost@Update  546,577
         node dream  544,601,65,19
-        input `Awake@Update`#2  462,616
-        pad `this.Kept`  671,616
+        input Awake@Update#2  462,616
+        pad this.Kept  671,616
         node still  460,640,213,19
         node place2  433,679,279,19
-        output `Place@Update`  473,712
-        pad `this.Kept`#2  435,732
-        link `this.Last`#2 <- `mouse.Position In World`
-        link `diff.Input 2` <- `this.Last`
-        link `either.Input` <- `this.Follow`
-        link `this.Follow`#2 <- follow
-        link `still.Condition` <- `Awake@Update`#2
-        link `still.Input 2` <- `this.Kept`
-        link `this.Kept`#2 <- place2
+        output Place@Update  473,712
+        pad this.Kept#2  435,732
+        link this.Last#2 <- mouse.`Position In World`
+        link diff.`Input 2` <- this.Last
+        link either.Input <- this.Follow
+        link this.Follow#2 <- follow
+        link still.Condition <- Awake@Update#2
+        link still.`Input 2` <- this.Kept
+        link this.Kept#2 <- place2
     }
 }
 
@@ -642,23 +656,23 @@ process Main.Exhibit {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,862,260  name=`1 Welcher Raum?`  color=3
-        pad `comment maximum`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Day@Update`  473,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,862,260  name=`1 Welcher Raum?`  color=3
+        comment maximum  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Day@Update  473,155
         node maximum  471,179,65,19
         node room  471,218,65,19
         node group  778,218,65,19
-        input `Day@Update`#2  392,233
-        input `Matter@Update`  552,233
-        input `Water@Update`  631,233
-        input `Light@Update`  710,233
+        input Day@Update#2  392,233
+        input Matter@Update  552,233
+        input Water@Update  631,233
+        input Light@Update  710,233
         node isUnder  390,257,65,19
         node shown  471,257,242,19
         node nothing  778,257,65,19
         node choice  390,296,392,19
-        output `Show@Update`  392,335
-        link `isUnder.Input` <- `Day@Update`#2
+        output Show@Update  392,335
+        link isUnder.Input <- Day@Update#2
     }
 }
 
@@ -681,20 +695,20 @@ process Main.Front {
 
     layout {
         manualsignatures[Update]
-        pad `comment card`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,794,209  name=`1 Eine Ebene je Modus`  color=3
-        input `Scene@Update`  510,130
-        pad `comment now`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Scene@Update`#2  392,162
-        input `Pick@Update`  594,162
-        input `Options@Update`  655,162
+        comment card  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,794,209  name=`1 Eine Ebene je Modus`  color=3
+        input Scene@Update  510,130
+        comment now  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Scene@Update#2  392,162
+        input Pick@Update  594,162
+        input Options@Update  655,162
         node card  511,179,65,19
         node now  390,186,65,19
         node menu  592,186,66,19
-        input `Page@Update`  735,201
+        input Page@Update  735,201
         node picked  390,225,348,19
-        output `Layer@Update`  392,264
-        link `now.Input` <- `Scene@Update`#2
+        output Layer@Update  392,264
+        link now.Input <- Scene@Update#2
     }
 }
 
@@ -733,12 +747,12 @@ process Main.Mount {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1243,277  name=`1 Lage`  color=3
-        pad `comment frame_`  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
-        input `Client@Update`  651,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1243,277  name=`1 Lage`  color=3
+        comment frame_  20,155,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input Client@Update  651,155
         node frame_  649,179,65,19
-        input `Client@Update`#2  1069,194
+        input Client@Update#2  1069,194
         node frame_ScaleXY  649,218,220,19
         node clientXY  1067,218,65,19
         node diff  559,264,65,19
@@ -753,11 +767,11 @@ process Main.Mount {
         node h  1158,303,65,19
         node rect  559,342,432,19
         node size  1067,342,96,19
-        frame `frame#2`  10,420,1243,143  name=`2 Passepartout`  color=7
-        input `Input@Update`  392,467
+        frame #2  10,420,1243,143  name=`2 Passepartout`  color=7
+        input Input@Update  392,467
         node page  390,491,720,19
-        output `Output@Update`  392,530
-        link `clientXY.Input` <- `Client@Update`#2
+        output Output@Update  392,530
+        link clientXY.Input <- Client@Update#2
     }
 }
 
@@ -784,23 +798,23 @@ process Main.Finish {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,904,203  name=`1 Tusche`  color=3
-        pad `comment day`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Show@Update`  544,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,904,203  name=`1 Tusche`  color=3
+        comment day  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Show@Update  544,155
         node day  542,179,65,19
-        input `Front@Update`  663,205
+        input Front@Update  663,205
         node all  633,229,89,19
         node clear  748,229,65,19
         node ink  633,268,149,19
-        frame `frame#2`  10,346,904,197  name=`2 Zusammensetzen`  color=7
-        pad `comment both`  20,392,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,346,904,197  name=`2 Zusammensetzen`  color=7
+        comment both  20,392,300,50  valuebox[fontsize=9,stringtype=Comment]
         node both  562,393,218,19
         node plain  482,432,85,19
-        input `By Rive@Update`  392,447
-        input `Rive Picture@Update`  796,447
+        input `By Rive`@Update  392,447
+        input `Rive Picture`@Update  796,447
         node shown  390,471,409,19
-        output `Output@Update`  392,510
+        output Output@Update  392,510
     }
 }
 

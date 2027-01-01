@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep document "../00_Common/Common.vl"
@@ -12,11 +12,11 @@ definitions Nodevember.Days {
 
     // Hilfsnode: Mittelfarbe aller Stiche, die zu Garn K gehören (bleibt unbenutzt das Garn, bleibt seine Farbe).
 
-    // Hilfsnode: welches Garn liegt einer Farbe am nächsten?  C#:  argmin_c |center[c] - color|²
-
     // 1 Motiv – das eingebaute Winterbild (Himmel, Mond, Hügel, Tannen, Hütte, Schnee) wird je Stich 5x5 abgetastet und gemittelt.
     // C#:  sky = lerp(nacht, abend, clamp(v/0.72)^1.6);  moon = sqrt((u-0.72)² + 0.64(v-0.24)²)
     //      farHills = 0.66 + 0.045 sin(7u+1) + 0.02 sin(19u);  snow = 0.84 + 0.02 sin(5u+2)
+
+    // Hilfsnode: welches Garn liegt einer Farbe am nächsten?  C#:  argmin_c |center[c] - color|²
 
     // Wo steht die Nadel im Raster?
     // C#:  cellSize = 1.4 / max(rows, 1);
@@ -73,95 +73,95 @@ definitions Nodevember.Days {
 
     layout {
         oldRegionBounds
-        process Day03  100,0
-        pad `comment#1`  40,20,560,51  valuebox[stringtype=Comment]
-        pad `comment#2`  40,100,240,34  valuebox[stringtype=Comment]
-        pad `comment#3`  40,150,240,51  valuebox[stringtype=Comment]
-        pad `comment#4`  40,180,240,34  valuebox[stringtype=Comment]
-        pad `comment#5`  300,230,560,68  valuebox[stringtype=Comment]
-        process StitchBoard  500,300
-        pad `comment#6`  640,400,360,62  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#7`  1080,400,320,62  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#8`  1420,400,360,62  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#9`  40,430,240,85  valuebox[stringtype=Comment]
-        process StitchGroup  300,430
-        operation NeedleToCell  640,500,380,360 {
-            input Columns  662,550
-            input Rows  752,550
-            input Needle  822,550
-            pad Stoffhoehe  902,550  comment=Stoffhoehe
-            node columnsF  660,590
-            node rowsF  750,590
-            node grid  660,650,95,19
-            node rowsMin  940,650,45,19
-            node half  660,700,25,19
-            node cellSize  900,700,45,19
-            node inCells  820,740,85,19
-            node shifted  660,790,165,19
-            output `Needle Cell`  662,830
+        process Day03  580,0
+        comment #1  520,20,560,51  valuebox[stringtype=Comment]
+        comment #2  520,100,240,34  valuebox[stringtype=Comment]
+        comment #3  520,150,240,51  valuebox[stringtype=Comment]
+        comment #4  780,230,560,68  valuebox[stringtype=Comment]
+        comment #5  520,231,240,34  valuebox[stringtype=Comment]
+        process StitchBoard  980,349
+        comment #6  358,400,360,62  valuebox[fontsize=9,stringtype=Comment]
+        comment #7  1560,400,320,62  valuebox[fontsize=9,stringtype=Comment]
+        comment #8  1900,400,360,62  valuebox[fontsize=9,stringtype=Comment]
+        comment #9  919,409,240,85  valuebox[stringtype=Comment]
+        process StitchGroup  780,430
+        operation NeedleToCell  358,500,380,360 {
+            input Columns  380,550
+            input Rows  470,550
+            input Needle  540,550
+            pad Stoffhoehe  620,550  comment=Stoffhoehe
+            node columnsF  378,590
+            node rowsF  468,590
+            node grid  378,650,95,19
+            node rowsMin  658,650,45,19
+            node half  378,700,25,19
+            node cellSize  618,700,45,19
+            node inCells  538,740,85,19
+            node shifted  378,790,165,19
+            output `Needle Cell`  380,830
         }
-        operation CellCenter  1080,500,260,300 {
-            input Index  1102,550
-            input Columns  1182,550
-            node column  1100,590,85,19
-            node row  1220,590,85,19
-            node columnF  1100,630
-            node rowF  1220,630
-            node corner  1100,680,125,19
-            node center  1100,720,25,19
-            output Center  1102,760
+        operation CellCenter  1560,500,260,300 {
+            input Index  1582,550
+            input Columns  1662,550
+            node column  1580,590,85,19
+            node row  1700,590,85,19
+            node columnF  1580,630
+            node rowF  1700,630
+            node corner  1580,680,125,19
+            node center  1580,720,25,19
+            output Center  1582,760
         }
-        operation AutoStitch  1420,500,260,300  manualsignature {
-            input Progress  1442,550
-            input First  1502,550
-            input Progress#2  1562,550
-            input Second  1622,550
-            node sinceFirst  1440,590,65,19
-            node sinceSecond  1560,590,65,19
-            node firstDone  1440,630,45,19
-            node secondDone  1560,630,45,19
-            node amount  1440,680,125,19
-            output Amount  1442,720
-            link `sinceSecond.Input` <- Progress#2
+        operation AutoStitch  1900,500,283,300  manualsignature {
+            input Progress  1925,537
+            input Progress#2  2045,537
+            input First  1985,555
+            input Second  2105,555
+            node sinceFirst  1923,590,65,19
+            node sinceSecond  2043,590,65,19
+            node firstDone  1923,630,45,19
+            node secondDone  2043,630,45,19
+            node amount  1923,680,125,19
+            output Amount  1925,720
+            link sinceSecond.Input <- Progress#2
         }
-        process StitchImage  300,530
-        pad `comment#10`  300,570,240,51  valuebox[stringtype=Comment]
-        process StitchKMeansStep  300,630
-        process StitchClusterMean  300,730
-        process StitchNearest  300,830
-        pad `comment#11`  40,930,240,102  valuebox[stringtype=Comment]
-        process StitchPalette  300,930
-        process StitchSortByLuma  300,1030
-        pad `comment#12`  40,1130,240,102  valuebox[stringtype=Comment]
-        process StitchChart  300,1130
-        process StitchRoute  300,1230
-        process PickByLuma  300,1330
-        process StartYarns  300,1430
-        process StitchKeys  300,1530
-        process StitchCross  300,1630
-        process GridPoint  300,1730
-        process RouteKey  300,1830
-        process SnakeCell  300,1930
-        process InBox  300,2030
-        process PineShape  300,2130
-        process PineMask  300,2230
-        process WaveLine  300,2330
-        process SkyColor  300,2430
-        process SceneColor  300,2530
-        process SampleAxis  300,2630
-        process SamplePlace  300,2730
-        process NeedleDraw  300,2830
-        process YarnBundle  300,2930
-        process ChartDots  300,3030
-        process StitchStatus  300,3130
-        process NeedleSize  300,3230
-        process RoundTo  300,3330
-        process ThreadLook  300,3430
-        process SewDrive  300,3530
-        process NeedleMove  300,3630
-        process StitchInkDraw  300,3730
-        process StitchCloth  300,3830
-        process StitchControl  300,3930
+        process StitchImage  780,530
+        comment #10  18,570,240,51  valuebox[stringtype=Comment]
+        process StitchKMeansStep  780,630
+        process StitchClusterMean  780,730
+        process StitchNearest  780,830
+        comment #11  520,930,240,102  valuebox[stringtype=Comment]
+        process StitchPalette  780,930
+        process StitchSortByLuma  780,1030
+        comment #12  520,1130,240,102  valuebox[stringtype=Comment]
+        process StitchChart  780,1130
+        process StitchRoute  780,1230
+        process PickByLuma  780,1330
+        process StartYarns  780,1430
+        process StitchKeys  780,1530
+        process StitchCross  780,1630
+        process GridPoint  780,1730
+        process RouteKey  780,1830
+        process SnakeCell  780,1930
+        process InBox  780,2030
+        process PineShape  780,2130
+        process PineMask  780,2230
+        process WaveLine  780,2330
+        process SkyColor  780,2430
+        process SceneColor  780,2530
+        process SampleAxis  780,2630
+        process SamplePlace  780,2730
+        process NeedleDraw  780,2830
+        process YarnBundle  780,2930
+        process ChartDots  780,3030
+        process StitchStatus  780,3130
+        process NeedleSize  780,3230
+        process RoundTo  780,3330
+        process ThreadLook  780,3430
+        process SewDrive  780,3530
+        process NeedleMove  780,3630
+        process StitchInkDraw  780,3730
+        process StitchCloth  780,3830
+        process StitchControl  780,3930
     }
 }
 
@@ -200,31 +200,31 @@ process Nodevember.Days.Day03 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#3`  20,171,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,238,1798,227  name=`1 · Eingabe`  color=3
-        pad `comment mouse`  20,284,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  864,284
-        input `Hand@Update`  392,299
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
+        comment #3  20,171,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,238,1798,227  name=`1 · Eingabe`  color=3
+        comment mouse  20,284,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  864,284
+        input Hand@Update  392,299
         node padInput  862,308,425,19
         node mouse  390,323,125,19
         node stitchControl  430,369,1213,19
-        output `Rumble@Update`  1698,416
-        frame `frame#2`  10,499,1798,175  name=`2 · Logik`  color=7
-        pad `comment stitchBoard`  20,545,300,103  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  1698,416
+        frame #2  10,499,1798,175  name=`2 · Logik`  color=7
+        comment stitchBoard  20,545,300,103  valuebox[fontsize=9,stringtype=Comment]
         node stitchBoard  826,582,325,19
         node stitchCloth  666,629,525,19
-        frame `frame#3`  10,708,1798,221  name=`3 · Zeichnen`  color=9
-        pad `comment stitchInkDraw`  20,754,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1684,754
+        frame #3  10,708,1798,221  name=`3 · Zeichnen`  color=9
+        comment stitchInkDraw  20,754,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  1684,754
         node shown  1682,778,65,19
         node stitchInkDraw  946,817,720,19
         node hudDraw  1711,817,67,19
         node group  946,856,720,19
-        output `Layer@Update`  948,895
-        link `padInput.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  948,895
+        link padInput.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -304,67 +304,67 @@ process Nodevember.Days.StitchBoard {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,173,2270,358  name=`1 Muster`  color=3
-        pad `comment cache1`  20,219,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Columns@Update`#2  390,219
-        input `Columns@Update`  626,219
-        input `Yarn Count@Update`  826,219
-        input `Seed@Update`  1026,219
-        output `Columns Out@Update`  390,243
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,173,2270,358  name=`1 Muster`  color=3
+        comment cache1  20,219,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Columns@Update#2  390,219
+        input Columns@Update  626,219
+        input `Yarn Count`@Update  826,219
+        input Seed@Update  1026,219
+        output `Columns Out`@Update  390,243
         region cache1  506,243,1744,232 {
-            border `columns@top`  626,249
-            border `yarnCount@top`  826,249
-            border `seed@top`  1026,249
+            border columns@top  626,249
+            border yarnCount@top  826,249
+            border seed@top  1026,249
             node stitchChart  624,273,405,19
             node count  2114,338,125,26
             node toFloat32  2114,384,62,26
             node repeat1  1423,430,65,19
             node op  2114,430,25,19
-            border `rows@bottom`  626,469
-            border `cells@bottom`  525,469
-            border `tones@bottom`  1543,469
-            border `firstOrder@bottom`  1640,469
-            border `secondOrder@bottom`  1740,469
-            border `output@bottom`  2116,469
-            border `result@bottom`  1425,469
+            border rows@bottom  626,469
+            border cells@bottom  525,469
+            border tones@bottom  1543,469
+            border firstOrder@bottom  1640,469
+            border secondOrder@bottom  1740,469
+            border output@bottom  2116,469
+            border result@bottom  1425,469
         }
-        output `Rows@Update`  664,493
-        output `Cells@Update`  525,497
-        output `Tones@Update`  1543,497
-        frame `frame#2`  10,565,2270,140  name=`2 Nadel`  color=7
-        pad `comment needleToCell`  20,611,300,68  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment togEdge`  20,611,300,120  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#3`  10,739,2270,319  name=`3 Neustart und Fortschritt`  color=9
-        input `Reset@Update`  1129,785
+        output Rows@Update  664,493
+        output Cells@Update  525,497
+        output Tones@Update  1543,497
+        frame #2  10,565,2270,140  name=`2 Nadel`  color=7
+        comment needleToCell  20,611,300,68  valuebox[fontsize=9,stringtype=Comment]
+        comment togEdge  20,611,300,120  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,739,2270,319  name=`3 Neustart und Fortschritt`  color=9
+        input Reset@Update  1129,785
         node togEdge  1127,809,56,19
         node clear  1087,848,45,19
-        pad `this.Auto`  1914,889
-        input `Auto Speed@Update`  2008,889
+        pad this.Auto  1914,889
+        input `Auto Speed`@Update  2008,889
         node autoStart  1838,913,151,19
         node autoSpeed  2006,913,45,19
-        input `Needle Speed@Update`  897,950
+        input `Needle Speed`@Update  897,950
         node autoNext  1838,952,172,19
         node speed  895,974,45,19
-        input `Needle@Update`  448,989
-        input `Columns@Update`#3  537,989
-        input `Needle Radius@Update`  697,989
-        input `Stitch@Update`  817,989
-        pad `this.Manual`  1257,989
+        input Needle@Update  448,989
+        input Columns@Update#3  537,989
+        input `Needle Radius`@Update  697,989
+        input Stitch@Update  817,989
+        pad this.Manual  1257,989
         node progress  1838,991,280,19
         node needleToCell  446,1013,183,19
         node radius  695,1013,45,19
         node gain  815,1013,85,19
         node manualStart  1087,1013,341,19
-        pad `this.Auto`#2  1903,1024
-        frame `frame#4`  10,1092,2270,485  name=`4 Jede Zelle`  color=5
-        pad `comment foreach1`  20,1138,300,172  valuebox[fontsize=9,stringtype=Comment]
-        input `Columns@Update`#4  608,1138
+        pad this.Auto#2  1903,1024
+        frame #4  10,1092,2270,485  name=`4 Jede Zelle`  color=5
+        comment foreach1  20,1138,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input Columns@Update#4  608,1138
         region foreach1  427,1162,1548,359 {
-            border `first@top`  1640,1168
-            border `second@top`  1740,1168
-            border `input2@top`  1089,1168
+            border first@top  1640,1168
+            border second@top  1740,1168
+            border input2@top  1089,1168
             input Index  528,1192
             node cellCenter  526,1216,85,19
             node distance  446,1255,85,19
@@ -374,18 +374,18 @@ process Nodevember.Days.StitchBoard {
             node min2  446,1411,45,19
             node autoStitch  1638,1437,205,19
             node max5  1638,1476,325,19
-            border `result2@bottom`  448,1515
-            border `result3@bottom`  1640,1515
-            link `cellCenter.Columns` <- `Columns@Update`#4
+            border result2@bottom  448,1515
+            border result3@bottom  1640,1515
+            link cellCenter.Columns <- Columns@Update#4
         }
-        pad `this.Manual`#2  448,1543
-        output `Shown@Update`  1640,1543
-        link `Columns Out@Update` <- `Columns@Update`#2
-        link `autoStart.Input` <- `this.Auto`
-        link `needleToCell.Columns` <- `Columns@Update`#3
-        link `manualStart.Input` <- `this.Manual`
-        link `this.Auto`#2 <- progress
-        link `this.Manual`#2 <- `foreach1.result2`
+        pad this.Manual#2  448,1543
+        output Shown@Update  1640,1543
+        link `Columns Out`@Update <- Columns@Update#2
+        link autoStart.Input <- this.Auto
+        link needleToCell.Columns <- Columns@Update#3
+        link manualStart.Input <- this.Manual
+        link this.Auto#2 <- progress
+        link this.Manual#2 <- foreach1.result2
     }
 }
 
@@ -413,15 +413,15 @@ process Nodevember.Days.StitchGroup {
     }
 
     layout {
-        pad `comment bothPoints`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Count@Update`  42,109
-        input `Points@Update`  134,109
-        input `More Points@Update`  208,109
-        input `Keys@Update`  436,109
-        input `More Keys@Update`  497,109
+        comment bothPoints  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Count@Update  42,109
+        input Points@Update  134,109
+        input `More Points`@Update  208,109
+        input Keys@Update  436,109
+        input `More Keys`@Update  497,109
         node bothPoints  132,133,79,19
         node bothKeys  434,133,66,19
-        pad `comment bothKeys`  764,133,280,74  valuebox[fontsize=9,stringtype=Comment]
+        comment bothKeys  764,133,280,74  valuebox[fontsize=9,stringtype=Comment]
         region foreach1  112,168,602,281 {
             input Index  658,198
             region delegate1  336,222,337,164 {
@@ -432,9 +432,9 @@ process Nodevember.Days.StitchGroup {
                 output Result  436,354
             }
             node picked  132,404,186,19
-            border `result@bottom`  134,443
+            border result@bottom  134,443
         }
-        output `Groups@Update`  134,471
+        output Groups@Update  134,471
     }
 }
 
@@ -469,33 +469,33 @@ process Nodevember.Days.StitchImage {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,91  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,214,812,316  name=Proben  color=3
-        pad `comment cells`  20,260,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Columns@Update`  392,260
-        input `Rows@Update`  472,260
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,91  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,214,812,316  name=Proben  color=3
+        comment cells  20,260,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Columns@Update  392,260
+        input Rows@Update  472,260
         node cells  390,284,85,19
         node sampleCount  390,323,65,19
-        input `Columns@Update`#2  673,334
-        input `Rows@Update`#2  754,334
+        input Columns@Update#2  673,334
+        input Rows@Update#2  754,334
         region samples  542,358,226,145 {
             input Index  593,388
             node place  591,412,165,19
             node color  561,458,195,19
-            border `result@bottom`  563,497
-            link `place.Columns` <- `Columns@Update`#2
-            link `place.Rows` <- `Rows@Update`#2
+            border result@bottom  563,497
+            link place.Columns <- Columns@Update#2
+            link place.Rows <- Rows@Update#2
         }
-        frame `frame#2`  10,564,812,212  name=Mitteln  color=7
-        pad `comment chunks`  20,610,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,564,812,212  name=Mitteln  color=7
+        comment chunks  20,610,300,39  valuebox[fontsize=9,stringtype=Comment]
         node chunks  561,611,65,19
         region colors  542,646,96,75 {
-            border `input@top`  563,652
+            border input@top  563,652
             node mean  561,676,65,19
-            border `result2@bottom`  563,715
+            border result2@bottom  563,715
         }
-        output `Colors@Update`  563,743
+        output Colors@Update  563,743
     }
 }
 
@@ -523,31 +523,31 @@ process Nodevember.Days.StitchKMeansStep {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Colors@Update`  221,179
-        input `Centers@Update`  295,179
-        input `Centers@Update`#2  441,198
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Colors@Update  221,179
+        input Centers@Update  295,179
+        input Centers@Update#2  441,198
         region foreach1  200,203,110,75 {
-            border `color@top`  221,209
+            border color@top  221,209
             node nearest  219,233,79,19
-            border `result@bottom`  221,272
+            border result@bottom  221,272
         }
-        pad `comment foreach1`  648,203,280,56  valuebox[fontsize=9,stringtype=Comment]
+        comment foreach1  648,203,280,56  valuebox[fontsize=9,stringtype=Comment]
         node clusters  439,222,65,19
         node ids  379,261,65,19
-        input `Colors@Update`#2  61,272
-        input `Centers@Update`#3  541,272
+        input Colors@Update#2  61,272
+        input Centers@Update#3  541,272
         region foreach2  40,296,521,75 {
-            border `fallback@top`  541,302
-            border `k@top`  381,302
+            border fallback@top  541,302
+            border k@top  381,302
             node mean  59,326,485,19
-            border `result2@bottom`  61,365
-            link `fallback@top` <- `Centers@Update`#3
-            link `mean.Colors` <- `Colors@Update`#2
+            border result2@bottom  61,365
+            link fallback@top <- Centers@Update#3
+            link mean.Colors <- Colors@Update#2
         }
-        output `Next@Update`  61,393
-        link `clusters.Input` <- `Centers@Update`#2
+        output Next@Update  61,393
+        link clusters.Input <- Centers@Update#2
     }
 }
 
@@ -574,9 +574,9 @@ process Nodevember.Days.StitchClusterMean {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Keys@Update`  438,109
-        input `K@Update`  567,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Keys@Update  438,109
+        input K@Update  567,109
         region delegate1  337,133,244,164 {
             input Item  356,163
             input Index  499,163
@@ -584,16 +584,16 @@ process Nodevember.Days.StitchClusterMean {
             node same  436,226,134,19
             output Result  438,265
         }
-        pad `comment delegate1`  636,133,280,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Colors@Update`  152,291
+        comment delegate1  636,133,280,56  valuebox[fontsize=9,stringtype=Comment]
+        input Colors@Update  152,291
         node members  150,315,81,19
         node memberCount  50,363,65,19
-        input `Fallback@Update`  252,378
+        input Fallback@Update  252,378
         node isEmpty  50,402,65,19
         node alone  250,402,65,19
         node safe  50,441,205,19
         node average  50,480,65,19
-        output `Mean@Update`  52,519
+        output Mean@Update  52,519
     }
 }
 
@@ -621,11 +621,11 @@ process Nodevember.Days.StitchNearest {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Centers@Update`  246,109
-        input `Color@Update`  327,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Centers@Update  246,109
+        input Color@Update  327,109
         region foreach1  91,133,407,241 {
-            border `input@top`  246,139
+            border input@top  246,139
             node diff  244,163,85,19
             node axis  244,202,150,19
             node y2  210,250,112,19
@@ -633,12 +633,12 @@ process Nodevember.Days.StitchNearest {
             node xy  110,290,105,19
             node z2  421,290,65,19
             node distance  110,329,316,19
-            border `result@bottom`  112,368
+            border result@bottom  112,368
         }
-        pad `comment foreach1`  548,133,280,39  valuebox[fontsize=9,stringtype=Comment]
+        comment foreach1  548,133,280,39  valuebox[fontsize=9,stringtype=Comment]
         node smallest  110,396,65,19
         node found  50,435,65,19
-        output `Index@Update`  52,474
+        output Index@Update  52,474
     }
 }
 
@@ -675,38 +675,38 @@ process Nodevember.Days.StitchPalette {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1079,160  name=Startfarben  color=3
-        pad `comment ramp`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Colors@Update`  780,208
-        node ramp  778,232,65,19
-        input `Count@Update`  930,254
-        input `Seed@Update`  1020,254
-        node guess  748,278,275,19
-        frame `frame#2`  10,356,1079,181  name=`Vierzehn Runden`  color=7
-        pad `comment#3`  20,402,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Colors@Update`#2  524,403
-        region rounds  475,427,296,83 {
-            border `acc1@top`  750,433
-            input Index  656,457
-            node better  522,465,91,19
-            border `acc1@bottom`  494,504
-            link `better.Colors` <- `Colors@Update`#2
+        comment #1  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  100,144,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  324,243,684,174  name=Startfarben  color=3
+        comment ramp  339,284,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Colors@Update#2  669,289
+        node ramp  667,324,65,19
+        input Count@Update  849,338
+        input Seed@Update  939,338
+        node guess  667,373,275,19
+        frame #2  248,471,642,214  name=`Vierzehn Runden`  color=7
+        comment #3  263,517,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Colors@Update#3  645,522
+        region rounds  628,557,202,101 {
+            border acc1@top  669,563
+            node better  643,598,91,19
+            input Index  779,603
+            border acc1@bottom  645,652
+            link better.Colors <- Colors@Update#3
         }
-        frame `frame#3`  10,572,1079,212  name=Ergebnis  color=9
-        pad `comment darkToLight`  20,618,300,56  valuebox[fontsize=9,stringtype=Comment]
-        node darkToLight  492,618,220,19
-        input `Colors@Update`#3  411,629
-        output `Centers@Update`  532,651
-        region match  390,653,119,75 {
-            border `color@top`  411,659
-            node nearest  409,683,88,19
-            border `result@bottom`  411,722
-            link `color@top` <- `Colors@Update`#3
+        frame #3  100,739,872,255  name=Ergebnis  color=9
+        comment darkToLight  115,785,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Colors@Update  502,790
+        node darkToLight  642,816,220,19
+        region match  485,824,118,101 {
+            border color@top  502,830
+            node nearest  500,865,88,19
+            border result@bottom  502,919
         }
-        output `Tones@Update`  758,671
-        output `Cells@Update`  411,750
+        output Centers@Update  644,870
+        output Tones@Update  859,870
+        output Cells@Update  502,960
+        link ramp.Colors <- Colors@Update#2
     }
 }
 
@@ -737,29 +737,29 @@ process Nodevember.Days.StitchSortByLuma {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Colors@Update`  232,109
-        region foreach1  126,133,302,201 {
-            border `input@top`  232,139
-            node c  230,163,65,19
-            node r  145,211,65,19
-            node g  260,211,65,19
-            node rg  145,250,120,19
-            node b  351,250,65,19
-            node value  145,289,211,19
-            border `result@bottom`  147,328
+        comment #1  20,17,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Colors@Update  232,81
+        region foreach1  126,105,302,222 {
+            border input@top  232,111
+            node c  230,135,65,19
+            node r  145,183,65,19
+            node g  260,194,65,19
+            node b  351,222,65,19
+            node rg  145,243,120,19
+            node value  145,282,211,19
+            border result@bottom  147,321
         }
-        pad `comment foreach1`  557,133,280,56  valuebox[fontsize=9,stringtype=Comment]
+        comment foreach1  557,133,280,56  valuebox[fontsize=9,stringtype=Comment]
         node order  145,356,220,19
-        input `Colors@Update`#2  61,367
+        input Colors@Update#2  61,367
         region foreach2  40,391,342,75 {
-            border `index@top`  362,397
+            border index@top  362,397
             node item  59,421,306,19
-            border `result2@bottom`  61,460
-            link `item.Input` <- `Colors@Update`#2
+            border result2@bottom  61,460
+            link item.Input <- Colors@Update#2
         }
-        output `Lumas@Update`  462,410
-        output `Sorted@Update`  61,488
+        output Lumas@Update  462,410
+        output Sorted@Update  61,488
     }
 }
 
@@ -795,30 +795,30 @@ process Nodevember.Days.StitchChart {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Columns@Update`  413,197
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
+        input Columns@Update  413,197
         node columnsF  411,221,65,19
-        pad `comment columnsF`  788,221,280,56  valuebox[fontsize=9,stringtype=Comment]
+        comment columnsF  788,221,280,56  valuebox[fontsize=9,stringtype=Comment]
         node columnsC  411,260,65,19
         node tall  411,299,65,19
         node tallRounded  411,338,65,19
-        input `Yarn Count@Update`  516,367
+        input `Yarn Count`@Update  516,367
         node rowsC  411,377,65,19
         node yarnsF  514,391,65,19
-        node high  411,416,65,19
+        node high  411,426,65,19
         node wide  330,430,65,19
         node yarnsC  514,430,65,19
-        output `Rows@Update`  451,449
-        node image  330,469,86,19
         node yarns  514,469,65,19
-        input `Seed@Update`  700,484
-        node palette  330,508,373,19
-        output `Cells@Update`  370,541
-        node route  50,561,85,19
-        output `Tones@Update`  516,561
-        output `First Order@Update`  52,600
-        output `Second Order@Update`  190,608
+        node image  330,475,86,19
+        output Rows@Update  435,480
+        input Seed@Update  700,484
+        node palette  330,514,373,19
+        node route  50,563,85,19
+        output Tones@Update  516,567
+        output Cells@Update  332,568
+        output `First Order`@Update  52,602
+        output `Second Order`@Update  190,610
     }
 }
 
@@ -868,21 +868,21 @@ process Nodevember.Days.StitchRoute {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1908,488  name=Schlüssel  color=3
-        pad `comment total`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Columns@Update`  1770,155
-        input `Rows@Update`  1850,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1908,488  name=Schlüssel  color=3
+        comment total  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Columns@Update  1770,155
+        input Rows@Update  1850,155
         node total  1768,179,85,19
         node walk  1154,241,65,19
         pad startYarn  407,245,35,15  comment=startYarn
         pad startRun  1502,245,35,15  comment=startRun
-        input `Columns@Update`#2  1244,252
-        input `Cells@Update`  1332,252
+        input Columns@Update#2  1244,252
+        input Cells@Update  1332,252
         region steps  390,276,1350,294 {
-            border `index@top`  1156,282
-            border `acc1@top`  1504,282
-            border `acc2@top`  409,282
+            border index@top  1156,282
+            border acc1@top  1504,282
+            border acc2@top  409,282
             node snake  1154,306,181,19
             node same  1060,353,65,19
             node other  1060,392,65,19
@@ -890,32 +890,32 @@ process Nodevember.Days.StitchRoute {
             node begins  1060,431,158,19
             node run  1060,470,394,19
             node key  672,517,334,19
-            border `acc1@bottom`  1504,563
-            border `acc2@bottom`  409,563
-            border `result@bottom`  1720,563
-            border `result2@bottom`  632,563
-            border `result3@bottom`  1002,563
-            link `snake.Columns` <- `Columns@Update`#2
+            border acc1@bottom  1504,563
+            border acc2@bottom  409,563
+            border result@bottom  1720,563
+            border result2@bottom  632,563
+            border result3@bottom  1002,563
+            link snake.Columns <- Columns@Update#2
         }
-        frame `frame#2`  10,631,1908,169  name=Reihenfolge  color=7
-        pad `comment keys`  20,677,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,631,1908,169  name=Reihenfolge  color=7
+        comment keys  20,677,300,39  valuebox[fontsize=9,stringtype=Comment]
         node keys  630,677,376,19
         node order  630,716,65,19
         node ranks  690,755,65,19
-        frame `frame#3`  10,834,1908,261  name=`Zurück ins Raster`  color=9
-        pad `comment places`  20,880,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,834,1908,261  name=`Zurück ins Raster`  color=9
+        comment places  20,880,300,39  valuebox[fontsize=9,stringtype=Comment]
         region places  730,886,1064,153 {
-            border `index2@top`  1720,892
+            border index2@top  1720,892
             node behind  1718,916,65,19
             node rankA  750,955,65,19
             node rankB  1658,955,65,19
             node first  750,994,65,19
             node second  1658,994,65,19
-            border `result4@bottom`  752,1033
-            border `result5@bottom`  1660,1033
+            border result4@bottom  752,1033
+            border result5@bottom  1660,1033
         }
-        output `First@Update`  752,1061
-        output `Second@Update`  1660,1061
+        output First@Update  752,1061
+        output Second@Update  1660,1061
     }
 }
 
@@ -938,20 +938,20 @@ process Nodevember.Days.PickByLuma {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Lumas@Update`  122,162
-        input `Target@Update`  190,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Lumas@Update  122,162
+        input Target@Update  190,162
         region darker  101,186,104,114 {
-            border `input@top`  122,192
+            border input@top  122,192
             node below  120,216,72,19
             node one  120,255,65,19
-            border `result@bottom`  122,294
+            border result@bottom  122,294
         }
         node place  120,322,65,19
-        input `Sorted@Update`  42,337
+        input Sorted@Update  42,337
         node color  40,361,85,19
-        output `Color@Update`  42,400
+        output Color@Update  42,400
     }
 }
 
@@ -988,46 +988,46 @@ process Nodevember.Days.StartYarns {
 
     layout {
         manualsignatures[Update]
-        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1220,232  name=Umfang  color=3
-        pad `comment darkest`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Sorted@Update`#2  1106,155
+        comment #2  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1220,232  name=Umfang  color=3
+        comment darkest  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Sorted@Update#2  1106,155
         node total  1104,179,65,19
-        input `Lumas@Update`  486,207
+        input Lumas@Update  486,207
         node lastAt  1104,218,65,19
         node darkest  484,231,65,19
-        input `Lumas@Update`#2  1036,233
+        input Lumas@Update#2  1036,233
         node brightest  1034,257,74,19
         node range  1034,296,166,19
-        frame `frame#2`  10,375,1220,455  name=`Je Garn eine Farbe`  color=7
-        pad `comment random`  20,421,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Count@Update`#2  392,421
-        input `Seed@Update`  750,421
-        input `Count@Update`  812,421
-        input `Count@Update`#3  948,421
-        node random  626,445,189,19
-        node many  946,445,65,19
-        input `Lumas@Update`#3  1062,456
-        input `Sorted@Update`  1130,456
-        region picks  466,480,679,294 {
-            input Index#2  546,510
-            input Index  879,510
-            node number  544,534,65,19
-            node jitter  626,534,256,19
-            node place  544,573,86,19
-            node share  544,612,407,19
-            node span  544,651,495,19
-            node target  484,690,65,19
-            node found  484,729,648,19
-            border `result@bottom`  486,768
-            link `number.Input` <- Index#2
-            link `found.Lumas` <- `Lumas@Update`#3
+        frame #2  10,362,1248,482  name=`Je Garn eine Farbe`  color=7
+        input Seed@Update  750,408
+        input Count@Update  812,408
+        input Count@Update#2  948,408
+        comment random  20,421,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Count@Update#3  392,421
+        node random  626,432,189,19
+        node many  946,432,65,19
+        input Sorted@Update  1130,446
+        region picks  466,481,679,294 {
+            input Index#2  546,511
+            input Index  879,511
+            node number  544,535,65,19
+            node jitter  626,535,256,19
+            node place  544,574,86,19
+            node share  544,613,407,19
+            node span  544,652,495,19
+            node target  484,691,65,19
+            node found  484,730,648,19
+            border result@bottom  486,769
+            link number.Input <- Index#2
+            link found.Lumas <- Lumas@Update#3
         }
-        output `Yarns@Update`  486,796
-        link `total.Input` <- `Sorted@Update`#2
-        link `brightest.Input` <- `Lumas@Update`#2
-        link `many.Input` <- `Count@Update`#3
-        link `picks.Iteration Count` <- `Count@Update`#2
+        input Lumas@Update#3  1164,681
+        output Yarns@Update  486,810
+        link total.Input <- Sorted@Update#2
+        link brightest.Input <- Lumas@Update#2
+        link many.Input <- Count@Update#2
+        link picks.`Iteration Count` <- Count@Update#3
     }
 }
 
@@ -1051,27 +1051,27 @@ process Nodevember.Days.StitchKeys {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Shown@Update`  42,162
-        input `Shown@Update`#2  202,162
-        input `Shown@Update`#3  362,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Shown@Update  42,162
+        input Shown@Update#2  202,162
+        input Shown@Update#3  362,162
         node empty  40,186,65,19
         node begun  200,186,65,19
         node crossed  360,186,65,19
-        input `Yarn@Update`  121,201
-        input `Yarn@Update`#2  281,201
-        input `Yarn@Update`#3  441,201
+        input Yarn@Update  121,201
+        input Yarn@Update#2  281,201
+        input Yarn@Update#3  441,201
         node chart  40,225,84,19
         node first  200,225,84,19
         node second  360,225,84,19
-        output `Chart@Update`  42,264
-        output `First@Update`  202,264
-        output `Second@Update`  362,264
-        link `begun.Input` <- `Shown@Update`#2
-        link `crossed.Input` <- `Shown@Update`#3
-        link `first.Input 2` <- `Yarn@Update`#2
-        link `second.Input 2` <- `Yarn@Update`#3
+        output Chart@Update  42,264
+        output First@Update  202,264
+        output Second@Update  362,264
+        link begun.Input <- Shown@Update#2
+        link crossed.Input <- Shown@Update#3
+        link first.`Input 2` <- Yarn@Update#2
+        link second.`Input 2` <- Yarn@Update#3
     }
 }
 
@@ -1118,55 +1118,55 @@ process Nodevember.Days.StitchCross {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1230,229  name=Zelle  color=3
-        pad `comment half`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Cell@Update`  971,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1230,229  name=Zelle  color=3
+        comment half  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Cell@Update  971,208
         node half  969,232,65,19
-        input `Fill@Update`  753,235
+        input Fill@Update  753,235
         node open  691,259,65,19
-        input `Cell@Update`#2  814,274
-        input `Corner@Update`#2  399,275
+        input Cell@Update#2  814,274
+        input Corner@Update#2  399,275
         node halves  969,280,96,19
-        input `Corner@Update`  895,295
+        input Corner@Update  895,295
         node inset  691,298,126,19
         node corner  397,299,150,19
         node center  893,319,81,19
-        input `Cell@Update`#3  1110,323
-        input `Fill@Update`#2  1172,323
+        input Cell@Update#3  1110,323
+        input Fill@Update#2  1172,323
         node x  397,347,181,19
         node y  631,347,65,19
         node long  1108,347,66,19
-        output `Center@Update`  895,358
-        frame `frame#2`  10,425,1230,299  name=`Erster Faden`  color=7
-        pad `comment bottom`  20,471,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Center@Update  895,358
+        frame #2  10,425,1230,299  name=`Erster Faden`  color=7
+        comment bottom  20,471,300,39  valuebox[fontsize=9,stringtype=Comment]
         node bottom  631,472,65,19
-        input `Shown@Update`  853,472
+        input Shown@Update  853,472
         node part1  851,496,65,19
         node start1  571,511,65,19
         node grow1  791,535,65,19
-        output `First Start@Update`  611,544
+        output `First Start`@Update  611,544
         node shrink1  791,574,65,19
         node way1  731,613,65,19
         node end1  571,652,165,19
-        output `First End@Update`  573,691
-        frame `frame#3`  10,758,1230,308  name=`Zweiter Faden`  color=9
-        pad `comment start2`  20,804,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output `First End`@Update  573,691
+        frame #3  10,758,1230,308  name=`Zweiter Faden`  color=9
+        comment start2  20,804,300,39  valuebox[fontsize=9,stringtype=Comment]
         node start2  397,805,65,19
-        input `Shown@Update`#2  739,805
+        input Shown@Update#2  739,805
         node rest  737,829,65,19
-        output `Second Start@Update`  437,838
+        output `Second Start`@Update  437,838
         node part2  737,868,65,19
         node grow2  677,907,65,19
         node way2  559,955,65,19
         node end2  397,994,167,19
-        output `Second End@Update`  399,1033
-        link `inset.Input 3` <- `Cell@Update`#2
-        link `corner.Input` <- `Corner@Update`#2
-        link `long.Input` <- `Cell@Update`#3
-        link `long.Input 2` <- `Fill@Update`#2
-        link `rest.Input` <- `Shown@Update`#2
+        output `Second End`@Update  399,1033
+        link inset.`Input 3` <- Cell@Update#2
+        link corner.Input <- Corner@Update#2
+        link long.Input <- Cell@Update#3
+        link long.`Input 2` <- Fill@Update#2
+        link rest.Input <- Shown@Update#2
     }
 }
 
@@ -1189,24 +1189,24 @@ process Nodevember.Days.GridPoint {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  42,162
-        input `Columns@Update`  110,162
-        input `Index@Update`#2  192,162
-        input `Columns@Update`#2  260,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  42,162
+        input Columns@Update  110,162
+        input Index@Update#2  192,162
+        input Columns@Update#2  260,162
         node column  40,186,72,19
         node row  190,186,72,19
         node columnF  40,225,65,19
         node rowF  190,225,65,19
         node place  40,264,155,19
-        input `Cell@Update`  340,279
+        input Cell@Update  340,279
         node scaled  40,303,303,19
-        input `Origin@Update`  401,318
+        input Origin@Update  401,318
         node point  40,342,364,19
-        output `Point@Update`  42,381
-        link `row.Input` <- `Index@Update`#2
-        link `row.Input 2` <- `Columns@Update`#2
+        output Point@Update  42,381
+        link row.Input <- Index@Update#2
+        link row.`Input 2` <- Columns@Update#2
     }
 }
 
@@ -1233,27 +1233,27 @@ process Nodevember.Days.RouteKey {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Yarn@Update`  42,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Yarn@Update  42,162
         node yarns  40,186,65,19
-        input `Row@Update`  121,201
+        input Row@Update  121,201
         node rows  40,225,84,19
         node runs  40,264,65,19
-        input `Run Start@Update`  176,279
+        input `Run Start`@Update  176,279
         node run  40,303,139,19
-        input `Step@Update`#2  331,318
-        input `Step@Update`  482,335
-        input `Run Start@Update`#2  543,335
+        input Step@Update#2  331,318
+        input Step@Update  482,335
+        input `Run Start`@Update#2  543,335
         node pass  40,342,65,19
         node mirrored  269,342,65,19
         node along  480,359,66,19
         node back  40,381,234,19
         node forth  420,398,65,19
-        output `Back@Update`  42,420
-        output `Forth@Update`  422,437
-        link `mirrored.Input 2` <- `Step@Update`#2
-        link `along.Input 2` <- `Run Start@Update`#2
+        output Back@Update  42,420
+        output Forth@Update  422,437
+        link mirrored.`Input 2` <- Step@Update#2
+        link along.`Input 2` <- `Run Start`@Update#2
     }
 }
 
@@ -1283,33 +1283,33 @@ process Nodevember.Days.SnakeCell {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  221,162
-        input `Columns@Update`#2  288,162
-        input `Index@Update`#2  622,162
-        input `Columns@Update`  690,162
-        node row  219,186,72,19
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  251,162
+        input Columns@Update#2  318,162
+        input Index@Update#2  622,162
+        input Columns@Update  690,162
+        node row  249,186,72,19
         node step  620,186,72,19
-        input `Columns@Update`#3  540,215
-        output `Row@Update`  259,219
-        output `Step@Update`  660,219
-        node parity  219,239,65,19
-        node last  538,239,65,19
-        node odd  219,278,65,19
-        node mirrored  538,278,87,19
-        input `Index@Update`#3  112,293
-        node rowStart  110,317,84,19
-        node column  219,317,324,19
-        node cell  110,356,114,19
-        input `Cells@Update`  42,385
-        output `Cell@Update`  150,389
-        node yarn  40,409,74,19
-        output `Yarn@Update`  42,448
-        link `row.Input 2` <- `Columns@Update`#2
-        link `step.Input` <- `Index@Update`#2
-        link `last.Input` <- `Columns@Update`#3
-        link `rowStart.Input` <- `Index@Update`#3
+        output Row@Update  289,219
+        output Step@Update  660,219
+        input Columns@Update#3  569,237
+        node parity  249,239,65,19
+        node last  568,272,65,19
+        node odd  249,278,65,19
+        input Index@Update#3  142,293
+        node mirrored  568,300,87,19
+        node rowStart  140,317,84,19
+        node column  249,339,324,19
+        node cell  140,378,114,19
+        input Cells@Update  42,385
+        output Cell@Update  180,411
+        node yarn  40,427,74,19
+        output Yarn@Update  42,466
+        link row.`Input 2` <- Columns@Update#2
+        link step.Input <- Index@Update#2
+        link last.Input <- Columns@Update#3
+        link rowStart.Input <- Index@Update#3
     }
 }
 
@@ -1329,23 +1329,23 @@ process Nodevember.Days.InBox {
 
     layout {
         manualsignatures[Update]
-        pad `comment afterLeft`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `U@Update`  42,109
-        input `Left@Update`  102,109
-        input `U@Update`#2  172,109
-        input `Right@Update`  232,109
-        input `V@Update`  301,109
-        input `Top@Update`  361,109
-        input `V@Update`#2  431,109
-        input `Bottom@Update`  491,109
+        comment afterLeft  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input U@Update  42,109
+        input Left@Update  102,109
+        input U@Update#2  172,109
+        input Right@Update  232,109
+        input V@Update  301,109
+        input Top@Update  361,109
+        input V@Update#2  431,109
+        input Bottom@Update  491,109
         node afterLeft  40,133,65,19
         node beforeRight  170,133,65,19
         node belowTop  299,133,65,19
         node aboveBottom  429,133,65,19
         node inside  40,172,394,19
-        output `Inside@Update`  42,211
-        link `beforeRight.Input` <- `U@Update`#2
-        link `aboveBottom.Input` <- `V@Update`#2
+        output Inside@Update  42,211
+        link beforeRight.Input <- U@Update#2
+        link aboveBottom.Input <- V@Update#2
     }
 }
 
@@ -1378,31 +1378,31 @@ process Nodevember.Days.PineShape {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,823,253  name=Höhe  color=3
-        pad `comment below`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Tree@Update`  740,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,823,253  name=Höhe  color=3
+        comment below  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Tree@Update  740,208
         node tree  738,232,65,19
-        input `V@Update`  592,257
+        input V@Update  592,257
         node below  590,281,65,19
         node t  590,320,105,19
         node low  400,370,65,19
         node high  491,370,65,19
-        frame `frame#2`  10,449,823,392  name=Breite  color=7
-        pad `comment thrice`  20,495,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,449,823,392  name=Breite  color=7
+        comment thrice  20,495,300,39  valuebox[fontsize=9,stringtype=Comment]
         node thrice  722,495,65,19
         node tier  722,534,65,19
         node more  722,573,65,19
         node wide  722,612,65,19
-        input `U@Update`  584,627
+        input U@Update  584,627
         node aside  582,651,65,19
         node size  682,651,85,19
         node distance  582,690,65,19
         node half  682,690,65,19
         node narrow  582,729,105,19
         node inside  400,768,187,19
-        output `Inside@Update`  402,807
+        output Inside@Update  402,807
     }
 }
 
@@ -1426,20 +1426,20 @@ process Nodevember.Days.PineMask {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         pad trees  297,162,35,33  comment=trees
         pad no  91,180,35,15  comment=no
-        input `U@Update`  202,187
-        input `V@Update`  250,187
+        input U@Update  202,187
+        input V@Update  250,187
         region loop  40,211,279,114 {
-            border `tree@top`  299,217
-            border `acc1@top`  93,217
+            border tree@top  299,217
+            border acc1@top  93,217
             node pine  200,241,102,19
             node any  91,280,114,19
-            border `acc1@bottom`  59,319
+            border acc1@bottom  59,319
         }
-        output `Hit@Update`  59,347
+        output Hit@Update  59,347
     }
 }
 
@@ -1464,26 +1464,26 @@ process Nodevember.Days.WaveLine {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `U@Update`  42,179
-        input `Turns A@Update`  102,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input U@Update  42,179
+        input `Turns A`@Update  102,179
         node turnA  40,203,65,19
-        input `Phase@Update`  182,218
-        input `U@Update`#2  338,218
-        input `Turns B@Update`  398,218
+        input Phase@Update  182,218
+        input U@Update#2  338,218
+        input `Turns B`@Update  398,218
         node phaseA  40,242,145,19
         node turnB  336,242,65,19
         node waveA  40,281,65,19
         node waveB  336,281,65,19
-        input `Height A@Update`  250,296
-        input `Height B@Update`  479,296
+        input `Height A`@Update  250,296
+        input `Height B`@Update  479,296
         node a  40,320,213,19
         node b  336,320,145,19
-        input `Base@Update`  635,335
+        input Base@Update  635,335
         node line  40,359,598,19
-        output `Line@Update`  42,398
-        link `turnB.Input` <- `U@Update`#2
+        output Line@Update  42,398
+        link turnB.Input <- U@Update#2
     }
 }
 
@@ -1521,36 +1521,36 @@ process Nodevember.Days.SkyColor {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,911,232  name=Verlauf  color=3
-        pad `comment down`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `V@Update`  708,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,911,232  name=Verlauf  color=3
+        comment down  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input V@Update  708,225
         node down  706,249,65,19
         node share  706,288,65,19
         pad nightBlue  397,309,35,43  comment=nightBlue
         pad duskRed  552,309,35,43  comment=duskRed
         node dusk  706,327,65,19
         node sky  397,366,314,19
-        frame `frame#2`  10,445,911,477  name=Mond  color=7
-        pad `comment dx`  20,491,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `U@Update`  667,491
-        input `V@Update`#2  828,493
+        frame #2  10,445,911,477  name=Mond  color=7
+        comment dx  20,491,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input U@Update  667,491
+        input V@Update#2  828,493
         node dx  665,515,65,19
         node dy  826,517,65,19
         node dx2  665,563,96,19
         node dy2  796,563,65,19
         node squared  665,602,136,19
         node moon  665,641,65,19
-        output `Moon Distance@Update`  705,674
+        output `Moon Distance`@Update  705,674
         node falloff  665,694,65,19
         node glow  605,733,65,19
         pad glowGold  457,754,35,43  comment=glowGold
         node soft  605,772,65,19
         node light  457,811,153,19
         node color  397,850,65,19
-        output `Color@Update`  399,889
-        link `dy.Input` <- `V@Update`#2
+        output Color@Update  399,889
+        link dy.Input <- V@Update#2
     }
 }
 
@@ -1590,57 +1590,57 @@ process Nodevember.Days.SceneColor {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1879,193  name=`Himmel und Hügel`  color=3
-        pad `comment sky`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `U@Update`#2  1472,208
-        input `U@Update`  392,221
-        input `V@Update`  452,221
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1879,193  name=`Himmel und Hügel`  color=3
+        comment sky  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input U@Update#2  1472,208
+        input U@Update  392,221
+        input V@Update  452,221
         node hills  1470,232,125,19
         node sky  390,245,65,19
-        input `V@Update`#2  1412,247
+        input V@Update#2  1412,247
         pad hillBlue  1652,253,35,43  comment=hillBlue
         node isHill  1410,271,65,19
         node withHills  1410,310,246,19
-        frame `frame#2`  10,389,1879,232  name=`Tannen und Hütte`  color=7
-        pad `comment pines`  20,435,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `U@Update`#3  1301,435
-        input `V@Update`#3  1361,435
+        frame #2  10,389,1879,232  name=`Tannen und Hütte`  color=7
+        comment pines  20,435,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input U@Update#3  1301,435
+        input V@Update#3  1361,435
         pad pineGreen  1522,441,35,43  comment=pineGreen
         node pines  1299,459,65,19
-        input `U@Update`#4  924,474
-        input `V@Update`#4  966,474
+        input U@Update#4  924,474
+        input V@Update#4  966,474
         pad hutBrown  1676,480,35,43  comment=hutBrown
         node hut  922,498,216,19
         node withPines  1299,498,228,19
-        input `U@Update`#5  691,513
-        input `V@Update`#5  733,513
+        input U@Update#5  691,513
+        input V@Update#5  733,513
         pad windowGold  1824,519,35,43  comment=windowGold
         node window  689,537,216,19
         node withHut  922,537,760,19
         node withWindow  689,576,1140,19
-        frame `frame#3`  10,655,1879,260  name=`Schnee und Mond`  color=9
-        input `U@Update`#6  543,701
+        frame #3  10,655,1879,260  name=`Schnee und Mond`  color=9
+        input U@Update#6  543,701
         node snow  541,725,125,19
-        input `V@Update`#6  483,740
+        input V@Update#6  483,740
         pad snowWhite  897,746,35,43  comment=snowWhite
         node isSnow  481,764,65,19
         pad moonLight  1052,785,35,43  comment=moonLight
         node isMoon  400,803,65,19
         node withSnow  481,803,421,19
         node color  400,842,656,19
-        output `Color@Update`  402,881
-        link `hills.U` <- `U@Update`#2
-        link `isHill.Input` <- `V@Update`#2
-        link `pines.U` <- `U@Update`#3
-        link `pines.V` <- `V@Update`#3
-        link `hut.U` <- `U@Update`#4
-        link `hut.V` <- `V@Update`#4
-        link `window.U` <- `U@Update`#5
-        link `window.V` <- `V@Update`#5
-        link `snow.U` <- `U@Update`#6
-        link `isSnow.Input` <- `V@Update`#6
+        output Color@Update  402,881
+        link hills.U <- U@Update#2
+        link isHill.Input <- V@Update#2
+        link pines.U <- U@Update#3
+        link pines.V <- V@Update#3
+        link hut.U <- U@Update#4
+        link hut.V <- V@Update#4
+        link window.U <- U@Update#5
+        link window.V <- V@Update#5
+        link snow.U <- U@Update#6
+        link isSnow.Input <- V@Update#6
     }
 }
 
@@ -1661,18 +1661,18 @@ process Nodevember.Days.SampleAxis {
     }
 
     layout {
-        pad `comment sampleF`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Sample@Update`  123,109
+        comment sampleF  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Sample@Update  123,109
         node sampleF  121,133,65,19
         node middle  121,172,65,19
-        input `Cell@Update`  42,187
+        input Cell@Update  42,187
         node cellF  40,211,65,19
         node part  121,211,65,19
-        input `Count@Update`  204,226
+        input Count@Update  204,226
         node place  40,250,86,19
         node countF  202,250,65,19
         node value  40,289,167,19
-        output `Value@Update`  42,328
+        output Value@Update  42,328
     }
 }
 
@@ -1698,27 +1698,27 @@ process Nodevember.Days.SamplePlace {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  42,162
-        input `Index@Update`#2  618,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  42,162
+        input Index@Update#2  618,162
         node cell  40,186,65,19
         node sample  616,186,65,19
-        input `Columns@Update`#2  121,219
-        input `Columns@Update`  535,220
-        node row  40,243,84,19
+        input Columns@Update  535,220
+        input Columns@Update#2  121,229
         node sy  211,243,65,19
         node column  473,244,65,19
         node sx  616,244,65,19
-        input `Rows@Update`  384,258
-        input `Columns@Update`#3  760,259
-        node v  40,282,347,19
+        input Rows@Update  384,258
+        input Columns@Update#3  760,259
+        node row  40,264,84,19
         node u  473,283,289,19
-        output `V@Update`  42,321
-        output `U@Update`  475,322
-        link `sample.Input` <- `Index@Update`#2
-        link `row.Input 2` <- `Columns@Update`#2
-        link `u.Count` <- `Columns@Update`#3
+        node v  40,303,347,19
+        output U@Update  475,322
+        output V@Update  42,342
+        link sample.Input <- Index@Update#2
+        link row.`Input 2` <- Columns@Update#2
+        link u.Count <- Columns@Update#3
     }
 }
 
@@ -1745,40 +1745,40 @@ process Nodevember.Days.NeedleDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment size`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment size  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         pad lean  1252,109,35,29  comment=lean
-        input `Cell Size@Update`#2  1374,128
+        input `Cell Size`@Update#2  1374,128
         node way  1252,152,125,19
-        input `Needle@Update`#2  1178,167
-        input `Radius@Update`  125,185
-        input `Cell Size@Update`  199,185
-        input `Cell Size@Update`#3  1469,185
-        input `Cell Size@Update`#4  1822,185
+        input Needle@Update#2  1178,167
+        input Radius@Update  155,185
+        input `Cell Size`@Update  229,185
+        input `Cell Size`@Update#3  1469,185
+        input `Cell Size`@Update#4  1822,185
         node top  1176,191,81,19
-        node size  123,209,79,19
+        node size  153,209,79,19
         node eyeSize  1467,209,65,19
         node tipSize  1820,209,65,19
         node ink  1971,209,65,19
-        input `Needle@Update`  42,224
-        input `Paint@Update`  292,224
-        input `Needle@Update`#3  610,224
-        input `Paint@Update`#2  975,224
-        input `Paint@Update`#3  1561,224
-        input `Needle@Update`#4  1746,224
-        node circle  40,248,338,19
+        input Needle@Update#3  610,213
+        input Needle@Update  72,224
+        input Paint@Update  322,224
+        input Paint@Update#2  1099,224
+        input Paint@Update#3  1561,224
+        input Needle@Update#4  1746,224
+        node circle  70,248,338,19
         node shaft  608,248,552,19
         node eye  1176,248,516,19
         node tip  1744,248,308,19
-        node all  40,287,720,19
-        output `Layer@Update`  42,326
-        link `way.Scalar` <- `Cell Size@Update`#2
-        link `top.Input` <- `Needle@Update`#2
-        link `eyeSize.Input` <- `Cell Size@Update`#3
-        link `tipSize.Input` <- `Cell Size@Update`#4
-        link `shaft.Paint` <- `Paint@Update`#2
-        link `shaft.Point A` <- `Needle@Update`#3
-        link `eye.Paint` <- `Paint@Update`#3
-        link `tip.Position` <- `Needle@Update`#4
+        node all  70,297,720,19
+        output Layer@Update  72,336
+        link way.Scalar <- `Cell Size`@Update#2
+        link top.Input <- Needle@Update#2
+        link eyeSize.Input <- `Cell Size`@Update#3
+        link tipSize.Input <- `Cell Size`@Update#4
+        link shaft.Paint <- Paint@Update#2
+        link shaft.`Point A` <- Needle@Update#3
+        link eye.Paint <- Paint@Update#3
+        link tip.Position <- Needle@Update#4
     }
 }
 
@@ -1811,35 +1811,35 @@ process Nodevember.Days.YarnBundle {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,954,115  name=`Ein Strich je Stich`  color=3
-        input `Starts@Update`  411,208
-        input `Ends@Update`  485,208
-        input `Paint@Update`  559,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,954,115  name=`Ein Strich je Stich`  color=3
+        input Starts@Update  411,208
+        input Ends@Update  485,208
+        input Paint@Update  559,208
         node lines  409,232,153,19
-        frame `frame#2`  10,311,954,634  name=Bündel  color=7
-        pad `comment dark`  20,357,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Tone@Update`  822,357
+        frame #2  10,311,954,634  name=Bündel  color=7
+        comment dark  20,357,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Tone@Update  822,357
         node dark  760,381,65,19
-        input `Bundle@Update`  883,396
+        input Bundle@Update  883,396
         node many  760,420,126,19
         node rounded  760,459,65,19
         node strands  760,498,65,19
         node count  760,537,65,19
         node countF  679,584,65,19
-        input `Spacing@Update`  589,599
+        input Spacing@Update  589,599
         node width  587,623,97,19
         node offsets  529,662,236,19
         region copies  390,697,216,153 {
-            border `x@top`  531,703
+            border x@top  531,703
             node shift  529,727,65,19
             node move  469,766,65,19
             node copy  409,805,65,19
-            border `result@bottom`  411,844
+            border result@bottom  411,844
         }
         node all  409,872,65,19
-        output `Layer@Update`  411,911
+        output Layer@Update  411,911
     }
 }
 
@@ -1863,24 +1863,24 @@ process Nodevember.Days.ChartDots {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Gray@Update`  606,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Gray@Update  606,162
         node paint  584,186,105,19
-        input `Chart@Update`  61,197
-        input `Tones@Update`  296,197
-        input `Chart Size@Update`  363,197
-        input `Cell Size@Update`  491,197
+        input Chart@Update  61,197
+        input Tones@Update  296,197
+        input `Chart Size`@Update  363,197
+        input `Cell Size`@Update  491,197
         region yarns  40,221,735,153 {
-            border `points@top`  61,227
-            border `input2@top`  296,227
+            border points@top  61,227
+            border input2@top  296,227
             node dark  234,251,65,19
             node size  234,290,260,19
             node dots  59,329,704,19
-            border `result@bottom`  61,368
+            border result@bottom  61,368
         }
         node all  59,396,65,19
-        output `Layer@Update`  61,435
+        output Layer@Update  61,435
     }
 }
 
@@ -1898,17 +1898,17 @@ process Nodevember.Days.StitchStatus {
     }
 
     layout {
-        pad `comment columnsText`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Columns@Update`  42,109
-        input `Yarn Count@Update`  154,109
-        input `Needle Radius@Update`  488,109
+        comment columnsText  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Columns@Update  42,109
+        input `Yarn Count`@Update  154,109
+        input `Needle Radius`@Update  488,109
         node columnsText  40,133,65,19
         node yarnText  152,133,65,19
         node radiusText  486,133,65,19
-        input `Thread Width@Update`  265,148
-        input `Fill@Update`  377,148
+        input `Thread Width`@Update  265,148
+        input Fill@Update  377,148
         node text  40,172,451,19
-        output `Text@Update`  42,211
+        output Text@Update  42,211
     }
 }
 
@@ -1926,14 +1926,14 @@ process Nodevember.Days.NeedleSize {
     }
 
     layout {
-        pad `comment steps`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Up@Update`  42,109
-        input `Down@Update`  91,109
+        comment steps  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Up@Update  42,109
+        input Down@Update  91,109
         node steps  40,133,248,19
         node stepsF  40,172,65,19
         node half  40,211,65,19
         node radius  40,250,65,19
-        output `Radius@Update`  42,289
+        output Radius@Update  42,289
     }
 }
 
@@ -1952,16 +1952,16 @@ process Nodevember.Days.RoundTo {
 
     layout {
         manualsignatures[Update]
-        pad `comment scaled`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Value@Update`  42,109
-        input `Steps@Update`  110,109
+        comment scaled  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Value@Update  42,109
+        input Steps@Update  110,109
         node scaled  40,133,72,19
         node whole  40,172,65,19
         node wholeF  40,211,65,19
-        input `Steps@Update`#2  177,226
+        input Steps@Update#2  177,226
         node rounded  40,250,140,19
-        output `Rounded@Update`  42,289
-        link `rounded.Input 2` <- `Steps@Update`#2
+        output Rounded@Update  42,289
+        link rounded.`Input 2` <- Steps@Update#2
     }
 }
 
@@ -1989,10 +1989,10 @@ process Nodevember.Days.ThreadLook {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Stick@Update`  270,162
-        input `Home@Update`  543,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Stick@Update  270,162
+        input Home@Update  543,162
         node frameTime  169,176,65,19
         node xy  268,186,65,19
         node home  541,186,65,19
@@ -2002,10 +2002,10 @@ process Nodevember.Days.ThreadLook {
         node widthText  50,277,65,19
         node fillRound  650,280,65,19
         node fillText  828,291,65,19
-        output `Thread Width@Update`  270,303
-        output `Width Text@Update`  52,316
-        output `Fill@Update`  652,319
-        output `Fill Text@Update`  830,330
+        output `Thread Width`@Update  270,303
+        output `Width Text`@Update  52,316
+        output Fill@Update  652,319
+        output `Fill Text`@Update  830,330
     }
 }
 
@@ -2050,43 +2050,43 @@ process Nodevember.Days.SewDrive {
 
     layout {
         manualsignatures[Update]
-        pad `comment fast`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1321,228  name=Nähen  color=3
-        pad `comment pressed`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Trigger@Update`#2  536,155
-        input `Right Trigger@Update`  937,155
-        input `Left Trigger@Update`  1075,155
-        input `Left Trigger@Update`#2  1186,155
+        comment fast  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1321,228  name=Nähen  color=3
+        comment pressed  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger`@Update#2  536,155
+        input `Right Trigger`@Update  937,155
+        input `Left Trigger`@Update  1075,155
+        input `Left Trigger`@Update#2  1186,155
         node fast  534,179,65,19
         node pressed  935,179,65,19
         node auto  1073,179,228,19
-        input `Mouse Down@Update`#2  392,194
-        input `A@Update`#2  491,194
-        input `A@Update`  877,194
+        input `Mouse Down`@Update#2  392,194
+        input A@Update#2  491,194
+        input A@Update  877,194
         node byButton  390,218,104,19
         node bySqueeze  534,218,65,19
         node sew  875,218,65,19
-        output `Auto Speed@Update`  1075,218
-        input `Mouse Down@Update`  718,240
+        output `Auto Speed`@Update  1075,218
+        input `Mouse Down`@Update  718,240
         node speed  390,257,292,19
         node stitch  716,264,116,19
-        output `Needle Speed@Update`  392,296
-        output `Stitch@Update`  718,303
-        frame `frame#2`  10,371,1321,330  name=Auftrennen  color=7
-        pad `comment undo`  20,417,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `B@Update`  778,417
+        output `Needle Speed`@Update  392,296
+        output Stitch@Update  718,303
+        frame #2  10,371,1321,330  name=Auftrennen  color=7
+        comment undo  20,417,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input B@Update  778,417
         node undo  776,441,65,19
         node one  400,498,65,19
-        pad `this.ResetFrames`  570,513
+        pad this.ResetFrames  570,513
         node two  400,537,65,19
         node fewer  568,537,65,19
         node frames  400,576,342,19
-        pad `this.ResetFrames`#2  508,609
+        pad this.ResetFrames#2  508,609
         node reset  400,629,65,19
-        output `Reset@Update`  402,668
-        frame `frame#3`  10,735,1321,260  name=Rumble  color=9
-        pad `comment hit`  20,781,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Trigger@Update`#3  950,782
+        output Reset@Update  402,668
+        frame #3  10,735,1321,260  name=Rumble  color=9
+        comment hit  20,781,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger`@Update#3  950,782
         node harder  948,806,65,19
         node hit  776,845,65,19
         node running  867,845,65,19
@@ -2094,14 +2094,14 @@ process Nodevember.Days.SewDrive {
         node thump  776,884,65,19
         node rattle  867,884,86,19
         node rumble  776,923,96,19
-        output `Rumble@Update`  778,962
-        link `fast.Input` <- `Right Trigger@Update`#2
-        link `auto.Input 2` <- `Left Trigger@Update`#2
-        link `byButton.Input` <- `Mouse Down@Update`#2
-        link `byButton.Input 2` <- `A@Update`#2
-        link `fewer.Input` <- `this.ResetFrames`
-        link `this.ResetFrames`#2 <- frames
-        link `harder.Input` <- `Right Trigger@Update`#3
+        output Rumble@Update  778,962
+        link fast.Input <- `Right Trigger`@Update#2
+        link auto.`Input 2` <- `Left Trigger`@Update#2
+        link byButton.Input <- `Mouse Down`@Update#2
+        link byButton.`Input 2` <- A@Update#2
+        link fewer.Input <- this.ResetFrames
+        link this.ResetFrames#2 <- frames
+        link harder.Input <- `Right Trigger`@Update#3
     }
 }
 
@@ -2144,53 +2144,53 @@ process Nodevember.Days.NeedleMove {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1102,271  name=Maus  color=3
-        pad `comment way`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Mouse@Update`  467,208
-        input `Mouse@Update`#2  657,208
-        pad `this.LastMouse`  802,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1102,271  name=Maus  color=3
+        comment way  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Mouse@Update  467,208
+        input Mouse@Update#2  657,208
+        pad this.LastMouse  802,208
         pad yes  1042,208,35,15  comment=yes
-        pad `this.LastMouse`#2  467,232
+        pad this.LastMouse#2  467,232
         node way  655,232,149,19
-        pad `this.Seen`  1044,237
+        pad this.Seen  1044,237
         node distance  655,271,65,19
         node far  655,310,65,19
-        pad `this.Seen`#2  597,325
+        pad this.Seen#2  597,325
         node moved  595,349,65,19
-        pad `this.Needle`  886,364
-        input `Mouse@Update`#3  913,364
+        pad this.Needle  886,364
+        input Mouse@Update#3  913,364
         node start  595,388,321,19
-        frame `frame#2`  10,467,1102,271  name=Stick  color=7
-        pad `comment length`  20,513,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,467,1102,271  name=Stick  color=7
+        comment length  20,513,300,56  valuebox[fontsize=9,stringtype=Comment]
         node frameTime  847,513,65,19
-        input `Stick@Update`  969,513
+        input Stick@Update  969,513
         node length  967,537,65,19
         node pushed  967,576,65,19
         pad flip  725,611,35,29  comment=flip
         node one  967,615,65,19
-        input `Stick@Update`#2  657,630
+        input Stick@Update#2  657,630
         node up  655,654,74,19
         node speed  907,654,65,19
         node step  655,693,256,19
-        frame `frame#3`  10,772,1102,211  name=`Im Bild halten`  color=9
+        frame #3  10,772,1102,211  name=`Im Bild halten`  color=9
         node next  595,818,65,19
-        input `Home@Update`  509,833
+        input Home@Update  509,833
         node home  507,857,65,19
         node inside  595,857,65,19
         node needle  507,896,181,19
-        output `Needle@Update`  547,929
-        pad `this.Needle`#2  509,949
-        link `this.LastMouse`#2 <- `Mouse@Update`
-        link `way.Input` <- `Mouse@Update`#2
-        link `way.Input 2` <- `this.LastMouse`
-        link `this.Seen` <- yes
-        link `moved.Input` <- `this.Seen`#2
-        link `start.Input` <- `this.Needle`
-        link `start.Input 2` <- `Mouse@Update`#3
-        link `up.Input` <- `Stick@Update`#2
-        link `this.Needle`#2 <- needle
+        output Needle@Update  547,929
+        pad this.Needle#2  509,949
+        link this.LastMouse#2 <- Mouse@Update
+        link way.Input <- Mouse@Update#2
+        link way.`Input 2` <- this.LastMouse
+        link this.Seen <- yes
+        link moved.Input <- this.Seen#2
+        link start.Input <- this.Needle
+        link start.`Input 2` <- Mouse@Update#3
+        link up.Input <- Stick@Update#2
+        link this.Needle#2 <- needle
     }
 }
 
@@ -2235,77 +2235,77 @@ process Nodevember.Days.StitchInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,197,1575,239  name=Tuch  color=3
-        pad `comment far`  20,243,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Cell Size@Update`#2  462,243
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,197,1575,239  name=Tuch  color=3
+        comment far  20,243,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Cell Size`@Update#2  462,243
         node holeInk  1451,243,105,19
         node far  460,267,65,19
-        input `Gray Color@Update`  686,290
-        input `Paper Color@Update`  968,290
-        input `Hole Size@Update`  1265,290
-        input `Cell Size@Update`  1358,290
+        input `Gray Color`@Update  686,290
+        input `Paper Color`@Update  968,290
+        input `Hole Size`@Update  1265,290
+        input `Cell Size`@Update  1358,290
         node shadowAt  400,314,65,19
         node grayFill  654,314,65,19
         node paperFill  936,314,65,19
         node holeSize  1263,314,98,19
-        input `Cloth Size@Update`  555,329
-        input `Cloth Size@Update`#2  837,329
-        input `Holes@Update`  1171,329
+        input `Cloth Size`@Update  555,329
+        input `Cloth Size`@Update#2  837,329
+        input Holes@Update  1171,329
         node shadow  400,353,343,19
         node paper  785,353,207,19
         node holes  1169,353,380,19
         node cloth  400,392,720,19
-        frame `frame#2`  10,470,1575,128  name=Vorlage  color=7
-        pad `comment chart`  20,516,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Chart@Update`  439,530
-        input `Yarn Tones@Update`  538,530
-        input `Cell Size@Update`#3  637,530
-        input `Chart Size@Update`  736,530
-        input `Gray Color@Update`#2  835,530
+        frame #2  10,470,1575,128  name=Vorlage  color=7
+        comment chart  20,516,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Chart@Update  439,530
+        input `Yarn Tones`@Update  538,530
+        input `Cell Size`@Update#3  637,530
+        input `Chart Size`@Update  736,530
+        input `Gray Color`@Update#2  835,530
         node chart  437,554,401,19
-        frame `frame#3`  10,632,1575,285  name=Fäden  color=9
-        pad `comment width`  20,678,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Thread Width@Update`  476,679
-        input `Cell Size@Update`#4  588,679
+        frame #3  10,632,1575,285  name=Fäden  color=9
+        comment width  20,678,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Thread Width`@Update  476,679
+        input `Cell Size`@Update#4  588,679
         node width  474,703,117,19
-        input `Wobble@Update`  681,718
-        input `Boil@Update`  755,718
-        input `Strand Spacing@Update`  818,718
-        input `Cell Size@Update`#5  942,718
+        input Wobble@Update  681,718
+        input Boil@Update  755,718
+        input `Strand Spacing`@Update  818,718
+        input `Cell Size`@Update#5  942,718
         node threadPen  474,742,284,19
         node spacing  816,742,129,19
-        input `Thread Starts@Update`  1041,753
-        input `Thread Ends@Update`  1165,753
-        input `Yarn Tones@Update`#2  1276,753
-        input `Bundle@Update`  1375,753
+        input `Thread Starts`@Update  1041,753
+        input `Thread Ends`@Update  1165,753
+        input `Yarn Tones`@Update#2  1276,753
+        input Bundle@Update  1375,753
         region yarns  455,777,935,75 {
-            border `starts@top`  1041,783
-            border `ends@top`  1165,783
-            border `tone@top`  1276,783
+            border starts@top  1041,783
+            border ends@top  1165,783
+            border tone@top  1276,783
             node yarn  474,807,904,19
-            border `result@bottom`  476,846
-            link `tone@top` <- `Yarn Tones@Update`#2
+            border result@bottom  476,846
+            link tone@top <- `Yarn Tones`@Update#2
         }
         node threads  474,874,65,19
-        frame `frame#4`  10,952,1575,221  name=`Nadel und alles zusammen`  color=5
-        pad `comment needle`  20,998,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Needle@Update`  631,999
-        input `Needle Radius@Update`  749,999
-        input `Cell Size@Update`#6  867,999
+        frame #4  10,952,1575,221  name=`Nadel und alles zusammen`  color=5
+        comment needle  20,998,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Needle@Update  631,999
+        input `Needle Radius`@Update  749,999
+        input `Cell Size`@Update#6  867,999
         node needle  511,1023,359,19
-        input `Show Needle@Update`  960,1038
+        input `Show Needle`@Update  960,1038
         node shown  511,1062,452,19
         node all  400,1101,190,19
-        output `Layer@Update`  402,1140
-        link `far.Input` <- `Cell Size@Update`#2
-        link `paper.Size` <- `Cloth Size@Update`#2
-        link `chart.Cell Size` <- `Cell Size@Update`#3
-        link `chart.Gray` <- `Gray Color@Update`#2
-        link `width.Input 2` <- `Cell Size@Update`#4
-        link `spacing.Input 2` <- `Cell Size@Update`#5
-        link `needle.Cell Size` <- `Cell Size@Update`#6
+        output Layer@Update  402,1140
+        link far.Input <- `Cell Size`@Update#2
+        link paper.Size <- `Cloth Size`@Update#2
+        link chart.`Cell Size` <- `Cell Size`@Update#3
+        link chart.Gray <- `Gray Color`@Update#2
+        link width.`Input 2` <- `Cell Size`@Update#4
+        link spacing.`Input 2` <- `Cell Size`@Update#5
+        link needle.`Cell Size` <- `Cell Size`@Update#6
     }
 }
 
@@ -2372,16 +2372,16 @@ process Nodevember.Days.StitchCloth {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,156,1763,399  name=Maße  color=3
-        pad `comment rows`  20,202,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Rows@Update`  1385,202
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,156,1763,399  name=Maße  color=3
+        comment rows  20,202,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Rows@Update  1385,202
         node rows  1383,226,65,19
         node safe  807,288,65,19
         node cell  747,327,65,19
-        input `Columns@Update`  1293,341
-        output `Cell Size@Update`  787,360
+        input Columns@Update  1293,341
+        output `Cell Size`@Update  787,360
         node columns  1291,365,65,19
         node border  1192,386,65,19
         node grid  1291,404,97,19
@@ -2389,28 +2389,28 @@ process Nodevember.Days.StitchCloth {
         node borders  1514,443,96,19
         node cloth  1291,482,228,19
         node origin  1083,510,65,19
-        output `Cloth Size@Update`  1293,521
-        frame `frame#2`  10,589,1763,312  name=Löcher  color=7
-        pad `comment across`  20,635,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Columns@Update`#2  657,635
-        input `Rows@Update`#2  462,649
+        output `Cloth Size`@Update  1293,521
+        frame #2  10,589,1763,312  name=Löcher  color=7
+        comment across  20,635,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Columns@Update#2  657,635
+        input Rows@Update#2  462,649
         node across  655,659,65,19
         node down  460,673,65,19
         node holeCount  400,712,65,19
         region holes  544,747,312,99 {
             input Index  565,777
             node hole  563,801,281,19
-            border `result9@bottom`  565,840
+            border result9@bottom  565,840
         }
-        output `Holes@Update`  565,868
-        frame `frame#3`  10,935,1763,316  name=Stiche  color=9
-        pad `comment count`  20,981,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Cells@Update`  392,982
+        output Holes@Update  565,868
+        frame #3  10,935,1763,316  name=Stiche  color=9
+        comment count  20,981,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Cells@Update  392,982
         node count  390,1006,65,19
-        input `Shown@Update`  495,1017
-        input `Cells@Update`#2  632,1017
-        input `Columns@Update`#3  901,1017
-        input `Fill@Update`  1150,1017
+        input Shown@Update  495,1017
+        input Cells@Update#2  632,1017
+        input Columns@Update#3  901,1017
+        input Fill@Update  1150,1017
         region stitches  474,1041,1421,184 {
             input Index  1820,1070
             input Index#2  562,1071
@@ -2421,35 +2421,35 @@ process Nodevember.Days.StitchCloth {
             node corner  807,1117,281,19
             node keys  493,1153,142,19
             node cross  777,1156,376,19
-            border `result@bottom`  779,1219
-            border `result2@bottom`  495,1219
-            border `result3@bottom`  1284,1219
-            border `result4@bottom`  1550,1219
-            border `result5@bottom`  1458,1219
-            border `result6@bottom`  1724,1219
-            border `result7@bottom`  1242,1219
-            border `result8@bottom`  1416,1219
-            link `shown.Index` <- Index#2
-            link `yarn.Index` <- Index#3
-            link `yarn.Input` <- `Cells@Update`#2
-            link `corner.Columns` <- `Columns@Update`#3
-            link `corner.Index` <- Index#4
+            border result@bottom  779,1219
+            border result2@bottom  495,1219
+            border result3@bottom  1284,1219
+            border result4@bottom  1550,1219
+            border result5@bottom  1458,1219
+            border result6@bottom  1724,1219
+            border result7@bottom  1242,1219
+            border result8@bottom  1416,1219
+            link shown.Index <- Index#2
+            link yarn.Index <- Index#3
+            link yarn.Input <- Cells@Update#2
+            link corner.Columns <- Columns@Update#3
+            link corner.Index <- Index#4
         }
-        frame `frame#4`  10,1286,1763,143  name=`Nach Garn sortieren`  color=5
-        pad `comment chart`  20,1332,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Yarn Count@Update`  804,1332
-        input `Yarn Count@Update`#2  1308,1332
-        input `Yarn Count@Update`#3  1576,1332
+        frame #4  10,1286,1763,143  name=`Nach Garn sortieren`  color=5
+        comment chart  20,1332,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Yarn Count`@Update  804,1332
+        input `Yarn Count`@Update#2  1308,1332
+        input `Yarn Count`@Update#3  1576,1332
         node chart  493,1356,623,19
         node starts  1240,1356,222,19
         node ends  1512,1356,215,19
-        output `Chart@Update`  495,1395
-        output `Thread Starts@Update`  1242,1395
-        output `Thread Ends@Update`  1514,1395
-        link `across.Input` <- `Columns@Update`#2
-        link `down.Input` <- `Rows@Update`#2
-        link `starts.Count` <- `Yarn Count@Update`#2
-        link `ends.Count` <- `Yarn Count@Update`#3
+        output Chart@Update  495,1395
+        output `Thread Starts`@Update  1242,1395
+        output `Thread Ends`@Update  1514,1395
+        link across.Input <- Columns@Update#2
+        link down.Input <- Rows@Update#2
+        link starts.Count <- `Yarn Count`@Update#2
+        link ends.Count <- `Yarn Count`@Update#3
     }
 }
 
@@ -2491,58 +2491,58 @@ process Nodevember.Days.StitchControl {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1814,156  name=`Nadel und Nähen`  color=3
-        pad `comment needle`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`  637,208
-        input `Mouse Down@Update`  755,208
-        input `Right Trigger@Update`  873,208
-        input `Left Trigger@Update`  991,208
-        input `B@Update`  1109,208
-        input `Left Stick@Update`  1373,208
-        input `Mouse World@Update`  1478,208
-        input `L3@Update`  1584,208
-        input `Y@Update`  1653,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1814,156  name=`Nadel und Nähen`  color=3
+        comment needle  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update  637,208
+        input `Mouse Down`@Update  755,208
+        input `Right Trigger`@Update  873,208
+        input `Left Trigger`@Update  991,208
+        input B@Update  1109,208
+        input `Left Stick`@Update  1373,208
+        input `Mouse World`@Update  1478,208
+        input L3@Update  1584,208
+        input Y@Update  1653,208
         node sewing  635,232,477,19
         node needle  1371,232,216,19
         node shown  1651,232,65,19
-        output `Auto Speed@Update`  873,271
-        output `Needle@Update`  1373,271
-        output `Show Needle@Update`  1713,271
-        output `Rumble@Update`  1279,282
-        output `Reset@Update`  1182,283
-        output `Stitch@Update`  402,284
-        output `Needle Speed@Update`  506,284
-        frame `frame#2`  10,352,1814,143  name=Raster  color=7
-        pad `comment columns`  20,398,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Right@Update`  399,398
-        input `Left@Update`  466,398
-        input `Up@Update`  758,398
-        input `Down@Update`  806,398
-        input `X@Update`  1040,398
+        output `Auto Speed`@Update  873,271
+        output Needle@Update  1373,271
+        output `Show Needle`@Update  1713,271
+        output Rumble@Update  1279,282
+        output Reset@Update  1182,283
+        output Stitch@Update  402,284
+        output `Needle Speed`@Update  506,284
+        frame #2  10,352,1814,143  name=Raster  color=7
+        comment columns  20,398,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Right@Update  399,398
+        input Left@Update  466,398
+        input Up@Update  758,398
+        input Down@Update  806,398
+        input X@Update  1040,398
         node columns  397,422,342,19
         node yarns  756,422,248,19
         node seed  1038,422,105,19
-        output `Columns@Update`  437,455
-        output `Yarn Count@Update`  796,455
-        output `Seed@Update`  1040,461
-        frame `frame#3`  10,529,1814,152  name=Faden  color=9
-        pad `comment thread`  20,575,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Shoulder@Update`  872,575
-        input `Left Shoulder@Update`  996,575
-        input `Right Stick@Update`  1134,575
-        input `R3@Update`  1239,575
+        output Columns@Update  437,455
+        output `Yarn Count`@Update  796,455
+        output Seed@Update  1040,461
+        frame #3  10,529,1814,152  name=Faden  color=9
+        comment thread  20,575,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Shoulder`@Update  872,575
+        input `Left Shoulder`@Update  996,575
+        input `Right Stick`@Update  1134,575
+        input R3@Update  1239,575
         node radius  870,599,129,19
         node thread  1132,599,110,19
-        output `Needle Radius@Update`  910,632
-        output `Thread Width@Update`  1204,638
-        output `Fill@Update`  1346,648
-        frame `frame#4`  10,715,1814,158  name=Statuszeile  color=5
+        output `Needle Radius`@Update  910,632
+        output `Thread Width`@Update  1204,638
+        output Fill@Update  1346,648
+        frame #4  10,715,1814,158  name=Statuszeile  color=5
         node status  397,762,478,19
-        input `Menu@Update`  897,777
+        input Menu@Update  897,777
         node hud  397,801,503,19
-        output `Hud@Update`  399,840
+        output Hud@Update  399,840
     }
 }
 

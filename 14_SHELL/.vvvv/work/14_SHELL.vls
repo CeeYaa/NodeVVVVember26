@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.IO.GamePad version="0.1.0-alpha"
@@ -11,8 +11,8 @@ definitions {
 
     // Vitrine: 1 s gleiten, 2,5 s bleiben, dann die nächste Art
 
-    // Kleinstes Rechteck um alle Punkte
-
+    // Ein Ring der Schale, gedreht und gekippt, noch ohne Maßstab.
+    // C#: center = size * (1 + d) / (1 - d) * (cos a, t, sin a);  p = center + size * (cos b * radial - s * sin b * up)
     static operation SpeciesTable() -> (W as Spread<float>, D as Spread<float>, T as Spread<float>, S as Spread<float>, Places as Spread<Vector2>, Radii as Spread<float>, Names as Spread<string>, Short as Spread<string>) {
         node list = Collections.Spread.Cons(Input: 2.2 as float, `Input 2`: 3 as float, `Input 3`: 1.85 as float, `Input 4`: 1.5 as float, `Input 5`: 1.2 as float, `Input 6`: 6 as float, `Input 7`: 9 as float, `Input 8`: 80 as float, `Input 9`: 2.6 as float)
         node list2 = Collections.Spread.Cons(Input: 0.06 as float, `Input 2`: 0 as float, `Input 3`: 0.32 as float, `Input 4`: 0.55 as float, `Input 5`: 0.04 as float, `Input 6`: 0 as float, `Input 7`: 0.04 as float, `Input 8`: 0 as float, `Input 9`: 0.15 as float)
@@ -37,8 +37,9 @@ definitions {
         Short = list6.Result
     }
 
-    // Ein Ring der Schale, gedreht und gekippt, noch ohne Maßstab.
-    // C#: center = size * (1 + d) / (1 - d) * (cos a, t, sin a);  p = center + size * (cos b * radial - s * sin b * up)
+    // Kleinstes Rechteck um alle Punkte
+
+    // Punkte auf das Papier bringen.  C#: (p - middle) * scale + (-0.25, 0.04)
     static operation SpeciesTour(Time as float) -> (Place as Vector2) {
         node steps = Primitive.Float32.`/`(Input: Time, `Input 2`: 3.5 as float)
         node index = Math.Floor(Input: steps)
@@ -53,7 +54,6 @@ definitions {
         Place = between
     }
 
-    // Punkte auf das Papier bringen.  C#: (p - middle) * scale + (-0.25, 0.04)
     static operation ShellRing(Turn as float, Size as float, D as float, T as float, S as float, Yaw as float, Tilt as float, Segments as int = 26) -> (Points as Spread<Vector2>, Depth as float, Lit as bool) {
         node angle = Primitive.Float32.`+`(Input: Turn, `Input 2`: Yaw)
         node c = Math.CosineWave(Phase: angle)
@@ -124,138 +124,146 @@ definitions {
     }
 
     layout {
-        pad `comment#1`  350,0,420,34  valuebox[stringtype=Comment]
-        pad `comment#2`  70,60,257,34  valuebox[stringtype=Comment]
-        operation SpeciesTable  350,60,1671,310 {
-            node list  368,94
-            node list2  578,94
-            node list3  788,94
-            node list4  998,94
-            node angles  1208,94
-            node radii2  1418,94
-            node list5  1628,94
-            node list6  1838,94
-            output W  380,154
-            output D  580,154
-            output T  790,154
-            output S  990,154
-            region places2  1228,154,120,140 {
-                border `angle@top`  1281,160
-                border `scalar@top`  1267,160
-                node dir  1265,188
-                node scaled  1245,248
-                border `result@bottom`  1247,288
+        comment #1  450,100,420,34  valuebox[stringtype=Comment]
+        comment #2  170,160,257,34  valuebox[stringtype=Comment]
+        operation SpeciesTable  450,172,1190,461 {
+            node angles  541,192
+            node list  831,192
+            node list2  1039,192
+            node list3  1247,192
+            node list4  1455,192
+            node radii2  623,223
+            output W  833,249
+            output D  1041,249
+            output T  1249,249
+            output S  1457,249
+            output Radii  640,280
+            region places2  526,295,116,156 {
+                border angle@top  543,301
+                border scalar@top  625,301
+                node dir  541,336
+                node scaled  603,388
+                border result@bottom  605,445
             }
-            output Radii  1390,154
-            output Names  1590,154
-            output Short  1800,154
-            output Places  1230,334
+            output Places  605,486
+            node list5  484,551
+            node list6  692,551
+            output Names  486,608
+            output Short  694,608
         }
-        pad `comment#3`  0,260  valuebox[stringtype=Comment]
-        process Day14  190,260
-        process ShellControl  190,360
-        pad `comment#4`  360,400,420,51  valuebox[stringtype=Comment]
-        process ShellForm  190,460
-        operation SpeciesTour  360,460,401,440 {
-            input Time  390,490
-            node steps  388,544
-            node index  378,604
-            node table  598,604
-            node frac  468,624
-            node sum  388,684
-            node product  558,684
-            node slice  378,744
-            node glide  478,744
-            node slice2  568,744
-            node between  448,804
-            output Place  450,864
+        process Day14  314,335
+        process ShellControl  290,435
+        comment #3  460,651,420,51  valuebox[stringtype=Comment]
+        process ShellForm  290,702
+        operation SpeciesTour  460,740,393,420 {
+            input Time  710,765
+            node steps  708,800
+            node frac  708,852
+            node index  689,922
+            node product  783,962
+            node table  480,974
+            node sum  689,974
+            node glide  783,1014
+            node slice  560,1026
+            node slice2  634,1026
+            node between  560,1078
+            output Place  562,1135
         }
-        process SpeciesBlend  190,560
-        process ShellInkDraw  190,660
-        process ShellMap  190,760
-        process SpeciesWeights  190,860
-        pad `comment#5`  370,930,279,34  valuebox[stringtype=Comment]
-        process WeightedMean  190,960
-        operation ShellRing  370,990,1101,1158 {
-            input Turn  700,1024
-            input Yaw  720,1060
-            input Tilt  1028,1084
-            input D  1348,1094
-            node angle  698,1112
-            node sum  1346,1162
-            node c  556,1222
-            node sn  826,1222
-            node ct  1026,1222
-            node st  1138,1222
-            node diff  1258,1222
-            node product  1326,1222
-            node product10  636,1282
-            node product11  746,1282
-            node axis  1326,1282
-            input T  1406,1292
-            input Segments  956,1322
-            node sum3  646,1342
-            node product12  858,1342
-            region ring  926,1372,341,610 {
-                input Index  1008,1406
-                node toFloat  1006,1456
-                node toFloat2  1118,1456
-                node product3  1228,1456
-                node phi  1078,1516
-                node cosValue  1048,1576
-                node sinValue  1158,1576
-                node product2  1008,1636
-                node product4  1168,1636
-                node outValue  988,1696
-                node y  1228,1696
-                node product5  948,1756
-                node z  1018,1756
-                node product6  1168,1756
-                node product7  1018,1816
-                node diff2  1038,1876
-                node point  988,1936
-                border `result@bottom`  990,1976
+        comment #4  873,740  valuebox[stringtype=Comment]
+        process SpeciesBlend  290,811
+        process ShellInkDraw  290,911
+        process ShellMap  290,1011
+        process SpeciesWeights  290,1111
+        comment #5  460,1181,279,34  valuebox[stringtype=Comment]
+        process WeightedMean  290,1202
+        operation ShellRing  450,1253,978,1224  manualsignature {
+            input Size#2  817,1278
+            input D  857,1324
+            node sum  835,1359
+            node product  815,1411
+            input Turn  892,1422
+            input Yaw  912,1461
+            node diff  846,1491
+            node angle  890,1496
+            node c  890,1548
+            input Segments  537,1599
+            node axis  826,1607
+            input Size  745,1624
+            input T  897,1624
+            input S  939,1624
+            region ring  520,1659,575,584 {
+                input Index  641,1705
+                node toFloat2  535,1740
+                node toFloat  639,1740
+                node phi  639,1792
+                node cosValue  639,1844
+                node sinValue  745,1850
+                node product2  743,1908
+                node product4  904,1916
+                node outValue  816,1960
+                node product3  883,1966
+                node y  883,2018
+                node z  946,2024
+                node product6  885,2070
+                node product7  946,2076
+                node product5  841,2128
+                node diff2  885,2128
+                node point  841,2180
+                border result@bottom  834,2237
             }
-            node product9  1320,1390
-            node product8  1408,1390
-            input Size  1278,1596
-            input S  1298,1616
-            node shine  406,1992
-            node sum2  1378,1996
-            output Points  978,2026
-            node isOver  386,2052
-            output Depth  1388,2056
-            output Lit  396,2112
+            input Tilt#2  1165,1692
+            node product10  1250,1692
+            node sn  1290,1692
+            node ct  1163,1748
+            node product12  1363,1935
+            input Tilt  1136,1965
+            node st  1134,2000
+            node product11  1270,2052
+            node sum3  1250,2104
+            node product9  1166,2129
+            node shine  1250,2187
+            node isOver  1250,2239
+            output Points  834,2278
+            output Lit  1252,2296
+            input T#2  973,2302
+            node product8  951,2337
+            node sum2  951,2389
+            output Depth  953,2452
+            link product.Input <- Size#2
+            link ct.Phase <- Tilt#2
+            link product8.`Input 2` <- T#2
         }
-        process LogMean  190,1060
-        process SpeciesName  190,1160
-        operation Bounds  310,2210,215,300 {
-            input Points  438,2244
-            node first  358,2294
-            region scan  358,2354,149,80 {
-                border `input2@top`  426,2360
-                border `acc1@top`  356,2360
-                border `acc2@top`  466,2360
-                node minimum  376,2388
-                node maximum  456,2388
-                border `acc1@bottom`  326,2428
-                border `acc2@bottom`  426,2428
+        process LogMean  290,1311
+        process SpeciesName  290,1411
+        operation Bounds  410,2527,222,294  manualsignature {
+            input Points  503,2552
+            node first  501,2587
+            input Points#2  532,2623
+            region scan  486,2657,126,104 {
+                border input2@top  532,2663
+                border acc1@top  503,2663
+                border acc2@top  568,2663
+                node minimum  501,2698
+                node maximum  566,2698
+                border acc1@bottom  503,2755
+                border acc2@bottom  568,2755
+                link input2@top <- Points#2
             }
-            output Min  328,2474
-            output Max  408,2474
+            output Min  503,2796
+            output Max  568,2796
         }
-        operation FitPoints  700,2210,250,360 {
-            input Middle  768,2244
-            input Points  868,2244
-            region fit  788,2294,120,200 {
-                border `input@top`  806,2300
-                node diff  804,2328
-                node scaled  804,2388
-                node sum  804,2448
-                border `result@bottom`  806,2488
+        operation FitPoints  800,2527,244,369 {
+            input Points  893,2552
+            input Middle  913,2593
+            region fit  876,2628,76,208 {
+                border input@top  893,2634
+                node diff  891,2669
+                node scaled  912,2721
+                node sum  912,2773
+                border result@bottom  914,2830
             }
-            input Scale  720,2360
-            output Output  770,2534
+            input Scale  971,2686
+            output Output  914,2871
         }
     }
 }
@@ -289,33 +297,33 @@ process Main.Day14 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,182,1538,122  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  746,235
-        input `Hand@Update`#2  949,235
-        node mouse  744,259,160,19
-        node padValue  947,259,572,19
-        frame `frame#2`  10,338,1538,186  name=`2 · Steuerung und Form`  color=7
-        pad `comment control`  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
-        node clock  1203,384,62,19
-        node control  783,423,453,19
-        node clockForm  1281,440,65,19
-        output `Rumble@Update`  1392,473
-        node form  400,479,720,19
-        frame `frame#3`  10,558,1538,221  name=`3 · Zeichnen`  color=9
-        pad `comment clockShell`  20,604,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1097,604
-        node clockShell  699,628,65,19
-        node clockMap  1014,628,65,19
-        node shown  1095,628,65,19
-        node shell  489,667,275,19
-        node map  804,667,275,19
-        node help  1120,667,76,19
-        node group  489,706,720,19
-        output `Layer@Update`  491,745
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        comment #1  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,164,1538,140  name=`1 · Eingabe`  color=3
+        input Hand@Update  746,215
+        input Hand@Update#2  949,215
+        comment clock  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
+        node mouse  744,239,160,19
+        node padValue  947,239,572,19
+        frame #2  10,318,1538,215  name=`2 · Steuerung und Form`  color=7
+        node clock  1203,364,62,19
+        comment control  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node control  783,403,453,19
+        output Rumble@Update  1392,453
+        node clockForm  843,458,65,19
+        node form  400,488,720,19
+        frame #3  10,543,1538,246  name=`3 · Zeichnen`  color=9
+        input Hand@Update#3  1097,589
+        comment clockShell  20,604,300,68  valuebox[fontsize=9,stringtype=Comment]
+        node clockShell  699,613,65,19
+        node shown  1095,613,65,19
+        node clockMap  1013,624,65,19
+        node shell  489,652,275,19
+        node map  803,652,275,19
+        node help  1120,652,76,19
+        node group  489,701,720,19
+        output Layer@Update  491,755
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -418,23 +426,23 @@ process Main.ShellControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,65,2323,388  name=`1 Ziel wählen`  color=3
-        pad `comment leftStickXY`  20,111,300,207  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,65,2323,388  name=`1 Ziel wählen`  color=3
+        comment leftStickXY  20,111,300,207  valuebox[fontsize=9,stringtype=Comment]
         pad HelpStart  433,111,35,15  comment=HelpStart
         pad DiceStart  649,111,35,15  comment=DiceStart
-        input `Left Stick@Update`#2  1849,111
-        input `A@Update`  2240,111
+        input `Left Stick`@Update#2  1849,111
+        input A@Update  2240,111
         node leftStickXY  1847,135,100,19
         node b2f  2238,135,65,19
-        pad `this.Help`  435,140
-        pad `this.Dice`  651,140
-        pad `this.Dice`#2  2180,150
+        pad this.Help  435,140
+        pad this.Dice  651,140
+        pad this.Dice#2  2180,150
         node diff  1882,174,65,19
         node dice  2178,174,65,19
-        input `Left Stick@Update`  1505,189
-        input `Mouse@Update`  1965,189
-        pad `this.Dice`#3  2243,207
+        input `Left Stick`@Update  1505,189
+        input Mouse@Update  1965,189
+        pad this.Dice#3  2243,207
         node length  1503,213,65,19
         node point  1817,213,70,19
         node diff2  1963,213,65,19
@@ -443,59 +451,59 @@ process Main.ShellControl {
         node scaled  1963,252,65,19
         node spin  2054,252,65,19
         node far  2178,252,65,19
-        pad `this.Target`  1662,267
+        pad this.Target  1662,267
         node steered  1503,291,319,19
         node byMouse  1963,291,65,19
         node random  2054,291,65,19
         node sqrt  2178,291,65,19
-        input `Mouse Down@Update`  1404,306
+        input `Mouse Down`@Update  1404,306
         node pointed  1402,330,566,19
         node byDice  2054,330,129,19
-        input `A@Update`#2  1360,345
+        input A@Update#2  1360,345
         node thrown  1358,369,701,19
-        input `B@Update`  1316,384
+        input B@Update  1316,384
         node chosen  1314,408,94,19
-        frame `frame#2`  10,487,2323,315  name=`2 Vitrine`  color=7
-        pad `comment either`  20,533,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`#3  699,533
-        input `B@Update`#2  759,533
+        frame #2  10,487,2323,315  name=`2 Vitrine`  color=7
+        comment either  20,533,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update#3  699,533
+        input B@Update#2  759,533
         node either  697,557,65,19
-        input `Menu@Update`  802,572
+        input Menu@Update  802,572
         node either2  697,596,107,19
-        input `Left Stick@Update`#3  493,611
-        input `Right Stick@Update`  592,611
-        input `Mouse@Update`#2  863,611
-        input `Mouse Down@Update`#2  930,611
-        input `Dt@Update`  1029,611
+        input `Left Stick`@Update#3  493,611
+        input `Right Stick`@Update  592,611
+        input Mouse@Update#2  863,611
+        input `Mouse Down`@Update#2  930,611
+        input Dt@Update  1029,611
         node idle  491,635,631,19
         node tour  1351,696,65,19
         node target  1277,735,79,19
-        pad `this.Target`#2  1354,768
-        frame `frame#3`  10,836,2323,215  name=`3 Weich folgen`  color=9
-        pad `comment ratio`  20,882,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`#2  1315,882
+        pad this.Target#2  1354,768
+        frame #3  10,836,2323,215  name=`3 Weich folgen`  color=9
+        comment ratio  20,882,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update#2  1315,882
         node ratio  1313,906,65,19
         node follow  1313,945,65,19
-        pad `this.Morph`  1243,960
+        pad this.Morph  1243,960
         node morph2  1241,984,77,19
-        pad `this.Morph`#2  1312,1017
-        output `Morph@Update`  1338,1017
-        frame `frame#4`  10,1085,2323,331  name=`4 Drehen, kippen, Text`  color=5
-        pad `comment rightStickXY`  20,1131,300,259  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Stick@Update`#2  683,1131
-        pad `this.Help`#2  885,1131
-        input `Menu@Update`#2  945,1131
+        pad this.Morph#2  1312,1017
+        output Morph@Update  1338,1017
+        frame #4  10,1085,2323,331  name=`4 Drehen, kippen, Text`  color=5
+        comment rightStickXY  20,1131,300,259  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick`@Update#2  683,1131
+        pad this.Help#2  885,1131
+        input Menu@Update#2  945,1131
         node morph2XY  1241,1131,65,19
-        input `A@Update`#4  1433,1131
+        input A@Update#4  1433,1131
         node rightStickXY  681,1155,65,19
         node help  883,1155,65,19
         node choice2  1431,1155,65,19
         node mode  1150,1177,65,19
         node fmt  1241,1177,65,19
         node fmt2  1332,1177,65,19
-        pad `this.Help`#3  948,1188
+        pad this.Help#3  948,1188
         node product  741,1194,65,19
-        output `Rumble@Update`  1433,1194
+        output Rumble@Update  1433,1194
         node size  400,1209,65,19
         node line  1150,1216,187,19
         node sum  681,1233,65,19
@@ -506,30 +514,30 @@ process Main.ShellControl {
         node tilt  681,1272,65,19
         node yaw  400,1287,187,19
         node choice  883,1294,271,19
-        output `Pitch@Update`  683,1311
-        output `Yaw Speed@Update`  402,1326
-        output `Hud@Update`  885,1333
-        link `leftStickXY.Input` <- `Left Stick@Update`#2
-        link `this.Help` <- HelpStart
-        link `this.Dice` <- DiceStart
-        link `dice.Input` <- `this.Dice`#2
-        link `this.Dice`#3 <- dice
-        link `steered.Input` <- `this.Target`
-        link `thrown.Condition` <- `A@Update`#2
-        link `either.Input` <- `A@Update`#3
-        link `either.Input 2` <- `B@Update`#2
-        link `idle.Left Stick` <- `Left Stick@Update`#3
-        link `idle.Mouse` <- `Mouse@Update`#2
-        link `idle.Mouse Down` <- `Mouse Down@Update`#2
-        link `this.Target`#2 <- target
-        link `ratio.Input` <- `Dt@Update`#2
-        link `morph2.Input` <- `this.Morph`
-        link `this.Morph`#2 <- morph2
-        link `rightStickXY.Input` <- `Right Stick@Update`#2
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `choice2.Condition` <- `A@Update`#4
-        link `this.Help`#3 <- help
+        output Pitch@Update  683,1311
+        output `Yaw Speed`@Update  402,1326
+        output Hud@Update  885,1333
+        link leftStickXY.Input <- `Left Stick`@Update#2
+        link this.Help <- HelpStart
+        link this.Dice <- DiceStart
+        link dice.Input <- this.Dice#2
+        link this.Dice#3 <- dice
+        link steered.Input <- this.Target
+        link thrown.Condition <- A@Update#2
+        link either.Input <- A@Update#3
+        link either.`Input 2` <- B@Update#2
+        link idle.`Left Stick` <- `Left Stick`@Update#3
+        link idle.Mouse <- Mouse@Update#2
+        link idle.`Mouse Down` <- `Mouse Down`@Update#2
+        link this.Target#2 <- target
+        link ratio.Input <- Dt@Update#2
+        link morph2.Input <- this.Morph
+        link this.Morph#2 <- morph2
+        link rightStickXY.Input <- `Right Stick`@Update#2
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link choice2.Condition <- A@Update#4
+        link this.Help#3 <- help
     }
 }
 
@@ -640,37 +648,37 @@ process Main.ShellForm {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2685,307  name=`1 Welche Art?`  color=3
-        pad `comment blend`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Morph@Update`  592,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2685,307  name=`1 Welche Art?`  color=3
+        comment blend  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Morph@Update  592,155
         node blend  590,179,300,19
-        output `Species@Update`  936,225
+        output Species@Update  936,225
         node w  450,228,65,19
         node log  1850,293,65,19
         node ratio  1790,332,65,19
         node whorls  1790,371,65,19
-        frame `frame#2`  10,450,2685,284  name=`2 Blick`  color=7
-        pad `comment product`  20,496,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Yaw Speed@Update`  1244,496
-        input `Dt@Update`  1337,496
+        frame #2  10,450,2685,284  name=`2 Blick`  color=7
+        comment product  20,496,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Yaw Speed`@Update  1244,496
+        input Dt@Update  1337,496
         node product  1242,520,98,19
         node product2  1675,534,65,19
-        pad `this.Yaw`  1184,535
+        pad this.Yaw  1184,535
         node sum  1182,559,65,19
         node sum3  1615,573,65,19
         node yaw  1182,598,65,19
         node flat  1555,612,65,19
-        pad `this.Yaw`#2  1300,631
+        pad this.Yaw#2  1300,631
         node sum2  1242,651,65,19
         node product3  1495,651,65,19
-        input `Pitch@Update`  1427,666
+        input Pitch@Update  1427,666
         node view  1242,690,158,19
         node tilt  1425,690,74,19
-        frame `frame#3`  10,769,2685,440  name=`3 Ringe wachsen`  color=9
-        pad `comment last`  20,815,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Ring Count@Update`#2  858,815
-        input `Ring Count@Update`  2122,815
+        frame #3  10,769,2685,440  name=`3 Ringe wachsen`  color=9
+        comment last  20,815,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input `Ring Count`@Update#2  858,815
+        input `Ring Count`@Update  2122,815
         node last  2120,839,65,19
         region rings2  966,874,1116,307 {
             input Index  1852,904
@@ -680,26 +688,26 @@ process Main.ShellForm {
             node turn  1790,1006,65,19
             node size  1025,1071,65,19
             node ring  985,1110,519,19
-            border `result@bottom`  2062,1175
-            border `result2@bottom`  1598,1175
-            border `result3@bottom`  1501,1175
+            border result@bottom  2062,1175
+            border result2@bottom  1598,1175
+            border result3@bottom  1501,1175
         }
-        frame `frame#4`  10,1243,2685,346  name=`4 Einpassen`  color=5
-        pad `comment flat2`  20,1289,300,137  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,1243,2685,346  name=`4 Einpassen`  color=5
+        comment flat2  20,1289,300,137  valuebox[fontsize=9,stringtype=Comment]
         node flat2  2339,1289,65,19
         node box  2339,1328,65,19
         node size2  2399,1377,65,19
         node size2XY  2399,1416,65,19
         node maximum  2459,1467,65,19
         node maximum2  2600,1467,65,19
-        input `Height@Update`  2256,1482
+        input Height@Update  2256,1482
         node sum4  2157,1506,65,19
         node ratio2  2254,1506,211,19
         node ratio3  2540,1506,65,19
         node middle  2157,1545,65,19
         node scale  2254,1545,292,19
-        frame `frame#5`  10,1623,2685,335  name=`5 Hinten zuerst`  color=2
-        pad `comment far`  20,1669,300,190  valuebox[fontsize=9,stringtype=Comment]
+        frame #5  10,1623,2685,335  name=`5 Hinten zuerst`  color=2
+        comment far  20,1669,300,190  valuebox[fontsize=9,stringtype=Comment]
         node fmt  450,1670,65,19
         node fmt2  570,1670,65,19
         node fmt3  691,1670,65,19
@@ -710,24 +718,24 @@ process Main.ShellForm {
         node reversen  1656,1709,65,19
         node lip2  2060,1709,199,19
         region sorted  1480,1744,542,160 {
-            border `index@top`  1658,1750
+            border index@top  1658,1750
             node slice2  1499,1781,65,19
             node isUnder  1656,1781,96,19
             node white  1499,1820,162,19
             node slice  1805,1820,65,19
             node tone  1499,1859,65,19
             node fitted  1805,1859,205,19
-            border `result4@bottom`  1807,1898
-            border `result5@bottom`  1501,1898
+            border result4@bottom  1807,1898
+            border result5@bottom  1501,1898
         }
-        output `Values@Update`  392,1748
+        output Values@Update  392,1748
         node list  2060,1748,65,19
-        output `Lip@Update`  2062,1787
-        output `Tones@Update`  1501,1926
-        output `Rings@Update`  1807,1926
-        link `sum.Input` <- `this.Yaw`
-        link `this.Yaw`#2 <- `yaw.Fractional Part`
-        link `rings2.Iteration Count` <- `Ring Count@Update`#2
+        output Lip@Update  2062,1787
+        output Tones@Update  1501,1926
+        output Rings@Update  1807,1926
+        link sum.Input <- this.Yaw
+        link this.Yaw#2 <- yaw.`Fractional Part`
+        link rings2.`Iteration Count` <- `Ring Count`@Update#2
     }
 }
 
@@ -754,25 +762,25 @@ process Main.SpeciesBlend {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1060,122  name=`1 Gewichte`  color=3
-        pad `comment near`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `At@Update`  762,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1060,122  name=`1 Gewichte`  color=3
+        comment near  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input At@Update  762,162
         node near  760,186,220,19
-        frame `frame#2`  10,265,1060,170  name=`2 Vier Mittelwerte`  color=7
-        pad `comment table`  20,311,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,265,1060,189  name=`2 Vier Mittelwerte`  color=7
+        comment table  20,311,300,50  valuebox[fontsize=9,stringtype=Comment]
         node table  626,311,150,19
         node t2  667,350,140,19
-        node d2  518,360,65,19
         node s2  860,361,65,19
         node w2  400,363,65,19
-        output `T@Update`  669,389
-        output `D@Update`  520,399
-        output `S@Update`  862,400
-        output `W@Update`  402,402
-        frame `frame#3`  10,469,1060,119  name=`3 Name`  color=9
+        node d2  482,367,65,19
+        output T@Update  669,389
+        output S@Update  862,400
+        output W@Update  402,402
+        output D@Update  484,421
+        frame #3  10,469,1060,119  name=`3 Name`  color=9
         node called  975,516,65,19
-        output `Name@Update`  977,555
+        output Name@Update  977,555
     }
 }
 
@@ -788,7 +796,7 @@ process Main.ShellInkDraw {
         node translate = `2D`.Transform.Translate(Translation: (0.035, 0.03) as Vector2)
         node shadow = Graphics.Skia.Transform.Transform[Input: silhouette.Layer, Transformation: translate]
         // Dünn für die Anwachslinien, dick für die Mündung.
-        node thin = Main.InkPaint[Width: 0.0028 as float, Deviation: 0.0012 as float, Seed: Seed]
+        node thin = Main.InkPaint[Width: 0.0028 as float, Deviation: 0.0012 as float, Seed: Seed, `Seg Length`: 0.012 as float]
         // Fläche, dann Linie, Ring für Ring. Der nächste Ring überdeckt den vorigen.
         // C#:
         // foreach (ring, tone in Rings, Tones)
@@ -808,40 +816,40 @@ process Main.ShellInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment gray`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1170,122  name=`1 Stifte`  color=3
-        pad `comment thin`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  706,162
-        input `Seed@Update`#2  1112,162
+        comment gray  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1170,122  name=`1 Stifte`  color=3
+        comment thin  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  706,162
+        input Seed@Update#2  1112,162
         node gray  474,186,65,19
         node thin  644,186,65,19
         node thick  1050,186,65,19
-        frame `frame#2`  10,265,1170,154  name=`2 Schatten`  color=7
-        pad `comment silhouette`  20,311,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Rings@Update`  399,311
+        frame #2  10,265,1170,154  name=`2 Schatten`  color=7
+        comment silhouette  20,311,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Rings@Update  399,311
         node silhouette  397,335,82,19
         node translate  500,335,65,19
         node shadow  397,374,108,19
-        frame `frame#3`  10,453,1170,383  name=`3 Schale`  color=9
-        pad `comment shells`  20,499,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Rings@Update`#2  430,499
-        input `Tones@Update`  530,499
+        frame #3  10,453,1170,383  name=`3 Schale`  color=9
+        comment shells  20,499,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Rings@Update#2  430,499
+        input Tones@Update  530,499
         region shells  409,523,573,153 {
-            border `points@top`  430,529
-            border `color@top`  530,529
+            border points@top  430,529
+            border color@top  530,529
             node fill  498,553,65,19
             node area  428,592,144,19
             node edge  607,592,79,19
             node group  428,631,542,19
-            border `result@bottom`  430,670
-            link `points@top` <- `Rings@Update`#2
+            border result@bottom  430,670
+            link points@top <- Rings@Update#2
         }
-        input `Lip@Update`  988,700
+        input Lip@Update  988,700
         node body  428,724,65,19
         node lip2  986,724,69,19
         node group2  397,763,720,19
-        output `Layer@Update`  399,802
-        link `thick.Seed` <- `Seed@Update`#2
+        output Layer@Update  399,802
+        link thick.Seed <- Seed@Update#2
     }
 }
 
@@ -893,16 +901,16 @@ process Main.ShellMap {
     }
 
     layout {
-        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3065,326  name=`1 Karte`  color=3
-        pad `comment Center`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        comment #2  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,3065,326  name=`1 Karte`  color=3
+        comment Center  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
         node table  1567,155,300,19
         node dark  2356,167,65,19
         pad Center  390,171,35,15  comment=Center
         pad Radius  620,171,35,15  comment=Radius
         region places  870,202,687,167 {
-            border `input@top`  1276,208
-            border `input2@top`  1537,208
+            border input@top  1276,208
+            border input2@top  1537,208
             node scaled  949,246,65,19
             node sum2  1334,246,65,19
             node diff  1475,246,65,19
@@ -911,32 +919,32 @@ process Main.ShellMap {
             node scaled3  1415,285,65,19
             node circle  889,324,218,19
             node sum3  1133,324,287,19
-            border `result@bottom`  891,363
-            border `result2@bottom`  1135,363
+            border result@bottom  891,363
+            border result2@bottom  1135,363
         }
-        input `Seed@Update`  818,328
+        input Seed@Update  818,328
         node ink  756,352,65,19
         node ring  553,391,275,19
         node dots2  889,391,65,19
         node names  1133,391,720,19
         node gray  1883,391,65,19
-        frame `frame#2`  10,469,3065,206  name=`2 Stickposition`  color=7
-        pad `comment scaled4`  20,515,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Morph@Update`  1769,516
+        frame #2  10,469,3065,206  name=`2 Stickposition`  color=7
+        comment scaled4  20,515,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Morph@Update  1769,516
         node scaled4  1767,540,84,19
         node here  1707,579,65,19
         node halo  1707,632,240,19
         node core  1973,632,65,19
-        frame `frame#3`  10,710,3065,197  name=`3 Name und Zahlen`  color=9
-        pad `comment font`  20,756,300,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,710,3065,197  name=`3 Name und Zahlen`  color=9
+        comment font  20,756,300,33  valuebox[fontsize=9,stringtype=Comment]
         node font  2356,757,165,19
         node small  2880,757,165,19
-        input `Species@Update`  2269,772
-        input `Values@Update`  2797,772
+        input Species@Update  2269,772
+        input Values@Update  2797,772
         node title  2000,796,450,19
         node values2  2537,796,434,19
         node group  553,835,720,19
-        output `Layer@Update`  555,874
+        output Layer@Update  555,874
     }
 }
 
@@ -961,21 +969,21 @@ process Main.SpeciesWeights {
     }
 
     layout {
-        pad `comment table`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        node table  298,109,65,19
-        input `At@Update`  394,120
-        region mix  40,144,369,249 {
-            border `input@top`  334,150
-            node diff  332,174,65,19
-            node distance  332,213,65,19
-            node near  199,262,65,19
-            node product  119,309,85,19
-            node ratio  59,348,65,19
-            border `result@bottom`  61,387
-            border `result2@bottom`  334,387
+        comment table  24,13,720,36  valuebox[fontsize=14,stringtype=Comment]
+        node table  302,77,65,19
+        input At@Update  444,109
+        region mix  90,144,369,249 {
+            border input@top  384,150
+            node diff  382,174,65,19
+            node distance  382,213,65,19
+            node near  249,262,65,19
+            node product  169,309,85,19
+            node ratio  109,348,65,19
+            border result@bottom  111,387
+            border result2@bottom  384,387
         }
-        output `Weights@Update`  61,415
-        output `Distances@Update`  334,415
+        output Weights@Update  111,415
+        output Distances@Update  384,415
     }
 }
 
@@ -999,22 +1007,22 @@ process Main.WeightedMean {
     }
 
     layout {
-        pad `comment mix`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Weights@Update`  153,109
-        input `Values@Update`  239,109
+        comment mix  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Weights@Update  153,109
+        input Values@Update  239,109
         region mix  40,133,394,114 {
-            border `input2@top`  239,139
-            border `input@top`  153,139
-            border `acc1@top`  93,139
-            border `acc2@top`  359,139
+            border input2@top  239,139
+            border input@top  153,139
+            border acc1@top  93,139
+            border acc2@top  359,139
             node product  151,163,91,19
             node sum2  91,202,65,19
             node sum3  357,202,65,19
-            border `acc1@bottom`  59,241
-            border `acc2@bottom`  325,241
+            border acc1@bottom  59,241
+            border acc2@bottom  325,241
         }
         node ratio  57,269,271,19
-        output `Mean@Update`  59,308
+        output Mean@Update  59,308
     }
 }
 
@@ -1034,17 +1042,17 @@ process Main.LogMean {
     }
 
     layout {
-        pad `comment logs`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Values@Update`  102,109
-        input `Weights@Update`  181,109
+        comment logs  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Values@Update  102,109
+        input Weights@Update  181,109
         region logs  81,133,96,75 {
-            border `input@top`  102,139
+            border input@top  102,139
             node log  100,163,65,19
-            border `result@bottom`  102,202
+            border result@bottom  102,202
         }
         node mean2  100,230,84,19
         node pow  40,269,65,19
-        output `Mean@Update`  42,308
+        output Mean@Update  42,308
     }
 }
 
@@ -1069,8 +1077,8 @@ process Main.SpeciesName {
     }
 
     layout {
-        pad `comment nearest`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Distances@Update`  318,109
+        comment nearest  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Distances@Update  318,109
         node nearest  316,133,220,19
         node table  234,167,65,19
         node first  530,183,65,19
@@ -1082,7 +1090,7 @@ process Main.SpeciesName {
         node between  131,261,496,19
         node slice4  772,261,65,19
         node choice  50,300,728,19
-        output `Name@Update`  52,339
+        output Name@Update  52,339
     }
 }
 

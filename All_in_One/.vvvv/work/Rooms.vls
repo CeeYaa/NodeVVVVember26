@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
@@ -44,7 +44,7 @@ application {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
     }
 }
 
@@ -58,43 +58,42 @@ definitions {
 
 process Main.RoomMatter {
     processNode
+    // RoomMatter – Tage 01–10: Materie und Handwerk
     operation Create() {
     }
     operation Update(Day as int, Hand as Hand, `Input Source` as IInputSource) -> (Show) {
-        node is05 = Math.`=`(Input: Day, `Input 2`: 4 as int)
-        region room05 = Primitive.ManageProcess[Enabled: is05.Result, Lifespan: "Short" as ProcessLifespan] with hand = Hand {
-                node day05 = Nodevember.Days.Day05[Hand: hand]
-                node show05 = Main.Show.Create(Layer: day05.Layer, Rumble: day05.Rumble)
-                out output = show05
-        }
-        // RoomMatter – Tage 01–10: Materie und Handwerk
-
         // Jeder Tag steckt in einer ManageProcess-Region: Er entsteht, wenn er dran ist, und wird danach abgebaut.
         // Heraus kommt je Tag ein Bündel Show: Zeichnung oder Bild, dazu Rumble.
         // Tag 02 (Physik) bleibt am Leben, weil seine Szene sich nicht sauber abbauen lässt.
         node is01 = Math.`=`(Input: Day, `Input 2`: 0 as int)
-        region room01 = Primitive.ManageProcess[Enabled: is01.Result, Lifespan: "Short" as ProcessLifespan] with hand2 = Hand {
-                node day01 = Nodevember.Days.Day01[Hand: hand2]
+        region room01 = Primitive.ManageProcess[Enabled: is01.Result, Lifespan: "Short" as ProcessLifespan] with hand = Hand {
+                node day01 = Nodevember.Days.Day01[Hand: hand]
                 node show01 = Main.Show.Create(Layer: day01.Layer, Rumble: day01.Rumble)
-                out output2 = show01
+                out output = show01
         }
         node is02 = Math.`=`(Input: Day, `Input 2`: 1 as int)
-        region room02 = Primitive.ManageProcess[Enabled: is02.Result, Lifespan: "Long" as ProcessLifespan] with [hand3 = Hand, inputSource = `Input Source`] {
-                node day02 = Nodevember.Days.Day02[Hand: hand3, `Input Source`: inputSource]
+        region room02 = Primitive.ManageProcess[Enabled: is02.Result, Lifespan: "Long" as ProcessLifespan] with [hand2 = Hand, inputSource = `Input Source`] {
+                node day02 = Nodevember.Days.Day02[Hand: hand2, `Input Source`: inputSource]
                 node show02 = Main.Show.Create(Picture: day02.Picture, `Is Picture`: True, Rumble: day02.Rumble)
-                out output3 = show02
+                out output2 = show02
         }
         node is03 = Math.`=`(Input: Day, `Input 2`: 2 as int)
-        region room03 = Primitive.ManageProcess[Enabled: is03.Result, Lifespan: "Short" as ProcessLifespan] with hand4 = Hand {
-                node day03 = Nodevember.Days.Day03[Hand: hand4]
+        region room03 = Primitive.ManageProcess[Enabled: is03.Result, Lifespan: "Short" as ProcessLifespan] with hand3 = Hand {
+                node day03 = Nodevember.Days.Day03[Hand: hand3]
                 node show03 = Main.Show.Create(Layer: day03.Layer, Rumble: day03.Rumble)
-                out output4 = show03
+                out output3 = show03
         }
         node is04 = Math.`=`(Input: Day, `Input 2`: 3 as int)
-        region room04 = Primitive.ManageProcess[Enabled: is04.Result, Lifespan: "Short" as ProcessLifespan] with hand5 = Hand {
-                node day04 = Nodevember.Days.Day04[Hand: hand5]
+        region room04 = Primitive.ManageProcess[Enabled: is04.Result, Lifespan: "Short" as ProcessLifespan] with hand4 = Hand {
+                node day04 = Nodevember.Days.Day04[Hand: hand4]
                 node show04 = Main.Show.Create(Layer: day04.Layer, Rumble: day04.Rumble)
-                out output5 = show04
+                out output4 = show04
+        }
+        node is05 = Math.`=`(Input: Day, `Input 2`: 4 as int)
+        region room05 = Primitive.ManageProcess[Enabled: is05.Result, Lifespan: "Short" as ProcessLifespan] with hand5 = Hand {
+                node day05 = Nodevember.Days.Day05[Hand: hand5]
+                node show05 = Main.Show.Create(Layer: day05.Layer, Rumble: day05.Rumble)
+                out output5 = show05
         }
         node is06 = Math.`=`(Input: Day, `Input 2`: 5 as int)
         region room06 = Primitive.ManageProcess[Enabled: is06.Result, Lifespan: "Short" as ProcessLifespan] with hand6 = Hand {
@@ -127,131 +126,131 @@ process Main.RoomMatter {
                 out output10 = show10
         }
         // Der Switch reicht das Bündel des gewählten Tages weiter.
-        node shows = Control.Switch(Index: Day, Input: room01.output2, `Input 2`: room02.output3, `Input 3`: room03.output4, `Input 4`: room04.output5, `Input 5`: room05.output, `Input 6`: room06.output6, `Input 7`: room07.output7, `Input 8`: room08.output8, `Input 9`: room09.output9, `Input 10`: room10.output10)
+        node shows = Control.Switch(Index: Day, Input: room01.output, `Input 2`: room02.output2, `Input 3`: room03.output3, `Input 4`: room04.output4, `Input 5`: room05.output5, `Input 6`: room06.output6, `Input 7`: room07.output7, `Input 8`: room08.output8, `Input 9`: room09.output9, `Input 10`: room10.output10)
         Show = shows
     }
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3140,290  name=`1 Zehn Tage`  color=3
-        pad `comment is01`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Day@Update`#2  622,155
-        input `Day@Update`#3  872,155
-        input `Day@Update`#4  1122,155
-        input `Day@Update`#5  1372,155
-        input `Day@Update`  1622,155
-        input `Day@Update`#6  1872,155
-        input `Day@Update`#7  2122,155
-        input `Day@Update`#8  2372,155
-        input `Day@Update`#9  2622,155
-        input `Day@Update`#10  2872,155
-        node is01  620,179,65,19
-        node is02  870,179,65,19
-        node is03  1120,179,65,19
-        node is04  1370,179,65,19
-        node is05  1620,179,65,19
-        node is06  1870,179,65,19
-        node is07  2120,179,65,19
-        node is08  2370,179,65,19
-        node is09  2620,179,65,19
-        node is10  2870,179,65,19
-        input `Hand@Update`  700,205
-        input `Hand@Update`#2  950,205
-        input `Input Source@Update`  1005,205
-        input `Hand@Update`#3  1200,205
-        input `Hand@Update`#4  1450,205
-        input `Hand@Update`#5  1700,205
-        input `Hand@Update`#6  1950,205
-        input `Hand@Update`#7  2200,205
-        input `Hand@Update`#8  2450,205
-        input `Hand@Update`#9  2700,205
-        input `Hand@Update`#10  2950,205
-        region room01  620,232,170,135 {
-            border `hand2@top`  700,238
-            node day01  698,264,70,19
-            node show01  698,312,70,19
-            border `output2@bottom`  700,361
+        comment #1  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  1218,196,1525,647  name=`1 Zehn Tage`  color=3
+        comment is01  1233,237,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Day@Update#2  1639,242
+        input Day@Update#3  1855,242
+        input Day@Update#4  2070,242
+        input Day@Update#5  2372,242
+        input Day@Update#6  2588,242
+        node is05  1637,277,65,19
+        node is01  1853,277,65,19
+        node is02  2068,277,65,19
+        node is03  2370,277,65,19
+        node is04  2586,277,65,19
+        input Hand@Update  1654,310
+        input Hand@Update#2  1870,310
+        input Hand@Update#3  2106,310
+        input `Input Source`@Update  2171,310
+        input Hand@Update#4  2387,310
+        input Hand@Update#5  2603,310
+        region room05  1637,344,97,150 {
+            border hand5@top  1654,350
+            node day05  1652,385,70,19
+            node show05  1652,434,70,19
+            border output5@bottom  1654,488
         }
-        region room02  870,232,170,135 {
-            border `hand3@top`  950,238
-            border `inputSource@top`  1005,238
-            node day02  948,264,70,19
-            node show02  948,312,70,19
-            border `output3@bottom`  950,361
-            link `hand3@top` <- `Hand@Update`#2
+        region room01  1853,344,97,150 {
+            border hand@top  1870,350
+            node day01  1868,385,70,19
+            node show01  1868,434,70,19
+            border output@bottom  1870,488
+            link hand@top <- Hand@Update#2
         }
-        region room03  1120,232,170,135 {
-            border `hand4@top`  1200,238
-            node day03  1198,264,70,19
-            node show03  1198,312,70,19
-            border `output4@bottom`  1200,361
-            link `hand4@top` <- `Hand@Update`#3
+        region room02  2068,344,120,150 {
+            border hand2@top  2106,350
+            border inputSource@top  2171,350
+            node day02  2104,385,70,19
+            node show02  2083,434,70,19
+            border output2@bottom  2085,488
+            link hand2@top <- Hand@Update#3
         }
-        region room04  1370,232,170,135 {
-            border `hand5@top`  1450,238
-            node day04  1448,264,70,19
-            node show04  1448,312,70,19
-            border `output5@bottom`  1450,361
-            link `hand5@top` <- `Hand@Update`#4
+        region room03  2370,344,97,150 {
+            border hand3@top  2387,350
+            node day03  2385,385,70,19
+            node show03  2385,434,70,19
+            border output3@bottom  2387,488
+            link hand3@top <- Hand@Update#4
         }
-        region room05  1620,232,170,135 {
-            border `hand@top`  1700,238
-            node day05  1698,264,70,19
-            node show05  1698,312,70,19
-            border `output@bottom`  1700,361
-            link `hand@top` <- `Hand@Update`#5
+        region room04  2586,344,97,150 {
+            border hand4@top  2603,350
+            node day04  2601,385,70,19
+            node show04  2601,434,70,19
+            border output4@bottom  2603,488
+            link hand4@top <- Hand@Update#5
         }
-        region room06  1870,232,170,135 {
-            border `hand6@top`  1950,238
-            node day06  1948,264,70,19
-            node show06  1948,312,70,19
-            border `output6@bottom`  1950,361
-            link `hand6@top` <- `Hand@Update`#6
+        input Day@Update#7  1639,559
+        input Day@Update#8  1855,559
+        input Day@Update#9  2070,559
+        input Day@Update#10  2286,559
+        input Day@Update#11  2502,559
+        node is06  1637,594,65,19
+        node is07  1853,594,65,19
+        node is08  2068,594,65,19
+        node is09  2284,594,65,19
+        node is10  2500,594,65,19
+        input Hand@Update#6  1654,627
+        input Hand@Update#7  1870,627
+        input Hand@Update#8  2085,627
+        input Hand@Update#9  2301,627
+        input Hand@Update#10  2517,627
+        region room06  1637,661,97,150 {
+            border hand6@top  1654,667
+            node day06  1652,702,70,19
+            node show06  1652,751,70,19
+            border output6@bottom  1654,805
+            link hand6@top <- Hand@Update#6
         }
-        region room07  2120,232,170,135 {
-            border `hand7@top`  2200,238
-            node day07  2198,264,70,19
-            node show07  2198,312,70,19
-            border `output7@bottom`  2200,361
-            link `hand7@top` <- `Hand@Update`#7
+        region room07  1853,661,97,150 {
+            border hand7@top  1870,667
+            node day07  1868,702,70,19
+            node show07  1868,751,70,19
+            border output7@bottom  1870,805
+            link hand7@top <- Hand@Update#7
         }
-        region room08  2370,232,170,135 {
-            border `hand8@top`  2450,238
-            node day08  2448,264,70,19
-            node show08  2448,312,70,19
-            border `output8@bottom`  2450,361
-            link `hand8@top` <- `Hand@Update`#8
+        region room08  2068,661,97,150 {
+            border hand8@top  2085,667
+            node day08  2083,702,70,19
+            node show08  2083,751,70,19
+            border output8@bottom  2085,805
+            link hand8@top <- Hand@Update#8
         }
-        region room09  2620,232,170,135 {
-            border `hand9@top`  2700,238
-            node day09  2698,264,70,19
-            node show09  2698,312,70,19
-            border `output9@bottom`  2700,361
-            link `hand9@top` <- `Hand@Update`#9
+        region room09  2284,661,97,150 {
+            border hand9@top  2301,667
+            node day09  2299,702,70,19
+            node show09  2299,751,70,19
+            border output9@bottom  2301,805
+            link hand9@top <- Hand@Update#9
         }
-        region room10  2870,232,170,135 {
-            border `hand10@top`  2950,238
-            node day10  2948,264,70,19
-            node show10  2948,312,70,19
-            border `output10@bottom`  2950,361
-            link `hand10@top` <- `Hand@Update`#10
+        region room10  2500,661,97,150 {
+            border hand10@top  2517,667
+            node day10  2515,702,70,19
+            node show10  2515,751,70,19
+            border output10@bottom  2517,805
+            link hand10@top <- Hand@Update#10
         }
-        frame `frame#2`  10,430,3140,170  name=`2 Der gewählte Tag`  color=7
-        input `Day@Update`#11  452,466
-        pad `comment shows`  20,476,300,50  valuebox[fontsize=9,stringtype=Comment]
-        node shows  450,530,2505,19
-        output `Show@Update`  452,570
-        link `is01.Input` <- `Day@Update`#2
-        link `is02.Input` <- `Day@Update`#3
-        link `is03.Input` <- `Day@Update`#4
-        link `is04.Input` <- `Day@Update`#5
-        link `is06.Input` <- `Day@Update`#6
-        link `is07.Input` <- `Day@Update`#7
-        link `is08.Input` <- `Day@Update`#8
-        link `is09.Input` <- `Day@Update`#9
-        link `is10.Input` <- `Day@Update`#10
-        link `shows.Index` <- `Day@Update`#11
+        frame #2  100,897,2583,245  name=`2 Der gewählte Tag`  color=7
+        comment shows  115,943,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Day@Update  120,1023
+        node shows  118,1058,2505,19
+        output Show@Update  120,1112
+        link is05.Input <- Day@Update#2
+        link is01.Input <- Day@Update#3
+        link is02.Input <- Day@Update#4
+        link is03.Input <- Day@Update#5
+        link is04.Input <- Day@Update#6
+        link is06.Input <- Day@Update#7
+        link is07.Input <- Day@Update#8
+        link is08.Input <- Day@Update#9
+        link is09.Input <- Day@Update#10
+        link is10.Input <- Day@Update#11
     }
 }
 
@@ -332,19 +331,19 @@ process Main.RoomWater {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3140,290  name=`1 Zehn Tage`  color=3
-        pad `comment is11`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Day@Update`#2  622,155
-        input `Day@Update`#3  872,155
-        input `Day@Update`#4  1122,155
-        input `Day@Update`#5  1372,155
-        input `Day@Update`  1622,155
-        input `Day@Update`#6  1872,155
-        input `Day@Update`#7  2122,155
-        input `Day@Update`#8  2372,155
-        input `Day@Update`#9  2622,155
-        input `Day@Update`#10  2872,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,3140,290  name=`1 Zehn Tage`  color=3
+        comment is11  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Day@Update#2  622,155
+        input Day@Update#3  872,155
+        input Day@Update#4  1122,155
+        input Day@Update#5  1372,155
+        input Day@Update  1622,155
+        input Day@Update#6  1872,155
+        input Day@Update#7  2122,155
+        input Day@Update#8  2372,155
+        input Day@Update#9  2622,155
+        input Day@Update#10  2872,155
         node is11  620,179,65,19
         node is12  870,179,65,19
         node is13  1120,179,65,19
@@ -355,101 +354,101 @@ process Main.RoomWater {
         node is18  2370,179,65,19
         node is19  2620,179,65,19
         node is20  2870,179,65,19
-        input `Hand@Update`  700,205
-        input `Hand@Update`#2  950,205
-        input `Hand@Update`#3  1200,205
-        input `Hand@Update`#4  1450,205
-        input `Hand@Update`#5  1700,205
-        input `Hand@Update`#6  1950,205
-        input `Hand@Update`#7  2200,205
-        input `Hand@Update`#8  2450,205
-        input `Hand@Update`#9  2700,205
-        input `Hand@Update`#10  2950,205
+        input Hand@Update  700,205
+        input Hand@Update#2  950,205
+        input Hand@Update#3  1200,205
+        input Hand@Update#4  1450,205
+        input Hand@Update#5  1700,205
+        input Hand@Update#6  1950,205
+        input Hand@Update#7  2200,205
+        input Hand@Update#8  2450,205
+        input Hand@Update#9  2700,205
+        input Hand@Update#10  2950,205
         region room11  620,232,170,135 {
-            border `hand2@top`  700,238
+            border hand2@top  700,238
             node day11  698,264,70,19
             node show11  698,312,70,19
-            border `output2@bottom`  700,361
+            border output2@bottom  700,361
         }
         region room12  870,232,170,135 {
-            border `hand3@top`  950,238
+            border hand3@top  950,238
             node day12  948,264,70,19
             node show12  948,312,70,19
-            border `output3@bottom`  950,361
-            link `hand3@top` <- `Hand@Update`#2
+            border output3@bottom  950,361
+            link hand3@top <- Hand@Update#2
         }
         region room13  1120,232,170,135 {
-            border `hand4@top`  1200,238
+            border hand4@top  1200,238
             node day13  1198,264,70,19
             node show13  1198,312,70,19
-            border `output4@bottom`  1200,361
-            link `hand4@top` <- `Hand@Update`#3
+            border output4@bottom  1200,361
+            link hand4@top <- Hand@Update#3
         }
         region room14  1370,232,170,135 {
-            border `hand5@top`  1450,238
+            border hand5@top  1450,238
             node day14  1448,264,70,19
             node show14  1448,312,70,19
-            border `output5@bottom`  1450,361
-            link `hand5@top` <- `Hand@Update`#4
+            border output5@bottom  1450,361
+            link hand5@top <- Hand@Update#4
         }
         region room15  1620,232,170,135 {
-            border `hand@top`  1700,238
+            border hand@top  1700,238
             node day15  1698,264,70,19
             node show15  1698,312,70,19
-            border `output@bottom`  1700,361
-            link `hand@top` <- `Hand@Update`#5
+            border output@bottom  1700,361
+            link hand@top <- Hand@Update#5
         }
         region room16  1870,232,170,135 {
-            border `hand6@top`  1950,238
+            border hand6@top  1950,238
             node day16  1948,264,70,19
             node show16  1948,312,70,19
-            border `output6@bottom`  1950,361
-            link `hand6@top` <- `Hand@Update`#6
+            border output6@bottom  1950,361
+            link hand6@top <- Hand@Update#6
         }
         region room17  2120,232,170,135 {
-            border `hand7@top`  2200,238
+            border hand7@top  2200,238
             node day17  2198,264,70,19
             node show17  2198,312,70,19
-            border `output7@bottom`  2200,361
-            link `hand7@top` <- `Hand@Update`#7
+            border output7@bottom  2200,361
+            link hand7@top <- Hand@Update#7
         }
         region room18  2370,232,170,135 {
-            border `hand8@top`  2450,238
+            border hand8@top  2450,238
             node day18  2448,264,70,19
             node show18  2448,312,70,19
-            border `output8@bottom`  2450,361
-            link `hand8@top` <- `Hand@Update`#8
+            border output8@bottom  2450,361
+            link hand8@top <- Hand@Update#8
         }
         region room19  2620,232,170,135 {
-            border `hand9@top`  2700,238
+            border hand9@top  2700,238
             node day19  2698,264,70,19
             node show19  2698,312,70,19
-            border `output9@bottom`  2700,361
-            link `hand9@top` <- `Hand@Update`#9
+            border output9@bottom  2700,361
+            link hand9@top <- Hand@Update#9
         }
         region room20  2870,232,170,135 {
-            border `hand10@top`  2950,238
+            border hand10@top  2950,238
             node day20  2948,264,70,19
             node show20  2948,312,70,19
-            border `output10@bottom`  2950,361
-            link `hand10@top` <- `Hand@Update`#10
+            border output10@bottom  2950,361
+            link hand10@top <- Hand@Update#10
         }
-        frame `frame#2`  10,430,3140,170  name=`2 Der gewählte Tag`  color=7
-        input `Day@Update`#11  452,466
-        pad `comment row`  20,476,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,430,3140,170  name=`2 Der gewählte Tag`  color=7
+        input Day@Update#11  452,466
+        comment row  20,476,300,50  valuebox[fontsize=9,stringtype=Comment]
         node row  450,488,65,19
         node shows  450,530,2505,19
-        output `Show@Update`  452,570
-        link `is11.Input` <- `Day@Update`#2
-        link `is12.Input` <- `Day@Update`#3
-        link `is13.Input` <- `Day@Update`#4
-        link `is14.Input` <- `Day@Update`#5
-        link `is16.Input` <- `Day@Update`#6
-        link `is17.Input` <- `Day@Update`#7
-        link `is18.Input` <- `Day@Update`#8
-        link `is19.Input` <- `Day@Update`#9
-        link `is20.Input` <- `Day@Update`#10
-        link `row.Input` <- `Day@Update`#11
+        output Show@Update  452,570
+        link is11.Input <- Day@Update#2
+        link is12.Input <- Day@Update#3
+        link is13.Input <- Day@Update#4
+        link is14.Input <- Day@Update#5
+        link is16.Input <- Day@Update#6
+        link is17.Input <- Day@Update#7
+        link is18.Input <- Day@Update#8
+        link is19.Input <- Day@Update#9
+        link is20.Input <- Day@Update#10
+        link row.Input <- Day@Update#11
     }
 }
 
@@ -530,19 +529,19 @@ process Main.RoomLight {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3140,290  name=`1 Zehn Tage`  color=3
-        pad `comment is21`  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Day@Update`#2  622,155
-        input `Day@Update`#3  872,155
-        input `Day@Update`#4  1122,155
-        input `Day@Update`#5  1372,155
-        input `Day@Update`  1622,155
-        input `Day@Update`#6  1872,155
-        input `Day@Update`#7  2122,155
-        input `Day@Update`#8  2372,155
-        input `Day@Update`#9  2622,155
-        input `Day@Update`#10  2872,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,3140,290  name=`1 Zehn Tage`  color=3
+        comment is21  20,155,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Day@Update#2  622,155
+        input Day@Update#3  872,155
+        input Day@Update#4  1122,155
+        input Day@Update#5  1372,155
+        input Day@Update  1622,155
+        input Day@Update#6  1872,155
+        input Day@Update#7  2122,155
+        input Day@Update#8  2372,155
+        input Day@Update#9  2622,155
+        input Day@Update#10  2872,155
         node is21  620,179,65,19
         node is22  870,179,65,19
         node is23  1120,179,65,19
@@ -553,101 +552,101 @@ process Main.RoomLight {
         node is28  2370,179,65,19
         node is29  2620,179,65,19
         node is30  2870,179,65,19
-        input `Hand@Update`  700,205
-        input `Hand@Update`#2  950,205
-        input `Hand@Update`#3  1200,205
-        input `Hand@Update`#4  1450,205
-        input `Hand@Update`#5  1700,205
-        input `Hand@Update`#6  1950,205
-        input `Hand@Update`#7  2200,205
-        input `Hand@Update`#8  2450,205
-        input `Hand@Update`#9  2700,205
-        input `Hand@Update`#10  2950,205
+        input Hand@Update  700,205
+        input Hand@Update#2  950,205
+        input Hand@Update#3  1200,205
+        input Hand@Update#4  1450,205
+        input Hand@Update#5  1700,205
+        input Hand@Update#6  1950,205
+        input Hand@Update#7  2200,205
+        input Hand@Update#8  2450,205
+        input Hand@Update#9  2700,205
+        input Hand@Update#10  2950,205
         region room21  620,232,170,135 {
-            border `hand2@top`  700,238
+            border hand2@top  700,238
             node day21  698,264,70,19
             node show21  698,312,70,19
-            border `output2@bottom`  700,361
+            border output2@bottom  700,361
         }
         region room22  870,232,170,135 {
-            border `hand3@top`  950,238
+            border hand3@top  950,238
             node day22  948,264,70,19
             node show22  948,312,70,19
-            border `output3@bottom`  950,361
-            link `hand3@top` <- `Hand@Update`#2
+            border output3@bottom  950,361
+            link hand3@top <- Hand@Update#2
         }
         region room23  1120,232,170,135 {
-            border `hand4@top`  1200,238
+            border hand4@top  1200,238
             node day23  1198,264,70,19
             node show23  1198,312,70,19
-            border `output4@bottom`  1200,361
-            link `hand4@top` <- `Hand@Update`#3
+            border output4@bottom  1200,361
+            link hand4@top <- Hand@Update#3
         }
         region room24  1370,232,170,135 {
-            border `hand5@top`  1450,238
+            border hand5@top  1450,238
             node day24  1448,264,70,19
             node show24  1448,312,70,19
-            border `output5@bottom`  1450,361
-            link `hand5@top` <- `Hand@Update`#4
+            border output5@bottom  1450,361
+            link hand5@top <- Hand@Update#4
         }
         region room25  1620,232,170,135 {
-            border `hand@top`  1700,238
+            border hand@top  1700,238
             node day25  1698,264,70,19
             node show25  1698,312,70,19
-            border `output@bottom`  1700,361
-            link `hand@top` <- `Hand@Update`#5
+            border output@bottom  1700,361
+            link hand@top <- Hand@Update#5
         }
         region room26  1870,232,170,135 {
-            border `hand6@top`  1950,238
+            border hand6@top  1950,238
             node day26  1948,264,70,19
             node show26  1948,312,70,19
-            border `output6@bottom`  1950,361
-            link `hand6@top` <- `Hand@Update`#6
+            border output6@bottom  1950,361
+            link hand6@top <- Hand@Update#6
         }
         region room27  2120,232,170,135 {
-            border `hand7@top`  2200,238
+            border hand7@top  2200,238
             node day27  2198,264,70,19
             node show27  2198,312,70,19
-            border `output7@bottom`  2200,361
-            link `hand7@top` <- `Hand@Update`#7
+            border output7@bottom  2200,361
+            link hand7@top <- Hand@Update#7
         }
         region room28  2370,232,170,135 {
-            border `hand8@top`  2450,238
+            border hand8@top  2450,238
             node day28  2448,264,70,19
             node show28  2448,312,70,19
-            border `output8@bottom`  2450,361
-            link `hand8@top` <- `Hand@Update`#8
+            border output8@bottom  2450,361
+            link hand8@top <- Hand@Update#8
         }
         region room29  2620,232,170,135 {
-            border `hand9@top`  2700,238
+            border hand9@top  2700,238
             node day29  2698,264,70,19
             node show29  2698,312,70,19
-            border `output9@bottom`  2700,361
-            link `hand9@top` <- `Hand@Update`#9
+            border output9@bottom  2700,361
+            link hand9@top <- Hand@Update#9
         }
         region room30  2870,232,170,135 {
-            border `hand10@top`  2950,238
+            border hand10@top  2950,238
             node day30  2948,264,70,19
             node show30  2948,312,70,19
-            border `output10@bottom`  2950,361
-            link `hand10@top` <- `Hand@Update`#10
+            border output10@bottom  2950,361
+            link hand10@top <- Hand@Update#10
         }
-        frame `frame#2`  10,430,3140,170  name=`2 Der gewählte Tag`  color=7
-        input `Day@Update`#11  452,466
-        pad `comment row`  20,476,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,430,3140,170  name=`2 Der gewählte Tag`  color=7
+        input Day@Update#11  452,466
+        comment row  20,476,300,50  valuebox[fontsize=9,stringtype=Comment]
         node row  450,488,65,19
         node shows  450,530,2505,19
-        output `Show@Update`  452,570
-        link `is21.Input` <- `Day@Update`#2
-        link `is22.Input` <- `Day@Update`#3
-        link `is23.Input` <- `Day@Update`#4
-        link `is24.Input` <- `Day@Update`#5
-        link `is26.Input` <- `Day@Update`#6
-        link `is27.Input` <- `Day@Update`#7
-        link `is28.Input` <- `Day@Update`#8
-        link `is29.Input` <- `Day@Update`#9
-        link `is30.Input` <- `Day@Update`#10
-        link `row.Input` <- `Day@Update`#11
+        output Show@Update  452,570
+        link is21.Input <- Day@Update#2
+        link is22.Input <- Day@Update#3
+        link is23.Input <- Day@Update#4
+        link is24.Input <- Day@Update#5
+        link is26.Input <- Day@Update#6
+        link is27.Input <- Day@Update#7
+        link is28.Input <- Day@Update#8
+        link is29.Input <- Day@Update#9
+        link is30.Input <- Day@Update#10
+        link row.Input <- Day@Update#11
     }
 }
 

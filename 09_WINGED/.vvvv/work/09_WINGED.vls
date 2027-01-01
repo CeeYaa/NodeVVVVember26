@@ -1,15 +1,13 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.IO.GamePad version="0.1.0-alpha"
 dep document "../00_Common/Common.vl"
 dep document "../00_Common/Hand.vl"
+dep document "../00_Common/Ink.vl"
 
 definitions {
-    // Sog zum Licht plus Umlauf quer dazu: Motten kreisen, statt zu landen.
-
     // Abstand und Zusammenhalt aus wenigen Stichproben statt aus allen Paaren.
-
     static operation FlockForce(Positions, Position as Vector2, Index as int, Offset as int, Samples as int, Separation as float, Cohesion as float) -> (Force) {
         node count = Collections.Spread.Count(Input: Positions)
         node own = Math.`*`(Input: Index, `Input 2`: 7 as int)
@@ -57,15 +55,15 @@ definitions {
 
     // Eigenleben je Motte: Flattern aus Rauschen, Tiefe als langsame Welle 0..1.
     static operation Drift(Time as float, Index as int) -> (Force, Depth) {
-        node timeX = Math.`*`(Input: Time, `Input 2`: 1.3 as float)
-        node toFloat32 = Primitive.Integer32.ToFloat32(Input: Index)
-        node offsetX = Math.`*`(Input: toFloat32.Result, `Input 2`: 3.1 as float)
-        node seedX = timeX + offsetX
-        node offsetY = Math.`*`(Input: toFloat32.Result, `Input 2`: 5.7 as float)
         node timeY = Math.`*`(Input: Time, `Input 2`: 1.1 as float)
+        node toFloat32 = Primitive.Integer32.ToFloat32(Input: Index)
+        node offsetY = Math.`*`(Input: toFloat32.Result, `Input 2`: 5.7 as float)
         node seedY = timeY + offsetY
-        node noiseY = Math.Noise.SimplexNoise(Input: seedY, Octaves: 1, Frequency: 1, Persistance: 0.5)
+        node offsetX = Math.`*`(Input: toFloat32.Result, `Input 2`: 3.1 as float)
+        node timeX = Math.`*`(Input: Time, `Input 2`: 1.3 as float)
+        node seedX = timeX + offsetX
         node noiseX = Math.Noise.SimplexNoise(Input: seedX, Octaves: 1, Frequency: 1, Persistance: 0.5)
+        node noiseY = Math.Noise.SimplexNoise(Input: seedY, Octaves: 1, Frequency: 1, Persistance: 0.5)
         node noise = `2D`.Vector2.`Vector (Join)`(X: noiseX, Y: noiseY)
         node flutter = `2D`.Vector2.`* (Scale)`(Input: noise, Scalar: 0.9)
         node offsetZ = Math.`*`(Input: toFloat32.Result, `Input 2`: 0.270563 as float)
@@ -79,14 +77,14 @@ definitions {
 
     // Ein Fluegel als Dreieck: Nase, Spitze, Ende. Side ist das Mass quer zur Flugrichtung, mit Vorzeichen.
     static operation Wing(Position as Vector2, Forward as Vector2, Side as Vector2) -> (Nose, Tip, Tail) {
-        node noseOffset = `2D`.Vector2.`* (Scale)`(Input: Forward, Scalar: 0.25)
-        node nose = Position + noseOffset
+        node tailBack = `2D`.Vector2.`* (Scale)`(Input: Forward, Scalar: -0.8)
+        node tailSide = `2D`.Vector2.`* (Scale)`(Input: Side, Scalar: 0.2)
+        node tail = `2D`.Vector2.`+`(Input: Position, `Input 2`: tailBack, `Input 3`: tailSide)
         node tipBack = `2D`.Vector2.`* (Scale)`(Input: Forward, Scalar: -0.4)
         node tipSide = `2D`.Vector2.`* (Scale)`(Input: Side, Scalar: 1.25)
         node tip = `2D`.Vector2.`+`(Input: Position, `Input 2`: tipBack, `Input 3`: tipSide)
-        node tailSide = `2D`.Vector2.`* (Scale)`(Input: Side, Scalar: 0.2)
-        node tailBack = `2D`.Vector2.`* (Scale)`(Input: Forward, Scalar: -0.8)
-        node tail = `2D`.Vector2.`+`(Input: Position, `Input 2`: tailBack, `Input 3`: tailSide)
+        node noseOffset = `2D`.Vector2.`* (Scale)`(Input: Forward, Scalar: 0.25)
+        node nose = Position + noseOffset
         Nose = nose
         Tip = tip
         Tail = tail
@@ -117,6 +115,7 @@ definitions {
         Line = flatten
     }
 
+    // Sog zum Licht plus Umlauf quer dazu: Motten kreisen, statt zu landen.
     static operation LightForce(Position as Vector2, Target as Vector2, Pull as float, Orbit as float) -> (Force) {
         node toLight = Target - Position
         node length = `2D`.Vector2.Length(Input: toLight)
@@ -138,166 +137,187 @@ definitions {
     }
 
     layout {
-        process Day09  100,0
-        pad `comment#1`  420,50,329,15  valuebox[stringtype=Comment]
-        operation FlockForce  86,72,997,2298 {
-            input Index  202,90
-            input Cohesion  100,100
-            input Positions  390,100
-            input Separation  490,100
-            node own  200,150,25,19
-            node cohesionGain  330,150,25,19
-            node count  400,150,44,26
-            node separationGain  488,150,25,19
-            input Offset  110,160
-            node start  190,210,25,19
-            input Position  240,220
-            input Samples  350,220
-            region repeat1  154,270,523,845 {
-                border `acc1@top`  168,276
-                border `acc2@top`  218,276
-                border `acc3@top`  268,276
-                input Index  538,304
-                node hop  536,354,25,19
-                node raw  518,414,25,19
-                node neighbour  518,474,39,19
-                node other  398,534,52,19
-                node away  528,594,25,19
-                node distance  538,654,48,26
-                node notMe  418,714,25,19
-                node close  518,714,25,19
-                region if1  301,774,158,80 {
-                    border `acc2@top`  335,780
-                    border `acc3@top`  415,780
-                    node nextCenter  333,808,25,19
-                    node nextSeen  413,808,25,19
-                    border `acc2@bottom`  315,848
-                    border `acc3@bottom`  395,848
+        operation FlockForce  136,130,644,1379  manualsignature {
+            input Index  574,155
+            node own  572,190,25,19
+            input Offset  594,226
+            input Positions#2  683,247
+            input Samples  208,250
+            node start  572,261,25,19
+            input Position  333,274
+            input Positions  476,274
+            region repeat1  206,310,461,845 {
+                border acc1@top  252,316
+                border acc2@top  456,316
+                border acc3@top  551,316
+                input Index  616,356
+                node hop  614,391,25,19
+                node raw  572,440,25,19
+                node neighbour  572,489,39,19
+                node other  474,538,52,19
+                node away  331,593,25,19
+                node distance  331,642,48,26
+                node notMe  369,698,25,19
+                region if1  463,747,123,101 {
+                    border acc2@top  480,753
+                    border acc3@top  551,753
+                    node nextCenter  478,788,25,19
+                    node nextSeen  549,788,25,19
+                    border acc2@bottom  480,842
+                    border acc3@bottom  551,842
                 }
-                node both  488,774,37,19
-                region if2  512,834,147,257 {
-                    border `acc1@top`  546,840
-                    node squared  616,868,25,19
-                    node strength  596,928,25,19
-                    node shove  576,988,25,19
-                    node nextPush  546,1048,25,19
-                    border `acc1@bottom`  526,1085
+                node close  401,765,25,19
+                node both  369,814,37,19
+                region if2  235,866,116,248 {
+                    border acc1@top  252,872
+                    node squared  311,907,25,19
+                    node strength  291,956,25,19
+                    node shove  271,1005,25,19
+                    node nextPush  250,1054,25,19
+                    border acc1@bottom  252,1108
                 }
-                border `acc1@bottom`  168,1109
-                border `acc2@bottom`  218,1109
-                border `acc3@bottom`  268,1109
+                border acc1@bottom  252,1149
+                border acc2@bottom  480,1149
+                border acc3@bottom  551,1149
             }
-            node apart  250,1150,25,19
-            node divisor  320,1150,35,19
-            node share  300,1210,25,19
-            node mean  260,1270,25,19
-            node toMean  280,1330,25,19
-            node together  300,1390,25,19
-            node sum  260,1450,25,19
-            output Force  262,1510
+            node count  681,411,44,26
+            node divisor  518,1185,35,19
+            input Cohesion  579,1229
+            node share  498,1234,25,19
+            input Separation  272,1275
+            input Position#2  522,1275
+            node mean  478,1283,25,19
+            node separationGain  270,1310,25,19
+            node cohesionGain  577,1316,25,19
+            node toMean  478,1332,25,19
+            node apart  250,1359,25,19
+            node together  477,1381,25,19
+            node sum  250,1430,25,19
+            output Force  252,1484
+            link count.Input <- Positions#2
+            link toMean.`Input 2` <- Position#2
         }
-        operation Drift  88,72,703,2848 {
-            input Index  202,90
-            input Time  290,100
-            node toFloat32  110,150,62,26
-            node timeX  220,150,25,19
-            node timeZ  288,150,25,19
-            node timeY  370,150,25,19
-            node offsetX  120,210,25,19
-            node offsetY  190,210,25,19
-            node offsetZ  260,210,25,19
-            node seedX  120,270,25,19
-            node seedY  220,270,25,19
-            node phase  290,270,25,19
-            node noiseX  100,330,78,19
-            node noiseY  230,330,78,19
-            node sineWave  360,330,58,19
-            node noise  120,390,46,19
-            node depth  350,390,85,19
-            node flutter  120,450,25,19
-            output Depth  360,450
-            output Force  262,1510
+        comment #1  800,130,355,15  valuebox[stringtype=Comment]
+        operation Drift  136,1599,286,585  manualsignature {
+            input Index  266,1624
+            input Time  161,1652
+            node toFloat32  264,1659,62,26
+            node timeX  159,1687,25,19
+            node offsetX  179,1715,25,19
+            node seedX  159,1764,25,19
+            node offsetZ  337,1792,25,19
+            node noiseX  159,1813,78,19
+            input Time#2  202,1846
+            input Time#3  307,1874
+            node timeY  200,1881,25,19
+            node offsetY  220,1909,25,19
+            node timeZ  305,1909,25,19
+            node seedY  200,1958,25,19
+            node phase  317,1958,25,19
+            node noiseY  200,2007,78,19
+            node sineWave  317,2007,58,19
+            node noise  159,2056,46,19
+            node depth  317,2056,85,19
+            node flutter  159,2105,25,19
+            output Depth  319,2110
+            output Force  161,2159
+            link timeY.Input <- Time#2
+            link timeZ.Input <- Time#3
         }
-        operation HatchLine  86,82,871,3858 {
-            input Strokes  360,100
-            node strokes  380,150,62,26
-            input Nose  100,160
-            input Tip  170,160
-            input Tail  240,160
-            input Seed  310,160
-            region repeat1  154,270,523,845 {
-                node side  398,294,39,19
-                node step  478,294,62,26
-                input Index  538,304
-                node noiseOffset  478,354,25,19
-                node noiseSeed  478,414,25,19
-                node noise  498,474,78,19
-                node jitter  498,534,25,19
-                node place  478,594,45,19
-                node along  498,654,85,19
-                node onTip  428,714,45,19
-                node onTail  518,714,45,19
-                node first  418,774,45,19
-                node second  508,774,45,19
-                node pair  428,834,39,19
-                border `result@bottom`  438,874
+        comment #2  442,1599,344,15  valuebox[stringtype=Comment]
+        operation Wing  100,2274,365,340  manualsignature {
+            input Position#2  360,2299
+            input Position  125,2318
+            input Position#3  243,2318
+            input Forward#2  380,2337
+            input Forward  145,2364
+            input Forward#3  263,2364
+            node noseOffset  378,2372,25,19
+            node tipBack  143,2399,25,19
+            node tailBack  261,2399,25,19
+            node nose  358,2421,25,19
+            input Side  165,2451
+            input Side#2  283,2451
+            output Nose  360,2475
+            node tipSide  163,2486,25,19
+            node tailSide  281,2486,25,19
+            node tip  123,2535,45,19
+            node tail  241,2535,45,19
+            output Tip  125,2589
+            output Tail  243,2589
+            link noseOffset.Input <- Forward#2
+            link tailBack.Input <- Forward#3
+            link nose.Input <- Position#2
+            link tailSide.Input <- Side#2
+            link tail.Input <- Position#3
+        }
+        comment #3  485,2274,401,34  valuebox[stringtype=Comment]
+        operation HatchLine  166,2704,647,878  manualsignature {
+            input Strokes  301,2729
+            input Seed  599,2732
+            region repeat1  299,2767,388,706 {
+                input Index  316,2813
+                node step  528,2860,62,26
+                node noiseOffset  617,2916,25,19
+                node noiseSeed  597,2965,25,19
+                node noise  597,3014,78,19
+                node jitter  558,3063,25,19
+                node place  538,3112,45,19
+                node along  539,3238,85,19
+                node side  314,3281,39,19
+                node onTip  457,3281,45,19
+                node onTail  376,3293,45,19
+                node first  314,3336,45,19
+                node second  348,3364,45,19
+                node pair  314,3413,39,19
+                border result@bottom  316,3467
             }
-            node flatten  380,920,47,19
-            output Line  382,980
+            input Nose  706,3128
+            input Strokes#2  728,3147
+            node strokes  726,3182,62,26
+            input Tail  191,3200
+            input Tip  706,3246
+            node flatten  314,3503,47,19
+            output Line  316,3557
+            link strokes.Input <- Strokes#2
         }
-        operation Wing  86,82,1145,2618 {
-            input Forward  270,100
-            input Side  380,100
-            node noseOffset  200,150,25,19
-            node tipBack  270,150,25,19
-            node tipSide  340,150,25,19
-            node tailBack  410,150,25,19
-            node tailSide  480,150,25,19
-            node nose  110,210,25,19
-            node tip  220,210,45,19
-            node tail  330,210,45,19
-            input Position  240,220
-            output Nose  100,270
-            output Tip  230,270
-            output Tail  332,270
+        comment #4  833,2704,379,15  valuebox[stringtype=Comment]
+        process Day09  921,3663
+        record Moth  1078,3663
+        process WingedPilot  1226,3663
+        operation LightForce  100,3672,352,612  manualsignature {
+            input Target  147,3697
+            input Position  213,3697
+            node toLight  145,3732,25,19
+            node length  185,3781,48,26
+            node distance  185,3837,35,19
+            node inverse  165,3886,25,19
+            node direction  145,3935,25,19
+            input Orbit  329,3970
+            node split  242,3990,46,19
+            input Pull  145,4017
+            input Pull#2  349,4017
+            node beyond  242,4046,25,19
+            node minusY  283,4046,25,19
+            node pullGain  143,4052,85,19
+            node orbitGain  347,4052,85,19
+            node pullStrength  143,4101,25,19
+            node tangent  265,4101,46,19
+            node orbitStrength  327,4101,25,19
+            node attract  123,4150,25,19
+            node circle  264,4150,25,19
+            node sum  123,4205,25,19
+            output Force  125,4259
+            link orbitGain.Input <- Pull#2
         }
-        operation LightForce  88,82,753,738 {
-            input Pull  170,100
-            input Target  350,100
-            node toLight  220,150,25,19
-            node pullGain  290,150,85,19
-            node orbitGain  420,150,85,19
-            input Orbit  140,160
-            node length  250,210,48,26
-            node orbitStrength  370,210,25,19
-            input Position  240,220
-            node distance  250,270,35,19
-            node beyond  200,330,25,19
-            node inverse  270,330,25,19
-            node pullStrength  100,390,25,19
-            node direction  240,390,25,19
-            node attract  180,450,25,19
-            node split  250,450,46,19
-            node minusY  230,510,25,19
-            node tangent  230,570,46,19
-            node circle  250,630,25,19
-            node sum  260,1450,25,19
-            output Force  262,1510
-        }
-        record Moth  200,100
-        process WingedPilot  200,300
-        process MothShapes  200,400
-        process InkPath  200,800
-        pad `comment#2`  50,890,355,15  valuebox[stringtype=Comment]
-        process Swarm  200,900
-        process WingedInkDraw  200,1000
-        process MothShape  200,1100
-        process WingStrokes  200,1200
-        process HalfMoth  200,1300
-        process SwarmStart  200,1400
-        pad `comment#4`  830,2400,401,34  valuebox[stringtype=Comment]
-        pad `comment#3`  40,2440,344,15  valuebox[stringtype=Comment]
-        pad `comment#5`  20,2990,379,15  valuebox[stringtype=Comment]
+        comment #5  472,3672,329,15  valuebox[stringtype=Comment]
+        process MothShapes  128,4365
+        process Swarm  315,4365
+        process WingedInkDraw  472,4365
+        process MothShape  677,4365
+        process WingStrokes  858,4365
+        process HalfMoth  1051,4365
+        process SwarmStart  1226,4365
     }
 }
 
@@ -334,35 +354,35 @@ process Main.Day09 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#3`  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,220,1531,209  name=`1 · Eingabe`  color=3
-        pad `comment mouse`  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  792,266
-        input `Hand@Update`  531,270
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #3  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,220,1531,209  name=`1 · Eingabe`  color=3
+        comment mouse  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  792,266
+        input Hand@Update  531,270
         node padInput  790,290,425,19
         node mouse  529,294,125,19
         node wingedPilot  390,340,720,19
-        output `Rumble@Update`  1461,395
-        frame `frame#2`  10,463,1531,240  name=`2 · Logik`  color=7
-        pad `comment MaxSpeed`  20,509,300,103  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  1461,395
+        frame #2  10,463,1531,240  name=`2 · Logik`  color=7
+        comment MaxSpeed  20,509,300,103  valuebox[fontsize=9,stringtype=Comment]
         pad MaxSpeed  844,509,35,15  comment=MaxSpeed
         pad Orbit  928,536,35,15  comment=Orbit
         pad Separation  1012,563,35,15  comment=Separation
         pad Cohesion  1095,590,35,15  comment=Cohesion
         node swarm  508,619,676,19
         node mothShapes  508,658,150,19
-        frame `frame#3`  10,737,1531,221  name=`3 · Zeichnen`  color=9
-        pad `comment wingedInkDraw`  20,783,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  868,783
+        frame #3  10,737,1531,221  name=`3 · Zeichnen`  color=9
+        comment wingedInkDraw  20,783,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  868,783
         node shown  866,807,65,19
         node wingedInkDraw  445,846,405,19
         node hudDraw  895,846,67,19
         node group  445,885,720,19
-        output `Layer@Update`  447,924
-        link `padInput.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  447,924
+        link padInput.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -428,96 +448,96 @@ record Main.Moth {
 
     layout {
         manualsignatures[Step]
-        input `Position@Create`  110,65
-        input `Depth@Step`  266,65
-        pad `this.Position`  422,65
-        input `Velocity@Create`  597,65
-        pad `this.Trail`  753,65
-        pad `this.Position`#2  909,65
-        input `Force@Step`  1191,65
-        input `Dt@Step`#2  1259,65
-        input `Depth@Create`  2420,65
-        pad `this.Depth`  2556,65
+        input Position@Create  110,65
+        input Depth@Step  266,65
+        pad this.Position  422,65
+        input Velocity@Create  597,65
+        pad this.Trail  753,65
+        pad this.Position#2  909,65
+        input Force@Step  1191,65
+        input Dt@Step#2  1259,65
+        input Depth@Create  2420,65
+        pad this.Depth  2556,65
         node empty  2692,65,45,19
-        pad `this.Phase`  2822,65
-        input `Phase@Create`  2959,65
-        pad `this.Velocity`  3115,65
-        pad `this.Position`#3  110,89
-        pad `this.Depth`#2  266,89
-        output `Position@Split`  422,89
-        pad `this.Velocity`#2  597,89
-        output `Trail@Split`  753,89
-        output `Position@Position`  909,89
+        pad this.Phase  2822,65
+        input Phase@Create  2959,65
+        pad this.Velocity  3115,65
+        pad this.Position#3  110,89
+        pad this.Depth#2  266,89
+        output Position@Split  422,89
+        pad this.Velocity#2  597,89
+        output Trail@Split  753,89
+        output Position@Position  909,89
         node change  1189,89,72,19
-        pad `this.Depth`#3  2420,89
-        output `Depth@Split`  2556,89
-        output `Phase@Split`  2822,89
-        pad `this.Phase`#2  2959,89
-        output `Velocity@Split`  3115,89
-        pad `comment change`  3228,89,280,39  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Velocity`#3  1162,104
-        pad `this.Trail`#2  2694,104
+        pad this.Depth#3  2420,89
+        output Depth@Split  2556,89
+        output Phase@Split  2822,89
+        pad this.Phase#2  2959,89
+        output Velocity@Split  3115,89
+        comment change  3228,89,280,39  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Velocity#3  1162,104
+        pad this.Trail#2  2694,104
         node faster  1160,128,34,19
         node speed  1412,181,48,26
-        input `Max Speed@Step`  1309,203
+        input `Max Speed`@Step  1309,203
         node ratio  1307,227,110,19
         node limit  1307,266,33,19
         node velocity  1160,305,152,19
-        input `Dt@Step`#3  1694,341
-        pad `comment way`  3228,364,280,39  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Step#3  1694,341
+        comment way  3228,364,280,39  valuebox[fontsize=9,stringtype=Comment]
         node way  1664,365,33,19
-        pad `this.Position`#4  1627,380
+        pad this.Position#4  1627,380
         node moved  1625,404,44,19
         node inside  2110,463,45,19
-        pad `this.Trail`#3  2073,492
-        pad `this.Position`#5  2200,496
+        pad this.Trail#3  2073,492
+        pad this.Position#5  2200,496
         node add  2071,516,44,26
         node insideXY  1801,518,46,19
-        pad `comment movedXY`  3228,521,280,39  valuebox[fontsize=9,stringtype=Comment]
+        comment movedXY  3228,521,280,39  valuebox[fontsize=9,stringtype=Comment]
         node movedXY  1625,522,150,19
-        input `Trail Length@Step`  2238,538
+        input `Trail Length`@Step  2238,538
         node takeLast  2071,562,170,26
         node hitX  1486,571,45,19
         node hitY  1770,571,77,19
-        pad `this.Trail`#4  2073,608
+        pad this.Trail#4  2073,608
         node bounceX  1486,610,45,19
         node bounceY  1770,610,45,19
         node bounce  1486,649,288,19
         node bounced  1160,688,331,19
-        pad `this.Velocity`#4  1250,721
-        pad `comment flying`  3228,740,280,56  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Velocity#4  1250,721
+        comment flying  3228,740,280,56  valuebox[fontsize=9,stringtype=Comment]
         node flying  1160,741,48,26
-        input `Max Speed@Step`#2  1863,763
+        input `Max Speed`@Step#2  1863,763
         node beats  1160,787,720,19
-        input `Dt@Step`  1955,802
+        input Dt@Step  1955,802
         node beat  1160,826,798,19
-        pad `this.Phase`#3  1065,841
+        pad this.Phase#3  1065,841
         node phase  1063,865,102,19
         node wrapped  1063,904,35,19
-        pad `this.Phase`#4  1095,943
-        link `this.Position`#3 <- `Position@Create`
-        link `this.Depth`#2 <- `Depth@Step`
-        link `Position@Split` <- `this.Position`
-        link `this.Velocity`#2 <- `Velocity@Create`
-        link `Trail@Split` <- `this.Trail`
-        link `Position@Position` <- `this.Position`#2
-        link `change.Scalar` <- `Dt@Step`#2
-        link `this.Depth`#3 <- `Depth@Create`
-        link `Depth@Split` <- `this.Depth`
-        link `Phase@Split` <- `this.Phase`
-        link `this.Phase`#2 <- `Phase@Create`
-        link `Velocity@Split` <- `this.Velocity`
-        link `this.Trail`#2 <- `empty.Empty`
-        link `faster.Input` <- `this.Velocity`#3
-        link `way.Scalar` <- `Dt@Step`#3
-        link `moved.Input` <- `this.Position`#4
-        link `this.Position`#5 <- inside
-        link `add.Input` <- `this.Trail`#3
-        link `this.Trail`#4 <- takeLast
-        link `this.Velocity`#4 <- bounced
-        link `beats.Input Maximum` <- `Max Speed@Step`#2
-        link `phase.Input` <- `this.Phase`#3
-        link `this.Phase`#4 <- `wrapped.Fractional Part`
+        pad this.Phase#4  1095,943
+        link this.Position#3 <- Position@Create
+        link this.Depth#2 <- Depth@Step
+        link Position@Split <- this.Position
+        link this.Velocity#2 <- Velocity@Create
+        link Trail@Split <- this.Trail
+        link Position@Position <- this.Position#2
+        link change.Scalar <- Dt@Step#2
+        link this.Depth#3 <- Depth@Create
+        link Depth@Split <- this.Depth
+        link Phase@Split <- this.Phase
+        link this.Phase#2 <- Phase@Create
+        link Velocity@Split <- this.Velocity
+        link this.Trail#2 <- empty.Empty
+        link faster.Input <- this.Velocity#3
+        link way.Scalar <- Dt@Step#3
+        link moved.Input <- this.Position#4
+        link this.Position#5 <- inside
+        link add.Input <- this.Trail#3
+        link this.Trail#4 <- takeLast
+        link this.Velocity#4 <- bounced
+        link beats.`Input Maximum` <- `Max Speed`@Step#2
+        link phase.Input <- this.Phase#3
+        link this.Phase#4 <- wrapped.`Fractional Part`
     }
 }
 
@@ -577,84 +597,84 @@ process Main.WingedPilot {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1854,376  name=Licht  color=3
-        pad `comment moved`  20,155,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Help@Create`  435,155
-        input `Count@Create`  566,155
-        input `Right Stick@Update`  1306,155
-        input `Light@Create`  1692,155
-        input `B@Update`#2  1778,155
-        pad `this.Help`  435,179
-        pad `this.Count`  566,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1854,376  name=Licht  color=3
+        comment moved  20,155,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input Help@Create  435,155
+        input Count@Create  566,155
+        input `Right Stick`@Update  1306,155
+        input Light@Create  1692,155
+        input B@Update#2  1778,155
+        pad this.Help  435,179
+        pad this.Count  566,179
         node rightLength  1304,179,65,19
-        pad `this.Light`  1692,179
-        output `Scatter@Update`  1778,179
+        pad this.Light  1692,179
+        output Scatter@Update  1778,179
         node rightLeads  1304,218,65,19
-        input `Left Stick@Update`  1412,233
-        input `Right Stick@Update`#2  1517,233
-        input `Mouse World@Update`  885,257
+        input `Left Stick`@Update  1412,233
+        input `Right Stick`@Update#2  1517,233
+        input `Mouse World`@Update  885,257
         node stick  1304,257,216,19
         node moved  883,281,65,19
-        pad `this.Light`#2  1042,296
-        input `Mouse World@Update`#2  1199,296
+        pad this.Light#2  1042,296
+        input `Mouse World`@Update#2  1199,296
         node length  701,320,65,19
         node start  883,320,319,19
         node goal  1304,320,65,19
         node pushed  701,359,65,19
         node glide  883,359,720,19
         node light  701,398,187,19
-        output `Light@Update`  741,431
-        pad `this.Light`#3  703,451
-        frame `frame#2`  10,519,1854,206  name=Sog  color=7
-        pad `comment byA`  20,565,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`  1051,565
-        input `Mouse Down@Update`  1171,565
+        output Light@Update  741,431
+        pad this.Light#3  703,451
+        frame #2  10,519,1854,206  name=Sog  color=7
+        comment byA  20,565,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update  1051,565
+        input `Mouse Down`@Update  1171,565
         node byA  1049,589,65,19
         node byMouse  1169,589,65,19
-        input `Right Trigger@Update`  931,604
+        input `Right Trigger`@Update  931,604
         node pull  929,628,245,19
-        output `Pull@Update`  969,661
+        output Pull@Update  969,661
         node pullText  929,681,65,19
-        frame `frame#3`  10,760,1854,324  name=Anzahl  color=9
-        pad `comment plus`  20,806,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Up@Update`  762,806
-        input `Down@Update`  843,806
+        frame #3  10,760,1854,324  name=Anzahl  color=9
+        comment plus  20,806,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Up@Update  762,806
+        input Down@Update  843,806
         node plus  760,830,65,19
         node minus  841,830,65,19
         node direction  760,869,86,19
         node change  760,908,65,19
-        pad `this.Count`#2  702,923
+        pad this.Count#2  702,923
         node wanted  700,947,65,19
         node count  700,986,65,19
-        pad `this.Count`#3  771,1019
-        output `Count@Update`  797,1019
+        pad this.Count#3  771,1019
+        output Count@Update  797,1019
         node countText  700,1039,65,19
-        frame `frame#4`  10,1118,1854,197  name=`Statuszeile und Rumble`  color=5
-        pad `comment status`  20,1164,300,39  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Help`#2  435,1164
-        input `Menu@Update`  495,1164
+        frame #4  10,1118,1854,197  name=`Statuszeile und Rumble`  color=5
+        comment status  20,1164,300,39  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Help#2  435,1164
+        input Menu@Update  495,1164
         node status  700,1164,234,19
-        input `B@Update`  976,1164
+        input B@Update  976,1164
         node help  433,1188,65,19
         node buzz  974,1188,65,19
         node hint  700,1203,65,19
-        pad `this.Help`#3  498,1221
-        output `Rumble@Update`  976,1227
+        pad this.Help#3  498,1221
+        output Rumble@Update  976,1227
         node hud  433,1242,271,19
-        output `Hud@Update`  435,1281
-        link `this.Help` <- `Help@Create`
-        link `this.Count` <- `Count@Create`
-        link `this.Light` <- `Light@Create`
-        link `Scatter@Update` <- `B@Update`#2
-        link `stick.Input 2` <- `Right Stick@Update`#2
-        link `start.Input` <- `this.Light`#2
-        link `start.Input 2` <- `Mouse World@Update`#2
-        link `this.Light`#3 <- light
-        link `wanted.Input` <- `this.Count`#2
-        link `this.Count`#3 <- count
-        link `help.Input` <- `this.Help`#2
-        link `this.Help`#3 <- help
+        output Hud@Update  435,1281
+        link this.Help <- Help@Create
+        link this.Count <- Count@Create
+        link this.Light <- Light@Create
+        link Scatter@Update <- B@Update#2
+        link stick.`Input 2` <- `Right Stick`@Update#2
+        link start.Input <- this.Light#2
+        link start.`Input 2` <- `Mouse World`@Update#2
+        link this.Light#3 <- light
+        link wanted.Input <- this.Count#2
+        link this.Count#3 <- count
+        link help.Input <- this.Help#2
+        link this.Help#3 <- help
     }
 }
 
@@ -685,71 +705,28 @@ process Main.MothShapes {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,874,235  name=`Jede Motte`  color=3
-        pad `comment moths`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Moths@Update`  638,155
-        input `Size@Update`  712,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,874,235  name=`Jede Motte`  color=3
+        comment moths  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Moths@Update  638,155
+        input Size@Update  712,155
         region moths  390,179,433,110 {
-            border `moth@top`  638,185
+            border moth@top  638,185
             input Index  565,209
             node shape  563,233,152,19
-            border `result@bottom`  409,283
-            border `result2@bottom`  515,283
-            border `result3@bottom`  663,283
-            border `result4@bottom`  803,283
+            border result@bottom  409,283
+            border result2@bottom  515,283
+            border result3@bottom  663,283
+            border result4@bottom  803,283
         }
-        output `Bodies@Update`  663,311
-        output `Trails@Update`  803,311
-        frame `frame#2`  10,378,874,119  name=Listen  color=7
-        pad `comment allWings`  20,424,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Bodies@Update  663,311
+        output Trails@Update  803,311
+        frame #2  10,378,874,119  name=Listen  color=7
+        comment allWings  20,424,300,39  valuebox[fontsize=9,stringtype=Comment]
         node allWings  407,425,65,19
         node allHatches  513,425,65,19
-        output `Wings@Update`  409,464
-        output `Hatches@Update`  515,464
-    }
-}
-
-process Main.InkPath {
-    processNode
-    field Path
-    operation Create() {
-        // InkPath – viele Linien, ein Pfad
-        node `create` = Graphics.Skia.Paths.Create()
-        this.Path = `create`
-    }
-    operation Update(Lines, Closed as bool = False, Paint) -> (Layer) {
-        // Alle Linienzüge in einen SKPath, ein Draw-Aufruf.
-        node reset = Graphics.Skia.Paths.Reset(Input: this.Path)
-        acc acc1 = reset
-        foreach1 = foreach points in Lines {
-                node addPoly = Graphics.Skia.Paths.AddPoly(Input: acc1, Points: points, Close: Closed)
-                acc1 = addPoly
-        }
-        node drawPath = Graphics.Skia.Layers.DrawPath[Path: acc1, Paint: Paint]
-        Layer = drawPath
-    }
-
-    layout {
-        pad `comment create`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        node `create`  83,109,65,19
-        pad `this.Path`  267,109
-        node reset  265,133,65,19
-        pad `comment reset`  881,133,280,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Lines@Update`  352,144
-        input `Closed@Update`  437,144
-        pad `this.Path`#2  85,148
-        region foreach1  175,168,277,75 {
-            border `points@top`  352,174
-            border `acc1@top`  267,174
-            node addPoly  265,198,175,19
-            border `acc1@bottom`  194,237
-        }
-        input `Paint@Update`  511,241
-        node drawPath  192,265,639,19
-        output `Layer@Update`  194,304
-        link `reset.Input` <- `this.Path`
-        link `this.Path`#2 <- `create`
+        output Wings@Update  409,464
+        output Hatches@Update  515,464
     }
 }
 
@@ -803,42 +780,42 @@ process Main.Swarm {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,197,1907,119  name=Anzahl  color=3
-        pad `comment moths`  20,243,300,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,197,1907,119  name=Anzahl  color=3
+        comment moths  20,243,300,39  valuebox[fontsize=9,stringtype=Comment]
         pad HaloStart  702,243,35,15  comment=HaloStart
         node empty  924,243,65,19
-        pad `this.Moths`  513,247
-        input `Count@Update`  573,247
+        pad this.Moths  513,247
+        input Count@Update  573,247
         node moths  511,271,65,19
-        pad `this.Halo`  704,272
-        pad `this.Moths`#2  926,282
-        frame `frame#2`  10,350,1907,207  name=`Zeit und Scheuchen`  color=7
-        pad `comment time`  20,396,300,39  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Time`  1302,396
-        input `Dt@Update`  1362,396
+        pad this.Halo  704,272
+        pad this.Moths#2  926,282
+        frame #2  10,350,1907,207  name=`Zeit und Scheuchen`  color=7
+        comment time  20,396,300,39  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Time  1302,396
+        input Dt@Update  1362,396
         node time  1300,420,65,19
-        pad `this.Time`#2  1365,453
+        pad this.Time#2  1365,453
         node ticks  1080,473,65,19
-        input `Count@Update`#2  1726,488
-        input `Scatter@Update`  1796,488
+        input Count@Update#2  1726,488
+        input Scatter@Update  1796,488
         node offset  1080,512,65,19
         node jolts  1664,512,65,19
         node strength  1794,512,65,19
-        frame `frame#3`  10,591,1907,339  name=`Kräfte und Schritt`  color=9
-        pad `comment next`  20,637,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Separation@Update`  1162,637
-        input `Max Speed@Update`  472,657
-        input `Target@Update`  647,657
-        input `Pull@Update`  721,657
-        input `Orbit@Update`  795,657
-        input `Cohesion@Update`  1207,657
-        input `Dt@Update`#2  1861,657
+        frame #3  10,591,1907,339  name=`Kräfte und Schritt`  color=9
+        comment next  20,637,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Separation@Update  1162,637
+        input `Max Speed`@Update  472,657
+        input Target@Update  647,657
+        input Pull@Update  721,657
+        input Orbit@Update  795,657
+        input Cohesion@Update  1207,657
+        input Dt@Update#2  1861,657
         region next  420,681,1390,177 {
-            border `input@top`  442,687
-            border `position@top`  573,687
-            border `input2@top`  1666,687
+            border input@top  442,687
+            border position@top  573,687
+            border input2@top  1666,687
             input Index  1027,711
             input Index#2  1362,711
             node light  571,735,226,19
@@ -847,30 +824,30 @@ process Main.Swarm {
             node shake  1664,735,134,19
             node force  571,774,1098,19
             node step  440,813,720,19
-            border `result@bottom`  442,852
-            link `drift.Index` <- Index#2
-            link `step.Dt` <- `Dt@Update`#2
+            border result@bottom  442,852
+            link drift.Index <- Index#2
+            link step.Dt <- Dt@Update#2
         }
-        output `Flock@Update`  480,876
-        pad `this.Moths`#3  442,896
-        frame `frame#4`  10,964,1907,196  name=Lichthof  color=5
-        pad `comment goal`  20,1010,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Pull@Update`#2  465,1010
+        output Flock@Update  480,876
+        pad this.Moths#3  442,896
+        frame #4  10,964,1907,196  name=Lichthof  color=5
+        comment goal  20,1010,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Pull@Update#2  465,1010
         node goal  463,1034,85,19
-        pad `this.Halo`#2  435,1049
+        pad this.Halo#2  435,1049
         node halo  433,1073,65,19
-        output `Halo Radius@Update`  473,1106
-        pad `this.Halo`#3  435,1126
-        link `moths.Moths` <- `this.Moths`
-        link `this.Halo` <- HaloStart
-        link `this.Moths`#2 <- `empty.Empty`
-        link `time.Input` <- `this.Time`
-        link `this.Time`#2 <- time
-        link `jolts.Count` <- `Count@Update`#2
-        link `this.Moths`#3 <- `next.result`
-        link `goal.Input` <- `Pull@Update`#2
-        link `halo.Input` <- `this.Halo`#2
-        link `this.Halo`#3 <- halo
+        output `Halo Radius`@Update  473,1106
+        pad this.Halo#3  435,1126
+        link moths.Moths <- this.Moths
+        link this.Halo <- HaloStart
+        link this.Moths#2 <- empty.Empty
+        link time.Input <- this.Time
+        link this.Time#2 <- time
+        link jolts.Count <- Count@Update#2
+        link this.Moths#3 <- next.result
+        link goal.Input <- Pull@Update#2
+        link halo.Input <- this.Halo#2
+        link this.Halo#3 <- halo
     }
 }
 
@@ -884,14 +861,14 @@ process Main.WingedInkDraw {
         // WingedInkDraw – Tusche
         node halo = Graphics.Skia.Layers.Circle[Position: `Light Position`, Radius: `Halo Radius`, Paint: gray]
         // Spuren und Schraffur mit dünnem Stift.
-        node trailPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.3, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node trailPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.3, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.016, Boil: Boil]
         node trails = Main.InkPath[Lines: Trails, Paint: trailPen.Paint]
-        node hatchPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.45, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node hatchPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.45, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.016, Boil: Boil]
         node hatches = Main.InkPath[Lines: Hatches, Paint: hatchPen.Paint]
         // Flügel geschlossen, der Körper als dicker Strich.
-        node wingPen = Main.InkPen[Width: `Ink Width`, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node wingPen = Main.InkPen[Width: `Ink Width`, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.016, Boil: Boil]
         node wings = Main.InkPath[Lines: Wings, Closed: True, Paint: wingPen.Paint]
-        node bodyPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 1.8, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
+        node bodyPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 1.8, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.016, Boil: Boil]
         node bodies = Main.InkPath[Lines: Bodies, Paint: bodyPen.Paint]
         node black = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1)]
         node light = Graphics.Skia.Layers.Circle[Position: `Light Position`, Radius: `Light Radius`, Paint: black]
@@ -902,60 +879,60 @@ process Main.WingedInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment halo`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2101,154  name=Licht  color=3
-        pad `comment gray`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Gray Color@Update`  802,155
+        comment halo  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2101,154  name=Licht  color=3
+        comment gray  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color`@Update  802,155
         node black  1952,155,65,19
         node gray  770,179,65,19
-        input `Light Position@Update`  399,194
-        input `Halo Radius@Update`  523,194
-        input `Light Position@Update`#2  1581,194
-        input `Light Radius@Update`  1705,194
+        input `Light Position`@Update  399,194
+        input `Halo Radius`@Update  523,194
+        input `Light Position`@Update#2  1581,194
+        input `Light Radius`@Update  1705,194
         node halo  397,218,502,19
         node light  1579,218,502,19
-        frame `frame#2`  10,297,2101,154  name=`Feine Linien`  color=7
-        pad `comment trailPen`  20,343,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`  509,343
-        input `Wobble@Update`  602,343
-        input `Boil@Update`  741,343
-        input `Ink Width@Update`#2  886,343
-        input `Wobble@Update`#2  979,343
-        input `Boil@Update`#2  1118,343
+        frame #2  10,297,2101,154  name=`Feine Linien`  color=7
+        comment trailPen  20,343,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update  509,343
+        input Wobble@Update  602,343
+        input Boil@Update  741,343
+        input `Ink Width`@Update#2  886,343
+        input Wobble@Update#2  979,343
+        input Boil@Update#2  1118,343
         node trailPen  507,367,237,19
         node hatchPen  884,367,237,19
-        input `Trails@Update`  433,382
-        input `Hatches@Update`  804,382
+        input Trails@Update  433,382
+        input Hatches@Update  804,382
         node trails  431,406,81,19
         node hatches  802,406,87,19
-        frame `frame#3`  10,485,2101,154  name=Motten  color=9
-        pad `comment wingPen`  20,531,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`#3  908,531
-        input `Wobble@Update`#3  1000,531
-        input `Boil@Update`#3  1140,531
-        input `Ink Width@Update`#4  1279,531
-        input `Wobble@Update`#4  1372,531
-        input `Boil@Update`#4  1511,531
+        frame #3  10,485,2101,154  name=Motten  color=9
+        comment wingPen  20,531,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update#3  908,531
+        input Wobble@Update#3  1000,531
+        input Boil@Update#3  1140,531
+        input `Ink Width`@Update#4  1279,531
+        input Wobble@Update#4  1372,531
+        input Boil@Update#4  1511,531
         node wingPen  906,555,237,19
         node bodyPen  1277,555,237,19
-        input `Wings@Update`  838,570
-        input `Bodies@Update`  1203,570
+        input Wings@Update  838,570
+        input Bodies@Update  1203,570
         node wings  836,594,74,19
         node bodies  1201,594,81,19
-        frame `frame#4`  10,673,2101,128  name=`Alles zusammen`  color=5
-        pad `comment all`  20,719,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,673,2101,128  name=`Alles zusammen`  color=5
+        comment all  20,719,300,56  valuebox[fontsize=9,stringtype=Comment]
         node all  397,719,720,19
-        output `Layer@Update`  399,758
-        link `light.Position` <- `Light Position@Update`#2
-        link `hatchPen.Boil` <- `Boil@Update`#2
-        link `hatchPen.Width` <- `Ink Width@Update`#2
-        link `hatchPen.Wobble` <- `Wobble@Update`#2
-        link `wingPen.Boil` <- `Boil@Update`#3
-        link `wingPen.Width` <- `Ink Width@Update`#3
-        link `wingPen.Wobble` <- `Wobble@Update`#3
-        link `bodyPen.Boil` <- `Boil@Update`#4
-        link `bodyPen.Width` <- `Ink Width@Update`#4
-        link `bodyPen.Wobble` <- `Wobble@Update`#4
+        output Layer@Update  399,758
+        link light.Position <- `Light Position`@Update#2
+        link hatchPen.Boil <- Boil@Update#2
+        link hatchPen.Width <- `Ink Width`@Update#2
+        link hatchPen.Wobble <- Wobble@Update#2
+        link wingPen.Boil <- Boil@Update#3
+        link wingPen.Width <- `Ink Width`@Update#3
+        link wingPen.Wobble <- Wobble@Update#3
+        link bodyPen.Boil <- Boil@Update#4
+        link bodyPen.Width <- `Ink Width`@Update#4
+        link bodyPen.Wobble <- Wobble@Update#4
     }
 }
 
@@ -996,23 +973,23 @@ process Main.MothShape {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1360,257  name=Haltung  color=3
-        pad `comment split`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Moth@Update`  392,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1360,257  name=Haltung  color=3
+        comment split  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Moth@Update  392,155
         node split  390,179,220,19
         node grow  745,244,85,19
         node sine  1148,244,65,19
-        output `Trail@Update`  1279,244
-        input `Size@Update`  846,259
+        output Trail@Update  1279,244
+        input Size@Update  846,259
         node heading  654,283,65,19
         node scale  745,283,104,19
         node beat  1148,283,65,19
         node forward1  654,322,96,19
         node open  1148,322,85,19
-        frame `frame#2`  10,400,1360,282  name=Flügel  color=7
-        pad `comment strokes`  20,446,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Number@Update`  1277,447
+        frame #2  10,400,1360,282  name=Flügel  color=7
+        comment strokes  20,446,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Number@Update  1277,447
         node numberF  1275,471,65,19
         node seed  1275,510,65,19
         node strokes  1185,511,65,19
@@ -1020,16 +997,16 @@ process Main.MothShape {
         node left  827,562,209,19
         node hatches  1031,601,249,19
         node wings  709,610,65,19
-        output `Hatches@Update`  1033,640
-        output `Wings@Update`  711,649
-        frame `frame#3`  10,717,1360,197  name=Körper  color=9
-        pad `comment back`  20,763,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Hatches@Update  1033,640
+        output Wings@Update  711,649
+        frame #3  10,717,1360,197  name=Körper  color=9
+        comment back  20,763,300,39  valuebox[fontsize=9,stringtype=Comment]
         node back  468,763,65,19
         node front  654,763,65,19
         node tail  408,802,65,19
         node head  594,802,65,19
         node body  408,841,191,19
-        output `Body@Update`  410,880
+        output Body@Update  410,880
     }
 }
 
@@ -1051,17 +1028,17 @@ process Main.WingStrokes {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Depth@Update`  42,162
-        input `Open@Update`  123,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Depth@Update  42,162
+        input Open@Update  123,162
         node isFar  40,186,65,19
         node isShut  121,186,65,19
         node many  40,225,65,19
         node less  121,225,65,19
         node left  40,264,86,19
         node strokes  40,303,65,19
-        output `Strokes@Update`  42,342
+        output Strokes@Update  42,342
     }
 }
 
@@ -1088,29 +1065,29 @@ process Main.HalfMoth {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Forward@Update`  519,162
-        node xy  517,186,100,19
-        node minusY  612,225,65,19
-        input `Open@Update`  735,240
-        input `Side@Update`  796,240
-        node across  612,264,96,19
-        node width  733,264,66,19
-        node sideWay  612,303,126,19
-        input `Position@Update`  260,318
-        input `Forward@Update`#2  437,318
-        input `Seed@Update`  940,326
-        input `Side@Update`#2  1001,326
-        node wing  258,342,359,19
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Forward@Update  489,150
+        node xy  487,174,100,19
+        node minusY  582,223,65,19
+        input Open@Update  705,228
+        input Side@Update  766,228
+        node width  703,252,66,19
+        node across  582,272,96,19
+        node sideWay  582,311,126,19
+        input Position@Update  230,316
+        input Forward@Update#2  407,316
+        input Seed@Update  940,326
+        input Side@Update#2  1001,326
         node seed  938,350,66,19
-        input `Strokes@Update`  858,365
-        node hatch  188,389,755,19
-        node corners  50,401,85,19
-        output `Hatch@Update`  190,428
-        output `Wing@Update`  52,440
-        link `wing.Forward` <- `Forward@Update`#2
-        link `seed.Input 2` <- `Side@Update`#2
+        node wing  228,360,359,19
+        input Strokes@Update  858,365
+        node hatch  188,409,755,19
+        node corners  89,411,85,19
+        output Hatch@Update  190,448
+        output Wing@Update  91,465
+        link seed.`Input 2` <- Side@Update#2
+        link wing.Forward <- Forward@Update#2
     }
 }
 
@@ -1144,37 +1121,37 @@ process Main.SwarmStart {
 
     layout {
         manualsignatures[Update]
-        pad `comment have`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,761,362  name=`Neu setzen?`  color=3
-        pad `comment places`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Moths@Update`  392,155
+        comment have  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,761,362  name=`Neu setzen?`  color=3
+        comment places  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Moths@Update  392,155
         node have  390,179,65,19
-        input `Count@Update`#2  471,194
+        input Count@Update#2  471,194
         node same  390,218,84,19
-        input `Count@Update`  696,233
+        input Count@Update  696,233
         node other  390,257,65,19
         node places  634,257,65,19
-        input `Moths@Update`#2  562,268
+        input Moths@Update#2  562,268
         region fresh  544,292,180,127 {
-            border `acc1@top`  562,298
+            border acc1@top  562,298
             region born  615,316,96,75 {
-                border `position@top`  636,322
+                border position@top  636,322
                 node moth  634,346,65,19
-                border `result@bottom`  636,385
+                border result@bottom  636,385
             }
-            border `acc1@bottom`  562,413
-            link `acc1@top` <- `Moths@Update`#2
+            border acc1@bottom  562,413
+            link acc1@top <- Moths@Update#2
         }
-        output `Flock@Update`  600,437
-        frame `frame#2`  10,505,761,177  name=Orte  color=7
-        pad `comment spots`  20,551,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Flock@Update  600,437
+        frame #2  10,505,761,177  name=Orte  color=7
+        comment spots  20,551,300,39  valuebox[fontsize=9,stringtype=Comment]
         region spots  542,551,96,75 {
-            border `input@top`  562,557
+            border input@top  562,557
             node spot  560,581,65,19
-            border `result2@bottom`  562,620
+            border result2@bottom  562,620
         }
-        output `Positions@Update`  562,648
-        link `same.Input 2` <- `Count@Update`#2
+        output Positions@Update  562,648
+        link same.`Input 2` <- Count@Update#2
     }
 }
 

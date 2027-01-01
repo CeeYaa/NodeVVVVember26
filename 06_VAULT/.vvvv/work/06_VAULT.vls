@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep document "../00_Common/Common.vl"
@@ -54,34 +54,34 @@ process Nodevember.Days.Day06 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#3`  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,220,1386,171  name=`1 · Eingabe`  color=3
-        pad `comment mouse`  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  674,266
-        input `Hand@Update`  414,284
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #3  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,220,1386,171  name=`1 · Eingabe`  color=3
+        comment mouse  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  674,266
+        input Hand@Update  414,284
         node padInput  672,290,520,19
         node mouse  412,308,125,19
         node vaultControl  492,347,732,19
-        frame `frame#2`  10,425,1386,157  name=`2 · Logik`  color=7
-        pad `comment vault`  20,471,300,85  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,425,1386,157  name=`2 · Logik`  color=7
+        comment vault  20,471,300,85  valuebox[fontsize=9,stringtype=Comment]
         node vault  512,472,165,19
-        output `Rumble@Update`  1253,534
+        output Rumble@Update  1253,534
         node vaultFace  532,538,265,19
         node outerDots  855,538,150,19
         node dialTicks  1040,538,65,19
         node lockDots  1149,538,58,19
-        frame `frame#3`  10,616,1386,221  name=`3 · Zeichnen`  color=9
-        pad `comment vaultInkDraw`  20,662,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1272,663
+        frame #3  10,616,1386,221  name=`3 · Zeichnen`  color=9
+        comment vaultInkDraw  20,662,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  1272,663
         node shown  1270,687,65,19
         node vaultInkDraw  400,726,720,19
         node hudDraw  1299,726,67,19
         node group  400,765,720,19
-        output `Layer@Update`  402,804
-        link `padInput.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  402,804
+        link padInput.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -151,35 +151,35 @@ process Nodevember.Days.Vault {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,173,1736,258  name=`Neuer Tresor?`  color=3
-        pad `comment sameSeed`  20,219,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  592,219
-        pad `this.SeedSlot`  724,219
-        input `Seed@Update`#2  1652,219
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,173,1736,258  name=`Neuer Tresor?`  color=3
+        comment sameSeed  20,219,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  592,219
+        pad this.SeedSlot  724,219
+        input Seed@Update#2  1652,219
         node sameSeed  590,243,137,19
-        pad `this.SeedSlot`#2  1652,243
-        input `New Vault@Update`  753,258
+        pad this.SeedSlot#2  1652,243
+        input `New Vault`@Update  753,258
         node seedChanged  590,282,65,19
         node newKey  751,282,65,19
         node fresh  590,321,166,19
-        pad `this.Stage`  897,362
-        pad `this.Open`  1472,362
+        pad this.Stage  897,362
+        pad this.Open  1472,362
         node stageBefore  590,386,615,19
         node openBefore  1397,386,151,19
-        frame `frame#2`  10,465,1736,196  name=`Rad und Ziel`  color=7
-        pad `comment dial`  20,511,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Dial Speed@Update`  392,511
+        frame #2  10,465,1736,196  name=`Rad und Ziel`  color=7
+        comment dial  20,511,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input `Dial Speed`@Update  392,511
         node dial  390,535,65,19
-        input `Seed@Update`#3  666,564
-        output `Number@Update`  430,568
-        output `Dial Angle@Update`  452,588
+        input Seed@Update#3  666,564
+        output Number@Update  430,568
+        output `Dial Angle`@Update  452,588
         node goal  590,588,79,19
-        output `Target@Update`  666,627
-        frame `frame#3`  10,695,1736,437  name=Bestätigen  color=9
-        pad `comment press`  20,741,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Confirm@Update`  970,741
+        output Target@Update  666,627
+        frame #3  10,695,1736,437  name=Bestätigen  color=9
+        comment press  20,741,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Confirm@Update  970,741
         node press  968,765,65,19
         node closed  1061,765,65,19
         node try  968,804,97,19
@@ -189,14 +189,14 @@ process Nodevember.Days.Vault {
         node miss  758,921,65,19
         node raised  908,921,65,19
         node stage  758,960,307,19
-        pad `this.Stage`#2  828,993
-        output `Stage@Update`  854,993
+        pad this.Stage#2  828,993
+        output Stage@Update  854,993
         node names  1200,1021,65,19
         node nameIndex  1291,1021,65,19
         node name  1200,1060,96,19
-        output `State Name@Update`  1202,1099
-        frame `frame#4`  10,1166,1736,288  name=Tür  color=5
-        pad `comment frameTime`  20,1212,300,68  valuebox[fontsize=9,stringtype=Comment]
+        output `State Name`@Update  1202,1099
+        frame #4  10,1166,1736,288  name=Tür  color=5
+        comment frameTime  20,1212,300,68  valuebox[fontsize=9,stringtype=Comment]
         node open  1457,1213,65,19
         node frameTime  1578,1213,65,19
         node openF  1457,1252,65,19
@@ -205,24 +205,24 @@ process Nodevember.Days.Vault {
         node share  1578,1291,65,19
         node move  1457,1330,126,19
         node door  1397,1369,65,19
-        output `Door Open@Update`  1437,1402
-        pad `this.Open`#2  1399,1422
-        frame `frame#5`  10,1489,1736,258  name=`Nähe, Wackeln, Vibration`  color=2
-        pad `comment isOpen`  20,1535,300,50  valuebox[fontsize=9,stringtype=Comment]
+        output `Door Open`@Update  1437,1402
+        pad this.Open#2  1399,1422
+        frame #5  10,1489,1736,258  name=`Nähe, Wackeln, Vibration`  color=2
+        comment isOpen  20,1535,300,50  valuebox[fontsize=9,stringtype=Comment]
         node isOpen  758,1536,65,19
         node full  758,1575,65,19
         node near  698,1614,65,19
-        output `Closeness@Update`  738,1647
+        output Closeness@Update  738,1647
         node feel  498,1667,205,19
-        output `Rumble@Update`  700,1706
-        output `Shake@Update`  402,1715
-        link `sameSeed.Input 2` <- `this.SeedSlot`
-        link `this.SeedSlot`#2 <- `Seed@Update`#2
-        link `stageBefore.Input` <- `this.Stage`
-        link `openBefore.Input` <- `this.Open`
-        link `goal.Seed` <- `Seed@Update`#3
-        link `this.Stage`#2 <- stage
-        link `this.Open`#2 <- door
+        output Rumble@Update  700,1706
+        output Shake@Update  402,1715
+        link sameSeed.`Input 2` <- this.SeedSlot
+        link this.SeedSlot#2 <- Seed@Update#2
+        link stageBefore.Input <- this.Stage
+        link openBefore.Input <- this.Open
+        link goal.Seed <- Seed@Update#3
+        link this.Stage#2 <- stage
+        link this.Open#2 <- door
     }
 }
 
@@ -274,11 +274,11 @@ process Nodevember.Days.DialTicks {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,804,420  name=Teilstriche  color=3
-        pad `comment ticks`  20,225,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Dial Angle@Update`  490,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,804,420  name=Teilstriche  color=3
+        comment ticks  20,225,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Dial Angle`@Update  490,225
         region ticks  390,249,394,294 {
             input Index#2  709,279
             node rest  707,303,65,19
@@ -292,15 +292,15 @@ process Nodevember.Days.DialTicks {
             node innerRadius  647,459,65,19
             node outer  409,498,65,19
             node inner  617,498,65,19
-            border `result@bottom`  619,537
-            border `result2@bottom`  411,537
-            link `rest.Input` <- Index#2
+            border result@bottom  619,537
+            border result2@bottom  411,537
+            link rest.Input <- Index#2
         }
-        output `Tick Ends@Update`  411,565
-        output `Tick Starts@Update`  619,565
-        frame `frame#2`  10,633,804,342  name=Zahlen  color=7
-        pad `comment numbers`  20,679,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Dial Angle@Update`#2  619,679
+        output `Tick Ends`@Update  411,565
+        output `Tick Starts`@Update  619,565
+        frame #2  10,633,804,342  name=Zahlen  color=7
+        comment numbers  20,679,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Dial Angle`@Update#2  619,679
         region numbers  390,703,244,216 {
             input Index#2  540,733
             node k  538,757,65,19
@@ -310,13 +310,13 @@ process Nodevember.Days.DialTicks {
             node angle  538,835,84,19
             node text  409,874,65,19
             node place  538,874,65,19
-            border `result3@bottom`  411,913
-            border `result4@bottom`  540,913
-            link `k.Input` <- Index#2
-            link `angle.Input 2` <- `Dial Angle@Update`#2
+            border result3@bottom  411,913
+            border result4@bottom  540,913
+            link k.Input <- Index#2
+            link angle.`Input 2` <- `Dial Angle`@Update#2
         }
-        output `Label Texts@Update`  411,941
-        output `Label Positions@Update`  540,941
+        output `Label Texts`@Update  411,941
+        output `Label Positions`@Update  540,941
     }
 }
 
@@ -354,14 +354,13 @@ process Nodevember.Days.OuterDots {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  464,179
-        node kind  462,203,65,19
-        node size  462,242,65,19
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  464,169
+        node kind  462,193,65,19
+        node size  462,232,65,19
         node total  462,281,65,19
         node pairs  362,290,65,19
-        node totalF  462,320,65,19
         region dots  40,355,270,294 {
             input Index  204,385
             node i  202,409,65,19
@@ -373,11 +372,12 @@ process Nodevember.Days.OuterDots {
             node angle2  202,565,65,19
             node black  59,604,65,19
             node gray  202,604,65,19
-            border `result@bottom`  61,643
-            border `result2@bottom`  204,643
+            border result@bottom  61,643
+            border result2@bottom  204,643
         }
-        output `Outer Dots@Update`  61,671
-        output `Outer Dots Gray@Update`  204,671
+        node totalF  324,477,65,19
+        output `Outer Dots`@Update  61,671
+        output `Outer Dots Gray`@Update  204,671
     }
 }
 
@@ -406,21 +406,21 @@ process Nodevember.Days.LockDots {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         pad v1  40,162,35,15
         region repeat1  94,193,96,192 {
             node toFloat32  113,223,65,19
             node op  113,262,65,19
             node op2  113,301,65,19
             node vector  113,340,65,19
-            border `result@bottom`  115,379
+            border result@bottom  115,379
         }
-        input `Stage@Update`  280,360
+        input Stage@Update  280,360
         node clamp  278,384,65,19
-        output `Lock Positions@Update`  153,403
+        output `Lock Positions`@Update  153,403
         node take  113,423,170,19
-        output `Lock Filled@Update`  115,462
+        output `Lock Filled`@Update  115,462
     }
 }
 
@@ -456,37 +456,37 @@ process Nodevember.Days.VaultControl {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Mouse Down@Update`  42,162
-        input `A@Update`  141,162
-        input `Left Stick@Update`  293,162
-        input `X@Update`  642,162
-        input `Right Stick@Update`  394,170
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse Down`@Update  42,162
+        input A@Update  141,162
+        input `Left Stick`@Update  293,162
+        input X@Update  642,162
+        input `Right Stick`@Update  394,170
         node oR  40,186,104,19
         node vector  291,186,65,19
         node togEdge  640,186,65,19
         node vector2  392,194,65,19
-        output `New Vault@Update`  680,219
-        output `Confirm@Update`  42,225
+        output `New Vault`@Update  680,219
+        output Confirm@Update  42,225
         node op3  211,233,125,19
         node op4  392,233,65,19
         node toInt32  640,239,65,19
-        pad `this.SeedOff`  582,254
+        pad this.SeedOff  582,254
         node op5  211,272,186,19
         node op7  580,278,65,19
         node op6  211,311,65,19
-        pad `this.SeedOff`#2  663,311
+        pad this.SeedOff#2  663,311
         node op8  580,331,65,19
-        output `Dial Speed@Update`  213,350
-        output `Seed@Update`  620,364
+        output `Dial Speed`@Update  213,350
+        output Seed@Update  620,364
         node toString  580,384,65,19
         node op9  520,423,65,19
-        input `Menu@Update`  774,438
+        input Menu@Update  774,438
         node switch  520,462,257,19
-        output `Hud@Update`  522,501
-        link `op7.Input` <- `this.SeedOff`
-        link `this.SeedOff`#2 <- op7
+        output Hud@Update  522,501
+        link op7.Input <- this.SeedOff
+        link this.SeedOff#2 <- op7
     }
 }
 
@@ -542,40 +542,40 @@ process Nodevember.Days.VaultFace {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1383,314  name=Tür  color=3
-        pad `comment time`  20,208,300,91  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1383,314  name=Tür  color=3
+        comment time  20,208,300,91  valuebox[fontsize=9,stringtype=Comment]
         node time  485,208,65,19
-        input `Door Open@Update`#2  744,208
+        input `Door Open`@Update#2  744,208
         node narrower  742,232,65,19
         node swing  485,247,65,19
         node width  682,271,65,19
         node wave  485,286,65,19
-        input `Door Open@Update`  392,301
-        input `Shake@Update`  566,301
+        input `Door Open`@Update  392,301
+        input Shake@Update  566,301
         node scale  682,310,65,19
         node left  390,325,65,19
         node wobble  485,325,163,19
-        output `Door Scale@Update`  684,349
+        output `Door Scale`@Update  684,349
         node shiftX  390,364,100,19
         node shift  390,403,65,19
-        output `Door Shift@Update`  392,442
-        frame `frame#2`  10,510,1383,182  name=`Pfeil, Hof, Zahl`  color=7
-        pad `comment grow`  20,556,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output `Door Shift`@Update  392,442
+        frame #2  10,510,1383,182  name=`Pfeil, Hof, Zahl`  color=7
+        comment grow  20,556,300,56  valuebox[fontsize=9,stringtype=Comment]
         pad tip  390,556,35,29  comment=tip
         node arrow  524,556,65,19
-        input `Number@Update`  657,556
-        input `Closeness@Update`  782,556
+        input Number@Update  657,556
+        input Closeness@Update  782,556
         node text  655,580,65,19
         node grow  780,580,65,19
-        output `Arrow Points@Update`  526,595
-        output `Arrow Tip@Update`  392,599
-        output `Number Text@Update`  657,619
+        output `Arrow Points`@Update  526,595
+        output `Arrow Tip`@Update  392,599
+        output `Number Text`@Update  657,619
         node halo  780,619,65,19
-        output `Halo Radius@Update`  782,658
-        frame `frame#3`  10,726,1383,123  name=`Feste Maße`  color=9
-        pad `comment center`  20,772,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output `Halo Radius`@Update  782,658
+        frame #3  10,726,1383,123  name=`Feste Maße`  color=9
+        comment center  20,772,300,39  valuebox[fontsize=9,stringtype=Comment]
         node rings  390,772,65,19
         pad center  509,772,35,29  comment=center
         pad core  662,772,35,15  comment=core
@@ -583,14 +583,14 @@ process Nodevember.Days.VaultFace {
         pad statePlace  942,772,35,29  comment=statePlace
         pad hub  1121,772,35,15  comment=hub
         pad numberPlace  1254,772,35,29  comment=numberPlace
-        output `Core Radius@Update`  664,801
-        output `Face Radius@Update`  804,801
-        output `Hub Radius@Update`  1123,801
-        output `Ring Radii@Update`  392,811
-        output `Dial Center@Update`  511,815
-        output `State Position@Update`  944,815
-        output `Number Position@Update`  1256,815
-        link `narrower.Input` <- `Door Open@Update`#2
+        output `Core Radius`@Update  664,801
+        output `Face Radius`@Update  804,801
+        output `Hub Radius`@Update  1123,801
+        output `Ring Radii`@Update  392,811
+        output `Dial Center`@Update  511,815
+        output `State Position`@Update  944,815
+        output `Number Position`@Update  1256,815
+        link narrower.Input <- `Door Open`@Update#2
     }
 }
 
@@ -611,16 +611,15 @@ process Nodevember.Days.VaultInkDraw {
         node scale = Graphics.Skia.Group[Input: ticks.Layer, `Input 2`: digits.Layer, `Input 3`: hub.Layer]
         node ringPen = Main.InkPen[Width: `Ink Width`, `Width Scale`: 0.8, Wobble: Wobble, `Wobble Scale`: 0.35, `Seg Length`: 0.008, Boil: Boil]
         node locks = Nodevember.Days.LockDraw[Filled: `Lock Filled`, Positions: `Lock Positions`, Radius: `Lock Radius`, Gray: `Gray Color`, `Ink Width`: `Ink Width`, Wobble: Wobble, Boil: Boil]
-        node coreFill = Graphics.Skia.Paint.Fill[Color: `Gray Color`]
-        node core = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: `Core Radius`, Paint: coreFill]
-        // Papierscheibe, grauer Kern, Ringe.
-        node paper = Graphics.Skia.Paint.Fill[Color: `Paper Color`]
-        node face = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: `Face Radius`, Paint: paper]
         // Alles auf der Tür wird gemeinsam gestaucht und verschoben. Ihr Schatten bleibt stehen.
         // C#:  door = Scale(doorScale) * Translate(doorShift)
         node shadeFill = Graphics.Skia.Paint.Fill[Color: `Gray Color`]
         node shade = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: `Face Radius`, Paint: shadeFill]
-        node shadow = Main.InkShadow[Layer: shade, Offset: `Shadow Offset`]
+        // Papierscheibe, grauer Kern, Ringe.
+        node paper = Graphics.Skia.Paint.Fill[Color: `Paper Color`]
+        node face = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: `Face Radius`, Paint: paper]
+        node coreFill = Graphics.Skia.Paint.Fill[Color: `Gray Color`]
+        node core = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: `Core Radius`, Paint: coreFill]
         rings = foreach radius in `Ring Radii` {
                 node circle = Graphics.Skia.Layers.Circle[Position: `Dial Center`, Radius: radius, Paint: ringPen.Paint]
                 yield result = circle
@@ -628,6 +627,7 @@ process Nodevember.Days.VaultInkDraw {
         node ringGroup = Graphics.Skia.`Group (Spectral)`[Input: rings.result]
         node dial = Graphics.Skia.Group[Input: face, `Input 2`: core, `Input 3`: ringGroup]
         node doorParts = Graphics.Skia.Group[Input: dial, `Input 2`: scale]
+        node shadow = Main.InkShadow[Layer: shade, Offset: `Shadow Offset`]
         node move = `2D`.Transform.Translate(Translation: `Door Shift`)
         node squeeze = `2D`.Transform.Scale(Input: move, Scaling: `Door Scale`)
         node doorLayer = Graphics.Skia.Transform.Transform[Input: doorParts, Transformation: squeeze]
@@ -650,126 +650,126 @@ process Nodevember.Days.VaultInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,2580,286  name=Zifferblatt  color=3
-        pad `comment paper`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`  2211,208
-        input `Wobble@Update`  2304,208
-        input `Boil@Update`  2443,208
-        node ringPen  2209,232,237,19
-        input `Dial Center@Update`#2  1877,243
-        input `Ring Radii@Update`  1989,243
-        region rings  1856,267,481,75 {
-            border `radius@top`  1989,273
-            node circle  1875,297,450,19
-            border `result@bottom`  1877,336
-            link `circle.Position` <- `Dial Center@Update`#2
+        comment #1  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  100,144,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  338,243,1376,545  name=Zifferblatt  color=3
+        comment paper  353,284,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Paper Color`@Update  1029,289
+        node paper  997,324,65,19
+        input `Dial Center`@Update#2  683,338
+        input `Face Radius`@Update#2  788,338
+        node face  681,373,426,19
+        input `Gray Color`@Update#2  1208,384
+        node coreFill  1176,419,65,19
+        input `Dial Center`@Update#3  862,433
+        input `Core Radius`@Update  967,433
+        node core  860,468,426,19
+        input `Ink Width`@Update#2  1375,479
+        input Wobble@Update#2  1468,479
+        input Boil@Update#2  1607,479
+        node ringPen  1373,514,237,19
+        input `Dial Center`@Update#4  1041,528
+        input `Ring Radii`@Update  1152,529
+        region rings  1024,563,477,101 {
+            border radius@top  1152,569
+            node circle  1039,604,450,19
+            border result@bottom  1041,658
+            link circle.Position <- `Dial Center`@Update#4
         }
-        input `Paper Color@Update`  1317,301
-        input `Gray Color@Update`  1770,301
-        node paper  1285,325,65,19
-        node coreFill  1738,325,65,19
-        input `Dial Center@Update`  971,340
-        input `Face Radius@Update`  1076,340
-        input `Dial Center@Update`#3  1424,340
-        input `Core Radius@Update`  1529,340
-        node face  969,364,426,19
-        node core  1422,364,426,19
-        node ringGroup  1875,364,65,19
-        node dial  969,403,720,19
-        frame `frame#2`  10,482,2580,193  name=`Skala und Nabe`  color=7
-        pad `comment tickPen`  20,528,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`#2  1216,528
-        input `Wobble@Update`#2  1309,528
-        input `Boil@Update`#2  1448,528
-        node tickPen  1214,552,237,19
-        input `Tick Starts@Update`  1005,567
-        input `Tick Ends@Update`  1110,567
-        input `Label Texts@Update`  1511,567
-        input `Label Positions@Update`  1642,567
-        input `Label Size@Update`  1772,567
-        input `Dial Center@Update`#4  2017,567
-        input `Hub Radius@Update`  2135,567
-        input `Shadow Offset@Update`  2253,567
-        input `Gray Color@Update`#2  2371,567
-        node ticks  1003,591,216,19
-        node digits  1509,591,396,19
-        node hub  2015,591,359,19
-        node scale  1003,630,720,19
-        frame `frame#3`  10,709,2580,232  name=Tür  color=9
-        pad `comment shadeFill`  20,755,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Gray Color@Update`#3  745,755
-        input `Door Shift@Update`  1154,755
-        node shadeFill  713,779,65,19
-        node move  1092,779,65,19
-        input `Dial Center@Update`#5  399,794
-        input `Face Radius@Update`#2  504,794
-        input `Door Scale@Update`  1253,794
-        node shade  397,818,426,19
-        node doorParts  969,818,107,19
-        node squeeze  1092,818,164,19
-        input `Shadow Offset@Update`#2  844,833
-        node shadow  397,857,450,19
-        node doorLayer  969,857,128,19
-        node door  397,896,720,19
-        frame `frame#4`  10,975,2580,193  name=`Pfeil und Rand`  color=5
-        pad `comment haloFill`  20,1021,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Gray Color@Update`#4  741,1021
-        node arrowFill  1088,1021,65,19
-        input `Gray Color@Update`#5  1930,1021
-        node inkStroke  2357,1021,105,19
-        node haloFill  709,1045,65,19
-        node grayStroke  1908,1045,105,19
-        input `Arrow Tip@Update`  433,1060
-        input `Halo Radius@Update`  526,1060
-        input `Arrow Points@Update`  976,1060
-        input `Outer Dots Gray@Update`  1519,1060
-        input `Gray Dot Size@Update`  1650,1060
-        input `Outer Dots@Update`  2062,1060
-        input `Dot Size@Update`  2161,1060
-        node halo  431,1084,376,19
-        node arrow  974,1084,232,19
-        node grayDots  1517,1084,527,19
-        node dots  2060,1084,401,19
-        node rim  431,1123,720,19
-        frame `frame#5`  10,1202,2580,182  name=`Anzeige und alles zusammen`  color=2
-        pad `comment number`  20,1248,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Number Text@Update`  460,1248
-        input `Number Position@Update`  591,1248
-        input `Number Size@Update`  721,1248
-        input `State Name@Update`  1134,1248
-        input `State Position@Update`  1258,1248
-        input `Label Size@Update`#2  1382,1248
-        input `Lock Filled@Update`  1776,1248
-        input `Lock Positions@Update`  1900,1248
-        input `Lock Radius@Update`  2024,1248
-        input `Gray Color@Update`#6  2149,1248
-        input `Ink Width@Update`#3  2273,1248
-        input `Wobble@Update`#3  2397,1248
-        input `Boil@Update`#3  2521,1248
-        node number  458,1272,658,19
-        node state  1132,1272,626,19
-        node locks  1774,1272,750,19
-        node all  397,1311,720,19
-        output `Layer@Update`  399,1350
-        link `core.Position` <- `Dial Center@Update`#3
-        link `tickPen.Boil` <- `Boil@Update`#2
-        link `tickPen.Width` <- `Ink Width@Update`#2
-        link `tickPen.Wobble` <- `Wobble@Update`#2
-        link `hub.Center` <- `Dial Center@Update`#4
-        link `hub.Gray` <- `Gray Color@Update`#2
-        link `shadeFill.Color` <- `Gray Color@Update`#3
-        link `shade.Position` <- `Dial Center@Update`#5
-        link `shade.Radius` <- `Face Radius@Update`#2
-        link `shadow.Offset` <- `Shadow Offset@Update`#2
-        link `haloFill.Color` <- `Gray Color@Update`#4
-        link `grayStroke.Color` <- `Gray Color@Update`#5
-        link `state.Font Size` <- `Label Size@Update`#2
-        link `locks.Boil` <- `Boil@Update`#3
-        link `locks.Gray` <- `Gray Color@Update`#6
-        link `locks.Ink Width` <- `Ink Width@Update`#3
-        link `locks.Wobble` <- `Wobble@Update`#3
+        node ringGroup  1039,694,65,19
+        node dial  681,743,720,19
+        frame #2  372,821,1199,392  name=`Skala und Nabe`  color=7
+        comment tickPen  387,867,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update  928,872
+        input Wobble@Update  1021,872
+        input Boil@Update  1160,872
+        node tickPen  926,907,237,19
+        input `Tick Starts`@Update  717,921
+        input `Tick Ends`@Update  823,921
+        node ticks  715,956,216,19
+        input `Shadow Offset`@Update#2  1311,997
+        input `Label Texts`@Update  896,1016
+        input `Label Positions`@Update  1026,1016
+        input `Label Size`@Update#2  1157,1016
+        node digits  894,1051,396,19
+        input `Dial Center`@Update#5  1075,1084
+        input `Hub Radius`@Update  1193,1084
+        input `Gray Color`@Update#3  1429,1084
+        node hub  1073,1119,359,19
+        node scale  715,1168,720,19
+        frame #3  100,1267,1123,466  name=Tür  color=9
+        comment shadeFill  115,1308,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color`@Update  791,1313
+        node shadeFill  759,1348,65,19
+        input `Dial Center`@Update  445,1362
+        input `Face Radius`@Update  550,1362
+        node shade  443,1397,426,19
+        input `Shadow Offset`@Update  890,1411
+        node shadow  443,1446,450,19
+        input `Door Shift`@Update  866,1506
+        node move  804,1541,65,19
+        input `Door Scale`@Update  965,1555
+        node doorParts  681,1590,107,19
+        node squeeze  804,1590,164,19
+        node doorLayer  681,1639,128,19
+        node door  443,1688,720,19
+        frame #4  219,1766,1234,401  name=`Pfeil und Rand`  color=5
+        comment haloFill  234,1812,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color`@Update#4  872,1817
+        node haloFill  840,1852,65,19
+        input `Arrow Tip`@Update  564,1866
+        input `Halo Radius`@Update  657,1866
+        node halo  562,1901,376,19
+        input `Gray Color`@Update#5  1262,1912
+        node grayStroke  1240,1947,105,19
+        input `Outer Dots Gray`@Update  850,1961
+        input `Gray Dot Size`@Update  980,1961
+        node grayDots  848,1996,527,19
+        node arrowFill  716,2018,65,19
+        node inkStroke  1288,2024,105,19
+        input `Arrow Points`@Update  604,2032
+        input `Outer Dots`@Update  993,2038
+        input `Dot Size`@Update  1092,2038
+        node arrow  602,2067,232,19
+        node dots  991,2073,401,19
+        node rim  562,2122,720,19
+        frame #5  100,2221,1674,381  name=`Anzeige und alles zusammen`  color=2
+        comment number  115,2262,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Number Text`@Update  683,2267
+        input `Number Position`@Update  814,2267
+        input `Number Size`@Update  944,2267
+        node number  681,2302,658,19
+        input `State Name`@Update  803,2362
+        input `State Position`@Update  927,2362
+        input `Label Size`@Update  1051,2362
+        node state  801,2397,626,19
+        input `Lock Filled`@Update  922,2430
+        input `Lock Positions`@Update  1046,2430
+        input `Lock Radius`@Update  1170,2430
+        input `Gray Color`@Update#6  1294,2430
+        input `Ink Width`@Update#3  1419,2430
+        input Wobble@Update#3  1543,2430
+        input Boil@Update#3  1667,2430
+        node locks  920,2465,750,19
+        node all  443,2514,720,19
+        output Layer@Update  445,2568
+        link face.Position <- `Dial Center`@Update#2
+        link face.Radius <- `Face Radius`@Update#2
+        link coreFill.Color <- `Gray Color`@Update#2
+        link core.Position <- `Dial Center`@Update#3
+        link ringPen.Boil <- Boil@Update#2
+        link ringPen.Width <- `Ink Width`@Update#2
+        link ringPen.Wobble <- Wobble@Update#2
+        link digits.`Font Size` <- `Label Size`@Update#2
+        link hub.Center <- `Dial Center`@Update#5
+        link hub.Gray <- `Gray Color`@Update#3
+        link hub.Offset <- `Shadow Offset`@Update#2
+        link haloFill.Color <- `Gray Color`@Update#4
+        link grayStroke.Color <- `Gray Color`@Update#5
+        link locks.Boil <- Boil@Update#3
+        link locks.Gray <- `Gray Color`@Update#6
+        link locks.`Ink Width` <- `Ink Width`@Update#3
+        link locks.Wobble <- Wobble@Update#3
     }
 }
 
@@ -797,32 +797,32 @@ process Nodevember.Days.LockDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment fill`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Gray@Update`  312,109
-        input `Ink Width@Update`  659,109
-        input `Wobble@Update`  752,109
-        input `Boil@Update`  891,109
-        node fill  280,133,65,19
-        node pen  657,133,237,19
-        input `Filled@Update`  61,144
-        input `Radius@Update`  135,144
-        input `Positions@Update`  381,144
-        input `Radius@Update`#2  474,144
-        region solved  40,168,331,75 {
-            border `position@top`  61,174
-            node disc  59,198,300,19
-            border `result@bottom`  61,237
+        comment fill  20,56,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Gray@Update  312,109
+        node fill  280,144,65,19
+        input `Ink Width`@Update  659,177
+        input Wobble@Update  752,177
+        input Boil@Update  891,177
+        input Positions@Update  456,209
+        input Filled@Update  61,212
+        input Radius@Update  135,212
+        node pen  657,212,237,19
+        input Radius@Update#2  549,226
+        region solved  40,236,331,75 {
+            border position@top  61,242
+            node disc  59,266,300,19
+            border result@bottom  61,305
         }
-        region rims  360,168,407,75 {
-            border `position2@top`  381,174
-            node ring  379,198,376,19
-            border `result2@bottom`  381,237
-            link `ring.Radius` <- `Radius@Update`#2
+        region rims  435,261,407,75 {
+            border position2@top  456,267
+            node ring  454,291,376,19
+            border result2@bottom  456,330
+            link ring.Radius <- Radius@Update#2
         }
-        node solvedGroup  59,265,65,19
-        node rimGroup  379,265,65,19
-        node both  59,304,720,19
-        output `Layer@Update`  61,343
+        node solvedGroup  59,333,65,19
+        node rimGroup  411,366,65,19
+        node both  59,415,720,19
+        output Layer@Update  61,454
     }
 }
 
@@ -848,22 +848,22 @@ process Nodevember.Days.DialNumber {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         node frameTime  213,162,65,19
-        input `Speed@Update`  145,177
+        input Speed@Update  145,177
         node step  143,201,134,19
-        pad `this.Dial`  85,216
+        pad this.Dial  85,216
         node turned  83,240,65,19
         node dial  83,279,65,19
-        pad `this.Dial`#2  208,312
-        output `Angle@Update`  234,312
+        pad this.Dial#2  208,312
+        output Angle@Update  234,312
         node hundred  143,332,65,19
         node rounded  143,371,65,19
         node number  143,410,65,19
-        output `Number@Update`  145,449
-        link `turned.Input` <- `this.Dial`
-        link `this.Dial`#2 <- `dial.Fractional Part`
+        output Number@Update  145,449
+        link turned.Input <- this.Dial
+        link this.Dial#2 <- dial.`Fractional Part`
     }
 }
 
@@ -895,27 +895,27 @@ process Nodevember.Days.VaultTarget {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  317,179
-        input `Stage@Update`  380,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  317,179
+        input Stage@Update  380,179
         node numbers  275,203,65,19
         node index  378,203,65,19
         node wanted  275,242,108,19
         node target  275,281,65,19
-        input `Number@Update`  201,310
-        output `Target@Update`  315,314
+        input Number@Update  201,310
+        output Target@Update  315,314
         node diff  199,334,81,19
         node way  199,373,65,19
         node otherWay  459,428,65,19
         node distance  199,467,265,19
         node hit  199,506,65,19
         node distanceF  100,515,65,19
-        output `Hit@Update`  201,545
+        output Hit@Update  201,545
         node share  100,554,65,19
         node close  40,593,65,19
         node closeness  40,632,65,19
-        output `Closeness@Update`  42,671
+        output Closeness@Update  42,671
     }
 }
 
@@ -956,48 +956,48 @@ process Nodevember.Days.VaultFeel {
 
     layout {
         manualsignatures[Update]
-        pad `comment onTarget`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,987,232  name=Rasten  color=3
-        pad `comment same`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Hit@Update`  585,155
-        input `Number@Update`  891,155
+        comment onTarget  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,987,232  name=Rasten  color=3
+        comment same  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Hit@Update  585,155
+        input Number@Update  891,155
         node onTarget  583,179,65,19
-        pad `this.LastNumber`  891,179
+        pad this.LastNumber  891,179
         node extra  583,218,65,19
-        input `Number@Update`#2  399,233
-        pad `this.LastNumber`#2  556,233
+        input Number@Update#2  399,233
+        pad this.LastNumber#2  556,233
         node same  397,257,162,19
         node strength  583,257,65,19
         node tick  397,296,377,19
-        frame `frame#2`  10,375,987,221  name=Brummen  color=7
-        pad `comment hum`  20,421,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Closeness@Update`  522,421
-        input `Closeness@Update`#2  615,421
+        frame #2  10,375,987,221  name=Brummen  color=7
+        comment hum  20,421,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Closeness@Update  522,421
+        input Closeness@Update#2  615,421
         node hum  520,445,190,19
-        input `Open@Update`  459,460
+        input Open@Update  459,460
         node quiet  457,484,131,19
         node rumble  397,523,65,19
-        output `Rumble@Update`  399,562
-        frame `frame#3`  10,630,987,313  name=Wackeln  color=9
-        pad `comment hadStage`  20,676,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Started@Update`  667,676
+        output Rumble@Update  399,562
+        frame #3  10,630,987,313  name=Wackeln  color=9
+        comment hadStage  20,676,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input Started@Update  667,676
         node frameTime  747,676,65,19
         node hadStage  665,700,65,19
         node kick  665,739,65,19
-        input `Miss@Update`  442,754
-        pad `this.Shake`  554,754
+        input Miss@Update  442,754
+        pad this.Shake  554,754
         node shaken  440,778,230,19
         node decay  807,778,65,19
         node less  440,817,372,19
         node shake  440,856,65,19
-        output `Shake@Update`  480,889
-        pad `this.Shake`#2  442,909
-        link `this.LastNumber` <- `Number@Update`
-        link `same.Input` <- `Number@Update`#2
-        link `same.Input 2` <- `this.LastNumber`#2
-        link `hum.Input 2` <- `Closeness@Update`#2
-        link `shaken.Input` <- `this.Shake`
-        link `this.Shake`#2 <- shake
+        output Shake@Update  480,889
+        pad this.Shake#2  442,909
+        link this.LastNumber <- Number@Update
+        link same.Input <- Number@Update#2
+        link same.`Input 2` <- this.LastNumber#2
+        link hum.`Input 2` <- Closeness@Update#2
+        link shaken.Input <- this.Shake
+        link this.Shake#2 <- shake
     }
 }
 

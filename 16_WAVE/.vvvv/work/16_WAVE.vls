@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
@@ -56,41 +56,41 @@ process Main.Day16 {
     }
 
     layout {
-        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,182,1714,140  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  392,253
-        input `Hand@Update`#2  581,253
+        comment mouse  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,182,1714,140  name=`1 · Eingabe`  color=3
+        comment clock  20,228,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  392,253
+        input Hand@Update#2  581,253
         node mouse  390,277,108,19
         node padValue  579,277,572,19
-        frame `frame#2`  10,356,1714,246  name=`2 · Würfe`  color=7
-        pad `comment control`  20,402,300,68  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,356,1714,246  name=`2 · Würfe`  color=7
+        comment control  20,402,300,68  valuebox[fontsize=9,stringtype=Comment]
         node clock  1074,402,62,19
         node control  400,441,707,19
         node clockRhythm  1452,465,65,19
-        output `Rumble@Update`  1644,502
+        output Rumble@Update  1644,502
         node rhythm  1362,504,125,19
         node clockBox  1533,518,65,19
         node box  488,557,1080,19
-        frame `frame#3`  10,636,1714,122  name=`3 · Wasser`  color=9
-        pad `comment pond`  20,682,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,636,1714,122  name=`3 · Wasser`  color=9
+        comment pond  20,682,300,50  valuebox[fontsize=9,stringtype=Comment]
         node pond  441,713,52,19
-        frame `frame#4`  10,792,1714,130  name=`4 · Tusche`  color=5
-        pad `comment clockInk`  20,838,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,792,1714,130  name=`4 · Tusche`  color=5
+        comment clockInk  20,838,300,50  valuebox[fontsize=9,stringtype=Comment]
         node clockInk  515,838,65,19
         node ink  441,877,301,19
-        frame `frame#5`  10,956,1714,260  name=`5 · Darüber zeichnen`  color=2
-        pad `comment clockDraw`  20,1002,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  805,1002
+        frame #5  10,956,1714,260  name=`5 · Darüber zeichnen`  color=2
+        comment clockDraw  20,1002,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  805,1002
         node clockDraw  722,1026,65,19
         node shown  803,1026,65,19
         node draw  512,1065,275,19
         node help  827,1065,76,19
         node group  512,1104,720,19
         node over  441,1143,76,19
-        output `Picture@Update`  443,1182
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Picture@Update  443,1182
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -112,25 +112,25 @@ record Main.Stone {
     }
 
     layout {
-        pad `comment#1`  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Create`  85,129
-        pad `this.Place`  216,129
-        pad `this.Age`  340,129
-        pad `this.Size`  458,129
-        input `Age@Create`  576,129
-        input `Place@Create`  701,129
-        pad `this.Size`#2  85,153
-        output `Place@Split`  216,153
-        output `Age@Split`  340,153
-        output `Size@Split`  458,153
-        pad `this.Age`#2  576,153
-        pad `this.Place`#2  701,153
-        link `this.Size`#2 <- `Size@Create`
-        link `Place@Split` <- `this.Place`
-        link `Age@Split` <- `this.Age`
-        link `Size@Split` <- `this.Size`
-        link `this.Age`#2 <- `Age@Create`
-        link `this.Place`#2 <- `Place@Create`
+        comment #1  20,45,720,50  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Create  85,129
+        pad this.Place  216,129
+        pad this.Age  340,129
+        pad this.Size  458,129
+        input Age@Create  576,129
+        input Place@Create  701,129
+        pad this.Size#2  85,153
+        output Place@Split  216,153
+        output Age@Split  340,153
+        output Size@Split  458,153
+        pad this.Age#2  576,153
+        pad this.Place#2  701,153
+        link this.Size#2 <- Size@Create
+        link Place@Split <- this.Place
+        link Age@Split <- this.Age
+        link Size@Split <- this.Size
+        link this.Age#2 <- Age@Create
+        link this.Place#2 <- Place@Create
     }
 }
 
@@ -311,106 +311,106 @@ process Main.WaveControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,4729,531  name=`1 Vitrine`  color=3
-        pad `comment either`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`  1346,155
-        input `X@Update`#2  1406,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,4729,531  name=`1 Vitrine`  color=3
+        comment either  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update  1346,155
+        input X@Update#2  1406,155
         pad AimStart  2301,155,35,15  comment=AimStart
         pad HelpStart  2510,155,35,15  comment=HelpStart
         pad TempoStart  2732,155,35,15  comment=TempoStart
         pad SizeStart  2955,155,35,15  comment=SizeStart
         pad PondStart  3170,155,35,15  comment=PondStart
         node either  1344,179,65,19
-        pad `this.Aim`  2303,184
-        pad `this.Help`  2512,184
-        pad `this.Tempo`  2734,184
-        pad `this.Size`  2957,184
-        pad `this.Pond`  3172,184
-        input `B@Update`  1448,194
+        pad this.Aim  2303,184
+        pad this.Help  2512,184
+        pad this.Tempo  2734,184
+        pad this.Size  2957,184
+        pad this.Pond  3172,184
+        input B@Update  1448,194
         node either2  1344,218,107,19
-        input `Y@Update`  1490,233
+        input Y@Update  1490,233
         node either3  1344,257,150,19
-        input `Up@Update`  1533,272
+        input Up@Update  1533,272
         node either4  1344,296,192,19
-        input `Down@Update`  1581,311
+        input Down@Update  1581,311
         node either5  1344,335,240,19
-        input `Menu@Update`  1642,350
+        input Menu@Update  1642,350
         node either6  1344,374,302,19
-        input `Left Stick@Update`  1022,389
-        input `Right Stick@Update`  1121,389
-        input `Right Trigger@Update`  1226,389
-        input `Mouse@Update`  1704,389
-        input `Mouse Down@Update`  1771,389
-        input `Dt@Update`  1870,389
+        input `Left Stick`@Update  1022,389
+        input `Right Stick`@Update  1121,389
+        input `Right Trigger`@Update  1226,389
+        input Mouse@Update  1704,389
+        input `Mouse Down`@Update  1771,389
+        input Dt@Update  1870,389
         node idle  1020,413,720,19
         node ratio  2165,478,65,19
         node floor  2165,517,65,19
         node turn  2165,556,65,19
-        input `Y@Update`#2  941,571
-        input `A@Update`#2  1939,571
+        input Y@Update#2  941,571
+        input A@Update#2  1939,571
         node tapY  939,595,65,19
         node tapA  1937,595,65,19
         node auto  2105,595,65,19
-        frame `frame#2`  10,674,4729,520  name=`2 Zielen`  color=7
-        pad `comment swipe`  20,720,300,242  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Drops`  4647,720
-        input `Left Stick@Update`#2  3730,735
+        frame #2  10,674,4729,520  name=`2 Zielen`  color=7
+        comment swipe  20,720,300,242  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Drops  4647,720
+        input `Left Stick`@Update#2  3730,735
         node toFloat  4645,744,65,19
         node leftStickXY  3728,759,300,19
-        input `Mouse@Update`#2  2779,776
+        input Mouse@Update#2  2779,776
         node a2  4504,793,65,19
         node mouseXY  2777,800,65,19
         node diff  4044,807,65,19
-        input `Dt@Update`#2  4196,822
+        input Dt@Update#2  4196,822
         node b2  4645,831,65,19
         node size2  2777,846,65,19
         node size3  2868,846,65,19
         node point  3728,846,321,19
         node product  4134,846,65,19
         node product2  4254,846,65,19
-        input `Mouse@Update`#3  2951,861
+        input Mouse@Update#3  2951,861
         node isUnder  2777,885,65,19
         node isUnder2  2868,885,65,19
         node swipe  2949,885,65,19
         node scaled  3728,885,411,19
         node diff2  4254,885,65,19
         node diff3  4345,885,65,19
-        input `Mouse Down@Update`#2  3030,900
-        pad `this.Aim`#2  3670,900
+        input `Mouse Down`@Update#2  3030,900
+        pad this.Aim#2  3670,900
         node inside  2777,924,96,19
         node either7  2949,924,84,19
         node push  3668,924,65,19
         node point2  4254,924,96,19
         node both  2777,963,177,19
         node byPad  3601,963,658,19
-        input `Mouse@Update`#4  4426,978
+        input Mouse@Update#4  4426,978
         node free  2777,1002,1652,19
         node freeXY  2777,1041,65,19
         node clamped  2696,1088,65,19
         node clamped2  2837,1088,65,19
         node aim2  2696,1127,146,19
-        pad `this.Aim`#3  2755,1160
-        output `Aim@Update`  2781,1160
-        frame `frame#3`  10,1228,4729,331  name=`3 Werfen`  color=9
-        pad `comment press`  20,1274,300,259  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Stick@Update`#2  1139,1274
-        pad `this.Rain`  2480,1274
-        input `Dt@Update`#3  2540,1274
+        pad this.Aim#3  2755,1160
+        output Aim@Update  2781,1160
+        frame #3  10,1228,4729,331  name=`3 Werfen`  color=9
+        comment press  20,1274,300,259  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Stick`@Update#2  1139,1274
+        pad this.Rain  2480,1274
+        input Dt@Update#3  2540,1274
         node product3  4645,1274,65,19
-        input `Mouse Down@Update`#3  1999,1287
+        input `Mouse Down`@Update#3  1999,1287
         node rightStickXY  1137,1298,65,19
         node wait  2478,1298,65,19
         node press  1997,1311,65,19
-        input `Dt@Update`#4  1259,1313
+        input Dt@Update#4  1259,1313
         node around  4504,1313,65,19
         node sum  4585,1313,65,19
-        input `Right Trigger@Update`#2  2134,1326
+        input `Right Trigger`@Update#2  2134,1326
         node product4  1197,1337,65,19
         node either8  1937,1350,65,19
         node raining  2132,1350,65,19
         node isUnder3  2262,1350,65,19
-        pad `this.Size`#2  1110,1352
+        pad this.Size#2  1110,1352
         node scaled2  4504,1352,86,19
         node diff4  1108,1376,94,19
         node either9  1937,1389,173,19
@@ -421,59 +421,59 @@ process Main.WaveControl {
         node throws  1937,1428,200,19
         node choice  2616,1430,85,19
         node rest  2404,1442,151,19
-        pad `this.Size`#3  1173,1448
-        output `Throw@Update`  1977,1461
+        pad this.Size#3  1173,1448
+        output Throw@Update  1977,1461
         node choice2  1335,1468,85,19
-        output `Place@Update`  2618,1469
-        pad `this.Rain`#2  2406,1481
-        output `Size@Update`  1337,1507
-        frame `frame#4`  10,1593,4729,293  name=`4 Teich und Takt`  color=5
-        pad `comment step`  20,1639,300,137  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Rhythm`  881,1639
-        input `Up@Update`#2  1158,1639
-        input `Down@Update`#2  1218,1639
-        input `X@Update`  1384,1639
-        input `B@Update`#2  1444,1639
+        output Place@Update  2618,1469
+        pad this.Rain#2  2406,1481
+        output Size@Update  1337,1507
+        frame #4  10,1593,4729,293  name=`4 Teich und Takt`  color=5
+        comment step  20,1639,300,137  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Rhythm  881,1639
+        input Up@Update#2  1158,1639
+        input Down@Update#2  1218,1639
+        input X@Update  1384,1639
+        input B@Update#2  1444,1639
         node rhythm2  879,1663,65,19
         node beat  1156,1663,65,19
         node step  1382,1663,65,19
-        pad `this.Pond`#2  1324,1678
-        pad `this.Rhythm`#2  956,1696
+        pad this.Pond#2  1324,1678
+        pad this.Rhythm#2  956,1696
         node toFloat2  1156,1702,65,19
         node pond2  1322,1702,65,19
         node either10  879,1716,146,19
-        pad `this.Pond`#3  1387,1735
-        output `Pond@Update`  1413,1735
+        pad this.Pond#3  1387,1735
+        output Pond@Update  1413,1735
         node product5  1156,1741,65,19
-        output `Rhythm@Update`  919,1749
-        pad `this.Tempo`#2  1098,1756
+        output Rhythm@Update  919,1749
+        pad this.Tempo#2  1098,1756
         node sum2  1096,1780,65,19
         node tempo2  1096,1819,65,19
-        pad `this.Tempo`#3  1167,1852
-        output `Tempo@Update`  1193,1852
-        frame `frame#5`  10,1920,4729,391  name=`5 Text und Rumble`  color=2
-        pad `comment diff5`  20,1966,300,277  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Help`#2  435,1966
-        input `Menu@Update`#2  495,1966
+        pad this.Tempo#3  1167,1852
+        output Tempo@Update  1193,1852
+        frame #5  10,1920,4729,391  name=`5 Text und Rumble`  color=2
+        comment diff5  20,1966,300,277  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Help#2  435,1966
+        input Menu@Update#2  495,1966
         node fmt  1096,1966,65,19
-        pad `this.Impact`  1519,1966
-        input `Dt@Update`#5  1579,1966
+        pad this.Impact  1519,1966
+        input Dt@Update#5  1579,1966
         node b2i  1937,1966,65,19
-        pad `this.Drops`#2  1879,1981
+        pad this.Drops#2  1879,1981
         node help  433,1990,65,19
         node diff5  1517,1990,65,19
         node sum3  1066,2005,65,19
         node sum4  1877,2005,65,19
-        pad `this.Help`#3  498,2023
+        pad this.Help#3  498,2023
         node maximum2  1517,2029,65,19
         node mode  700,2044,65,19
         node fmt2  791,2044,65,19
         node beats  879,2044,192,19
         node str  1322,2044,65,19
-        pad `this.Drops`#3  1879,2044
+        pad this.Drops#3  1879,2044
         node impact  1432,2068,177,19
         node line  700,2083,628,19
-        pad `this.Impact`#2  1509,2101
+        pad this.Impact#2  1509,2101
         node isOver  1432,2121,65,19
         node isUnder4  1638,2121,65,19
         node long  700,2122,65,19
@@ -481,52 +481,52 @@ process Main.WaveControl {
         node notIt  1729,2160,65,19
         node choice4  433,2161,271,19
         node both2  1432,2199,302,19
-        output `Hud@Update`  435,2200
+        output Hud@Update  435,2200
         node choice3  1432,2238,65,19
-        output `Rumble@Update`  1434,2277
-        link `either.Input 2` <- `X@Update`#2
-        link `this.Aim` <- AimStart
-        link `this.Help` <- HelpStart
-        link `this.Tempo` <- TempoStart
-        link `this.Size` <- SizeStart
-        link `this.Pond` <- PondStart
-        link `tapY.Value` <- `Y@Update`#2
-        link `tapA.Value` <- `A@Update`#2
-        link `toFloat.Input` <- `this.Drops`
-        link `leftStickXY.Input` <- `Left Stick@Update`#2
-        link `mouseXY.Input` <- `Mouse@Update`#2
-        link `product.Input 2` <- `Dt@Update`#2
-        link `swipe.Value` <- `Mouse@Update`#3
-        link `either7.Input 2` <- `Mouse Down@Update`#2
-        link `push.Input` <- `this.Aim`#2
-        link `free.Input 2` <- `Mouse@Update`#4
-        link `this.Aim`#3 <- aim2
-        link `rightStickXY.Input` <- `Right Stick@Update`#2
-        link `wait.Input` <- `this.Rain`
-        link `wait.Input 2` <- `Dt@Update`#3
-        link `press.Value` <- `Mouse Down@Update`#3
-        link `product4.Input 2` <- `Dt@Update`#4
-        link `raining.Input` <- `Right Trigger@Update`#2
-        link `diff4.Input` <- `this.Size`#2
-        link `this.Size`#3 <- size4
-        link `this.Rain`#2 <- rest
-        link `rhythm2.Input` <- `this.Rhythm`
-        link `beat.Minus` <- `Down@Update`#2
-        link `beat.Plus` <- `Up@Update`#2
-        link `step.Minus` <- `B@Update`#2
-        link `this.Rhythm`#2 <- rhythm2
-        link `pond2.Input` <- `this.Pond`#2
-        link `this.Pond`#3 <- pond2
-        link `sum2.Input` <- `this.Tempo`#2
-        link `this.Tempo`#3 <- tempo2
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `diff5.Input` <- `this.Impact`
-        link `diff5.Input 2` <- `Dt@Update`#5
-        link `sum4.Input` <- `this.Drops`#2
-        link `this.Help`#3 <- help
-        link `this.Drops`#3 <- sum4
-        link `this.Impact`#2 <- impact
+        output Rumble@Update  1434,2277
+        link either.`Input 2` <- X@Update#2
+        link this.Aim <- AimStart
+        link this.Help <- HelpStart
+        link this.Tempo <- TempoStart
+        link this.Size <- SizeStart
+        link this.Pond <- PondStart
+        link tapY.Value <- Y@Update#2
+        link tapA.Value <- A@Update#2
+        link toFloat.Input <- this.Drops
+        link leftStickXY.Input <- `Left Stick`@Update#2
+        link mouseXY.Input <- Mouse@Update#2
+        link product.`Input 2` <- Dt@Update#2
+        link swipe.Value <- Mouse@Update#3
+        link either7.`Input 2` <- `Mouse Down`@Update#2
+        link push.Input <- this.Aim#2
+        link free.`Input 2` <- Mouse@Update#4
+        link this.Aim#3 <- aim2
+        link rightStickXY.Input <- `Right Stick`@Update#2
+        link wait.Input <- this.Rain
+        link wait.`Input 2` <- Dt@Update#3
+        link press.Value <- `Mouse Down`@Update#3
+        link product4.`Input 2` <- Dt@Update#4
+        link raining.Input <- `Right Trigger`@Update#2
+        link diff4.Input <- this.Size#2
+        link this.Size#3 <- size4
+        link this.Rain#2 <- rest
+        link rhythm2.Input <- this.Rhythm
+        link beat.Minus <- Down@Update#2
+        link beat.Plus <- Up@Update#2
+        link step.Minus <- B@Update#2
+        link this.Rhythm#2 <- rhythm2
+        link pond2.Input <- this.Pond#2
+        link this.Pond#3 <- pond2
+        link sum2.Input <- this.Tempo#2
+        link this.Tempo#3 <- tempo2
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link diff5.Input <- this.Impact
+        link diff5.`Input 2` <- Dt@Update#5
+        link sum4.Input <- this.Drops#2
+        link this.Help#3 <- help
+        link this.Drops#3 <- sum4
+        link this.Impact#2 <- impact
     }
 }
 
@@ -587,42 +587,42 @@ process Main.Rhythm {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1287,502  name=`1 Takt`  color=3
-        pad `comment product`  20,155,300,190  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`  709,155
-        input `Tempo@Update`  769,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1287,502  name=`1 Takt`  color=3
+        comment product  20,155,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update  709,155
+        input Tempo@Update  769,155
         node product  707,179,65,19
         node ratio  707,218,65,19
-        pad `this.Beat`  649,233
+        pad this.Beat  649,233
         node sum  647,257,65,19
-        input `On@Update`  555,272
+        input On@Update  555,272
         node beat  553,296,99,19
-        pad `this.Beat`#2  618,329
+        pad this.Beat#2  618,329
         node number  553,349,65,19
         node pattern  836,413,340,19
         node wrapped  1202,413,65,19
         node size2  836,452,371,19
         node next  553,466,65,19
-        input `On@Update`#2  495,481
-        output `Size@Update`  876,485
+        input On@Update#2  495,481
+        output Size@Update  876,485
         node both  493,505,65,19
         node isOver  836,505,65,19
         node hit2  493,544,348,19
-        output `Hit@Update`  533,577
-        frame `frame#2`  10,645,1287,416  name=`2 Ort`  color=7
-        pad `comment b2i`  20,691,300,155  valuebox[fontsize=9,stringtype=Comment]
+        output Hit@Update  533,577
+        frame #2  10,645,1287,416  name=`2 Ort`  color=7
+        comment b2i  20,691,300,155  valuebox[fontsize=9,stringtype=Comment]
         node b2i  493,691,65,19
-        input `Tempo@Update`#2  775,691
-        pad `this.Hits`  435,706
+        input Tempo@Update#2  775,691
+        pad this.Hits  435,706
         node fmt  773,715,65,19
         node hits  433,730,65,19
         node sum4  743,754,65,19
-        pad `this.Hits`#2  498,763
-        input `On@Update`#3  685,769
+        pad this.Hits#2  498,763
+        input On@Update#3  685,769
         node toFloat  433,783,65,19
         node choice  683,793,65,19
-        output `Words@Update`  685,832
+        output Words@Update  685,832
         node product3  584,833,65,19
         node product2  433,872,65,19
         node sinValue2  584,872,65,19
@@ -631,14 +631,14 @@ process Main.Rhythm {
         node sinValue  433,950,65,19
         node sum3  584,950,65,19
         node point  433,989,156,19
-        output `Place@Update`  435,1028
-        link `sum.Input` <- `this.Beat`
-        link `this.Beat`#2 <- beat
-        link `both.Input` <- `On@Update`#2
-        link `fmt.Input` <- `Tempo@Update`#2
-        link `hits.Input` <- `this.Hits`
-        link `this.Hits`#2 <- hits
-        link `choice.Condition` <- `On@Update`#3
+        output Place@Update  435,1028
+        link sum.Input <- this.Beat
+        link this.Beat#2 <- beat
+        link both.Input <- On@Update#2
+        link fmt.Input <- Tempo@Update#2
+        link hits.Input <- this.Hits
+        link this.Hits#2 <- hits
+        link choice.Condition <- On@Update#3
     }
 }
 
@@ -691,47 +691,47 @@ process Main.StoneBox {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         region sunk  960,103,175,97 {
             node createValue  979,155,65,19
             input Index  1078,155
-            border `result@bottom`  981,194
+            border result@bottom  981,194
         }
-        frame `frame#1`  10,109,1184,192  name=`1 Leer beginnen`  color=3
-        pad `comment fresh`  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Pond@Update`  708,193
+        frame #1  10,109,1184,192  name=`1 Leer beginnen`  color=3
+        comment fresh  20,155,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Pond@Update  708,193
         node fresh  706,217,65,19
-        pad `this.Stones`  844,232
+        pad this.Stones  844,232
         node old  706,256,279,19
-        frame `frame#2`  10,335,1184,258  name=`2 Älter werden`  color=7
-        pad `comment aged`  20,381,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`  1020,381
+        frame #2  10,335,1184,258  name=`2 Älter werden`  color=7
+        comment aged  20,381,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update  1020,381
         region aged  650,405,385,160 {
-            border `input@top`  708,411
+            border input@top  708,411
             node s  706,435,220,19
             node sum  958,481,65,19
             node createValue2  669,520,294,19
-            border `result2@bottom`  671,559
+            border result2@bottom  671,559
         }
-        frame `frame#3`  10,627,1184,352  name=`3 Neue dazu`  color=9
-        pad `comment mine`  20,673,300,155  valuebox[fontsize=9,stringtype=Comment]
-        input `Place@Update`  807,673
-        input `Size@Update`  875,673
+        frame #3  10,627,1184,352  name=`3 Neue dazu`  color=9
+        comment mine  20,673,300,155  valuebox[fontsize=9,stringtype=Comment]
+        input Place@Update  807,673
+        input Size@Update  875,673
         node mine  805,697,140,19
         node addn  745,736,65,19
-        input `Throw@Update`  594,751
-        input `Beat Place@Update`  963,751
-        input `Beat Size@Update`  1062,751
+        input Throw@Update  594,751
+        input `Beat Place`@Update  963,751
+        input `Beat Size`@Update  1062,751
         node one2  592,775,158,19
         node beats  961,775,203,19
         node addn2  592,814,374,19
-        input `Beat@Update`  448,829
+        input Beat@Update  448,829
         node both  446,853,151,19
         node stones4  446,892,65,19
-        output `Stones@Update`  486,925
-        pad `this.Stones`#2  448,945
-        link `old.Input` <- `this.Stones`
-        link `this.Stones`#2 <- stones4
+        output Stones@Update  486,925
+        pad this.Stones#2  448,945
+        link old.Input <- this.Stones
+        link this.Stones#2 <- stones4
     }
 }
 
@@ -791,19 +791,19 @@ process Main.Pond {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1034,154  name=`1 Stiller Teich`  color=3
-        pad `comment fresh`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Pond@Update`  478,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1034,154  name=`1 Stiller Teich`  color=3
+        comment fresh  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Pond@Update  478,155
         node fresh  476,179,65,19
         node flat  738,179,65,19
-        pad `this.State`  609,194
+        pad this.State  609,194
         node before  476,218,266,19
-        frame `frame#2`  10,297,1034,602  name=`2 Steine drücken`  color=7
-        pad `comment drops`  20,343,300,172  valuebox[fontsize=9,stringtype=Comment]
-        input `Stones@Update`  550,343
+        frame #2  10,297,1034,602  name=`2 Steine drücken`  color=7
+        comment drops  20,343,300,172  valuebox[fontsize=9,stringtype=Comment]
+        input Stones@Update  550,343
         region drops  422,367,592,505 {
-            border `acc1@top`  478,373
+            border acc1@top  478,373
             input Index  624,397
             node slice  548,421,79,19
             node s  548,460,150,19
@@ -820,21 +820,21 @@ process Main.Pond {
             node sum  561,788,65,19
             node product4  724,788,278,19
             node drop  476,827,418,19
-            border `acc1@bottom`  442,866
+            border acc1@bottom  442,866
         }
-        frame `frame#3`  10,933,1034,222  name=`3 Wellen laufen`  color=9
-        pad `comment steps`  20,979,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Pond@Update`#2  520,980
+        frame #3  10,933,1034,222  name=`3 Wellen laufen`  color=9
+        comment steps  20,979,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Pond@Update#2  520,980
         region steps  422,1004,136,80 {
-            border `acc2@top`  442,1010
+            border acc2@top  442,1010
             node next  482,1039,65,19
-            border `acc2@bottom`  442,1078
-            link `next.Pond` <- `Pond@Update`#2
+            border acc2@bottom  442,1078
+            link next.Pond <- Pond@Update#2
         }
-        output `State@Update`  480,1102
-        pad `this.State`#2  442,1122
-        link `before.Input` <- `this.State`
-        link `this.State`#2 <- `acc2@bottom`
+        output State@Update  480,1102
+        pad this.State#2  442,1122
+        link before.Input <- this.State
+        link this.State#2 <- acc2@bottom
     }
 }
 
@@ -880,40 +880,40 @@ process Main.StoneInkDraw {
     }
 
     layout {
-        pad `comment all`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1472,517  name=`1 Steine`  color=3
-        pad `comment black`  20,155,300,190  valuebox[fontsize=9,stringtype=Comment]
-        node black  1134,155,65,19
-        input `Stones@Update`  508,166
-        region all  390,190,1062,409 {
-            border `input@top`  508,196
-            node s  506,220,150,19
-            node diff  912,273,65,19
-            node ratio  912,312,65,19
-            node sink  912,351,65,19
-            node product2  852,398,65,19
-            node diff2  792,437,65,19
-            node product  1052,437,65,19
-            node isUnder  650,476,65,19
-            node sinking  732,476,65,19
-            node flying  992,476,65,19
-            node radius  650,515,347,19
-            node isUnder2  1375,515,65,19
-            node circle  409,554,720,19
-            border `result@bottom`  411,593
+        comment all  20,66,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  -310,109,1792,548  name=`1 Steine`  color=3
+        comment black  -300,155,300,190  valuebox[fontsize=9,stringtype=Comment]
+        node black  1042,162,65,19
+        input Stones@Update  508,166
+        region all  390,211,1062,419 {
+            border input@top  508,217
+            node s  506,241,150,19
+            node diff  912,294,65,19
+            node product  773,306,65,19
+            node ratio  912,333,65,19
+            node flying  713,361,65,19
+            node sink  912,372,65,19
+            node product2  852,419,65,19
+            node diff2  792,458,65,19
+            node isUnder  650,487,65,19
+            node sinking  732,497,65,19
+            node radius  650,536,347,19
+            node isUnder2  1375,536,65,19
+            node circle  506,585,720,19
+            border result@bottom  411,624
         }
-        frame `frame#2`  10,660,1472,236  name=`2 Ziel und Text`  color=7
+        frame #2  10,660,1472,236  name=`2 Ziel und Text`  color=7
         node fill  1047,707,65,19
-        input `Seed@Update`  708,722
+        input Seed@Update  708,722
         node pen  646,746,65,19
         node font  1047,746,165,19
-        input `Aim@Update`  591,761
-        input `Words@Update`  980,761
+        input Aim@Update  591,761
+        input Words@Update  980,761
         node groups  409,785,65,19
         node aim2  589,785,81,19
         node words2  769,785,352,19
         node group  409,824,720,19
-        output `Layer@Update`  411,863
+        output Layer@Update  411,863
     }
 }
 

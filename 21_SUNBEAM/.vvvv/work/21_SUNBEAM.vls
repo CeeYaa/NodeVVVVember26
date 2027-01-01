@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.IO.GamePad version="0.1.0-alpha"
@@ -113,6 +113,8 @@ definitions {
     // Eine Scheibe werfen: Ecke + k · Lichtrichtung, bis Boden (y = 0), rechte Wand (x = 2,2) oder Rückwand (z = 3,5) erreicht ist. Danach am Rand der Fläche abschneiden.
 
     // Ein Vieleck an einem Rechteck abschneiden: vier Schnitte hintereinander.
+
+    // Ein Schnitt nach Sutherland und Hodgman. Behalten wird, was in Richtung Normal liegt.  C#: f = dot(p, normal) - limit;  cut = a + (b - a) * fa / (fa - fb)
     static operation PaneLight(Low as Vector2, High as Vector2, Way as Vector3) -> (Pane as Spread<Vector2>, Floor as Spread<Vector2>, Side as Spread<Vector2>, Back as Spread<Vector2>, Spots as Spread<Vector2>) {
         node lowXY = `2D`.Vector2.`Vector (Split)`(Input: Low)
         node highXY = `2D`.Vector2.`Vector (Split)`(Input: High)
@@ -195,8 +197,6 @@ definitions {
         node d = Main.ClipEdge(Points: c.Out, Normal: (0, -1) as Vector2, Limit: product2)
         Out = d.Out
     }
-
-    // Ein Schnitt nach Sutherland und Hodgman. Behalten wird, was in Richtung Normal liegt.  C#: f = dot(p, normal) - limit;  cut = a + (b - a) * fa / (fa - fb)
 
     // Konvexe Hülle: vom linken Punkt aus immer den nächsten nehmen, bei dem alle anderen auf derselben Seite liegen (Geschenkpapier-Verfahren).
     static operation ClipEdge(Points as Spread<Vector2>, Normal as Vector2, Limit as float) -> (Out as Spread<Vector2>) {
@@ -295,8 +295,8 @@ definitions {
                 yield result3 = list.Result
             }
         }
-        node list3 = Collections.Spread.Cons(Input: corners.result2)
         node list2 = Collections.Spread.Cons(Input: corners.result)
+        node list3 = Collections.Spread.Cons(Input: corners.result2)
         node taken = Collections.Spread.Take(Input: corners.result3, Count: 4 as int)
         node all = Collections.Spread.Concat(Input: list2.Result, `Input 2`: list3.Result, `Input 3`: taken)
         Lines = all
@@ -383,22 +383,12 @@ definitions {
     // Ein Korn einen Schritt weiter: weiches Rauschen schiebt es, nahe am Fenster drückt der Wind am stärksten. Wer das Zimmer verlässt, kommt neu herein.  C#: p += (noise + wind * gust) * dt
     static operation DriftGrain(Grain as Vector3, Index as int, Wind as float, Seed as int, Time as float, Dt as float) -> (Moved as Vector3) {
         node grainXY = `3D`.Vector3.`Vector (Split)`(Input: Grain)
-        node product4 = Primitive.Float32.`*`(Input: grainXY.X, `Input 2`: 0.9 as float)
-        node sum3 = Primitive.Float32.`+`(Input: product4, `Input 2`: 7 as float)
         node product = Primitive.Float32.`*`(Input: grainXY.Z, `Input 2`: 0.9 as float)
-        node product5 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.04 as float)
-        node diff = Primitive.Float32.`-`(Input: product, `Input 2`: product5)
-        node point2 = `2D`.Vector2.`Vector (Join)`(X: sum3, Y: diff)
         node product2 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.05 as float)
         node sum = Primitive.Float32.`+`(Input: product, `Input 2`: product2)
-        node sum4 = Primitive.Float32.`+`(Input: product4, `Input 2`: product2)
         node product3 = Primitive.Float32.`*`(Input: grainXY.Y, `Input 2`: 0.9 as float)
-        node sum5 = Primitive.Float32.`+`(Input: product3, `Input 2`: 15 as float)
-        node point3 = `2D`.Vector2.`Vector (Join)`(X: sum4, Y: sum5)
         node toFloat = Primitive.Integer32.ToFloat32(Input: Seed)
         node sum2 = Primitive.Float32.`+`(Input: product3, `Input 2`: toFloat.Result)
-        node sum11 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 11 as int)
-        node anew = Main.GrainPlace(Index: Index, Seed: sum11)
         node point = `2D`.Vector2.`Vector (Join)`(X: sum, Y: sum2)
         node along = Math.Noise.SimplexNoise(Input: point, Octaves: 1, Frequency: 1, Persistance: 0.5)
         node product6 = Primitive.Float32.`*`(Input: along, `Input 2`: 0.12 as float)
@@ -409,11 +399,19 @@ definitions {
         node sum7 = Primitive.Float32.`+`(Input: gust, `Input 2`: product7)
         node product8 = Primitive.Float32.`*`(Input: Wind, `Input 2`: sum7)
         node sum8 = Primitive.Float32.`+`(Input: product6, `Input 2`: product8)
+        node product4 = Primitive.Float32.`*`(Input: grainXY.X, `Input 2`: 0.9 as float)
+        node sum3 = Primitive.Float32.`+`(Input: product4, `Input 2`: 7 as float)
+        node product5 = Primitive.Float32.`*`(Input: Time, `Input 2`: 0.04 as float)
+        node diff = Primitive.Float32.`-`(Input: product, `Input 2`: product5)
+        node point2 = `2D`.Vector2.`Vector (Join)`(X: sum3, Y: diff)
         node upward = Math.Noise.SimplexNoise(Input: point2, Octaves: 1, Frequency: 1, Persistance: 0.5)
         node product9 = Primitive.Float32.`*`(Input: upward, `Input 2`: 0.07 as float)
         node diff2 = Primitive.Float32.`-`(Input: product9, `Input 2`: 0.012 as float)
         node product10 = Primitive.Float32.`*`(Input: Wind, `Input 2`: upward, `Input 3`: 0.5 as float)
         node sum9 = Primitive.Float32.`+`(Input: diff2, `Input 2`: product10)
+        node sum4 = Primitive.Float32.`+`(Input: product4, `Input 2`: product2)
+        node sum5 = Primitive.Float32.`+`(Input: product3, `Input 2`: 15 as float)
+        node point3 = `2D`.Vector2.`Vector (Join)`(X: sum4, Y: sum5)
         node deep = Math.Noise.SimplexNoise(Input: point3, Octaves: 1, Frequency: 1, Persistance: 0.5)
         node product11 = Primitive.Float32.`*`(Input: deep, `Input 2`: 0.12 as float)
         node product12 = Primitive.Float32.`*`(Input: Wind, `Input 2`: deep, `Input 3`: 0.6 as float)
@@ -421,6 +419,8 @@ definitions {
         node push = `3D`.Vector3.`Vector (Join)`(X: sum8, Y: sum9, Z: sum10)
         node scaled = `3D`.Vector3.`* (Scale)`(Input: push, Scalar: Dt)
         node next = `3D`.Vector3.`+`(Input: Grain, `Input 2`: scaled)
+        node sum11 = Primitive.Integer32.`+`(Input: Seed, `Input 2`: 11 as int)
+        node anew = Main.GrainPlace(Index: Index, Seed: sum11)
         node nextXY = `3D`.Vector3.`Vector (Split)`(Input: next)
         node size = Math.Abs(Input: nextXY.X)
         node isUnder = Math.`<`(Input: size, `Input 2`: 2.18 as float)
@@ -437,453 +437,473 @@ definitions {
     }
 
     layout {
-        process Day21  100,0
-        pad `comment#1`  750,0,420,51  valuebox[stringtype=Comment]
-        pad `comment#2`  550,80  valuebox[stringtype=Comment]
-        operation SunWay  750,80,553,1350 {
-            input Day  1058,110
-            input Hour  1188,110
-            node toFloat  1056,164
-            node diff  1186,164
-            node sum  1038,224
-            node turn  1148,224
-            node ratio  1068,284
-            node sinValue  1068,344
-            node tilt  1048,404
-            node cosValue2  858,464
-            node sinValue2  968,464
-            node cosValue  1068,464
-            node sinValue3  1178,464
-            node product  978,524
-            node product2  1048,524
-            node height  1018,584
-            node up2  908,644
-            node product3  1008,644
-            output Up  918,704
-            node diff2  978,704
-            node north  1018,764
-            node east  1168,764
-            node isUnder  958,824
-            node product4  1038,824
-            node point  1168,824
-            node product5  1260,824
-            node enters2  908,884
-            node flat  1008,884
-            node point3  1098,884
-            node angle2  1200,910
-            output Enters  858,944
-            node point2  948,944
-            output Way  1100,944
-            node sum2  1190,970
-            node angle  948,1004
-            node frac  1148,1034
-            node degrees  958,1064
-            node compass  1188,1094
-            node fmt  978,1154
-            node fmt2  1148,1154
-            node behind  978,1214
-            node sunny  1068,1214
-            node day2  968,1274
-            node choice  768,1334
-            output Status  770,1394
+        process Day21  188,121
+        comment #1  858,121,420,51  valuebox[stringtype=Comment]
+        comment #2  658,201  valuebox[stringtype=Comment]
+        comment #3  1462,201,251,51  valuebox[stringtype=Comment]
+        operation SunWay  858,210,584,1311 {
+            input Day  1147,235
+            node toFloat  1145,270
+            node sum  1125,322
+            node ratio  1125,374
+            node sinValue  1125,426
+            input Hour  1375,431
+            node diff  1373,466
+            node tilt  1105,478
+            node turn  1373,518
+            node cosValue  1194,564
+            node cosValue2  1278,570
+            node sinValue2  1105,576
+            node product2  1238,622
+            node product  1177,628
+            node height  1177,680
+            node sinValue3  1305,686
+            node product3  1125,732
+            node east  1285,738
+            node diff2  1105,784
+            node product5  1263,826
+            node north  1105,836
+            node up2  925,845
+            node point  1105,888
+            node product4  1241,894
+            node isUnder  957,897
+            output Up  902,902
+            node angle2  1163,940
+            node point3  1241,946
+            node enters2  925,949
+            node sum2  1163,992
+            output Enters  942,1003
+            output Way  1243,1003
+            node frac  1163,1044
+            node flat  1105,1075
+            node point2  1105,1127
+            node angle  1105,1179
+            node compass  1239,1185
+            node degrees  1105,1231
+            node fmt2  1239,1237
+            node fmt  1105,1283
+            node behind  947,1335
+            node sunny  1085,1335
+            node day2  925,1387
+            node choice  881,1439
+            output Status  883,1496
         }
-        pad `comment#3`  1320,80,251,51  valuebox[stringtype=Comment]
-        pad `comment#5`  1400,220,240,51  valuebox[stringtype=Comment]
-        operation ToScreen  1400,300,211,490 {
-            input Place  1422,330
-            node placeXY  1420,390
-            node sum  1568,454
-            node maximum  1520,514
-            node diff  1428,574
-            node zoom  1500,574
-            node product  1420,634
-            node product2  1490,634
-            node point2  1420,694
-            output Point  1422,754
+        comment #5  1539,341,240,51  valuebox[stringtype=Comment]
+        operation ToScreen  1539,430,161,460 {
+            input Place  1564,455
+            node placeXY  1562,490
+            node sum  1646,542
+            node maximum  1646,594
+            node diff  1606,600
+            node zoom  1626,646
+            node product  1562,698
+            node product2  1606,698
+            node point2  1562,808
+            output Point  1564,865
         }
-        pad `comment#4`  320,480,240,34  valuebox[stringtype=Comment]
-        process SunControl  580,480
-        process WindowLight  580,580
-        process Dust  580,680
-        process SunbeamInkDraw  580,780
-        operation GrainPlace  380,1540,401,560 {
-            input Seed  668,1570
-            node toFloat  666,1624
-            input Index  402,1640
-            node product  688,1684
-            node toFloat2  400,1764
-            node sum  578,1764
-            node sum2  668,1764
-            node sum3  738,1764
-            node x  400,1824
-            node y  598,1824
-            node z  688,1824
-            node product2  448,1884
-            node product3  598,1884
-            node product4  668,1884
-            node diff  508,1944
-            node sum4  578,1944
-            node sum5  648,1944
-            node point  548,2004
-            output Place  550,2064
+        comment #4  398,512,240,34  valuebox[stringtype=Comment]
+        process SunControl  686,533
+        process WindowLight  686,633
+        process Dust  686,733
+        process SunbeamInkDraw  686,833
+        operation GrainPlace  398,1622,295,485 {
+            input Seed  467,1647
+            node toFloat  465,1682
+            node product  465,1734
+            input Index  571,1770
+            node sum  465,1805
+            node sum2  527,1811
+            node toFloat2  569,1811
+            node sum3  648,1817
+            node x  421,1863
+            node y  485,1863
+            node z  569,1869
+            node product2  421,1915
+            node product3  485,1921
+            node product4  569,1921
+            node diff  421,1973
+            node sum4  465,1973
+            node sum5  549,1973
+            node point  421,2025
+            output Place  423,2082
         }
-        operation InGlass  1090,1710,251,540 {
-            input Spot  1168,1740
-            node spotXY  1166,1794
-            node diff  1148,1854
-            node diff2  1248,1854
-            node across  1148,1914
-            node upward  1268,1914
-            node isOver  1108,1974
-            node isUnder  1178,1974
-            node both  1146,2034
-            node isOver2  1248,2034
-            node both2  1186,2094
-            node isUnder2  1298,2094
-            node both3  1186,2154
-            output Inside  1188,2214
+        operation InGlass  1168,1662,162,454 {
+            input Spot  1193,1687
+            node spotXY  1191,1722
+            node diff  1191,1774
+            node diff2  1276,1820
+            node across  1191,1826
+            node upward  1276,1872
+            node isOver  1191,1878
+            node isUnder  1230,1878
+            node isOver2  1246,1927
+            node both  1191,1930
+            node both2  1191,1979
+            node isUnder2  1262,1985
+            node both3  1191,2037
+            output Inside  1193,2091
         }
-        pad `comment#6`  450,2190,420,34  valuebox[stringtype=Comment]
-        pad `comment#7`  150,2250,281,34  valuebox[stringtype=Comment]
-        operation PaneLight  450,2250,956,1420 {
-            input High  940,2280
-            input Low  650,2330
-            node lowXY  670,2380
-            node highXY  798,2380
-            node point  720,2440
-            node point2  810,2440
-            input Way  1012,2490
-            node wayXY  1010,2550
-            node isOver  1020,2670
-            node down  600,2710
-            node corners  680,2710
-            node deep  790,2710
-            node right  868,2710
-            node choice  1008,2734
-            region rays  468,2774,451,380 {
-                border `input@top`  626,2780
-                node cornerXY  624,2808
-                node s  836,2808
-                node point3  526,2868
-                node ratio  616,2868
-                node diff  686,2868
-                node product3  816,2868
-                node product4  886,2868
-                node seen  486,2928
-                node k  586,2928
-                node b  676,2928
-                node sum2  816,2928
-                node sum3  886,2928
-                node product  506,2988
-                node product2  606,2988
-                node product5  676,2988
-                node product6  746,2988
-                node point5  816,2988
-                node diff2  526,3048
-                node sum  656,3048
-                node diff3  726,3048
-                node sum4  796,3048
-                node point4  546,3108
-                node point6  716,3108
-                border `result@bottom`  476,3148
-                border `result2@bottom`  548,3148
-                border `result3@bottom`  626,3148
-                border `result4@bottom`  718,3148
+        comment #6  551,2197,420,34  valuebox[stringtype=Comment]
+        comment #7  250,2257,281,34  valuebox[stringtype=Comment]
+        operation PaneLight  551,2269,859,1168  manualsignature {
+            input High  795,2294
+            input Low#2  927,2294
+            node highXY  793,2329
+            node lowXY  925,2329
+            node point  793,2381
+            input High#2  815,2417
+            input Way  1119,2430
+            node point2  833,2431
+            input Low  769,2448
+            node wayXY  1117,2465
+            node corners  773,2483
+            node down  684,2517
+            node right  904,2517
+            region rays  627,2569,539,370 {
+                border input@top  775,2575
+                node cornerXY  747,2610
+                node diff  1062,2648
+                node ratio  664,2668
+                node s  883,2696
+                node b  1062,2700
+                node k  664,2720
+                node point3  798,2742
+                node product3  917,2748
+                node product4  974,2748
+                node product5  1062,2752
+                node product6  1126,2760
+                node product  642,2772
+                node product2  706,2772
+                node seen  798,2794
+                node sum2  897,2800
+                node sum3  941,2800
+                node diff3  1062,2812
+                node sum4  1106,2812
+                node diff2  642,2824
+                node sum  686,2824
+                node point5  897,2852
+                node point6  1062,2864
+                node point4  642,2876
+                border result@bottom  800,2933
+                border result2@bottom  644,2933
+                border result3@bottom  899,2933
+                border result4@bottom  1064,2933
             }
-            node sideCut  790,3210
-            output Pane  1000,3210
-            node backCut  1290,3210
-            node floorCut  668,3234
-            region onSide  828,3274,120,200 {
-                border `input3@top`  846,3280
-                node spot2XY  844,3308
-                node point9  866,3368
-                node point10  866,3428
-                border `result6@bottom`  868,3468
+            node deep  1180,2634
+            node backCut  1192,2969
+            node isOver  1340,2971
+            node floorCut  642,2974
+            output Pane  800,2974
+            node sideCut  890,2974
+            region onBack  1177,3020,87,208 {
+                border input4@top  1194,3026
+                node spot3XY  1192,3061
+                node point11  1192,3113
+                node point12  1192,3165
+                border result7@bottom  1194,3222
             }
-            region onBack  1268,3274,120,200 {
-                border `input4@top`  1289,3280
-                node spot3XY  1287,3308
-                node point11  1287,3368
-                node point12  1287,3428
-                border `result7@bottom`  1289,3468
+            region onFloor  627,3025,87,208 {
+                border input2@top  644,3031
+                node spotXY  642,3066
+                node point7  642,3118
+                node point8  642,3170
+                border result5@bottom  644,3227
             }
-            region onFloor  648,3294,120,200 {
-                border `input2@top`  662,3300
-                node spotXY  660,3328
-                node point7  660,3388
-                node point8  660,3448
-                border `result5@bottom`  662,3488
+            region onSide  875,3025,109,208 {
+                border input3@top  892,3031
+                node spot2XY  890,3066
+                node point9  912,3118
+                node point10  912,3170
+                border result6@bottom  914,3227
             }
-            output Side  910,3514
-            node backs  1248,3514
-            output Floor  650,3534
-            node all  838,3574
-            output Back  1250,3574
-            output Spots  840,3634
+            node choice  1340,3165
+            node backs  1192,3258
+            output Floor  644,3267
+            output Side  914,3268
+            output Back  1194,3315
+            node all  872,3355
+            output Spots  874,3412
+            link lowXY.Input <- Low#2
+            link corners.`Input 3` <- High#2
         }
-        operation ClipBox  1510,2510,255,498 {
-            input High  1680,2540
-            input Low  1590,2560
-            node highXY  1678,2594
-            node lowXY  1588,2614
-            input Points  1532,2680
-            node a  1530,2732
-            node product  1650,2732
-            node b  1580,2792
-            node c  1600,2852
-            node product2  1722,2852
-            node d  1600,2912
-            output Out  1602,2972
+        operation ClipBox  1702,2441,249,350 {
+            input Low  1795,2466
+            input High  1883,2473
+            node lowXY  1793,2501
+            node highXY  1881,2508
+            input Points  1727,2518
+            node product  1881,2547
+            node a  1725,2553
+            node b  1725,2605
+            node c  1725,2657
+            node product2  1858,2657
+            node d  1725,2709
+            output Out  1727,2766
         }
-        pad `comment#8`  500,3700,420,34  valuebox[stringtype=Comment]
-        pad `comment#9`  60,3760,420,34  valuebox[stringtype=Comment]
-        operation ClipEdge  500,3760,656,960 {
-            input Points  900,3790
-            node skipn  758,3844
-            node taken  838,3844
-            node all  788,3904
-            input Normal  720,3910
-            region scan  518,3964,551,680 {
-                border `input@top`  846,3970
-                border `input2@top`  916,3970
-                border `acc1@top`  736,3970
-                node dot  776,3998
-                node dot2  856,3998
-                node list  936,3998
-                node diff2  1026,3998
-                node fa  856,4058
-                node fb  926,4058
-                node diff  796,4118
-                node stays  866,4118
-                node isAtLeast  956,4118
-                node b2i  756,4178
-                node crossed  886,4178
-                node taken2  536,4238
-                node gap  816,4238
-                node b2i2  906,4238
-                node ratio  776,4298
-                node scaled  676,4358
-                node cut  796,4418
-                node list2  816,4478
-                node taken3  816,4538
-                node all2  746,4598
-                border `acc1@bottom`  716,4638
+        comment #8  600,3455,420,34  valuebox[stringtype=Comment]
+        comment #9  160,3515,420,34  valuebox[stringtype=Comment]
+        operation ClipEdge  600,3527,432,1092  manualsignature {
+            input Points#2  923,3552
+            node taken  921,3587
+            input Points#3  879,3650
+            node skipn  877,3685
+            node all  877,3737
+            input Points  787,3754
+            input Normal  905,3795
+            region scan  676,3830,264,729 {
+                border input@top  787,3836
+                border input2@top  879,3836
+                border acc1@top  693,3836
+                node dot2  874,3871
+                node fb  885,3923
+                node dot  787,3958
+                node fa  842,4010
+                node isAtLeast  884,4031
+                node stays  800,4062
+                node diff  899,4068
+                node crossed  804,4093
+                node gap  855,4120
+                node diff2  765,4151
+                node ratio  835,4172
+                node scaled  765,4224
+                node cut  745,4276
+                node b2i  800,4282
+                node list2  745,4328
+                node b2i2  868,4340
+                node list  712,4386
+                node taken2  712,4438
+                node taken3  765,4444
+                node all2  690,4496
+                border acc1@bottom  693,4553
             }
-            input Limit  1080,4030
-            output Out  680,4684
+            input Limit  959,3888
+            output Out  693,4594
+            link taken.Input <- Points#2
+            link skipn.Input <- Points#3
         }
-        operation Hull  740,4820,494,1086 {
-            input Points  800,4850
-            pad leftmostStart  760,4880  comment=leftmostStart
-            region scan2  878,4914,165,200 {
-                border `input@top`  936,4920
-                border `acc1@top`  966,4920
-                node pXY  896,4948
-                node leftmostXY  986,4948
-                node isUnder  936,5008
-                node choice  956,5068
-                border `acc1@bottom`  976,5108
+        operation Hull  848,4707,493,1188  manualsignature {
+            input Points#2  1233,4732
+            pad leftmostStart  1257,4751  comment=leftmostStart
+            region scan2  1150,4802,166,205 {
+                border input@top  1233,4808
+                border acc1@top  1257,4808
+                node pXY  1165,4843
+                node leftmostXY  1255,4843
+                node isUnder  1165,4895
+                node choice  1165,4944
+                border acc1@bottom  1167,5001
+                link input@top <- Points#2
             }
-            region wrap  858,5174,358,656 {
-                border `acc2@top`  846,5180
-                input Index  898,5208
-                region look  876,5246,289,560 {
-                    border `input2@top`  853,5252
-                    border `acc3@top`  823,5252
-                    node e  903,5280
-                    node g  1003,5280
-                    node eXY  893,5340
-                    node gXY  963,5340
-                    node dot  1053,5340
-                    node dot2  1113,5340
-                    node product  893,5400
-                    node product2  963,5400
-                    node empty  1053,5400
-                    node isOver  1123,5400
-                    node side  923,5460
-                    node size  913,5520
-                    node isUnder3  1003,5520
-                    node isUnder2  943,5580
-                    node either  1103,5580
-                    node further  993,5640
-                    node either2  1053,5700
-                    node choice2  933,5760
-                    border `acc3@bottom`  913,5800
+            input Points  1208,5043
+            region wrap  918,5078,403,757 {
+                border acc2@top  1167,5084
+                region look  975,5119,250,675 {
+                    border input2@top  1208,5125
+                    border acc3@top  1167,5125
+                    node e  1016,5160
+                    node eXY  1026,5212
+                    node g  1123,5216
+                    node gXY  1066,5268
+                    node product  1026,5320
+                    node product2  1046,5351
+                    node dot2  1123,5372
+                    node side  1026,5403
+                    node size  1091,5455
+                    node dot  987,5470
+                    node isUnder2  1091,5507
+                    node isUnder3  1026,5532
+                    node isOver  1123,5553
+                    node empty  987,5581
+                    node further  1091,5602
+                    node either  1026,5633
+                    node either2  1065,5682
+                    node choice2  1162,5731
+                    border acc3@bottom  1164,5788
                 }
-                border `acc2@bottom`  878,5824
-                border `result@bottom`  1186,5824
+                input Index  1270,5124
+                border acc2@bottom  1164,5829
+                border result@bottom  1182,5829
             }
-            output `Points Out`  1080,5870
+            output `Points Out`  1182,5870
         }
-        pad `comment#10`  0,5980,420,34  valuebox[stringtype=Comment]
-        operation BoxLines  440,5980,536,710 {
-            input High  710,6010
-            region corners  460,6064,445,430 {
-                input Index  558,6098
-                node isEqual  498,6148
-                node isEqual2  566,6148
-                node isEqual3  638,6148
-                node highXY  708,6148
-                node lowXY  838,6148
-                node right  528,6208
-                node deep  608,6208
-                node x  588,6268
-                node z  678,6268
-                node point2  478,6328
-                node point  638,6328
-                node upper  518,6388
-                node lower  618,6388
-                node list  568,6448
-                border `result@bottom`  638,6488
-                border `result2@bottom`  520,6488
-                border `result3@bottom`  570,6488
+        comment #10  100,5969,420,34  valuebox[stringtype=Comment]
+        operation BoxLines  540,5969,347,690 {
+            input Low  665,5994
+            input High  797,5994
+            region corners  610,6029,246,460 {
+                input Index  752,6075
+                node isEqual2  730,6110
+                node isEqual  622,6122
+                node isEqual3  756,6147
+                node right  622,6174
+                node deep  730,6199
+                node lowXY  663,6204
+                node highXY  795,6204
+                node z  730,6256
+                node x  622,6262
+                node point  701,6314
+                node point2  775,6322
+                node lower  701,6366
+                node upper  775,6374
+                node list  726,6426
+                border result@bottom  688,6483
+                border result2@bottom  777,6483
+                border result3@bottom  728,6483
             }
-            input Low  912,6120
-            node list2  460,6534
-            node list3  540,6534
-            node taken  620,6534
-            node all  500,6594
-            output Lines  502,6654
+            node list2  686,6525
+            node list3  775,6525
+            node taken  828,6525
+            node all  686,6577
+            output Lines  688,6634
         }
-        pad `comment#11`  1180,6490,287,34  valuebox[stringtype=Comment]
-        operation RoomLines  1180,6550,1371,1126 {
-            node outer  1868,6584
-            node paneA  1968,6584
-            node paneB  2068,6584
-            node paneC  2168,6584
-            node paneD  2268,6584
-            node sill  2368,6584
-            node list2  2468,6584
-            node all2  2078,6644
-            output Outline  2460,6644
-            output Window  2080,6704
-            input Low  1202,6894
-            input High  1257,6930
-            node tableLegs  1600,6988
-            node chairSeat  1700,6988
-            node walls  1200,7048
-            node skirting  1300,7048
-            node picture  1400,7048
-            node skipn  1510,7048
-            node skipn2  1590,7048
-            node tableTop  1670,7048
-            node chairBack  1800,7048
-            node chairBar  1900,7048
-            node all  1430,7108
-            output Lines  1470,7172
-            region boards  1518,7222,175,430 {
-                input Index  1576,7256
-                node diff  1574,7306
-                node toFloat  1574,7366
-                node x  1574,7426
-                node point  1536,7486
-                node point2  1626,7486
-                node near  1536,7546
-                node far  1616,7546
-                node list  1556,7606
-                border `result@bottom`  1558,7646
+        comment #11  1372,6123,287,34  valuebox[stringtype=Comment]
+        operation RoomLines  1372,6195,1059,637 {
+            region boards  1560,6215,172,383 {
+                input Index  1577,6240
+                node diff  1575,6275
+                node toFloat  1575,6327
+                node x  1575,6379
+                node point  1575,6431
+                node point2  1660,6431
+                node near  1575,6483
+                node far  1660,6483
+                node list  1575,6535
+                border result@bottom  1577,6592
             }
+            node paneB  2157,6215
+            node list2  2344,6215
+            node paneC  2157,6259
+            output Outline  2346,6272
+            node outer  2023,6290
+            node paneD  2177,6290
+            node sill  2197,6321
+            node paneA  2083,6333
+            node all2  2097,6385
+            output Window  2099,6442
+            node picture  1499,6634
+            node tableLegs  1648,6634
+            node chairSeat  1744,6634
+            input Low  1397,6657
+            input High  1452,6657
+            node skipn  1648,6686
+            node skipn2  1744,6686
+            node walls  1395,6692
+            node tableTop  1565,6692
+            node chairBack  1797,6692
+            node skirting  1472,6698
+            node chairBar  1879,6698
+            node all  1395,6750
+            output Lines  1397,6807
         }
-        operation SunSketch  750,7210,352,1040 {
-            input Hour  1032,7240
-            node diff  1030,7300
-            pad Middle  818,7504  comment=Middle
-            node ratio2  988,7610
-            node sum3  968,7670
-            node now  968,7730
-            region bow  768,7744,140,430 {
-                input Index  825,7778
-                node toFloat  823,7828
-                node ratio  823,7888
-                node sum  805,7948
-                node way  805,8008
-                node scaled  805,8068
-                node sum2  785,8128
-                border `result@bottom`  787,8168
+        operation SunSketch  848,6809,436,483 {
+            region bow  918,6829,134,404 {
+                input Index  977,6875
+                node toFloat  975,6910
+                node ratio  975,6962
+                node sum  955,7014
+                node way  955,7066
+                node scaled  955,7118
+                node sum2  933,7170
+                border result@bottom  935,7227
             }
-            node scaled2  968,7790
-            node sum4  948,7850
-            output Sun  950,7910
-            output Arc  770,8214
+            input Hour  1217,6870
+            node diff  1215,6905
+            node ratio2  1215,6957
+            node sum3  1195,7009
+            node now  1195,7061
+            pad Middle  1071,7097  comment=Middle
+            node scaled2  1195,7113
+            node sum4  1175,7165
+            output Sun  1177,7222
+            output Arc  935,7267
         }
-        pad `comment#12`  1640,8310,240,51  valuebox[stringtype=Comment]
-        pad `comment#13`  660,8370,420,51  valuebox[stringtype=Comment]
-        operation LitGrain  1640,8390,293,662 {
-            input Grain  1778,8420
-            node grainXY  1776,8476
-            input Way  1750,8540
-            node wayXY  1748,8596
-            node sum  1658,8656
-            node maximum  1728,8656
-            node back  1678,8716
-            node product  1748,8776
-            node product2  1848,8776
-            node diff  1820,8836
-            node diff2  1890,8836
-            node point  1840,8896
-            node glass  1860,8956
-            output Lit  1862,9016
+        comment #12  1782,7352,240,51  valuebox[stringtype=Comment]
+        comment #13  738,7402,420,51  valuebox[stringtype=Comment]
+        operation LitGrain  1782,7441,194,531 {
+            input Way  1908,7466
+            input Grain  1828,7485
+            node grainXY  1826,7520
+            node wayXY  1906,7520
+            node sum  1826,7572
+            node maximum  1873,7572
+            node back  1852,7624
+            node product  1852,7676
+            node product2  1908,7676
+            node diff  1805,7728
+            node diff2  1850,7728
+            node point  1805,7780
+            node glass  1805,7890
+            output Lit  1807,7947
         }
-        operation DriftGrain  660,8450,828,1322 {
-            input Grain  680,8480
-            input Time  938,8484
-            input Seed  1238,8484
-            node grainXY  948,8534
-            node sum11  1370,8550
-            node product2  818,8594
-            node product  888,8594
-            node product3  968,8594
-            node product4  1038,8594
-            node sum6  1108,8594
-            node product5  1178,8594
-            node toFloat  1248,8594
-            input Index  1402,8620
-            node sum  828,8716
-            node diff  898,8716
-            node sum5  968,8716
-            node sum2  1038,8716
-            node sum3  1108,8716
-            node sum4  1178,8716
-            node pow  1248,8716
-            node point  898,8776
-            node point3  988,8776
-            node point2  1078,8776
-            input Wind  1210,8802
-            node along  898,8836
-            node deep  1038,8836
-            node upward  1208,8836
-            node product7  968,8896
-            node product11  1048,8896
-            node product12  1118,8896
-            node product9  1208,8896
-            node gust  1368,8896
-            node sum7  1008,8956
-            node diff2  1168,8956
-            node product10  1278,8956
-            node product6  898,9016
-            node product8  1028,9016
-            node sum8  1008,9076
-            node sum10  1078,9076
-            node sum9  1158,9076
-            node push  1088,9136
-            input Dt  1200,9140
-            node scaled  1178,9196
-            node next  1218,9256
-            node nextXY  1168,9316
-            node size  1098,9376
-            node diff3  1178,9376
-            node diff4  1250,9392
-            node size2  1168,9436
-            node size3  1250,9452
-            node isUnder  1088,9496
-            node isUnder2  1158,9496
-            node both  1128,9556
-            node isUnder3  1230,9556
-            node inside  1148,9616
-            node anew  1400,9616
-            node choice  1378,9676
-            output Moved  1380,9736
+        operation DriftGrain  738,7492,540,1464  manualsignature {
+            input Grain  816,7517
+            node grainXY  814,7552
+            node product  758,7604
+            input Time#2  1190,7671
+            node product3  805,7673
+            node product4  1055,7700
+            node product5  1188,7706
+            node sum6  930,7713
+            input Time  767,7730
+            input Seed  827,7736
+            node sum3  1124,7758
+            node diff  1168,7758
+            node product2  765,7765
+            node toFloat  825,7771
+            node point2  1124,7810
+            node sum  761,7817
+            node sum4  1055,7817
+            node sum2  805,7823
+            node sum5  1233,7831
+            node upward  1124,7871
+            node point  761,7875
+            node pow  900,7902
+            node along  761,7927
+            node point3  1139,7933
+            node gust  900,7954
+            node product9  968,7954
+            node product7  920,7985
+            node deep  1139,7997
+            input Wind  844,8017
+            input Wind#2  991,8017
+            node sum7  900,8037
+            node product11  1059,8049
+            node product10  989,8052
+            node product6  761,8083
+            input Wind#3  1081,8085
+            node product8  842,8089
+            node diff2  967,8095
+            node product12  1079,8120
+            node sum8  761,8141
+            node sum9  969,8147
+            node sum10  1059,8172
+            node push  1015,8224
+            input Dt  1037,8260
+            node scaled  1015,8295
+            input Grain#2  962,8312
+            node next  993,8347
+            node nextXY  856,8405
+            node size  848,8457
+            node diff3  887,8488
+            node size2  887,8540
+            node isUnder  848,8592
+            node isUnder2  887,8592
+            node diff4  926,8598
+            node both  855,8644
+            node size3  926,8650
+            node isUnder3  926,8702
+            input Seed#2  983,8735
+            node inside  894,8754
+            node sum11  981,8770
+            input Index  912,8787
+            node anew  916,8822
+            node choice  894,8874
+            output Moved  896,8931
+            link product5.Input <- Time#2
+            link product10.Input <- Wind#2
+            link product12.Input <- Wind#3
+            link next.Input <- Grain#2
+            link sum11.Input <- Seed#2
         }
     }
 }
@@ -917,33 +937,33 @@ process Main.Day21 {
     }
 
     layout {
-        pad `comment mouse`  20,45,720,120  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,199,1533,122  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,245,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  610,252
-        input `Hand@Update`#2  786,252
+        comment mouse  20,45,720,120  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,199,1533,122  name=`1 · Eingabe`  color=3
+        comment clock  20,245,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  610,252
+        input Hand@Update#2  786,252
         node mouse  608,276,160,19
         node padValue  784,276,572,19
-        frame `frame#2`  10,355,1533,243  name=`2 · Sonne, Licht und Staub`  color=7
-        pad `comment control`  20,401,300,85  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,355,1533,243  name=`2 · Sonne, Licht und Staub`  color=7
+        comment control  20,401,300,85  valuebox[fontsize=9,stringtype=Comment]
         node clock  1073,401,62,19
         node control  660,440,447,19
         node sun  524,491,104,19
-        output `Rumble@Update`  1462,496
+        output Rumble@Update  1462,496
         node clockDust  1351,507,65,19
         node light  411,554,151,19
         node dust  786,554,600,19
-        frame `frame#3`  10,632,1533,221  name=`3 · Zeichnen`  color=9
-        pad `comment clockDraw`  20,678,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  896,679
+        frame #3  10,632,1533,221  name=`3 · Zeichnen`  color=9
+        comment clockDraw  20,678,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  896,679
         node clockDraw  813,703,65,19
         node shown  894,703,65,19
         node draw  400,742,478,19
         node help  919,742,76,19
         node group  400,781,720,19
-        output `Layer@Update`  402,820
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  402,820
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -1087,88 +1107,88 @@ process Main.SunControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment HourStart`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2418,321  name=`1 Vitrine`  color=3
-        pad `comment either`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        comment HourStart  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2418,321  name=`1 Vitrine`  color=3
+        comment either  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
         pad HourStart  433,155,35,15  comment=HourStart
-        input `A@Update`  1250,155
-        input `B@Update`  1310,155
+        input A@Update  1250,155
+        input B@Update  1310,155
         pad SeedStart  1774,155,35,15  comment=SeedStart
         pad DustStart  1990,155,35,15  comment=DustStart
-        input `A@Update`#2  2196,155
+        input A@Update#2  2196,155
         pad HelpStart  2358,155,35,15  comment=HelpStart
         node either  1248,179,65,19
         node pressA  2194,179,65,19
-        pad `this.Hour`  435,184
-        pad `this.Seed`  1776,184
-        pad `this.Dust`  1992,184
-        pad `this.Help`  2360,184
-        input `X@Update`  1352,194
-        output `Open@Update`  2234,212
+        pad this.Hour  435,184
+        pad this.Seed  1776,184
+        pad this.Dust  1992,184
+        pad this.Help  2360,184
+        input X@Update  1352,194
+        output Open@Update  2234,212
         node either2  1248,218,107,19
-        input `Y@Update`  1394,233
+        input Y@Update  1394,233
         node either3  1248,257,150,19
-        input `Menu@Update`  1437,272
+        input Menu@Update  1437,272
         node either4  1248,296,192,19
-        input `Left Stick@Update`  926,311
-        input `Right Stick@Update`  1025,311
-        input `Right Trigger@Update`  1130,311
-        input `Mouse@Update`  1498,311
-        input `Mouse Down@Update`  1566,311
-        input `Dt@Update`  1664,311
-        pad `this.Hour`#2  827,322
+        input `Left Stick`@Update  926,311
+        input `Right Stick`@Update  1025,311
+        input `Right Trigger`@Update  1130,311
+        input Mouse@Update  1498,311
+        input `Mouse Down`@Update  1566,311
+        input Dt@Update  1664,311
+        pad this.Hour#2  827,322
         node idle  924,335,720,19
         node isAtLeast  825,346,65,19
-        input `Y@Update`#2  662,361
+        input Y@Update#2  662,361
         node pressY  660,385,65,19
         node over  752,385,78,19
-        frame `frame#2`  10,464,2418,514  name=`2 Uhrzeit`  color=7
-        pad `comment leftStickXY`  20,510,300,242  valuebox[fontsize=9,stringtype=Comment]
-        input `Mouse@Update`#2  1156,510
+        frame #2  10,464,2418,514  name=`2 Uhrzeit`  color=7
+        comment leftStickXY  20,510,300,242  valuebox[fontsize=9,stringtype=Comment]
+        input Mouse@Update#2  1156,510
         node mouseXY  1154,534,65,19
-        input `Left Stick@Update`#2  1602,536
+        input `Left Stick`@Update#2  1602,536
         node leftStickXY  1600,560,65,19
-        input `Right Stick@Update`#2  1704,575
+        input `Right Stick`@Update#2  1704,575
         node product  1600,599,65,19
         node rightStickXY  1702,599,65,19
         node sum2  2088,599,65,19
         node sum  1600,638,106,19
         node ratio  2088,638,65,19
-        input `Dt@Update`#2  1809,653
-        input `Dt@Update`#3  1919,653
+        input Dt@Update#2  1809,653
+        input Dt@Update#3  1919,653
         node byStick  1600,677,211,19
         node product2  1857,677,65,19
         node clamped  2088,677,65,19
         node isOver  1214,716,65,19
         node speed  1570,716,292,19
         node product3  2028,716,65,19
-        input `Mouse Down@Update`#2  1055,731
-        pad `this.Hour`#3  1512,731
+        input `Mouse Down`@Update#2  1055,731
+        pad this.Hour#3  1512,731
         node dragged  1053,755,166,19
         node sum3  1510,755,65,19
         node byMouse  1968,755,65,19
         node turned  1053,794,920,19
         node started  1023,833,65,19
-        input `B@Update`#2  971,848
+        input B@Update#2  971,848
         node choice  969,872,114,19
         node hour2  969,911,65,19
-        pad `this.Hour`#4  1034,944
-        output `Hour@Update`  1060,944
-        frame `frame#3`  10,1012,2418,464  name=`3 Datum`  color=9
-        pad `comment either5`  20,1058,300,224  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Hour#4  1034,944
+        output Hour@Update  1060,944
+        frame #3  10,1012,2418,464  name=`3 Datum`  color=9
+        comment either5  20,1058,300,224  valuebox[fontsize=9,stringtype=Comment]
         node either5  660,1058,96,19
         node floor  1404,1058,65,19
         node b2i  660,1097,65,19
         node toFloat  1404,1097,65,19
-        pad `this.Date`  602,1112
+        pad this.Date  602,1112
         node sum4  600,1136,65,19
         node whole  1404,1136,65,19
         node next  600,1175,65,19
         node toFloat2  1404,1175,65,19
-        input `B@Update`#3  515,1190
+        input B@Update#3  515,1190
         node date  513,1214,180,19
         node diff  1344,1214,65,19
-        pad `this.Date`#2  578,1247
+        pad this.Date#2  578,1247
         node product4  1344,1253,65,19
         node minutes  1344,1292,65,19
         node names  1012,1331,100,19
@@ -1178,81 +1198,81 @@ process Main.SunControl {
         node fmt2  1344,1370,65,19
         node when2  1012,1409,337,19
         node days  397,1431,100,19
-        output `When@Update`  1052,1442
-        frame `frame#4`  10,1510,2418,215  name=`4 Staub und Fenster`  color=5
-        pad `comment product5`  20,1556,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Trigger@Update`#2  1233,1556
-        input `Dt@Update`#4  1353,1556
-        input `X@Update`#2  1537,1556
-        pad `this.Bump`  2266,1556
-        input `Dt@Update`#5  2326,1556
+        output When@Update  1052,1442
+        frame #4  10,1510,2418,215  name=`4 Staub und Fenster`  color=5
+        comment product5  20,1556,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger`@Update#2  1233,1556
+        input Dt@Update#4  1353,1556
+        input X@Update#2  1537,1556
+        pad this.Bump  2266,1556
+        input Dt@Update#5  2326,1556
         node product5  1171,1580,65,19
         node ratio2  1351,1580,65,19
         node b2i2  1535,1580,65,19
         node diff2  2264,1580,65,19
-        pad `this.Seed`#2  1477,1595
+        pad this.Seed#2  1477,1595
         node sum5  1111,1619,65,19
         node minimum  1351,1619,65,19
         node seed2  1475,1619,65,19
         node maximum  2264,1619,65,19
-        pad `this.Dust`#2  1084,1634
-        pad `this.Seed`#3  1540,1652
-        output `Seed@Update`  1566,1652
+        pad this.Dust#2  1084,1634
+        pad this.Seed#3  1540,1652
+        output Seed@Update  1566,1652
         node dust2  1082,1658,274,19
         node bump  2194,1658,145,19
-        pad `this.Dust`#3  1147,1691
-        output `Dust@Update`  1173,1691
-        pad `this.Bump`#2  2259,1691
-        frame `frame#5`  10,1759,2418,244  name=`5 Text und Rumble`  color=2
-        pad `comment help`  20,1805,300,172  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Dust#3  1147,1691
+        output Dust@Update  1173,1691
+        pad this.Bump#2  2259,1691
+        frame #5  10,1759,2418,244  name=`5 Text und Rumble`  color=2
+        comment help  20,1805,300,172  valuebox[fontsize=9,stringtype=Comment]
         node slice2  397,1805,121,19
-        pad `this.Help`#2  659,1805
-        input `Menu@Update`#2  719,1805
+        pad this.Help#2  659,1805
+        input Menu@Update#2  719,1805
         node mode  924,1805,65,19
         node fmt3  1082,1805,65,19
         node str  1475,1805,65,19
         node isOver2  2194,1805,65,19
         node help  657,1829,65,19
-        output `Day@Update`  399,1844
+        output Day@Update  399,1844
         node line  924,1844,556,19
         node choice3  2194,1844,65,19
-        pad `this.Help`#3  722,1862
+        pad this.Help#3  722,1862
         node long  924,1883,65,19
-        output `Rumble@Update`  2196,1883
+        output Rumble@Update  2196,1883
         node choice2  657,1922,271,19
-        output `Hud@Update`  659,1961
-        link `pressA.Value` <- `A@Update`#2
-        link `this.Hour` <- HourStart
-        link `this.Seed` <- SeedStart
-        link `this.Dust` <- DustStart
-        link `this.Help` <- HelpStart
-        link `isAtLeast.Input` <- `this.Hour`#2
-        link `pressY.Value` <- `Y@Update`#2
-        link `mouseXY.Input` <- `Mouse@Update`#2
-        link `leftStickXY.Input` <- `Left Stick@Update`#2
-        link `rightStickXY.Input` <- `Right Stick@Update`#2
-        link `byStick.Input 2` <- `Dt@Update`#2
-        link `product2.Input 2` <- `Dt@Update`#3
-        link `dragged.Input` <- `Mouse Down@Update`#2
-        link `sum3.Input` <- `this.Hour`#3
-        link `choice.Condition` <- `B@Update`#2
-        link `this.Hour`#4 <- hour2
-        link `sum4.Input` <- `this.Date`
-        link `date.Condition` <- `B@Update`#3
-        link `this.Date`#2 <- date
-        link `product5.Input 2` <- `Right Trigger@Update`#2
-        link `ratio2.Input` <- `Dt@Update`#4
-        link `b2i2.Input` <- `X@Update`#2
-        link `diff2.Input` <- `this.Bump`
-        link `diff2.Input 2` <- `Dt@Update`#5
-        link `seed2.Input` <- `this.Seed`#2
-        link `this.Seed`#3 <- seed2
-        link `dust2.Input` <- `this.Dust`#2
-        link `this.Dust`#3 <- dust2
-        link `this.Bump`#2 <- bump
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `this.Help`#3 <- help
+        output Hud@Update  659,1961
+        link pressA.Value <- A@Update#2
+        link this.Hour <- HourStart
+        link this.Seed <- SeedStart
+        link this.Dust <- DustStart
+        link this.Help <- HelpStart
+        link isAtLeast.Input <- this.Hour#2
+        link pressY.Value <- Y@Update#2
+        link mouseXY.Input <- Mouse@Update#2
+        link leftStickXY.Input <- `Left Stick`@Update#2
+        link rightStickXY.Input <- `Right Stick`@Update#2
+        link byStick.`Input 2` <- Dt@Update#2
+        link product2.`Input 2` <- Dt@Update#3
+        link dragged.Input <- `Mouse Down`@Update#2
+        link sum3.Input <- this.Hour#3
+        link choice.Condition <- B@Update#2
+        link this.Hour#4 <- hour2
+        link sum4.Input <- this.Date
+        link date.Condition <- B@Update#3
+        link this.Date#2 <- date
+        link product5.`Input 2` <- `Right Trigger`@Update#2
+        link ratio2.Input <- Dt@Update#4
+        link b2i2.Input <- X@Update#2
+        link diff2.Input <- this.Bump
+        link diff2.`Input 2` <- Dt@Update#5
+        link seed2.Input <- this.Seed#2
+        link this.Seed#3 <- seed2
+        link dust2.Input <- this.Dust#2
+        link this.Dust#3 <- dust2
+        link this.Bump#2 <- bump
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link this.Help#3 <- help
     }
 }
 
@@ -1299,19 +1319,19 @@ process Main.WindowLight {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1224,209  name=`1 Scheiben`  color=3
-        pad `comment lows`  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1224,209  name=`1 Scheiben`  color=3
+        comment lows  20,155,300,137  valuebox[fontsize=9,stringtype=Comment]
         node lows  409,273,100,19
         node highs  525,273,100,19
-        frame `frame#2`  10,352,1224,333  name=`2 Licht durch jede Scheibe`  color=7
-        pad `comment amount`  20,398,300,137  valuebox[fontsize=9,stringtype=Comment]
-        input `Enters@Update`  1039,398
+        frame #2  10,352,1224,333  name=`2 Licht durch jede Scheibe`  color=7
+        comment amount  20,398,300,137  valuebox[fontsize=9,stringtype=Comment]
+        input Enters@Update  1039,398
         node amount  1037,422,65,19
-        input `Way@Update`  643,433
+        input Way@Update  643,433
         region panes  390,457,815,200 {
-            border `low@top`  411,463
-            border `high@top`  527,463
+            border low@top  411,463
+            border high@top  527,463
             node spots  409,487,237,19
             node lit  708,534,65,19
             node all  409,573,304,19
@@ -1319,19 +1339,19 @@ process Main.WindowLight {
             node taken  826,612,65,19
             node taken2  977,612,65,19
             node taken3  1128,612,65,19
-            border `result@bottom`  411,651
-            border `result2@bottom`  828,651
-            border `result3@bottom`  979,651
-            border `result4@bottom`  1130,651
+            border result@bottom  411,651
+            border result2@bottom  828,651
+            border result3@bottom  979,651
+            border result4@bottom  1130,651
         }
-        frame `frame#3`  10,719,1224,182  name=`3 Ausgabe`  color=9
-        pad `comment choice`  20,765,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Up@Update`  471,765
+        frame #3  10,719,1224,182  name=`3 Ausgabe`  color=9
+        comment choice  20,765,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Up@Update  471,765
         node all2  826,765,307,19
         node choice  469,789,65,19
-        output `Patches@Update`  828,804
+        output Patches@Update  828,804
         node taken4  409,828,65,19
-        output `Beams@Update`  411,867
+        output Beams@Update  411,867
     }
 }
 
@@ -1394,47 +1414,47 @@ process Main.Dust {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1482,294  name=`1 Verteilen`  color=3
-        pad `comment start`  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  1423,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1482,294  name=`1 Verteilen`  color=3
+        comment start  20,155,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  1423,155
         region start  1313,179,138,157 {
-            border `seed@top`  1423,185
+            border seed@top  1423,185
             region born  1329,209,110,99 {
                 input Index  1350,239
                 node place  1348,263,78,19
-                border `result@bottom`  1350,302
+                border result@bottom  1350,302
             }
-            border `border@bottom`  1350,330
+            border border@bottom  1350,330
         }
-        pad `this.Grains`  1180,217
+        pad this.Grains  1180,217
         node count  1178,241,65,19
-        input `Seed@Update`#2  1043,256
+        input Seed@Update#2  1043,256
         node fresh  1041,280,65,19
         node isEqual  1178,280,65,19
         node either  1041,319,142,19
-        pad `this.Grains`#2  1317,334
+        pad this.Grains#2  1317,334
         node grains  1041,358,312,19
-        frame `frame#2`  10,437,1482,254  name=`2 Wind`  color=7
-        pad `comment ratio`  20,483,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`  1363,483
+        frame #2  10,437,1482,254  name=`2 Wind`  color=7
+        comment ratio  20,483,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update  1363,483
         node ratio  1361,507,65,19
-        pad `this.Wind`  1303,522
+        pad this.Wind  1303,522
         node diff  1301,546,65,19
         node maximum  1301,585,65,19
-        input `Open@Update`  1196,600
+        input Open@Update  1196,600
         node wind  1194,624,218,19
-        pad `this.Wind`#2  1259,657
-        frame `frame#3`  10,725,1482,405  name=`3 Jedes Korn`  color=9
-        pad `comment drift`  20,771,300,120  valuebox[fontsize=9,stringtype=Comment]
-        input `Way@Update`  471,771
-        input `Enters@Update`  526,771
-        input `Amount@Update`  803,771
-        input `Seed@Update`#3  1273,771
-        input `Time@Update`  1349,771
-        input `Dt@Update`#2  1426,771
+        pad this.Wind#2  1259,657
+        frame #3  10,725,1482,405  name=`3 Jedes Korn`  color=9
+        comment drift  20,771,300,120  valuebox[fontsize=9,stringtype=Comment]
+        input Way@Update  471,771
+        input Enters@Update  526,771
+        input Amount@Update  803,771
+        input Seed@Update#3  1273,771
+        input Time@Update  1349,771
+        input Dt@Update#2  1426,771
         region drift  390,795,1195,280 {
-            border `grain@top`  1043,801
+            border grain@top  1043,801
             input Index  1510,800
             input Index#2  1120,825
             node moved  1041,849,388,19
@@ -1448,21 +1468,21 @@ process Main.Dust {
             node both2  409,991,196,19
             node seen  886,991,65,19
             node choice  409,1030,482,19
-            border `result2@bottom`  1043,1069
-            border `result3@bottom`  411,1069
-            link `moved.Dt` <- `Dt@Update`#2
-            link `moved.Index` <- Index#2
-            link `moved.Seed` <- `Seed@Update`#3
-            link `toFloat.Input` <- Index#3
+            border result2@bottom  1043,1069
+            border result3@bottom  411,1069
+            link moved.Dt <- Dt@Update#2
+            link moved.Index <- Index#2
+            link moved.Seed <- Seed@Update#3
+            link toFloat.Input <- Index#3
         }
-        output `Points@Update`  411,1097
-        pad `this.Grains`#3  1043,1097
-        link `count.Input` <- `this.Grains`
-        link `fresh.Value` <- `Seed@Update`#2
-        link `grains.Input` <- `this.Grains`#2
-        link `diff.Input` <- `this.Wind`
-        link `this.Wind`#2 <- wind
-        link `this.Grains`#3 <- `drift.result2`
+        output Points@Update  411,1097
+        pad this.Grains#3  1043,1097
+        link count.Input <- this.Grains
+        link fresh.Value <- Seed@Update#2
+        link grains.Input <- this.Grains#2
+        link diff.Input <- this.Wind
+        link this.Wind#2 <- wind
+        link this.Grains#3 <- drift.result2
     }
 }
 
@@ -1515,51 +1535,51 @@ process Main.SunbeamInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment room`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2823,206  name=`1 Zimmer bauen`  color=3
-        pad `comment low`  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
+        comment room  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2823,206  name=`1 Zimmer bauen`  color=3
+        comment low  20,155,300,68  valuebox[fontsize=9,stringtype=Comment]
         pad low  1167,155,35,15  comment=low
         pad high  1287,155,35,15  comment=high
         region room  390,186,919,101 {
-            border `low2@top`  1169,192
-            border `high2@top`  1289,192
+            border low2@top  1169,192
+            border high2@top  1289,192
             node made  1167,216,124,19
-            border `lines@bottom`  1039,281
-            border `window@bottom`  1229,281
-            border `outline@bottom`  409,281
+            border lines@bottom  1039,281
+            border window@bottom  1229,281
+            border outline@bottom  409,281
         }
-        frame `frame#2`  10,349,2823,180  name=`2 Grau und Licht`  color=7
-        pad `comment gray`  20,395,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,349,2823,180  name=`2 Grau und Licht`  color=7
+        comment gray  20,395,300,50  valuebox[fontsize=9,stringtype=Comment]
         node paper  627,395,65,19
         node gray  437,406,65,19
-        input `Beams@Update`  560,421
-        input `Patches@Update`  710,421
+        input Beams@Update  560,421
+        input Patches@Update  710,421
         node shade  407,445,65,19
         node beams2  558,445,74,19
         node patches2  708,445,97,19
         node light  407,484,607,19
-        frame `frame#3`  10,563,2823,209  name=`3 Tusche`  color=9
-        pad `comment thin`  20,609,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`#2  1910,609
-        input `Seed@Update`  1159,625
-        input `Seed@Update`#3  1349,625
+        frame #3  10,563,2823,209  name=`3 Tusche`  color=9
+        comment thin  20,609,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update#2  1910,609
+        input Seed@Update  1159,625
+        input Seed@Update#3  1349,625
         node thin  1848,633,65,19
+        node stroke  1671,639,105,19
         node medium  1097,649,65,19
         node thick  1287,649,65,19
-        node stroke  1671,649,105,19
-        input `Patches@Update`#2  1419,664
-        input `Dust@Update`  1610,664
+        input Patches@Update#2  1419,664
+        input Dust@Update  1610,664
         node lines2  1037,688,65,19
         node window2  1227,688,65,19
         node edge  1417,688,97,19
         node dust2  1608,688,89,19
         node drawing  1037,727,720,19
-        frame `frame#4`  10,806,2823,275  name=`4 Sonnenbahn und Stand`  color=5
-        pad `comment path`  20,852,300,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,806,2823,275  name=`4 Sonnenbahn und Stand`  color=5
+        comment path  20,852,300,50  valuebox[fontsize=9,stringtype=Comment]
         node fill2  2638,852,65,19
-        input `Hour@Update`  1891,855
-        input `When@Update`  2503,867
-        input `Status@Update`  2564,867
+        input Hour@Update  1891,855
+        input When@Update  2503,867
+        input Status@Update  2564,867
         node path  1889,879,65,19
         node fill  1994,891,65,19
         node sum  2501,891,66,19
@@ -1570,10 +1590,10 @@ process Main.SunbeamInkDraw {
         node status2  2090,930,690,19
         node sketch  1667,969,710,19
         node group  407,1008,720,19
-        output `Layer@Update`  409,1047
-        link `thin.Seed` <- `Seed@Update`#2
-        link `thick.Seed` <- `Seed@Update`#3
-        link `edge.Lines` <- `Patches@Update`#2
+        output Layer@Update  409,1047
+        link thin.Seed <- Seed@Update#2
+        link thick.Seed <- Seed@Update#3
+        link edge.Lines <- Patches@Update#2
     }
 }
 

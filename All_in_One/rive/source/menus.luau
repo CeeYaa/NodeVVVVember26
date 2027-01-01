@@ -327,7 +327,7 @@ function draw(self: Menus, renderer: Renderer)
     local c = self.cursor + (if self.auto > 0.5 then self.own else 0)
     looks[math.floor(self.look + 0.5) % 5 + 1](self, c)
     shape(self, { -1.59, -0.97, -0.88, -0.97, -0.88, -0.85, -1.59, -0.85 }, true, WHITE, 0, nil, 0)
-    write(self, "NODEVVVVEMBER 26", place(-1.55, -0.91), 0.055, INK, true)
+    write(self, "NODEVVVVITRINE", place(-1.55, -0.91), 0.055, INK, true)
     shape(self, { -1.59, 0.91, -0.78, 0.91, -0.78, 0.98, -1.59, 0.98 }, true, WHITE, 0, nil, 0)
     write(self, "A PLAY   MENU SETTINGS   B SCREENSAVER", place(-1.55, 0.945), 0.029, PENCIL, true)
     self.r = nil

@@ -1,9 +1,9 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.Stride.Runtime
 dep nuget VL.Stride
-dep nuget VL.Stride.BepuPhysics version="0.12.0"
+dep nuget VL.Stride.BepuPhysics version="0.20.0"
 dep nuget VL.Markov version="0.0.1"
 dep nuget VL.Flex.Skia version="0.5.3"
 dep nuget VL.Flex version="0.5.3"
@@ -16,7 +16,7 @@ definitions Nodevember.Days {
     layout {
         oldRegionBounds
         process Day02  100,0
-        pad `comment#1`  100,50,240,34  valuebox[stringtype=Comment]
+        comment #1  100,50,240,34  valuebox[stringtype=Comment]
         process FurnitureSet  300,300
         process FurnitureStore  500,300
         process FurnitureControl  700,300
@@ -102,6 +102,13 @@ definitions Nodevember.Days {
         process MouseAim  100,8400
         process EventRumble  100,8500
         process WildnessSteps  100,8600
+        process AxisRange  100,8700
+        process WallReach  100,8800
+        process RayReach  100,8900
+        process SoftReach  100,9000
+        process SoftWay  100,9100
+        process FreeWay  100,9200
+        process CameraLimit  100,9300
     }
 }
 
@@ -139,21 +146,21 @@ process Nodevember.Days.Day02 {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,191,1386,175  name=`1 · Eingabe`  color=3
-        pad `comment padInput`  20,237,300,103  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  734,297
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,68  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,191,1386,175  name=`1 · Eingabe`  color=3
+        comment padInput  20,237,300,103  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  734,297
         node padInput  732,321,520,19
-        frame `frame#2`  10,400,1386,176  name=`2 · Szene`  color=7
-        pad `comment furnitureDay`  20,446,300,85  valuebox[fontsize=9,stringtype=Comment]
-        input `Input Source@Update`  1276,446
+        frame #2  10,400,1386,176  name=`2 · Szene`  color=7
+        comment furnitureDay  20,446,300,85  valuebox[fontsize=9,stringtype=Comment]
+        input `Input Source`@Update  1276,446
         node furnitureDay  716,470,563,19
-        output `Rumble@Update`  402,524
+        output Rumble@Update  402,524
         node sceneTexture  504,531,185,19
-        frame `frame#3`  10,610,1386,261  name=`3 · Bild`  color=9
-        pad `comment shown`  20,656,300,190  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  1188,656
+        frame #3  10,610,1386,261  name=`3 · Bild`  color=9
+        comment shown  20,656,300,190  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  1188,656
         node stopwatch  943,680,63,19
         node shown  1186,680,65,19
         node op  943,719,25,19
@@ -161,8 +168,8 @@ process Nodevember.Days.Day02 {
         node inkOutline  647,758,523,19
         node skiaTexture  1218,758,105,19
         node hudOver  647,797,720,19
-        output `Picture@Update`  649,836
-        link `shown.Input` <- `Hand@Update`#2
+        output Picture@Update  649,836
+        link shown.Input <- Hand@Update#2
     }
 }
 
@@ -174,12 +181,13 @@ process Nodevember.Days.FurnitureSet {
     // C#:  if (first) { root = new Entity(); camera = NewCamera(); room = BuildRoom(); }
     operation Create() {
     }
-    operation Update() -> (Root, Camera, Room, Floor as Spread<Matrix>, Ceiling as Spread<Matrix>, Walls as Spread<Matrix>, Panels as Spread<Matrix>) {
+    operation Update() -> (Root, Camera, Room, Floor as Spread<Matrix>, Ceiling as Spread<Matrix>, Walls as Spread<Matrix>, Panels as Spread<Matrix>, `Free Way` as Spread<float>) {
         data roomHeight = 3 as float
         region stage = Primitive.Cache[] with height = roomHeight {
                 node root = Stride.API.Engine.Entity.Create()
                 node camera = Nodevember.Days.NewOrbitCamera[]
                 node room = Nodevember.Days.BuildRoom[Height: height, Partitions: 9, Seed: 3]
+                node free = Nodevember.Days.FreeWay[Walls: room.Walls]
                 out output = root
                 out entity = camera.Entity
                 out scene = room.Scene
@@ -187,6 +195,7 @@ process Nodevember.Days.FurnitureSet {
                 out ceiling = room.Ceiling
                 out walls = room.Walls
                 out panels = room.Panels
+                out freeWay = free.`Free Way`
         }
         Root = stage.output
         Camera = stage.entity
@@ -195,32 +204,36 @@ process Nodevember.Days.FurnitureSet {
         Ceiling = stage.ceiling
         Walls = stage.walls
         Panels = stage.panels
+        `Free Way` = stage.freeWay
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        pad roomHeight  454,179,35,15  comment=roomHeight
-        region stage  40,210,727,86 {
-            border `height@top`  456,216
-            node room  454,240,150,19
-            node root  59,251,65,19
-            node camera  162,251,65,19
-            border `output@bottom`  61,290
-            border `entity@bottom`  164,290
-            border `scene@bottom`  273,290
-            border `floor@bottom`  364,290
-            border `ceiling@bottom`  528,290
-            border `walls@bottom`  650,290
-            border `panels@bottom`  747,290
+        comment #1  20,13,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,57,720,56  valuebox[fontsize=9,stringtype=Comment]
+        pad roomHeight  454,126,35,15  comment=roomHeight
+        region stage  40,157,727,127 {
+            border height@top  456,163
+            node room  454,187,150,19
+            node root  59,198,65,19
+            node camera  162,198,65,19
+            node free  547,236
+            border output@bottom  61,278
+            border entity@bottom  164,278
+            border scene@bottom  273,278
+            border floor@bottom  364,278
+            border ceiling@bottom  528,278
+            border walls@bottom  650,278
+            border panels@bottom  747,278
+            border freeWay@bottom  565,278
         }
-        output `Root@Update`  61,318
-        output `Camera@Update`  164,318
-        output `Room@Update`  273,318
-        output `Floor@Update`  364,318
-        output `Ceiling@Update`  528,318
-        output `Walls@Update`  650,318
-        output `Panels@Update`  747,318
+        output Root@Update  61,318
+        output Camera@Update  164,318
+        output Room@Update  273,318
+        output Floor@Update  364,318
+        output Ceiling@Update  528,318
+        output Walls@Update  650,318
+        output Panels@Update  747,318
+        output `Free Way`@Update  584,336
     }
 }
 
@@ -265,72 +278,72 @@ process Nodevember.Days.FurnitureStore {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1364,202  name=Aufräumen  color=3
-        pad `comment reset`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1364,202  name=Aufräumen  color=3
+        comment reset  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
         pad yes  452,208,35,15  comment=yes
-        pad `this.Running`  1008,208
-        input `Reset@Update`  1089,208
+        pad this.Running  1008,208
+        input Reset@Update  1089,208
         node isNew  1006,232,65,19
         node reset  1087,232,65,19
-        pad `this.Running`#2  454,237
+        pad this.Running#2  454,237
         node clear  1006,271,86,19
-        input `Root@Update`  660,295
-        pad `this.Pieces`  779,295
+        input Root@Update  660,295
+        pad this.Pieces  779,295
         node empty  658,319,243,19
-        frame `frame#2`  10,398,1364,229  name=Nachfüllen  color=7
-        pad `comment queue`  20,444,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`#2  797,444
+        frame #2  10,398,1364,229  name=Nachfüllen  color=7
+        comment queue  20,444,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update#2  797,444
         node queue  735,468,65,19
-        input `Root@Update`#2  590,489
-        pad `this.Counter`  922,489
-        input `Seed@Update`  949,489
-        input `Wildness@Update`  1011,489
-        input `Time@Update`  1097,489
-        input `New Chair@Update`  495,498
+        input Root@Update#2  590,489
+        pad this.Counter  922,489
+        input Seed@Update  949,489
+        input Wildness@Update  1011,489
+        input Time@Update  1097,489
+        input `New Chair`@Update  495,498
         node filled  588,513,512,19
         node chair  493,522,65,19
-        input `Root@Update`#3  392,537
-        input `Seed@Update`#2  1158,537
-        input `Wildness@Update`#2  1219,537
-        input `Time@Update`#3  1306,537
+        input Root@Update#3  392,537
+        input Seed@Update#2  1158,537
+        input Wildness@Update#2  1219,537
+        input Time@Update#3  1306,537
         node more  390,561,720,19
-        pad `this.Counter`#2  1188,594
-        frame `frame#3`  10,662,1364,214  name=Spielen  color=9
-        pad `comment trimmed`  20,708,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Root@Update`#4  666,708
-        input `Throw@Update`  855,708
+        pad this.Counter#2  1188,594
+        frame #3  10,662,1364,214  name=Spielen  color=9
+        comment trimmed  20,708,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Root@Update#4  666,708
+        input Throw@Update  855,708
         node trimmed  664,732,151,19
         node throw1  853,732,65,19
-        input `Shake@Update`  490,747
-        input `Throw Ray@Update`  571,747
+        input Shake@Update  490,747
+        input `Throw Ray`@Update  571,747
         node shake  488,771,65,19
         node thrown  569,771,289,19
         node shaken  488,810,461,19
-        pad `this.Pieces`#2  565,843
-        frame `frame#4`  10,911,1364,154  name=Anzeigen  color=5
-        pad `comment looks`  20,957,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`#4  550,957
+        pad this.Pieces#2  565,843
+        frame #4  10,911,1364,154  name=Anzeigen  color=5
+        comment looks  20,957,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update#4  550,957
         node looks  488,981,65,19
-        output `Fabric@Update`  510,1020
-        output `Wood@Update`  402,1029
-        output `Dark@Update`  641,1030
-        output `Light@Update`  733,1032
-        link `isNew.Input` <- `this.Running`
-        link `this.Running`#2 <- yes
-        link `empty.Pieces` <- `this.Pieces`
-        link `queue.Time` <- `Time@Update`#2
-        link `filled.Counter` <- `this.Counter`
-        link `filled.Root` <- `Root@Update`#2
-        link `more.Root` <- `Root@Update`#3
-        link `more.Seed` <- `Seed@Update`#2
-        link `more.Time` <- `Time@Update`#3
-        link `more.Wildness` <- `Wildness@Update`#2
-        link `this.Counter`#2 <- `more.Next Counter`
-        link `trimmed.Root` <- `Root@Update`#4
-        link `this.Pieces`#2 <- `shaken.Result`
-        link `looks.Time` <- `Time@Update`#4
+        output Fabric@Update  510,1020
+        output Wood@Update  402,1029
+        output Dark@Update  641,1030
+        output Light@Update  733,1032
+        link isNew.Input <- this.Running
+        link this.Running#2 <- yes
+        link empty.Pieces <- this.Pieces
+        link queue.Time <- Time@Update#2
+        link filled.Counter <- this.Counter
+        link filled.Root <- Root@Update#2
+        link more.Root <- Root@Update#3
+        link more.Seed <- Seed@Update#2
+        link more.Time <- Time@Update#3
+        link more.Wildness <- Wildness@Update#2
+        link this.Counter#2 <- more.`Next Counter`
+        link trimmed.Root <- Root@Update#4
+        link this.Pieces#2 <- shaken.Result
+        link looks.Time <- Time@Update#4
     }
 }
 
@@ -374,84 +387,84 @@ process Nodevember.Days.FurnitureControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,2410,199  name=`Werfen, neu, rütteln`  color=3
-        pad `comment actions`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`  795,208
-        input `X@Update`  837,208
-        input `Y@Update`  880,208
-        input `B@Update`  922,208
-        input `Right Trigger@Update`  964,208
-        input `Mouse Left@Update`  1082,208
-        input `Mouse Middle@Update`  1181,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,2410,199  name=`Werfen, neu, rütteln`  color=3
+        comment actions  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update  795,208
+        input X@Update  837,208
+        input Y@Update  880,208
+        input B@Update  922,208
+        input `Right Trigger`@Update  964,208
+        input `Mouse Left`@Update  1082,208
+        input `Mouse Middle`@Update  1181,208
         node actions  793,232,391,19
-        input `Connected@Update`  462,265
-        output `Mouse Aim@Update`  1027,271
-        output `Throw@Update`  707,284
-        output `Shake@Update`  1323,284
-        output `Reset@Update`  1420,284
-        output `New Chair@Update`  585,286
+        input Connected@Update  462,265
+        output `Mouse Aim`@Update  1027,271
+        output Throw@Update  707,284
+        output Shake@Update  1323,284
+        output Reset@Update  1420,284
+        output `New Chair`@Update  585,286
         node rumble  400,289,65,19
-        output `Rumble@Update`  402,328
-        frame `frame#2`  10,395,2410,229  name=Kamera  color=7
-        pad `comment frameTime`  20,441,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  402,328
+        frame #2  10,395,2410,229  name=Kamera  color=7
+        comment frameTime  20,441,300,56  valuebox[fontsize=9,stringtype=Comment]
         node frameTime  876,442,100,19
-        input `A@Update`#2  1034,442
-        input `X@Update`#2  1076,442
-        input `Y@Update`#2  1118,442
-        input `B@Update`#2  1161,442
-        input `Up@Update`  1203,442
-        input `Down@Update`  1252,442
-        input `Mouse Left@Update`#2  1313,442
-        input `Mouse Right@Update`  1412,442
-        input `Mouse Middle@Update`#2  1517,442
+        input A@Update#2  1034,442
+        input X@Update#2  1076,442
+        input Y@Update#2  1118,442
+        input B@Update#2  1161,442
+        input Up@Update  1203,442
+        input Down@Update  1252,442
+        input `Mouse Left`@Update#2  1313,442
+        input `Mouse Right`@Update  1412,442
+        input `Mouse Middle`@Update#2  1517,442
         node buttons  1032,466,488,19
-        input `Right Stick@Update`#2  599,477
-        input `Mouse Wheel@Update`#2  704,477
-        input `L3@Update`#2  809,477
-        input `Left Stick@Update`  1629,481
-        input `Right Stick@Update`  1728,481
-        input `Mouse Wheel@Update`  1833,481
-        output `Time@Update`  402,501
+        input `Right Stick`@Update#2  599,477
+        input `Mouse Wheel`@Update#2  704,477
+        input L3@Update#2  809,477
+        input `Left Stick`@Update  1629,481
+        input `Right Stick`@Update  1728,481
+        input `Mouse Wheel`@Update  1833,481
+        output Time@Update  402,501
         node zoom  491,501,321,19
         node idle  1002,505,834,19
-        input `Left Stick@Update`#2  1938,520
-        input `Mouse Position@Update`  2037,520
-        input `Mouse Right@Update`#2  2162,520
-        input `L3@Update`  2267,520
-        output `Distance@Update`  493,540
+        input `Left Stick`@Update#2  1938,520
+        input `Mouse Position`@Update  2037,520
+        input `Mouse Right`@Update#2  2162,520
+        input L3@Update  2267,520
+        output Distance@Update  493,540
         node orbit  971,544,1299,19
-        output `Yaw@Update`  973,583
-        output `Pitch@Update`  2345,591
-        frame `frame#3`  10,659,2410,232  name=`Wildheit und Statuszeile`  color=9
-        pad `comment wild`  20,705,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Yaw@Update  973,583
+        output Pitch@Update  2345,591
+        frame #3  10,659,2410,232  name=`Wildheit und Statuszeile`  color=9
+        comment wild  20,705,300,39  valuebox[fontsize=9,stringtype=Comment]
         pad firstSeed  390,705,35,15  comment=firstSeed
-        input `Up@Update`#2  564,705
-        input `Down@Update`#2  624,705
-        input `Connected@Update`#2  791,717
+        input Up@Update#2  564,705
+        input Down@Update#2  624,705
+        input Connected@Update#2  791,717
         node wild  562,729,65,19
-        output `Seed@Update`  392,734
+        output Seed@Update  392,734
         node device  789,741,65,19
-        output `Wildness@Update`  624,768
+        output Wildness@Update  624,768
         node status  729,780,65,19
-        input `Menu@Update`  884,795
+        input Menu@Update  884,795
         node hud  729,819,158,19
-        output `Hud@Update`  731,858
-        link `buttons.Input` <- `A@Update`#2
-        link `buttons.Input 2` <- `X@Update`#2
-        link `buttons.Input 3` <- `Y@Update`#2
-        link `buttons.Input 4` <- `B@Update`#2
-        link `buttons.Input 7` <- `Mouse Left@Update`#2
-        link `buttons.Input 9` <- `Mouse Middle@Update`#2
-        link `zoom.Home` <- `L3@Update`#2
-        link `zoom.Mouse Wheel` <- `Mouse Wheel@Update`#2
-        link `zoom.Stick` <- `Right Stick@Update`#2
-        link `orbit.Mouse Right` <- `Mouse Right@Update`#2
-        link `orbit.Stick` <- `Left Stick@Update`#2
-        link `wild.Down` <- `Down@Update`#2
-        link `wild.Up` <- `Up@Update`#2
-        link `device.Condition` <- `Connected@Update`#2
+        output Hud@Update  731,858
+        link buttons.Input <- A@Update#2
+        link buttons.`Input 2` <- X@Update#2
+        link buttons.`Input 3` <- Y@Update#2
+        link buttons.`Input 4` <- B@Update#2
+        link buttons.`Input 7` <- `Mouse Left`@Update#2
+        link buttons.`Input 9` <- `Mouse Middle`@Update#2
+        link zoom.Home <- L3@Update#2
+        link zoom.`Mouse Wheel` <- `Mouse Wheel`@Update#2
+        link zoom.Stick <- `Right Stick`@Update#2
+        link orbit.`Mouse Right` <- `Mouse Right`@Update#2
+        link orbit.Stick <- `Left Stick`@Update#2
+        link wild.Down <- Down@Update#2
+        link wild.Up <- Up@Update#2
+        link device.Condition <- Connected@Update#2
     }
 }
 
@@ -472,8 +485,8 @@ process Nodevember.Days.FurnitureFloorLamp {
     }
 
     layout {
-        pad `comment roll`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Seed@Update`  213,109
+        comment roll  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Seed@Update  213,109
         node roll  211,133,65,19
         node xyz  211,172,65,19
         node size  181,211,65,19
@@ -481,7 +494,7 @@ process Nodevember.Days.FurnitureFloorLamp {
         node pole  181,260,105,19
         node shade  312,260,105,19
         node parts  50,299,267,19
-        output `Parts@Update`  52,338
+        output Parts@Update  52,338
     }
 }
 
@@ -504,9 +517,9 @@ process Nodevember.Days.FurnitureTelevision {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  274,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  274,162
         node roll  272,186,65,19
         node xyz  272,225,65,19
         node height  272,264,65,19
@@ -514,7 +527,7 @@ process Nodevember.Days.FurnitureTelevision {
         node case1  50,352,105,19
         node screen  181,352,105,19
         node parts  50,391,136,19
-        output `Parts@Update`  52,430
+        output Parts@Update  52,430
     }
 }
 
@@ -535,8 +548,8 @@ process Nodevember.Days.FurnitureCrate {
     }
 
     layout {
-        pad `comment roll`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Seed@Update`  314,109
+        comment roll  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Seed@Update  314,109
         node roll  312,133,65,19
         node box  50,186,105,19
         node back  181,186,105,19
@@ -544,7 +557,7 @@ process Nodevember.Days.FurnitureCrate {
         node front  443,186,105,19
         node band  574,186,105,19
         node parts  50,225,529,19
-        output `Parts@Update`  52,264
+        output Parts@Update  52,264
     }
 }
 
@@ -573,17 +586,17 @@ process Nodevember.Days.FurnitureArmchair {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1225,239  name=`Maße und Stoff`  color=3
-        pad `comment roll`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  682,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1225,239  name=`Maße und Stoff`  color=3
+        comment roll  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  682,208
         node roll  680,232,100,19
         node dice  824,278,65,19
         node isFabric  824,317,65,19
         node finish  824,356,65,19
-        frame `frame#2`  10,435,1225,158  name=Polster  color=7
-        pad `comment base`  20,481,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,435,1225,158  name=Polster  color=7
+        comment base  20,481,300,39  valuebox[fontsize=9,stringtype=Comment]
         node base  400,481,105,19
         node seat  540,481,105,19
         node back  680,481,105,19
@@ -591,7 +604,7 @@ process Nodevember.Days.FurnitureArmchair {
         node right  960,481,105,19
         node foot  1100,481,105,19
         node parts  400,520,705,19
-        output `Parts@Update`  402,559
+        output Parts@Update  402,559
     }
 }
 
@@ -617,12 +630,12 @@ process Nodevember.Days.FurnitureCabinet {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1328,115  name=Maße  color=3
-        input `Seed@Update`  1150,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1328,115  name=Maße  color=3
+        input Seed@Update  1150,155
         node roll  1148,179,100,19
-        frame `frame#2`  10,258,1328,130  name=Korpus  color=7
-        pad `comment left`  20,304,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,258,1328,130  name=Korpus  color=7
+        comment left  20,304,300,39  valuebox[fontsize=9,stringtype=Comment]
         node left  400,304,105,19
         node right  531,304,105,19
         node top  662,304,105,19
@@ -630,11 +643,11 @@ process Nodevember.Days.FurnitureCabinet {
         node back  924,304,105,19
         node plinth  1055,304,105,19
         node body  400,343,660,19
-        frame `frame#3`  10,422,1328,197  name=Böden  color=9
+        frame #3  10,422,1328,197  name=Böden  color=9
         node dice  1243,468,65,19
         node shelves  1183,507,65,19
         node parts  400,546,788,19
-        output `Parts@Update`  402,585
+        output Parts@Update  402,585
     }
 }
 
@@ -653,14 +666,14 @@ process Nodevember.Days.FurnitureTable {
     }
 
     layout {
-        pad `comment roll`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Seed@Update`  133,109
+        comment roll  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Seed@Update  133,109
         node roll  131,133,65,19
         node legSize  50,180,65,19
         node legs  50,219,65,19
         node top  131,219,105,19
         node parts  50,258,86,19
-        output `Parts@Update`  52,297
+        output Parts@Update  52,297
     }
 }
 
@@ -687,15 +700,15 @@ process Nodevember.Days.FurnitureStool {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,875,201  name=Maße  color=3
-        pad `comment roll`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  521,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,875,201  name=Maße  color=3
+        comment roll  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  521,155
         node roll  519,179,65,19
         node xyz  519,218,65,19
         node size  488,266,127,19
-        frame `frame#2`  10,344,875,197  name=Teile  color=7
-        pad `comment legSize`  20,390,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,344,875,197  name=Teile  color=7
+        comment legSize  20,390,300,39  valuebox[fontsize=9,stringtype=Comment]
         node legSize  400,391,65,19
         node seat  488,391,105,19
         node braceX  619,391,105,19
@@ -703,7 +716,7 @@ process Nodevember.Days.FurnitureStool {
         node legs  400,430,65,19
         node boards  488,430,267,19
         node parts  400,469,93,19
-        output `Parts@Update`  402,508
+        output Parts@Update  402,508
     }
 }
 
@@ -723,24 +736,24 @@ record Nodevember.Days.Part {
     }
 
     layout {
-        input `Size@Create`  85,65
-        pad `this.Finish`  222,65
-        pad `this.Size`  359,65
-        pad `this.Position`  509,65
-        input `Finish@Create`  671,65
-        input `Position@Create`  833,65
-        pad `this.Size`#2  85,89
-        output `Finish@Split`  222,89
-        output `Size@Split`  359,89
-        output `Position@Split`  509,89
-        pad `this.Finish`#2  671,89
-        pad `this.Position`#2  833,89
-        link `this.Size`#2 <- `Size@Create`
-        link `Finish@Split` <- `this.Finish`
-        link `Size@Split` <- `this.Size`
-        link `Position@Split` <- `this.Position`
-        link `this.Finish`#2 <- `Finish@Create`
-        link `this.Position`#2 <- `Position@Create`
+        input Size@Create  85,65
+        pad this.Finish  222,65
+        pad this.Size  359,65
+        pad this.Position  509,65
+        input Finish@Create  671,65
+        input Position@Create  833,65
+        pad this.Size#2  85,89
+        output Finish@Split  222,89
+        output Size@Split  359,89
+        output Position@Split  509,89
+        pad this.Finish#2  671,89
+        pad this.Position#2  833,89
+        link this.Size#2 <- Size@Create
+        link Finish@Split <- this.Finish
+        link Size@Split <- this.Size
+        link Position@Split <- this.Position
+        link this.Finish#2 <- Finish@Create
+        link this.Position#2 <- Position@Create
     }
 }
 
@@ -762,16 +775,16 @@ process Nodevember.Days.TextureWindowMouse {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Input Source@Update`  40,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Input Source`@Update  40,109
         node mouse  428,109,165,19
-        pad `comment mouse`  1105,109,280,56  valuebox[fontsize=9,stringtype=Comment]
-        output `Middle Pressed@Update`  530,148
-        output `Right Pressed@Update`  684,158
-        output `Left Pressed@Update`  298,160
-        output `Wheel Delta@Update`  832,162
-        output `Position@Update`  182,163
-        output `Aspect Ratio@Update`  967,165
+        comment mouse  1105,109,280,56  valuebox[fontsize=9,stringtype=Comment]
+        output `Middle Pressed`@Update  530,148
+        output `Right Pressed`@Update  684,158
+        output `Left Pressed`@Update  298,160
+        output `Wheel Delta`@Update  832,162
+        output Position@Update  182,163
+        output `Aspect Ratio`@Update  967,165
     }
 }
 
@@ -804,28 +817,28 @@ process Nodevember.Days.PartsBounds {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         pad small  91,109,35,43  comment=small
         pad big  473,109,35,43  comment=big
-        pad `comment small`  725,109,280,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Parts@Update`  292,144
-        region foreach1  40,168,636,209 {
-            border `input@top`  292,174
-            border `acc1@top`  475,174
-            border `acc2@top`  93,174
-            node split  290,198,65,19
-            node half  290,237,65,19
+        comment small  725,109,280,74  valuebox[fontsize=9,stringtype=Comment]
+        input Parts@Update  292,144
+        region foreach1  40,165,636,212 {
+            border input@top  292,171
+            border acc1@top  475,171
+            border acc2@top  93,171
+            node split  290,195,65,19
+            node half  290,244,65,19
             node high  230,293,65,19
             node low  598,293,65,19
             node newHigh  91,332,144,19
             node newLow  473,332,130,19
-            border `acc1@bottom`  441,371
-            border `acc2@bottom`  59,371
+            border acc1@bottom  441,371
+            border acc2@bottom  59,371
         }
         node lowSplit  439,399,65,19
         node size  57,407,329,19
-        output `Bottom@Update`  471,438
-        output `Dimensions@Update`  59,446
+        output Bottom@Update  471,438
+        output Dimensions@Update  59,446
     }
 }
 
@@ -854,42 +867,42 @@ record Nodevember.Days.Piece {
     }
 
     layout {
-        input `Mass@Create`  85,65
-        pad `this.Born`  210,65
-        pad `this.Mass`  334,65
-        input `Body@Create`  458,65
-        pad `this.Dimensions`  621,65
-        pad `this.Parts`  789,65
-        input `Parts@Create`  926,65
-        pad `this.Body`  1057,65
-        pad `this.Entity`  1194,65
-        input `Entity@Create`  1343,65
-        input `Born@Create`  1480,65
-        input `Dimensions@Create`  1643,65
-        pad `this.Mass`#2  85,89
-        output `Born@Split`  210,89
-        output `Mass@Split`  334,89
-        pad `this.Body`#2  458,89
-        output `Dimensions@Split`  621,89
-        output `Parts@Split`  789,89
-        pad `this.Parts`#2  926,89
-        output `Body@Split`  1057,89
-        output `Entity@Split`  1194,89
-        pad `this.Entity`#2  1343,89
-        pad `this.Born`#2  1480,89
-        pad `this.Dimensions`#2  1643,89
-        link `this.Mass`#2 <- `Mass@Create`
-        link `Born@Split` <- `this.Born`
-        link `Mass@Split` <- `this.Mass`
-        link `this.Body`#2 <- `Body@Create`
-        link `Dimensions@Split` <- `this.Dimensions`
-        link `Parts@Split` <- `this.Parts`
-        link `this.Parts`#2 <- `Parts@Create`
-        link `Body@Split` <- `this.Body`
-        link `Entity@Split` <- `this.Entity`
-        link `this.Entity`#2 <- `Entity@Create`
-        link `this.Born`#2 <- `Born@Create`
-        link `this.Dimensions`#2 <- `Dimensions@Create`
+        input Mass@Create  85,65
+        pad this.Born  210,65
+        pad this.Mass  334,65
+        input Body@Create  458,65
+        pad this.Dimensions  621,65
+        pad this.Parts  789,65
+        input Parts@Create  926,65
+        pad this.Body  1057,65
+        pad this.Entity  1194,65
+        input Entity@Create  1343,65
+        input Born@Create  1480,65
+        input Dimensions@Create  1643,65
+        pad this.Mass#2  85,89
+        output Born@Split  210,89
+        output Mass@Split  334,89
+        pad this.Body#2  458,89
+        output Dimensions@Split  621,89
+        output Parts@Split  789,89
+        pad this.Parts#2  926,89
+        output Body@Split  1057,89
+        output Entity@Split  1194,89
+        pad this.Entity#2  1343,89
+        pad this.Born#2  1480,89
+        pad this.Dimensions#2  1643,89
+        link this.Mass#2 <- Mass@Create
+        link Born@Split <- this.Born
+        link Mass@Split <- this.Mass
+        link this.Body#2 <- Body@Create
+        link Dimensions@Split <- this.Dimensions
+        link Parts@Split <- this.Parts
+        link this.Parts#2 <- Parts@Create
+        link Body@Split <- this.Body
+        link Entity@Split <- this.Entity
+        link this.Entity#2 <- Entity@Create
+        link this.Born#2 <- Born@Create
+        link this.Dimensions#2 <- Dimensions@Create
     }
 }
 
@@ -918,31 +931,31 @@ process Nodevember.Days.FurnitureChair {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1118,115  name=Maße  color=3
-        pad `comment measure`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  619,225
-        input `Wildness@Update`  680,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1118,115  name=Maße  color=3
+        comment measure  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  619,225
+        input Wildness@Update  680,225
         node measure  617,249,66,19
-        frame `frame#2`  10,328,1118,115  name=`Immer dabei`  color=7
-        pad `comment frame`  20,374,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Wildness@Update`#2  779,374
+        frame #2  10,328,1118,115  name=`Immer dabei`  color=7
+        comment frame  20,374,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Wildness@Update#2  779,374
         node frame  400,398,85,19
         node seat  520,398,65,19
         node back  617,398,165,19
-        frame `frame#3`  10,477,1118,182  name=Extras  color=9
-        pad `comment braces`  20,523,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Wildness@Update`#3  856,523
-        input `Wildness@Update`#4  1034,523
+        frame #3  10,477,1118,182  name=Extras  color=9
+        comment braces  20,523,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Wildness@Update#3  856,523
+        input Wildness@Update#4  1034,523
         node braces  654,547,85,19
         node arms  774,547,85,19
         node cushion  952,547,85,19
         node parts  400,586,557,19
-        output `Parts@Update`  402,625
-        link `back.Wildness` <- `Wildness@Update`#2
-        link `arms.Wildness` <- `Wildness@Update`#3
-        link `cushion.Wildness` <- `Wildness@Update`#4
+        output Parts@Update  402,625
+        link back.Wildness <- Wildness@Update#2
+        link arms.Wildness <- Wildness@Update#3
+        link cushion.Wildness <- Wildness@Update#4
     }
 }
 
@@ -991,52 +1004,52 @@ process Nodevember.Days.FindSpot {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1431,455  name=Versuche  color=3
-        pad `comment draws`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1431,455  name=Versuche  color=3
+        comment draws  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
         pad tries  390,225,35,15  comment=tries
-        input `Dimensions@Update`  1280,225
+        input Dimensions@Update  1280,225
         node size  1278,249,65,19
         node longest  1001,302,65,19
-        input `Seed@Update`  582,317
+        input Seed@Update  582,317
         node draws  540,341,65,19
         node footprint  1001,341,65,19
-        input `Radius@Update`  745,352
-        input `Pieces@Update`  917,352
+        input Radius@Update  745,352
+        input Pieces@Update  917,352
         region loop  522,376,728,231 {
             input Index  644,406
             node spot  540,430,207,19
             input Index#2  1193,460
             node clearance  829,484,177,19
             node early  1131,484,65,19
-            node isFree  829,523,65,19
             node earlyF  1131,523,65,19
+            node isFree  829,533,65,19
             node score  829,562,307,19
-            border `result@bottom`  542,601
-            border `result2@bottom`  831,601
-            link `early.Input 2` <- Index#2
+            border result@bottom  542,601
+            border result2@bottom  831,601
+            link early.`Input 2` <- Index#2
         }
-        frame `frame#2`  10,668,1431,169  name=`Bester Platz`  color=7
+        frame #2  10,668,1431,169  name=`Bester Platz`  color=7
         node best  889,715,65,19
         node bestIndex  829,754,65,19
         node chosen  540,793,293,19
-        frame `frame#3`  10,871,1431,377  name=Höhe  color=9
-        pad `comment found`  20,917,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Pieces@Update`#2  1082,918
-        input `Ceiling@Update`  1158,918
+        frame #3  10,871,1431,377  name=Höhe  color=9
+        comment found  20,917,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Pieces@Update#2  1082,918
+        input Ceiling@Update  1158,918
         node stack  1020,942,65,19
         node room  1156,942,189,19
         node low  1020,981,141,19
         node found  928,1020,65,19
         node stacked  1020,1020,65,19
         node height  928,1059,187,19
-        input `Bottom@Update`  1361,1074
+        input Bottom@Update  1361,1074
         node y  928,1098,435,19
         node up  898,1137,65,19
         node position  540,1176,363,19
-        output `Position@Update`  542,1215
-        link `stack.Pieces` <- `Pieces@Update`#2
+        output Position@Update  542,1215
+        link stack.Pieces <- Pieces@Update#2
     }
 }
 
@@ -1063,23 +1076,23 @@ process Nodevember.Days.StackTop {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         pad ground  91,162,35,15  comment=ground
-        input `Pieces@Update`  363,169
-        input `Spot@Update`  437,169
+        input Pieces@Update  363,169
+        input Spot@Update  437,169
         region loop  40,193,472,231 {
-            border `piece@top`  363,199
-            border `acc1@top`  93,199
+            border piece@top  363,199
+            border acc1@top  93,199
             node way  361,223,79,19
             node size  435,262,65,19
             node near  236,301,65,19
             node top  327,301,143,19
             node value  236,340,96,19
             node next  91,379,150,19
-            border `acc1@bottom`  59,418
+            border acc1@bottom  59,418
         }
-        output `Top@Update`  59,446
+        output Top@Update  59,446
     }
 }
 
@@ -1106,24 +1119,24 @@ process Nodevember.Days.Clearance {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         pad far  91,162,35,15  comment=far
-        input `Pieces@Update`  264,169
-        input `Spot@Update`  338,169
-        input `Footprint@Update`  456,169
+        input Pieces@Update  264,169
+        input Spot@Update  338,169
+        input Footprint@Update  456,169
         region loop  40,193,432,277 {
-            border `piece@top`  264,199
-            border `acc1@top`  93,199
+            border piece@top  264,199
+            border acc1@top  93,199
             node way  262,223,79,19
             node size  336,262,65,19
             node longest  336,308,96,19
             node other  336,347,65,19
             node clear  216,386,243,19
             node next  91,425,130,19
-            border `acc1@bottom`  59,464
+            border acc1@bottom  59,464
         }
-        output `Clear@Update`  59,492
+        output Clear@Update  59,492
     }
 }
 
@@ -1150,22 +1163,22 @@ process Nodevember.Days.PickKind {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
         node thresholds  280,179,125,19
         pad none  154,183,35,15  comment=none
-        input `Roll@Update`  420,190
+        input Roll@Update  420,190
         region loop  102,214,333,153 {
-            border `input@top`  282,220
-            border `acc1@top`  156,220
+            border input@top  282,220
+            border acc1@top  156,220
             node passed  280,244,144,19
             node one  280,283,65,19
             node next  154,322,131,19
-            border `acc1@bottom`  122,361
+            border acc1@bottom  122,361
         }
-        input `Chair@Update`  42,365
+        input Chair@Update  42,365
         node kind  40,389,164,19
-        output `Kind@Update`  42,428
+        output Kind@Update  42,428
     }
 }
 
@@ -1197,16 +1210,16 @@ process Nodevember.Days.PartsCollider {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         node compound  290,162,65,19
-        output `Collider@Update`  330,195
+        output Collider@Update  330,195
         node list  290,215,65,19
         pad nothing  91,219,35,15  comment=nothing
-        input `Parts@Update`  586,226
+        input Parts@Update  586,226
         region loop  40,250,652,237 {
-            border `input@top`  586,256
-            border `acc1@top`  93,256
+            border input@top  586,256
+            border acc1@top  93,256
             node split  584,280,65,19
             node box  418,288,65,19
             node sized  418,327,96,19
@@ -1215,9 +1228,9 @@ process Nodevember.Days.PartsCollider {
             node weighted  418,405,170,19
             node sum  91,442,156,19
             node added  350,444,73,19
-            border `acc1@bottom`  59,481
+            border acc1@bottom  59,481
         }
-        output `Mass@Update`  59,509
+        output Mass@Update  59,509
     }
 }
 
@@ -1241,21 +1254,21 @@ process Nodevember.Days.ShakePile {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Counter@Update`  209,162
-        input `Pieces@Update`#2  375,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Counter@Update  209,162
+        input Pieces@Update#2  375,162
         node hundred  207,186,65,19
-        output `Result@Update`  375,186
-        input `Pieces@Update`  61,197
-        input `Shake@Update`  135,197
+        output Result@Update  375,186
+        input Pieces@Update  61,197
+        input Shake@Update  135,197
         region loop  40,221,306,136 {
-            border `piece@top`  61,227
+            border piece@top  61,227
             input Index  289,251
             node seed  207,275,85,19
             node one  59,314,153,19
         }
-        link `Result@Update` <- `Pieces@Update`#2
+        link Result@Update <- Pieces@Update#2
     }
 }
 
@@ -1286,22 +1299,22 @@ process Nodevember.Days.ShakeOne {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1281,264  name=Stoß  color=3
-        pad `comment split`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Piece@Update`  392,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1281,264  name=Stoß  color=3
+        comment split  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Piece@Update  392,208
         node split  390,232,300,19
-        input `Seed@Update`  1154,267
-        input `Shake@Update`  796,280
+        input Seed@Update  1154,267
+        input Shake@Update  796,280
         node jolt  1092,291,65,19
         node awake  734,304,65,19
-        input `Shake@Update`#2  1015,319
+        input Shake@Update#2  1015,319
         node lifted  734,343,284,19
-        input `Shake@Update`#3  1216,358
+        input Shake@Update#3  1216,358
         node spun  734,382,485,19
-        frame `frame#2`  10,460,1281,275  name=Rückholen  color=7
-        pad `comment transform`  20,506,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,460,1281,275  name=Rückholen  color=7
+        comment transform  20,506,300,39  valuebox[fontsize=9,stringtype=Comment]
         node upright  883,507,65,19
         node transform  974,507,65,19
         node position  1034,546,65,19
@@ -1309,9 +1322,9 @@ process Nodevember.Days.ShakeOne {
         pad home  761,606,35,43  comment=home
         node lost  1124,624,65,19
         node back  734,663,395,19
-        output `Done@Update`  736,702
-        link `lifted.Apply` <- `Shake@Update`#2
-        link `spun.Apply` <- `Shake@Update`#3
+        output Done@Update  736,702
+        link lifted.Apply <- Shake@Update#2
+        link spun.Apply <- Shake@Update#3
     }
 }
 
@@ -1335,22 +1348,22 @@ process Nodevember.Days.FinishFilter {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Finishes@Update`  61,109
-        input `Wanted@Update`  147,109
-        input `Matrices@Update`  227,109
-        region foreach1  40,133,368,153 {
-            border `input@top`  227,139
-            border `input2@top`  61,139
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Finishes@Update  61,109
+        input Wanted@Update  147,109
+        input Matrices@Update  227,109
+        region foreach1  40,133,368,173 {
+            border input@top  227,139
+            border input2@top  61,139
             node single  225,163,65,19
             node same  59,202,91,19
-            node empty  225,202,65,19
-            node part  59,241,337,19
-            border `result@bottom`  61,280
+            node empty  225,212,65,19
+            node part  59,261,337,19
+            border result@bottom  61,300
         }
-        pad `comment foreach1`  458,133,280,56  valuebox[fontsize=9,stringtype=Comment]
-        node flat  59,308,65,19
-        output `Result@Update`  61,347
+        comment foreach1  458,133,280,56  valuebox[fontsize=9,stringtype=Comment]
+        node flat  59,335,65,19
+        output Result@Update  61,374
     }
 }
 
@@ -1394,42 +1407,42 @@ process Nodevember.Days.Partition {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1610,333  name=`Richtung und Länge`  color=3
-        pad `comment draws`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  1552,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1610,333  name=`Richtung und Länge`  color=3
+        comment draws  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  1552,225
         node draws  1510,249,65,19
         node longer  1169,304,65,19
         node grow  1169,343,65,19
         node way  569,352,65,19
         node length  1169,382,65,19
         node alongX  569,391,65,19
-        input `Height@Update`  862,415
+        input Height@Update  862,415
         node size  678,439,187,19
         node axis  460,467,65,19
-        output `Size@Update`  680,478
-        frame `frame#2`  10,546,1610,217  name=Mitte  color=7
-        pad `comment room`  20,592,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Size@Update  680,478
+        frame #2  10,546,1610,217  name=Mitte  color=7
+        comment room  20,592,300,39  valuebox[fontsize=9,stringtype=Comment]
         node half  515,592,65,19
         node room  1109,592,65,19
         node xRoll  1209,592,65,19
         node zRoll  1309,592,65,19
-        input `Height@Update`#2  1411,607
+        input Height@Update#2  1411,607
         node spot  1109,631,305,19
         node minimum  1010,652,65,19
-        output `Center@Update`  1449,664
+        output Center@Update  1449,664
         node accepted  624,691,391,19
-        output `Accepted@Update`  626,730
-        frame `frame#3`  10,798,1610,158  name=Pfeiler  color=9
-        pad `comment reach`  20,844,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Accepted@Update  626,730
+        frame #3  10,798,1610,158  name=Pfeiler  color=9
+        comment reach  20,844,300,39  valuebox[fontsize=9,stringtype=Comment]
         node reach  460,844,65,19
         node pillarRoll  1510,844,65,19
         node end  400,883,65,19
         node pillar  1510,883,65,19
-        output `Pillar Center@Update`  402,922
-        output `Pillar@Update`  1512,922
-        link `spot.Height` <- `Height@Update`#2
+        output `Pillar Center`@Update  402,922
+        output Pillar@Update  1512,922
+        link spot.Height <- Height@Update#2
     }
 }
 
@@ -1468,44 +1481,44 @@ process Nodevember.Days.ThrowPiece {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Pieces@Update`  105,162
-        input `Pieces@Update`#2  912,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Pieces@Update  105,162
+        input Pieces@Update#2  912,162
         node count  103,186,65,19
-        output `Result@Update`  912,186
+        output Result@Update  912,186
         node some  103,225,65,19
-        input `Fire@Update`  42,240
+        input Fire@Update  42,240
         node go  40,264,68,19
-        input `Ray@Update`#2  204,275
-        input `Pieces@Update`#3  285,275
-        input `Pieces@Update`#4  405,275
-        input `Ray@Update`  496,275
-        input `Speed@Update`  826,275
+        input Ray@Update#2  204,275
+        input Pieces@Update#3  285,275
+        input Pieces@Update#4  405,275
+        input Ray@Update  496,275
+        input Speed@Update  826,275
         region shot  183,299,658,405 {
             node aim  202,329,65,19
             node direction  202,368,65,19
             node origin  494,368,65,19
-            pad `comment origin`  861,368,280,39  valuebox[fontsize=9,stringtype=Comment]
+            comment origin  861,368,280,39  valuebox[fontsize=9,stringtype=Comment]
             region hits  384,403,283,88 {
-                border `piece@top`  405,409
+                border piece@top  405,409
                 node one  403,433,187,19
-                border `result@bottom`  647,485
-                border `result2@bottom`  587,485
-                link `piece@top` <- `Pieces@Update`#4
+                border result@bottom  647,485
+                border result2@bottom  587,485
+                link piece@top <- Pieces@Update#4
             }
-            pad `comment hits`  861,413,280,39  valuebox[fontsize=9,stringtype=Comment]
+            comment hits  861,413,280,39  valuebox[fontsize=9,stringtype=Comment]
             node nearest  745,522,65,19
-            pad `comment nearest`  861,522,280,39  valuebox[fontsize=9,stringtype=Comment]
+            comment nearest  861,522,280,39  valuebox[fontsize=9,stringtype=Comment]
             node target  645,568,65,19
             node chosen  283,622,91,19
             node point  585,622,65,19
             node landed  745,622,65,19
             node kick  202,661,627,19
-            link `aim.Input` <- `Ray@Update`#2
-            link `chosen.Input` <- `Pieces@Update`#3
+            link aim.Input <- Ray@Update#2
+            link chosen.Input <- Pieces@Update#3
         }
-        link `Result@Update` <- `Pieces@Update`#2
+        link Result@Update <- Pieces@Update#2
     }
 }
 
@@ -1526,17 +1539,17 @@ process Nodevember.Days.HitDistance {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Piece@Update`  42,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Piece@Update  42,109
         node split  40,133,105,19
-        pad `comment split`  601,133,280,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Origin@Update`  161,148
-        input `Direction@Update`  260,148
+        comment split  601,133,280,39  valuebox[fontsize=9,stringtype=Comment]
+        input Origin@Update  161,148
+        input Direction@Update  260,148
         node cast  60,172,302,19
         node hit  357,211,85,19
-        output `Point@Update`  359,250
+        output Point@Update  359,250
         node reach  486,260,65,19
-        output `Distance@Update`  488,299
+        output Distance@Update  488,299
     }
 }
 
@@ -1558,22 +1571,22 @@ process Nodevember.Days.TrimPile {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Pieces@Update`  315,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Pieces@Update  315,109
         node count  313,133,65,19
-        pad `comment count`  520,133,280,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Max Pieces@Update`  394,148
+        comment count  520,133,280,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Max Pieces`@Update  394,148
         node extra  313,172,84,19
         node over  313,211,65,19
-        input `Pieces@Update`#2  239,226
-        input `Pieces@Update`#3  105,236
+        input Pieces@Update#2  239,226
+        input Pieces@Update#3  105,236
         node rest  237,250,81,19
         node oldest  103,260,91,19
-        input `Root@Update`  42,275
-        output `Result@Update`  239,289
+        input Root@Update  42,275
+        output Result@Update  239,289
         node removed  40,299,68,19
-        link `rest.Input` <- `Pieces@Update`#2
-        link `oldest.Input` <- `Pieces@Update`#3
+        link rest.Input <- Pieces@Update#2
+        link oldest.Input <- Pieces@Update#3
     }
 }
 
@@ -1595,18 +1608,18 @@ process Nodevember.Days.ClearPile {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Clear@Update`  42,162
-        input `Root@Update`  130,162
-        input `Pieces@Update`  295,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Clear@Update  42,162
+        input Root@Update  130,162
+        input Pieces@Update  295,162
         region sweep  108,186,261,80 {
-            border `acc1@top`  295,192
+            border acc1@top  295,192
             node empty  293,221,65,19
             node removed  128,223,78,19
-            border `acc1@bottom`  261,260
+            border acc1@bottom  261,260
         }
-        output `Result@Update`  261,288
+        output Result@Update  261,288
     }
 }
 
@@ -1630,20 +1643,20 @@ process Nodevember.Days.RemovePieces {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Root@Update`  42,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Root@Update  42,109
         node rootTransform  40,133,65,19
-        pad `comment rootTransform`  354,133,280,56  valuebox[fontsize=9,stringtype=Comment]
+        comment rootTransform  354,133,280,56  valuebox[fontsize=9,stringtype=Comment]
         node children  100,172,65,19
-        input `Pieces@Update`  187,183
+        input Pieces@Update  187,183
         region foreach1  141,207,161,153 {
-            border `input@top`  187,213
+            border input@top  187,213
             node split  185,237,105,19
             node child  185,276,65,19
             node removed  160,315,90,19
-            border `result@bottom`  247,354
+            border result@bottom  247,354
         }
-        output `Removed@Update`  247,382
+        output Removed@Update  247,382
     }
 }
 
@@ -1669,30 +1682,30 @@ process Nodevember.Days.SpawnPiece {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Spawn@Update`#2  124,162
-        input `Spawn@Update`  223,162
-        input `Pieces@Update`  355,162
-        input `Root@Update`  431,162
-        input `Chair@Update`  603,162
-        input `Counter@Update`  690,162
-        input `Seed@Update`  776,162
-        input `Wildness@Update`  863,162
-        input `Time@Update`  949,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Spawn@Update#2  124,162
+        input Spawn@Update  223,162
+        input Pieces@Update  355,162
+        input Root@Update  431,162
+        input Chair@Update  603,162
+        input Counter@Update  690,162
+        input Seed@Update  776,162
+        input Wildness@Update  863,162
+        input Time@Update  949,162
         node step  122,186,65,19
         region born  302,186,662,123 {
-            border `acc1@top`  355,192
+            border acc1@top  355,192
             node one  429,225,523,19
             node longer  353,264,81,19
-            border `acc1@bottom`  321,303
+            border acc1@bottom  321,303
         }
-        input `Counter@Update`#2  42,201
+        input Counter@Update#2  42,201
         node counter  40,225,87,19
-        output `Next Counter@Update`  42,264
-        output `Result@Update`  321,331
-        link `step.Input` <- `Spawn@Update`#2
-        link `counter.Input` <- `Counter@Update`#2
+        output `Next Counter`@Update  42,264
+        output Result@Update  321,331
+        link step.Input <- Spawn@Update#2
+        link counter.Input <- Counter@Update#2
     }
 }
 
@@ -1727,38 +1740,38 @@ process Nodevember.Days.SpawnOne {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1170,204  name=`Würfeln und Bauplan`  color=3
-        pad `comment dice`  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Counter@Update`  952,225
-        input `Chair@Update`  1032,225
-        input `Seed@Update`  1112,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1170,204  name=`Würfeln und Bauplan`  color=3
+        comment dice  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Counter@Update  952,225
+        input Chair@Update  1032,225
+        input Seed@Update  1112,225
         node dice  950,249,165,19
-        input `Wildness@Update`  863,275
+        input Wildness@Update  863,275
         node plan  781,299,85,19
         node bounds  781,338,100,19
-        frame `frame#2`  10,417,1170,115  name=Platz  color=7
-        pad `comment spot`  20,463,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Pieces@Update`  756,463
+        frame #2  10,417,1170,115  name=Platz  color=7
+        comment spot  20,463,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Pieces@Update  756,463
         node spot  754,487,165,19
-        frame `frame#3`  10,566,1170,208  name=Körper  color=9
-        pad `comment collider`  20,612,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,566,1170,208  name=Körper  color=9
+        comment collider  20,612,300,39  valuebox[fontsize=9,stringtype=Comment]
         node entity  467,612,65,19
         node collider  558,612,100,19
         node made  558,651,65,19
         node body  558,690,65,19
         node withBody  467,729,96,19
-        frame `frame#4`  10,808,1170,154  name=`In die Szene`  color=5
-        pad `comment hung`  20,854,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Root@Update`  399,854
+        frame #4  10,808,1170,154  name=`In die Szene`  color=5
+        comment hung  20,854,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input Root@Update  399,854
         node hung  397,878,75,19
         node placed  397,917,718,19
-        frame `frame#5`  10,996,1170,143  name=Merken  color=2
-        pad `comment piece`  20,1042,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`  599,1042
+        frame #5  10,996,1170,143  name=Merken  color=2
+        comment piece  20,1042,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update  599,1042
         node piece  397,1066,205,19
-        output `Piece@Update`  399,1105
+        output Piece@Update  399,1105
     }
 }
 
@@ -1790,10 +1803,10 @@ process Nodevember.Days.CeilingPanels {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         pad panelCount  40,162,35,15  comment=panelCount
-        input `Height@Update`  255,162
+        input Height@Update  255,162
         node below  253,186,65,19
         node start  223,225,65,19
         region panels  204,260,288,294 {
@@ -1807,10 +1820,10 @@ process Nodevember.Days.CeilingPanels {
             node way  334,431,65,19
             node center  223,470,116,19
             node box  223,509,65,19
-            border `result@bottom`  225,548
-            link `row.Input` <- Index#2
+            border result@bottom  225,548
+            link row.Input <- Index#2
         }
-        output `Panels@Update`  225,576
+        output Panels@Update  225,576
     }
 }
 
@@ -1836,25 +1849,25 @@ process Nodevember.Days.Slab {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Update`#2  186,162
-        input `Center@Update`#2  524,162
-        input `Size@Update`  598,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Update#2  186,162
+        input Center@Update#2  524,162
+        input Size@Update  598,162
         node collider  184,186,65,19
         node box  522,186,79,19
         node made  184,225,65,19
-        output `Matrix@Update`  524,225
+        output Matrix@Update  524,225
         node entity  103,264,65,19
         node solid  184,264,65,19
         node built  103,303,86,19
         node upright  423,303,65,19
-        input `Center@Update`  265,318
+        input Center@Update  265,318
         node placed  103,342,325,19
-        input `Root@Update`  42,357
+        input Root@Update  42,357
         node hung  40,381,68,19
-        link `collider.Size` <- `Size@Update`#2
-        link `box.Center` <- `Center@Update`#2
+        link collider.Size <- Size@Update#2
+        link box.Center <- Center@Update#2
     }
 }
 
@@ -1881,11 +1894,11 @@ process Nodevember.Days.PiecePose {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Piece@Update`  105,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Piece@Update  105,162
         node split  103,186,105,19
-        input `Time@Update`  42,201
+        input Time@Update  42,201
         node age  40,225,168,19
         node pop  40,264,65,19
         node transform  372,266,65,19
@@ -1896,7 +1909,7 @@ process Nodevember.Days.PiecePose {
         node turn  492,357,65,19
         node move  732,357,65,19
         node pose  252,396,485,19
-        output `Pose@Update`  254,435
+        output Pose@Update  254,435
     }
 }
 
@@ -1923,24 +1936,24 @@ process Nodevember.Days.PieceMatrices {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Piece@Update`  205,162
-        input `Piece@Update`#2  411,162
-        input `Time@Update`  479,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Piece@Update  205,162
+        input Piece@Update#2  411,162
+        input Time@Update  479,162
         node split  203,186,105,19
         node pose  409,186,72,19
         region boxes  40,221,386,163 {
-            border `input@top`  245,227
+            border input@top  245,227
             node one  243,251,150,19
             node local  173,300,75,19
             node world  173,339,241,19
-            border `result@bottom`  175,378
-            border `result2@bottom`  59,378
+            border result@bottom  175,378
+            border result2@bottom  59,378
         }
-        output `Finishes@Update`  59,406
-        output `Matrices@Update`  175,406
-        link `pose.Piece` <- `Piece@Update`#2
+        output Finishes@Update  59,406
+        output Matrices@Update  175,406
+        link pose.Piece <- Piece@Update#2
     }
 }
 
@@ -1958,17 +1971,17 @@ record Nodevember.Days.BodyBox {
     }
 
     layout {
-        input `Friction@Create`  142,65
-        pad `this.Component`  482,65
+        input Friction@Create  142,65
+        pad this.Component  482,65
         node body  40,89,245,19
-        output `Component@Component`  482,89
+        output Component@Component  482,89
         node native  40,128,65,19
         node awake  40,167,65,19
-        input `Collider@Create`  301,196
-        pad `this.Component`#2  136,200
+        input Collider@Create  301,196
+        pad this.Component#2  136,200
         node filled  40,220,264,19
-        link `Component@Component` <- `this.Component`
-        link `this.Component`#2 <- awake
+        link Component@Component <- this.Component
+        link this.Component#2 <- awake
     }
 }
 
@@ -1986,14 +1999,14 @@ record Nodevember.Days.StaticBox {
 
     layout {
         node solid  115,65,105,19
-        pad `this.Component`  417,65
-        output `Component@Component`  417,89
+        pad this.Component  417,65
+        output Component@Component  417,89
         node native  115,104,65,19
-        input `Collider@Create`  236,119
+        input Collider@Create  236,119
         node filled  115,143,124,19
-        pad `this.Component`#2  117,182
-        link `Component@Component` <- `this.Component`
-        link `this.Component`#2 <- filled
+        pad this.Component#2  117,182
+        link Component@Component <- this.Component
+        link this.Component#2 <- filled
     }
 }
 
@@ -2025,35 +2038,35 @@ process Nodevember.Days.OrbitFromValues {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1154,401  name=Kamera  color=3
-        pad `comment down`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Camera@Update`#2  879,155
-        input `Pitch@Update`  973,155
-        output `Result@Update`  879,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1154,401  name=Kamera  color=3
+        comment down  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Camera@Update#2  879,155
+        input Pitch@Update  973,155
+        output Result@Update  879,179
         node down  971,179,65,19
-        input `Yaw@Update`  1052,194
+        input Yaw@Update  1052,194
         node rotation  971,218,163,19
         node forward1  645,271,65,19
-        input `Distance@Update`  735,286
+        input Distance@Update  735,286
         pad target  510,292,35,43  comment=target
         node back  645,310,93,19
-        input `Camera@Update`  392,325
+        input Camera@Update  392,325
         node transform  390,349,65,19
         node position  510,349,140,19
         node moved  450,388,65,19
         node turned  450,427,386,19
         node updated  450,466,65,19
-        frame `frame#2`  10,544,1154,221  name=Zielstrahl  color=7
-        pad `comment aim`  20,590,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Mouse Position@Update`  623,591
-        input `Aspect Ratio@Update`  747,591
-        input `Mouse Aim@Update`  871,591
+        frame #2  10,544,1154,221  name=Zielstrahl  color=7
+        comment aim  20,590,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse Position`@Update  623,591
+        input `Aspect Ratio`@Update  747,591
+        input `Mouse Aim`@Update  871,591
         node aim  621,615,253,19
         node world  621,654,355,19
         node ray  561,693,65,19
-        output `Aim Ray@Update`  563,732
-        link `Result@Update` <- `Camera@Update`#2
+        output `Aim Ray`@Update  563,732
+        link Result@Update <- Camera@Update#2
     }
 }
 
@@ -2075,16 +2088,16 @@ process Nodevember.Days.NewOrbitCamera {
     }
 
     layout {
-        pad `comment camera`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment camera  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         node camera  121,109,65,19
         node fov  121,148,65,19
         node near  121,187,65,19
         node far  121,226,65,19
         node entity  40,240,65,19
-        pad `comment entity`  280,240,280,39  valuebox[fontsize=9,stringtype=Comment]
-        output `Component@Update`  161,259
+        comment entity  280,240,280,39  valuebox[fontsize=9,stringtype=Comment]
+        output Component@Update  161,259
         node withCamera  40,279,86,19
-        output `Entity@Update`  42,318
+        output Entity@Update  42,318
     }
 }
 
@@ -2118,37 +2131,37 @@ process Nodevember.Days.BuildRoom {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,903,260  name=`Boden und Decke`  color=3
-        pad `comment root`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,903,260  name=`Boden und Decke`  color=3
+        comment root  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
         node root  499,208,65,19
-        input `Height@Update`  698,208
-        input `Height@Update`#2  797,208
+        input Height@Update  698,208
+        input Height@Update#2  797,208
         node over  696,232,65,19
         node panels  795,232,65,19
-        output `Scene@Update`  539,241
+        output Scene@Update  539,241
         node floor  400,261,65,19
         node ceilingAt  666,271,65,19
-        output `Panels@Update`  797,271
+        output Panels@Update  797,271
         node floors  400,300,65,19
         node ceiling  636,310,65,19
-        output `Floor@Update`  402,339
+        output Floor@Update  402,339
         node ceilings  636,349,65,19
-        output `Ceiling@Update`  638,388
-        frame `frame#2`  10,456,903,182  name=Wände  color=7
-        pad `comment outer`  20,502,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Height@Update`#3  462,502
-        input `Height@Update`#4  647,502
-        input `Partitions@Update`  746,502
-        input `Seed@Update`  845,502
+        output Ceiling@Update  638,388
+        frame #2  10,456,903,182  name=Wände  color=7
+        comment outer  20,502,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Height@Update#3  462,502
+        input Height@Update#4  647,502
+        input Partitions@Update  746,502
+        input Seed@Update  845,502
         node outer  400,526,65,19
         node inner  546,526,302,19
         node walls  400,565,151,19
-        output `Walls@Update`  402,604
-        link `panels.Height` <- `Height@Update`#2
-        link `outer.Height` <- `Height@Update`#3
-        link `inner.Height` <- `Height@Update`#4
+        output Walls@Update  402,604
+        link panels.Height <- Height@Update#2
+        link outer.Height <- Height@Update#3
+        link inner.Height <- Height@Update#4
     }
 }
 
@@ -2178,31 +2191,31 @@ process Nodevember.Days.PartitionSlabs {
 
     layout {
         manualsignatures[Update]
-        pad `comment spec`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Seed@Update`  500,109
-        input `Height@Update`  580,109
-        node spec  498,133,85,19
-        input `Enabled@Update`  42,167
-        pad noWalls  230,177,35,33  comment=noWalls
-        node build  40,191,97,19
-        input `Root@Update`  374,202
-        output `Accepted@Update`  80,224
-        region wallPart  213,226,322,114 {
-            border `acc1@top`  232,232
-            node wall  372,256,151,19
-            node one  372,295,65,19
-            border `acc1@bottom`  232,334
+        comment spec  20,19,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Seed@Update  500,83
+        input Height@Update  580,83
+        node spec  498,107,85,19
+        input Enabled@Update  42,141
+        node build  40,165,97,19
+        pad noWalls  232,165,35,33  comment=noWalls
+        input Root@Update  374,165
+        output Accepted@Update  80,198
+        region wallPart  213,200,322,124 {
+            border acc1@top  232,206
+            node wall  372,230,151,19
+            node one  372,279,65,19
+            border acc1@bottom  232,318
         }
-        node withPillar  40,244,143,19
-        input `Root@Update`#2  674,255
-        input `Height@Update`#2  936,255
-        region pillarPart  653,279,328,112 {
-            node pillarSize  904,309,65,19
-            node pillar  672,348,237,19
-            link `pillarSize.Y` <- `Height@Update`#2
-            link `pillar.Root` <- `Root@Update`#2
+        node withPillar  40,354,143,19
+        output Walls@Update  232,358
+        input Root@Update#2  674,365
+        input Height@Update#2  936,365
+        region pillarPart  653,389,328,112 {
+            node pillarSize  904,419,65,19
+            node pillar  672,458,237,19
+            link pillarSize.Y <- Height@Update#2
+            link pillar.Root <- Root@Update#2
         }
-        output `Walls@Update`  232,362
     }
 }
 
@@ -2232,26 +2245,26 @@ process Nodevember.Days.PileTransforms {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Pieces@Update`  433,109
-        input `Time@Update`  507,109
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Pieces@Update  433,109
+        input Time@Update  507,109
         region foreach1  412,133,188,83 {
-            border `piece@top`  433,139
+            border piece@top  433,139
             node one  431,163,79,19
-            border `result@bottom`  433,210
-            border `result2@bottom`  580,210
+            border result@bottom  433,210
+            border result2@bottom  580,210
         }
-        pad `comment foreach1`  780,133,280,56  valuebox[fontsize=9,stringtype=Comment]
+        comment foreach1  780,133,280,56  valuebox[fontsize=9,stringtype=Comment]
         node allBoxes  431,238,65,19
         node allFinishes  578,238,65,19
         node wood  431,277,299,19
         node light  308,290,85,19
         node dark  179,294,85,19
         node fabric  50,298,85,19
-        output `Wood@Update`  433,316
-        output `Light@Update`  310,329
-        output `Dark@Update`  181,333
-        output `Fabric@Update`  52,337
+        output Wood@Update  433,316
+        output Light@Update  310,329
+        output Dark@Update  181,333
+        output Fabric@Update  52,337
     }
 }
 
@@ -2270,7 +2283,9 @@ process Nodevember.Days.FurnitureDay {
         node control = Nodevember.Days.FurnitureControl[`Left Stick`: `Left Stick`, `Right Stick`: `Right Stick`, `Right Trigger`: `Right Trigger`, A: A, X: X, Y: Y, B: B, Up: Up, Down: Down, L3: L3, Menu: Menu, Connected: Connected, `Mouse Left`: mouse.`Left Pressed`, `Mouse Right`: mouse.`Right Pressed`, `Mouse Middle`: mouse.`Middle Pressed`, `Mouse Wheel`: mouse.`Wheel Delta`, `Mouse Position`: mouse.Position]
         // Raum, Kamera und Licht. Der Raum steht fest, die Kamera kreist.
         node stage = Nodevember.Days.FurnitureSet[]
-        node orbit = Nodevember.Days.OrbitFromValues[Yaw: control.Yaw, Camera: stage.Camera, Pitch: control.Pitch, Distance: control.Distance, `Mouse Aim`: control.`Mouse Aim`, `Mouse Position`: mouse.Position, `Aspect Ratio`: mouse.`Aspect Ratio`]
+        // Die Kamera bleibt vor den Zwischenwänden.
+        node near = Nodevember.Days.CameraLimit[Distance: control.Distance, Yaw: control.Yaw, Pitch: control.Pitch, `Free Way`: stage.`Free Way`]
+        node orbit = Nodevember.Days.OrbitFromValues[Yaw: control.Yaw, Camera: stage.Camera, Pitch: control.Pitch, Distance: near.Distance, `Mouse Aim`: control.`Mouse Aim`, `Mouse Position`: mouse.Position, `Aspect Ratio`: mouse.`Aspect Ratio`]
         // Physik im Lager, gezeichnet wird je Oberfläche nur eine Box, viele Male.
         node store = Nodevember.Days.FurnitureStore[Root: stage.Root, `New Chair`: control.`New Chair`, Seed: control.Seed, Wildness: control.Wildness, `Throw Ray`: orbit.`Aim Ray`, Throw: control.Throw, Shake: control.Shake, Reset: control.Reset, Time: control.Time]
         node pile = Nodevember.Days.PileLook[Wood: store.Wood, Fabric: store.Fabric, Dark: store.Dark, Light: store.Light]
@@ -2283,40 +2298,42 @@ process Nodevember.Days.FurnitureDay {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,197,1623,203  name=Eingabe  color=3
-        pad `comment mouse`  20,243,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Input Source@Update`  1318,243
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,197,1623,203  name=Eingabe  color=3
+        comment mouse  20,243,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Input Source`@Update  1318,243
         node mouse  1316,267,150,19
-        input `Left Stick@Update`  392,293
-        input `Right Stick@Update`  491,293
-        input `Right Trigger@Update`  596,293
-        input `A@Update`  714,293
-        input `X@Update`  756,293
-        input `Y@Update`  799,293
-        input `B@Update`  841,293
-        input `Up@Update`  883,293
-        input `Down@Update`  943,293
-        input `L3@Update`  1012,293
-        input `Menu@Update`  1081,293
-        input `Connected@Update`  1150,293
+        input `Left Stick`@Update  392,293
+        input `Right Stick`@Update  491,293
+        input `Right Trigger`@Update  596,293
+        input A@Update  714,293
+        input X@Update  756,293
+        input Y@Update  799,293
+        input B@Update  841,293
+        input Up@Update  883,293
+        input Down@Update  943,293
+        input L3@Update  1012,293
+        input Menu@Update  1081,293
+        input Connected@Update  1150,293
         node control  390,317,1107,19
-        output `Hud@Update`  1310,356
-        output `Rumble@Update`  1552,367
-        frame `frame#2`  10,434,1623,167  name=Bühne  color=7
-        pad `comment stage`  20,480,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output Hud@Update  1310,356
+        output Rumble@Update  1552,367
+        frame #2  10,434,1623,213  name=Bühne  color=7
+        comment stage  20,480,300,56  valuebox[fontsize=9,stringtype=Comment]
         node stage  397,481,125,19
-        node orbit  708,536,245,19
-        node room  548,558,125,19
-        output `Camera@Update`  748,569
-        frame `frame#3`  10,636,1623,138  name=Möbel  color=9
-        pad `comment store`  20,682,300,56  valuebox[fontsize=9,stringtype=Comment]
-        node store  788,683,325,19
-        node pile  748,730,445,19
-        frame `frame#4`  10,809,1623,119  name=Szene  color=5
-        node scene  397,855,444,19
-        output `Scene@Update`  399,894
+        comment near  630,530  valuebox[stringtype=Comment]
+        node near  858,530
+        node orbit  708,582,245,19
+        node room  548,604,125,19
+        output Camera@Update  748,615
+        frame #3  10,682,1623,138  name=Möbel  color=9
+        comment store  20,728,300,56  valuebox[fontsize=9,stringtype=Comment]
+        node store  788,729,325,19
+        node pile  748,776,445,19
+        frame #4  10,855,1623,119  name=Szene  color=5
+        node scene  397,901,444,19
+        output Scene@Update  399,940
     }
 }
 
@@ -2345,29 +2362,29 @@ process Nodevember.Days.OrbitDistance {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Stick@Update`  432,162
-        input `Mouse Wheel@Update`  681,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Stick@Update  432,162
+        input `Mouse Wheel`@Update  681,162
         pad startDistance  873,162,35,15  comment=startDistance
         node xy  430,186,65,19
         node turns  679,186,65,19
-        pad `this.Distance`  875,191
-        input `Delta@Update`  552,201
+        pad this.Distance  875,191
+        input Delta@Update  552,201
         node push  490,225,65,19
         node part  679,225,65,19
         node byStick  430,264,65,19
         node byWheel  619,264,65,19
-        pad `this.Distance`#2  242,279
+        pad this.Distance#2  242,279
         node distance  240,303,384,19
-        input `Home@Update`  110,318
+        input Home@Update  110,318
         node home  108,342,268,19
         node limited  108,381,65,19
-        output `Distance@Update`  148,414
-        pad `this.Distance`#3  110,434
-        link `this.Distance` <- startDistance
-        link `distance.Input` <- `this.Distance`#2
-        link `this.Distance`#3 <- limited
+        output Distance@Update  148,414
+        pad this.Distance#3  110,434
+        link this.Distance <- startDistance
+        link distance.Input <- this.Distance#2
+        link this.Distance#3 <- limited
     }
 }
 
@@ -2416,66 +2433,66 @@ process Nodevember.Days.OrbitAngles {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1521,271  name=Bewegung  color=3
-        pad `comment way`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Mouse Right@Update`#2  460,208
-        input `Mouse Right@Update`  586,208
-        pad `this.Was Down`  762,208
-        input `Mouse Position@Update`#2  791,208
-        pad `this.Last Mouse`  998,208
-        input `Mouse Position@Update`  1263,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1521,271  name=Bewegung  color=3
+        comment way  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Mouse Right`@Update#2  460,208
+        input `Mouse Right`@Update  586,208
+        pad this.`Was Down`  762,208
+        input `Mouse Position`@Update#2  791,208
+        pad this.`Last Mouse`  998,208
+        input `Mouse Position`@Update  1263,208
         pad startPitch  1455,208,35,15  comment=startPitch
-        pad `this.Was Down`#2  460,232
+        pad this.`Was Down`#2  460,232
         node dragging  584,232,181,19
         node way  789,232,212,19
-        pad `this.Last Mouse`#2  1263,232
-        pad `this.Pitch`  1457,237
-        input `Stick@Update`  1027,247
-        input `Delta@Update`  1094,247
+        pad this.`Last Mouse`#2  1263,232
+        pad this.Pitch  1457,237
+        input Stick@Update  1027,247
+        input Delta@Update  1094,247
         node drag  584,271,210,19
         node push  1025,271,72,19
         node dragTurn  584,310,65,19
         node stickTurn  1025,310,65,19
         node both  584,349,446,19
         node turn  584,388,520,19
-        frame `frame#2`  10,467,1521,352  name=Drehung  color=7
-        pad `comment alone`  20,513,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Idle@Update`  570,513
+        frame #2  10,467,1521,352  name=Drehung  color=7
+        comment alone  20,513,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Idle@Update  570,513
         node alone  568,537,65,19
-        input `Delta@Update`#2  649,552
+        input Delta@Update#2  649,552
         node slow  568,576,84,19
-        pad `this.Yaw`  492,591
+        pad this.Yaw  492,591
         node yaw  490,615,83,19
-        input `Home@Update`  392,630
+        input Home@Update  392,630
         node yawHome  390,654,205,19
-        pad `this.Yaw`#2  449,687
+        pad this.Yaw#2  449,687
         node shifted  390,707,65,19
         node cycle  390,746,65,19
-        output `Yaw@Update`  392,785
-        frame `frame#3`  10,853,1521,274  name=Neigung  color=9
-        pad `comment pitch`  20,899,300,39  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Pitch`#2  1041,899
+        output Yaw@Update  392,785
+        frame #3  10,853,1521,274  name=Neigung  color=9
+        comment pitch  20,899,300,39  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Pitch#2  1041,899
         node pitch  1039,923,65,19
-        input `Home@Update`#2  928,938
+        input Home@Update#2  928,938
         node pitchHome  926,962,230,19
         node limited  926,1001,65,19
-        pad `this.Pitch`#3  997,1034
+        pad this.Pitch#3  997,1034
         node lower  926,1054,65,19
-        output `Pitch@Update`  928,1093
-        link `this.Was Down`#2 <- `Mouse Right@Update`
-        link `dragging.Input 2` <- `this.Was Down`
-        link `way.Input` <- `Mouse Position@Update`#2
-        link `way.Input 2` <- `this.Last Mouse`
-        link `this.Last Mouse`#2 <- `Mouse Position@Update`
-        link `this.Pitch` <- startPitch
-        link `slow.Input 2` <- `Delta@Update`#2
-        link `yaw.Input` <- `this.Yaw`
-        link `this.Yaw`#2 <- yawHome
-        link `pitch.Input` <- `this.Pitch`#2
-        link `pitchHome.Condition` <- `Home@Update`#2
-        link `this.Pitch`#3 <- limited
+        output Pitch@Update  928,1093
+        link this.`Was Down`#2 <- `Mouse Right`@Update
+        link dragging.`Input 2` <- this.`Was Down`
+        link way.Input <- `Mouse Position`@Update#2
+        link way.`Input 2` <- this.`Last Mouse`
+        link this.`Last Mouse`#2 <- `Mouse Position`@Update
+        link this.Pitch <- startPitch
+        link slow.`Input 2` <- Delta@Update#2
+        link yaw.Input <- this.Yaw
+        link this.Yaw#2 <- yawHome
+        link pitch.Input <- this.Pitch#2
+        link pitchHome.Condition <- Home@Update#2
+        link this.Pitch#3 <- limited
     }
 }
 
@@ -2501,27 +2518,27 @@ process Nodevember.Days.IdleTime {
     }
 
     layout {
-        pad `comment left`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Left Stick@Update`  42,109
-        input `Right Stick@Update`  149,109
-        input `Mouse Wheel@Update`  257,109
+        comment left  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `Left Stick`@Update  42,109
+        input `Right Stick`@Update  149,109
+        input `Mouse Wheel`@Update  257,109
         node left  40,133,65,19
         node right  147,133,65,19
         node still  255,133,65,19
         node leftMoved  40,172,65,19
         node rightMoved  147,172,65,19
         node wheel  255,172,65,19
-        input `Buttons@Update`  364,187
-        pad `this.Idle`  489,187
-        input `Delta@Update`  549,187
+        input Buttons@Update  364,187
+        pad this.Idle  489,187
+        input Delta@Update  549,187
         node touched  40,211,327,19
         node longer  487,211,65,19
         node idle  40,250,720,19
-        pad `this.Idle`#2  105,283
+        pad this.Idle#2  105,283
         node isIdle  40,303,65,19
-        output `Is Idle@Update`  42,342
-        link `longer.Input` <- `this.Idle`
-        link `this.Idle`#2 <- idle
+        output `Is Idle`@Update  42,342
+        link longer.Input <- this.Idle
+        link this.Idle#2 <- idle
     }
 }
 
@@ -2557,40 +2574,40 @@ process Nodevember.Days.FurnitureActions {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1038,328  name=Werfen  color=3
-        pad `comment squeezed`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Trigger@Update`  459,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1038,328  name=Werfen  color=3
+        comment squeezed  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Trigger`@Update  459,155
         node squeezed  457,179,65,19
-        input `Mouse Left@Update`  942,216
+        input `Mouse Left`@Update  942,216
         node trigger  457,218,65,19
-        input `X@Update`  399,233
+        input X@Update  399,233
         node click  940,240,65,19
         node byPad  397,257,65,19
-        pad `this.Mouse Aim`  816,287
+        pad this.`Mouse Aim`  816,287
         node throw1  397,296,195,19
         node padAim  710,311,214,19
-        output `Throw@Update`  437,329
+        output Throw@Update  437,329
         node aim  710,350,235,19
-        output `Mouse Aim@Update`  750,383
-        pad `this.Mouse Aim`#2  712,403
-        frame `frame#2`  10,471,1038,235  name=`Neu, rütteln, aufräumen`  color=7
-        input `A@Update`  594,517
-        input `Mouse Middle@Update`  675,517
-        input `Y@Update`  788,517
-        input `B@Update`  915,517
+        output `Mouse Aim`@Update  750,383
+        pad this.`Mouse Aim`#2  712,403
+        frame #2  10,471,1038,235  name=`Neu, rütteln, aufräumen`  color=7
+        input A@Update  594,517
+        input `Mouse Middle`@Update  675,517
+        input Y@Update  788,517
+        input B@Update  915,517
         node aEdge  592,541,65,19
         node middle  673,541,65,19
         node yEdge  786,541,65,19
         node bEdge  913,541,65,19
-        output `Shake@Update`  826,574
+        output Shake@Update  826,574
         node chair  592,580,86,19
-        output `Reset@Update`  915,580
-        output `New Chair@Update`  632,613
+        output Reset@Update  915,580
+        output `New Chair`@Update  632,613
         node any  397,633,394,19
-        output `Any@Update`  399,672
-        link `padAim.Input` <- `this.Mouse Aim`
-        link `this.Mouse Aim`#2 <- aim
+        output Any@Update  399,672
+        link padAim.Input <- this.`Mouse Aim`
+        link this.`Mouse Aim`#2 <- aim
     }
 }
 
@@ -2624,19 +2641,19 @@ process Nodevember.Days.InnerWalls {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
         pad tries  40,162,35,15  comment=tries
-        input `Seed@Update`  520,162
+        input Seed@Update  520,162
         pad noWalls  230,172,35,33  comment=noWalls
         node first  518,186,65,19
         pad none  1034,190,35,15  comment=none
-        input `Root@Update`  374,197
-        input `Height@Update`  667,197
-        input `Partitions@Update`  874,197
+        input Root@Update  374,197
+        input Height@Update  667,197
+        input Partitions@Update  874,197
         region loop  180,221,1064,233 {
-            border `acc1@top`  1036,227
-            border `acc2@top`  232,227
+            border acc1@top  1036,227
+            border acc2@top  232,227
             input Index  600,251
             node draw  518,275,84,19
             node wanted  812,275,65,19
@@ -2644,10 +2661,10 @@ process Nodevember.Days.InnerWalls {
             node one  1166,370,65,19
             node more  230,409,146,19
             node next  1034,409,137,19
-            border `acc1@bottom`  1002,448
-            border `acc2@bottom`  198,448
+            border acc1@bottom  1002,448
+            border acc2@bottom  198,448
         }
-        output `Walls@Update`  198,476
+        output Walls@Update  198,476
     }
 }
 
@@ -2672,22 +2689,22 @@ process Nodevember.Days.OuterWalls {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Height@Update`  601,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Height@Update  601,162
         pad centers  244,172,35,33  comment=centers
         pad sizes  430,172,35,33  comment=sizes
         node tall  569,186,65,19
-        input `Root@Update`  61,197
+        input Root@Update  61,197
         region walls  40,221,546,114 {
-            border `input@top`  246,227
-            border `input2@top`  432,227
+            border input@top  246,227
+            border input2@top  432,227
             node at  244,251,156,19
             node whole  430,251,144,19
             node slab  59,290,376,19
-            border `result@bottom`  61,329
+            border result@bottom  61,329
         }
-        output `Walls@Update`  61,357
+        output Walls@Update  61,357
     }
 }
 
@@ -2713,25 +2730,25 @@ process Nodevember.Days.KickPiece {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Piece@Update`  42,162
-        node split  40,186,220,19
-        input `Direction@Update`  346,186
-        node higher  344,210,65,19
-        input `Speed@Update`  440,225
-        node push  344,249,65,19
-        node strength  438,249,84,19
-        node center  684,249,65,19
-        input `Apply@Update`  276,264
-        input `Point@Update`  606,264
-        node awake  83,288,196,19
-        node impulse  344,288,100,19
-        node offset  604,288,144,19
-        input `Apply@Update`#2  866,303
-        node struck  83,327,786,19
-        output `Done@Update`  85,366
-        link `struck.Apply` <- `Apply@Update`#2
+        comment #1  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  100,144,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Piece@Update  367,248
+        node split  365,283,220,19
+        input Direction@Update  365,343
+        node higher  363,378,65,19
+        input Speed@Update  460,392
+        node push  363,427,65,19
+        node strength  458,427,84,19
+        node center  703,427,65,19
+        input Apply@Update  296,441
+        input Point@Update  626,441
+        node awake  103,476,196,19
+        node impulse  363,476,100,19
+        node offset  624,476,144,19
+        input Apply@Update#2  886,490
+        node struck  103,525,786,19
+        output Done@Update  105,579
+        link struck.Apply <- Apply@Update#2
     }
 }
 
@@ -2755,23 +2772,23 @@ process Nodevember.Days.WallSpot {
 
     layout {
         manualsignatures[Update]
-        pad `comment xSide`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `X Roll@Update`  282,109
-        input `Z Roll@Update`  424,109
+        comment xSide  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input `X Roll`@Update  282,109
+        input `Z Roll`@Update  424,109
         node xSide  280,133,65,19
         node zSide  422,133,65,19
-        input `Room@Update`  361,148
-        input `Room@Update`#2  503,148
-        input `Height@Update`  143,161
+        input Room@Update  361,148
+        input Room@Update#2  503,148
+        input Height@Update  143,161
         node x  280,172,84,19
         node z  422,172,84,19
         node half  141,185,65,19
         node flat  280,211,147,19
         node center  50,224,187,19
         node distance  280,250,65,19
-        output `Center@Update`  52,263
-        output `Distance@Update`  282,289
-        link `z.Input 2` <- `Room@Update`#2
+        output Center@Update  52,263
+        output Distance@Update  282,289
+        link z.`Input 2` <- Room@Update#2
     }
 }
 
@@ -2798,23 +2815,23 @@ process Nodevember.Days.ShakeForce {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  272,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  272,162
         node draws  230,186,65,19
         node first  230,225,65,19
         node second  50,236,65,19
-        input `Mass@Update`#2  133,251
+        input Mass@Update#2  133,251
         node wide  230,264,65,19
         node centered  50,275,65,19
         node weak  131,275,65,19
         node up  230,303,65,19
         node spin  50,314,86,19
-        input `Mass@Update`  333,318
+        input Mass@Update  333,318
         node lift  230,342,106,19
-        output `Spin@Update`  52,353
-        output `Lift@Update`  232,381
-        link `weak.Input` <- `Mass@Update`#2
+        output Spin@Update  52,353
+        output Lift@Update  232,381
+        link weak.Input <- Mass@Update#2
     }
 }
 
@@ -2838,20 +2855,20 @@ process Nodevember.Days.PartMass {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Finish@Update`  235,179
-        input `Finish@Update`#2  316,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Finish@Update  235,179
+        input Finish@Update#2  316,179
         node isFabric  233,203,65,19
         node isLight  314,203,65,19
         node soft  233,242,86,19
-        input `Size@Update`  83,250
+        input Size@Update  83,250
         node xyz  81,274,65,19
         node density  233,281,65,19
         node raw  50,320,188,19
         node mass  50,359,65,19
-        output `Mass@Update`  52,398
-        link `isLight.Input` <- `Finish@Update`#2
+        output Mass@Update  52,398
+        link isLight.Input <- Finish@Update#2
     }
 }
 
@@ -2877,21 +2894,21 @@ process Nodevember.Days.PieceWay {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Piece@Update`  176,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Piece@Update  176,162
         node split  174,186,150,19
         node transform  174,225,65,19
-        output `Dimensions@Update`  487,238
+        output Dimensions@Update  487,238
         node position  234,264,65,19
-        input `Spot@Update`  356,279
+        input Spot@Update  356,279
         node way  294,303,65,19
         node place  50,316,65,19
         node xyz  294,342,100,19
-        output `Height@Update`  82,355
+        output Height@Update  82,355
         node flat  294,388,138,19
         node distance  294,427,65,19
-        output `Distance@Update`  296,466
+        output Distance@Update  296,466
     }
 }
 
@@ -2920,28 +2937,28 @@ process Nodevember.Days.SpotTry {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Try@Update`  436,162
-        input `Try@Update`#2  152,177
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Try@Update  436,162
+        input Try@Update#2  152,177
         node first  434,186,65,19
         node tryF  150,201,65,19
-        input `Draws@Update`  42,216
+        input Draws@Update  42,216
         node u1  40,240,84,19
         node grow  150,240,65,19
         node root  40,279,65,19
         node ring  150,279,65,19
         node second  434,279,65,19
-        input `Radius@Update`  261,294
-        input `Draws@Update`#2  367,294
+        input Radius@Update  261,294
+        input Draws@Update#2  367,294
         node distance  40,318,224,19
         node u2  365,318,74,19
         node arm  40,357,65,19
         node turn  335,357,65,19
         node spot  40,396,300,19
-        output `Spot@Update`  42,435
-        link `tryF.Input` <- `Try@Update`#2
-        link `u2.Input` <- `Draws@Update`#2
+        output Spot@Update  42,435
+        link tryF.Input <- Try@Update#2
+        link u2.Input <- Draws@Update#2
     }
 }
 
@@ -2964,19 +2981,19 @@ process Nodevember.Days.ChairPad {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Wildness@Update`  123,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Wildness@Update  123,162
         node more  121,186,65,19
-        input `Rolls@Update`  42,201
-        input `Size@Update`  211,201
+        input Rolls@Update  42,201
+        input Size@Update  211,201
         node dice  40,225,65,19
         node chance  121,225,65,19
         node cushion  209,225,105,19
         node isOn  40,264,86,19
         node one  209,264,65,19
         node parts  40,303,174,19
-        output `Parts@Update`  42,342
+        output Parts@Update  42,342
     }
 }
 
@@ -3019,14 +3036,14 @@ process Nodevember.Days.ChairArms {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1359,332  name=Auflage  color=3
-        pad `comment size`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Rolls@Update`  1276,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1359,332  name=Auflage  color=3
+        comment size  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Rolls@Update  1276,208
         node heightRoll  1274,232,65,19
         node higher  1274,271,65,19
-        input `Size@Update`  1142,284
+        input Size@Update  1142,284
         node size  1140,308,100,19
         node above  1274,310,65,19
         node y  1050,360,65,19
@@ -3036,8 +3053,8 @@ process Nodevember.Days.ChairArms {
         node x  717,410,65,19
         node restY  868,410,65,19
         node rests  566,449,458,19
-        frame `frame#2`  10,528,1359,208  name=Stütze  color=7
-        pad `comment tall`  20,574,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,528,1359,208  name=Stütze  color=7
+        comment tall  20,574,300,39  valuebox[fontsize=9,stringtype=Comment]
         node tall  1110,574,65,19
         node halfTall  1110,613,65,19
         node halfDeep  1235,613,65,19
@@ -3045,17 +3062,17 @@ process Nodevember.Days.ChairArms {
         node postY  1050,652,65,19
         node postZ  1235,652,65,19
         node posts  922,691,318,19
-        frame `frame#3`  10,770,1359,260  name=Würfel  color=9
-        input `Wildness@Update`  473,816
+        frame #3  10,770,1359,260  name=Würfel  color=9
+        input Wildness@Update  473,816
         node more  471,840,65,19
-        input `Rolls@Update`#2  392,855
+        input Rolls@Update#2  392,855
         node dice  390,879,65,19
         node chance  471,879,65,19
         node isOn  390,918,86,19
         node both  566,918,361,19
         node parts  390,957,181,19
-        output `Parts@Update`  392,996
-        link `dice.Input` <- `Rolls@Update`#2
+        output Parts@Update  392,996
+        link dice.Input <- Rolls@Update#2
     }
 }
 
@@ -3076,26 +3093,26 @@ process Nodevember.Days.MirrorPart {
 
     layout {
         manualsignatures[Update]
-        pad `comment minus`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `X@Update`  105,109
+        comment minus  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input X@Update  105,109
         node minus  103,133,65,19
-        input `Y@Update`  184,148
-        input `Z@Update`  263,148
-        input `X@Update`#2  371,148
-        input `Y@Update`#2  413,148
-        input `Z@Update`#2  456,148
+        input Y@Update  184,148
+        input Z@Update  263,148
+        input X@Update#2  371,148
+        input Y@Update#2  413,148
+        input Z@Update#2  456,148
         node leftAt  103,172,163,19
         node rightAt  369,172,90,19
-        input `Size@Update`  42,187
-        input `Size@Update`#2  308,187
+        input Size@Update  42,187
+        input Size@Update#2  308,187
         node left  40,211,131,19
         node right  306,211,131,19
         node parts  40,250,270,19
-        output `Parts@Update`  42,289
-        link `rightAt.X` <- `X@Update`#2
-        link `rightAt.Y` <- `Y@Update`#2
-        link `rightAt.Z` <- `Z@Update`#2
-        link `right.Size` <- `Size@Update`#2
+        output Parts@Update  42,289
+        link rightAt.X <- X@Update#2
+        link rightAt.Y <- Y@Update#2
+        link rightAt.Z <- Z@Update#2
+        link right.Size <- Size@Update#2
     }
 }
 
@@ -3125,19 +3142,19 @@ process Nodevember.Days.ChairBraces {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Update`  338,162
-        input `Thickness@Update`  243,174
-        input `Rolls@Update`  552,174
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Update  338,162
+        input Thickness@Update  243,174
+        input Rolls@Update  552,174
         node size  336,186,65,19
         node legs  241,198,65,19
         node heightRoll  550,198,65,19
-        input `Thickness@Update`#2  417,213
+        input Thickness@Update#2  417,213
         node length  181,237,65,19
         node wide  336,237,84,19
         node higher  550,237,65,19
-        input `Rolls@Update`#2  42,252
+        input Rolls@Update#2  42,252
         node dice  40,276,65,19
         node brace  121,276,65,19
         node x  336,276,65,19
@@ -3145,9 +3162,9 @@ process Nodevember.Days.ChairBraces {
         node isOn  40,315,65,19
         node pair  121,315,649,19
         node parts  40,354,86,19
-        output `Parts@Update`  42,393
-        link `wide.Input 2` <- `Thickness@Update`#2
-        link `dice.Input` <- `Rolls@Update`#2
+        output Parts@Update  42,393
+        link wide.`Input 2` <- Thickness@Update#2
+        link dice.Input <- Rolls@Update#2
     }
 }
 
@@ -3171,25 +3188,25 @@ process Nodevember.Days.SlatPlace {
 
     layout {
         manualsignatures[Update]
-        pad `comment i`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Index@Update`  105,109
-        input `Height@Update`  186,109
+        comment i  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Index@Update  105,109
+        input Height@Update  186,109
         node i  103,133,65,19
         node step  184,133,65,19
         node down  103,172,86,19
-        input `Back@Update`  42,187
+        input Back@Update  42,187
         node top  40,211,68,19
-        input `Height@Update`#2  265,226
-        input `Height@Update`#3  341,226
+        input Height@Update#2  265,226
+        input Height@Update#3  341,226
         node bottom  40,250,228,19
         node half  339,250,65,19
-        input `Lowest@Update`  510,283
+        input Lowest@Update  510,283
         node y  40,289,304,19
         node fits  448,307,65,19
-        output `Y@Update`  42,328
-        output `Fits@Update`  450,346
-        link `bottom.Input 2` <- `Height@Update`#2
-        link `half.Input` <- `Height@Update`#3
+        output Y@Update  42,328
+        output Fits@Update  450,346
+        link bottom.`Input 2` <- Height@Update#2
+        link half.Input <- Height@Update#3
     }
 }
 
@@ -3238,24 +3255,24 @@ process Nodevember.Days.ChairBack {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1469,349  name=Anzahl  color=3
-        input `Wildness@Update`  480,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1469,349  name=Anzahl  color=3
+        input Wildness@Update  480,225
         node double  478,249,65,19
         node extra  478,288,65,19
         node most  478,327,65,19
-        input `Rolls@Update`  399,342
+        input Rolls@Update  399,342
         node dice  397,366,65,19
         node mostF  478,366,65,19
         node many  397,405,86,19
         node floor  397,444,65,19
         node count  397,483,65,19
-        frame `frame#2`  10,562,1469,243  name=`Maße einer Leiste`  color=7
-        input `Rolls@Update`#2  1070,608
+        frame #2  10,562,1469,243  name=`Maße einer Leiste`  color=7
+        input Rolls@Update#2  1070,608
         node heightRoll  1068,632,65,19
-        input `Size@Update`  1151,640
-        input `Thickness@Update`  780,659
+        input Size@Update  1151,640
+        input Thickness@Update  780,659
         node size  1149,664,150,19
         node higher  1068,671,65,19
         node posts  778,683,65,19
@@ -3265,22 +3282,22 @@ process Nodevember.Days.ChairBack {
         node slat  718,761,334,19
         node lowest  1222,761,65,19
         node z  1385,761,65,19
-        frame `frame#3`  10,839,1469,405  name=Leisten  color=9
-        pad `comment none`  20,885,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,839,1469,405  name=Leisten  color=9
+        comment none  20,885,300,39  valuebox[fontsize=9,stringtype=Comment]
         pad none  446,886,35,33  comment=none
-        input `Back@Update`  1316,911
+        input Back@Update  1316,911
         region loop  429,935,973,255 {
-            border `acc1@top`  448,941
+            border acc1@top  448,941
             input Index  1249,965
             node place  1068,989,251,19
             node position  752,1028,637,19
             node part  718,1067,73,19
             node longer  658,1106,65,19
             node next  578,1145,85,19
-            border `acc1@bottom`  448,1184
+            border acc1@bottom  448,1184
         }
-        output `Parts@Update`  448,1212
-        link `heightRoll.Input` <- `Rolls@Update`#2
+        output Parts@Update  448,1212
+        link heightRoll.Input <- Rolls@Update#2
     }
 }
 
@@ -3322,23 +3339,23 @@ process Nodevember.Days.ChairSeat {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,981,370  name=`Anzahl und Tiefe`  color=3
-        pad `comment dice`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Rolls@Update`  392,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,981,370  name=`Anzahl und Tiefe`  color=3
+        comment dice  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Rolls@Update  392,208
         node dice  390,232,65,19
         node four  390,271,65,19
         node floor  390,310,65,19
-        input `Size@Update`  491,337
+        input Size@Update  491,337
         node count  390,349,65,19
         node size  489,361,220,19
         node room  806,409,65,19
         node countF  896,409,65,19
         node step  806,448,96,19
         node depth  806,487,65,19
-        frame `frame#2`  10,566,981,430  name=Bretter  color=7
-        pad `comment board`  20,612,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,566,981,430  name=Bretter  color=7
+        comment board  20,612,300,39  valuebox[fontsize=9,stringtype=Comment]
         node halfBoard  806,612,65,19
         node halfRoom  896,612,65,19
         node board  426,651,65,19
@@ -3351,9 +3368,9 @@ process Nodevember.Days.ChairSeat {
             node z  678,818,133,19
             node position  516,857,167,19
             node part  426,896,185,19
-            border `result@bottom`  428,935
+            border result@bottom  428,935
         }
-        output `Parts@Update`  428,963
+        output Parts@Update  428,963
     }
 }
 
@@ -3379,31 +3396,31 @@ process Nodevember.Days.ChairLeg {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Update`  322,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Update  322,162
         node size  320,186,65,19
-        input `Thickness@Update`#2  401,219
-        input `Thickness@Update`#3  838,219
+        input Thickness@Update#2  401,219
+        input Thickness@Update#3  838,219
         node wide  320,243,84,19
         node deep  776,243,65,19
-        input `Side@Update`  494,258
-        input `Height@Update`#2  686,258
-        input `Front@Update`  930,258
+        input Side@Update  494,258
+        input Height@Update#2  686,258
+        input Front@Update  930,258
         node x  320,282,348,19
         node y  684,282,65,19
         node z  776,282,310,19
-        input `Thickness@Update`  42,297
-        input `Height@Update`  135,297
-        input `Thickness@Update`#4  227,297
+        input Thickness@Update  42,297
+        input Height@Update  135,297
+        input Thickness@Update#4  227,297
         node leg  40,321,190,19
         node position  320,321,460,19
         node part  40,360,565,19
-        output `Part@Update`  42,399
-        link `wide.Input 2` <- `Thickness@Update`#2
-        link `deep.Input 2` <- `Thickness@Update`#3
-        link `y.Input` <- `Height@Update`#2
-        link `leg.Z` <- `Thickness@Update`#4
+        output Part@Update  42,399
+        link wide.`Input 2` <- Thickness@Update#2
+        link deep.`Input 2` <- Thickness@Update#3
+        link y.Input <- Height@Update#2
+        link leg.Z <- Thickness@Update#4
     }
 }
 
@@ -3444,48 +3461,48 @@ process Nodevember.Days.ChairFrame {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1535,364  name=Beine  color=3
-        pad `comment size`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1535,364  name=Beine  color=3
+        comment size  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
         node sides  488,208,65,19
-        input `Size@Update`  1210,208
+        input Size@Update  1210,208
         node size  1208,232,65,19
         node under  646,295,65,19
-        input `Size@Update`#2  411,306
-        input `Thickness@Update`  727,306
-        input `Size@Update`#3  822,306
-        input `Back@Update`  1042,306
-        input `Thickness@Update`#2  1115,306
+        input Size@Update#2  411,306
+        input Thickness@Update  727,306
+        input Size@Update#3  822,306
+        input Back@Update  1042,306
+        input Thickness@Update#2  1115,306
         region legs  390,330,740,130 {
-            border `side@top`  490,336
+            border side@top  490,336
             node front  409,376,321,19
             node rear  820,376,298,19
             node pair  409,415,416,19
-            border `result2@bottom`  411,454
-            link `front.Size` <- `Size@Update`#2
-            link `rear.Size` <- `Size@Update`#3
-            link `rear.Thickness` <- `Thickness@Update`#2
+            border result2@bottom  411,454
+            link front.Size <- Size@Update#2
+            link rear.Size <- Size@Update#3
+            link rear.Thickness <- Thickness@Update#2
         }
         node allLegs  409,482,65,19
-        frame `frame#2`  10,560,1535,368  name=Zargen  color=7
-        pad `comment railSize`  20,606,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,560,1535,368  name=Zargen  color=7
+        comment railSize  20,606,300,39  valuebox[fontsize=9,stringtype=Comment]
         node half  1268,607,65,19
         node ends  1451,607,65,19
-        input `Thickness@Update`#3  1349,622
+        input Thickness@Update#3  1349,622
         node railSize  1011,646,65,19
         node railY  1180,646,65,19
         node inner  1268,646,163,19
         region rails  992,681,481,153 {
-            border `input2@top`  1453,687
+            border input2@top  1453,687
             node z  1268,711,188,19
             node position  1092,750,181,19
             node rail  1011,789,167,19
-            border `result@bottom`  1013,828
+            border result@bottom  1013,828
         }
         node parts  409,856,607,19
-        output `Parts@Update`  411,895
-        link `inner.Input 2` <- `Thickness@Update`#3
+        output Parts@Update  411,895
+        link inner.`Input 2` <- Thickness@Update#3
     }
 }
 
@@ -3519,32 +3536,32 @@ process Nodevember.Days.ChairMeasure {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,866,248  name=`Breite, Sitzhöhe, Tiefe`  color=3
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,866,269  name=`Breite, Sitzhöhe, Tiefe`  color=3
         pad wider  654,225,35,43  comment=wider
-        input `Wildness@Update`  783,258
+        input Wildness@Update  783,258
         node wild  654,282,132,19
         node high  654,321,65,19
-        input `Seed@Update`  592,336
+        input Seed@Update  592,336
         node roll  590,360,100,19
-        output `Size@Update`  630,393
-        output `Rolls@Update`  776,393
-        frame `frame#2`  10,461,866,260  name=Lehne  color=7
-        input `Wildness@Update`#2  574,507
+        output Size@Update  592,414
+        output Rolls@Update  709,414
+        frame #2  10,461,866,260  name=Lehne  color=7
+        input Wildness@Update#2  574,507
         node taller  572,531,65,19
         node backRoll  491,570,65,19
         node range  572,570,65,19
         node size  400,609,65,19
         node more  491,609,86,19
         node back  430,648,127,19
-        output `Back@Update`  432,687
-        frame `frame#3`  10,755,866,197  name=`Dicke der Beine`  color=9
+        output Back@Update  432,687
+        frame #3  10,755,866,197  name=`Dicke der Beine`  color=9
         node thickRoll  685,801,65,19
         node thicker  685,840,65,19
         node thickness  685,879,65,19
-        output `Thickness@Update`  687,918
-        link `taller.Input` <- `Wildness@Update`#2
+        output Thickness@Update  687,918
+        link taller.Input <- Wildness@Update#2
     }
 }
 
@@ -3582,21 +3599,21 @@ process Nodevember.Days.CabinetShelves {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,850,271  name=`Anzahl und Abstand`  color=3
-        input `Roll@Update`  767,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,850,271  name=`Anzahl und Abstand`  color=3
+        input Roll@Update  767,208
         node three  765,232,65,19
         node floor  765,271,65,19
-        input `Size@Update`  656,286
+        input Size@Update  656,286
         node size  654,310,65,19
         node gaps  765,310,65,19
         node count  400,327,65,19
         node room  684,349,65,19
         node gapsF  765,349,65,19
         node step  684,388,86,19
-        frame `frame#2`  10,467,850,539  name=Bretter  color=7
-        input `Size@Update`#2  487,513
+        frame #2  10,467,850,539  name=Bretter  color=7
+        input Size@Update#2  487,513
         node board  485,537,65,19
         node boardXYZ  485,576,65,19
         node thin  455,622,95,19
@@ -3608,10 +3625,10 @@ process Nodevember.Days.CabinetShelves {
             node y  596,828,65,19
             node position  566,867,65,19
             node part  455,906,227,19
-            border `result@bottom`  457,945
+            border result@bottom  457,945
         }
-        output `Parts@Update`  457,973
-        link `board.Input` <- `Size@Update`#2
+        output Parts@Update  457,973
+        link board.Input <- Size@Update#2
     }
 }
 
@@ -3640,28 +3657,28 @@ process Nodevember.Days.FurnitureLegs {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Update`  678,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Update  678,162
         node size  676,186,65,19
-        input `Thickness@Update`  584,214
-        input `Thickness@Update`#2  833,214
+        input Thickness@Update  584,214
+        input Thickness@Update#2  833,214
         node leg  582,238,254,19
         node halfHeight  956,238,65,19
-        input `Size@Update`#2  510,253
+        input Size@Update#2  510,253
         pad corners  367,263,35,33  comment=corners
         node inner  508,277,78,19
         node up  926,277,65,19
         region legs  40,312,903,153 {
-            border `input@top`  369,318
+            border input@top  369,318
             node side  367,342,146,19
             node position  367,381,564,19
             node part  59,420,621,19
-            border `result@bottom`  61,459
+            border result@bottom  61,459
         }
-        output `Parts@Update`  61,487
-        link `leg.Z` <- `Thickness@Update`#2
-        link `inner.Input` <- `Size@Update`#2
+        output Parts@Update  61,487
+        link leg.Z <- Thickness@Update#2
+        link inner.Input <- Size@Update#2
     }
 }
 
@@ -3687,25 +3704,25 @@ process Nodevember.Days.Board {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Size@Update`#2  42,179
-        input `To Share@Update`  103,179
-        input `Size@Update`  329,201
-        input `From Share@Update`  390,201
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Size@Update#2  42,179
+        input `To Share`@Update  103,179
+        input Size@Update  329,201
+        input `From Share`@Update  390,201
         node toScaled  40,203,66,19
-        input `To Add@Update`  190,218
+        input `To Add`@Update  190,218
         node fromScaled  327,225,66,19
-        input `From Add@Update`  489,240
+        input `From Add`@Update  489,240
         node to  40,242,153,19
         node from  327,264,165,19
         node sum  327,303,264,19
         node size  40,342,239,19
         node middle  327,342,65,19
-        input `Finish@Update`  616,357
+        input Finish@Update  616,357
         node part  40,381,579,19
-        output `Part@Update`  42,420
-        link `toScaled.Input` <- `Size@Update`#2
+        output Part@Update  42,420
+        link toScaled.Input <- Size@Update#2
     }
 }
 
@@ -3734,28 +3751,28 @@ process Nodevember.Days.RollSize {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`  470,179
-        node rolls  428,203,65,19
-        output `Rolls@Update`  468,236
-        node second  428,256,65,19
-        node third  547,263,65,19
-        input `Depth First@Update`#2  311,290
-        input `Depth First@Update`  630,290
-        node x  228,314,65,19
-        node y  309,314,243,19
-        node z  628,314,240,19
-        input `High@Update`  102,329
-        input `Low@Update`  163,329
-        node range  100,353,66,19
-        node roll  228,353,405,19
-        node more  100,392,133,19
-        input `Low@Update`#2  42,407
-        node size  40,431,65,19
-        output `Size@Update`  42,470
-        link `y.Condition` <- `Depth First@Update`#2
-        link `size.Input` <- `Low@Update`#2
+        comment #1  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  100,144,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update  527,265
+        node rolls  485,300,65,19
+        output Rolls@Update  487,354
+        node second  803,395,65,19
+        input `Depth First`@Update  493,400
+        node third  729,430,65,19
+        node y  491,457,243,19
+        node x  291,485,65,19
+        input `Depth First`@Update#2  693,490
+        node z  691,525,240,19
+        input High@Update  165,539
+        input Low@Update#2  226,539
+        node range  163,574,66,19
+        node roll  291,574,405,19
+        node more  163,623,133,19
+        input Low@Update  105,637
+        node size  103,672,65,19
+        output Size@Update  105,726
+        link z.Condition <- `Depth First`@Update#2
+        link range.`Input 2` <- Low@Update#2
     }
 }
 
@@ -3781,17 +3798,17 @@ process Nodevember.Days.FurniturePlan {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`#2  255,162
-        input `Seed@Update`#3  129,182
-        input `Wildness@Update`  191,182
-        input `Seed@Update`#4  336,182
-        input `Seed@Update`  417,182
-        input `Seed@Update`#5  498,182
-        input `Seed@Update`#6  579,182
-        input `Seed@Update`#7  660,182
-        input `Seed@Update`#8  741,182
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update#2  255,162
+        input Seed@Update#3  129,182
+        input Wildness@Update  191,182
+        input Seed@Update#4  336,182
+        input Seed@Update  417,182
+        input Seed@Update#5  498,182
+        input Seed@Update#6  579,182
+        input Seed@Update#7  660,182
+        input Seed@Update#8  741,182
         node chair  127,206,66,19
         node armchair  253,206,65,19
         node cabinet  334,206,65,19
@@ -3800,16 +3817,16 @@ process Nodevember.Days.FurniturePlan {
         node table  577,206,65,19
         node television  658,206,65,19
         node lamp  739,206,65,19
-        input `Kind@Update`  42,221
+        input Kind@Update  42,221
         node parts  40,245,704,19
-        output `Parts@Update`  42,284
-        link `chair.Seed` <- `Seed@Update`#3
-        link `armchair.Seed` <- `Seed@Update`#2
-        link `cabinet.Seed` <- `Seed@Update`#4
-        link `stool.Seed` <- `Seed@Update`#5
-        link `table.Seed` <- `Seed@Update`#6
-        link `television.Seed` <- `Seed@Update`#7
-        link `lamp.Seed` <- `Seed@Update`#8
+        output Parts@Update  42,284
+        link chair.Seed <- Seed@Update#3
+        link armchair.Seed <- Seed@Update#2
+        link cabinet.Seed <- Seed@Update#4
+        link stool.Seed <- Seed@Update#5
+        link table.Seed <- Seed@Update#6
+        link television.Seed <- Seed@Update#7
+        link lamp.Seed <- Seed@Update#8
     }
 }
 
@@ -3848,31 +3865,31 @@ process Nodevember.Days.FurnitureDice {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,969,207  name=Zufall  color=3
-        pad `comment scaled`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Counter@Update`  664,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,969,207  name=Zufall  color=3
+        comment scaled  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Counter@Update  664,155
         node scaled  662,179,65,19
         node drawSeed  662,218,65,19
-        output `Draw Seed@Update`  702,251
+        output `Draw Seed`@Update  702,251
         node draws  622,271,65,19
-        frame `frame#2`  10,350,969,236  name=`Sorte und Bauplan`  color=7
-        pad `comment roll`  20,396,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,350,969,236  name=`Sorte und Bauplan`  color=7
+        comment roll  20,396,300,56  valuebox[fontsize=9,stringtype=Comment]
         node roll  470,396,65,19
         node any  748,396,65,19
-        input `Chair@Update`  392,411
+        input Chair@Update  392,411
         node pick  390,435,84,19
         node big  748,435,65,19
-        input `Seed@Update`  831,450
-        input `Counter@Update`#2  892,450
-        output `Kind@Update`  392,474
+        input Seed@Update  831,450
+        input Counter@Update#2  892,450
+        output Kind@Update  392,474
         node other  748,474,65,19
         node chairSeed  829,474,66,19
-        input `Chair@Update`#2  669,489
+        input Chair@Update#2  669,489
         node design  667,513,167,19
-        output `Design Seed@Update`  669,552
-        frame `frame#3`  10,620,969,197  name=Drehung  color=9
-        pad `comment yawRoll`  20,666,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output `Design Seed`@Update  669,552
+        frame #3  10,620,969,197  name=Drehung  color=9
+        comment yawRoll  20,666,300,56  valuebox[fontsize=9,stringtype=Comment]
         node pitchRoll  400,666,65,19
         node yawRoll  511,666,65,19
         node tiltRoll  622,666,65,19
@@ -3880,9 +3897,9 @@ process Nodevember.Days.FurnitureDice {
         node yaw  511,705,65,19
         node tilt  622,705,85,19
         node rotation  400,744,227,19
-        output `Rotation@Update`  402,783
-        link `chairSeed.Input 2` <- `Counter@Update`#2
-        link `design.Condition` <- `Chair@Update`#2
+        output Rotation@Update  402,783
+        link chairSeed.`Input 2` <- Counter@Update#2
+        link design.Condition <- Chair@Update#2
     }
 }
 
@@ -3899,16 +3916,16 @@ process Nodevember.Days.PlaceAt {
     }
 
     layout {
-        pad `comment own`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Entity@Update`#2  40,109
-        input `Entity@Update`  134,109
-        output `Entity@Update`  40,133
+        comment own  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Entity@Update#2  40,109
+        input Entity@Update  134,109
+        output Entity@Update  40,133
         node own  132,133,65,19
-        input `Position@Update`  254,148
+        input Position@Update  254,148
         node placed  192,172,65,19
-        input `Rotation@Update`  340,187
+        input Rotation@Update  340,187
         node turned  192,211,151,19
-        link `Entity@Update` <- `Entity@Update`#2
+        link Entity@Update <- Entity@Update#2
     }
 }
 
@@ -3928,17 +3945,17 @@ process Nodevember.Days.HangUp {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Root@Update`  42,162
-        input `Entity@Update`#2  280,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Root@Update  42,162
+        input Entity@Update#2  280,162
         node rootTransform  40,186,65,19
-        output `Entity@Update`  280,186
-        input `Entity@Update`  183,201
+        output Entity@Update  280,186
+        input Entity@Update  183,201
         node children  100,225,65,19
         node own  181,225,65,19
         node hung  160,264,86,19
-        link `Entity@Update` <- `Entity@Update`#2
+        link Entity@Update <- Entity@Update#2
     }
 }
 
@@ -3975,42 +3992,42 @@ process Nodevember.Days.SpawnQueue {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1476,319  name=Warteschlange  color=3
-        pad `comment queued`  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Refill@Update`  716,225
-        pad `this.Queued`  847,225
-        input `Refill@Update`#2  1103,225
-        pad `this.Next Spawn`  1260,225
-        input `Time@Update`  1417,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1476,319  name=Warteschlange  color=3
+        comment queued  20,225,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Refill@Update  716,225
+        pad this.Queued  847,225
+        input Refill@Update#2  1103,225
+        pad this.`Next Spawn`  1260,225
+        input Time@Update  1417,225
         node queued  714,249,268,19
         node next  1101,249,319,19
-        input `Time@Update`#2  1000,271
+        input Time@Update#2  1000,271
         node waiting  714,295,65,19
         node isTime  998,295,78,19
         node chair  400,303,65,19
         node spawn  714,334,289,19
-        output `Chair@Update`  402,342
-        output `Spawn@Update`  754,367
+        output Chair@Update  402,342
+        output Spawn@Update  754,367
         node one  615,387,65,19
         node left  555,426,65,19
-        pad `this.Queued`#2  557,465
-        frame `frame#2`  10,532,1476,221  name=`Nächster Zeitpunkt`  color=7
-        pad `comment later`  20,578,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`#3  1184,579
+        pad this.Queued#2  557,465
+        frame #2  10,532,1476,221  name=`Nächster Zeitpunkt`  color=7
+        comment later  20,578,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update#3  1184,579
         node later  1101,603,65,19
         node soon  1182,603,65,19
         node after  1101,642,86,19
         node time2  714,681,392,19
-        pad `this.Next Spawn`#2  716,720
-        link `queued.Input` <- `this.Queued`
-        link `next.Condition` <- `Refill@Update`#2
-        link `next.Input` <- `this.Next Spawn`
-        link `isTime.Input` <- `Time@Update`#2
-        link `this.Queued`#2 <- left
-        link `soon.Input` <- `Time@Update`#3
-        link `this.Next Spawn`#2 <- time2
+        pad this.`Next Spawn`#2  716,720
+        link queued.Input <- this.Queued
+        link next.Condition <- Refill@Update#2
+        link next.Input <- this.`Next Spawn`
+        link isTime.Input <- Time@Update#2
+        link this.Queued#2 <- left
+        link soon.Input <- Time@Update#3
+        link this.`Next Spawn`#2 <- time2
     }
 }
 
@@ -4029,17 +4046,17 @@ process Nodevember.Days.PileLook {
     }
 
     layout {
-        pad `comment wood`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Wood@Update`  123,109
-        input `Fabric@Update`  204,109
-        input `Dark@Update`  285,109
-        input `Light@Update`  366,109
+        comment wood  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Wood@Update  123,109
+        input Fabric@Update  204,109
+        input Dark@Update  285,109
+        input Light@Update  366,109
         node wood  121,133,65,19
         node fabric  202,133,65,19
         node dark  283,133,65,19
         node light  364,133,65,19
         node all  40,172,491,19
-        output `Entity@Update`  42,211
+        output Entity@Update  42,211
     }
 }
 
@@ -4066,27 +4083,27 @@ process Nodevember.Days.RoomLook {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1327,115  name=Raum  color=3
-        pad `comment floor`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Floor@Update`  481,155
-        input `Ceiling@Update`  562,155
-        input `Walls@Update`  644,155
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1327,115  name=Raum  color=3
+        comment floor  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Floor@Update  481,155
+        input Ceiling@Update  562,155
+        input Walls@Update  644,155
         node floor  479,179,65,19
         node ceiling  560,179,65,19
         node walls  642,179,65,19
-        frame `frame#2`  10,258,1327,193  name=Licht  color=7
-        pad `comment copies`  20,304,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,258,1327,193  name=Licht  color=7
+        comment copies  20,304,300,56  valuebox[fontsize=9,stringtype=Comment]
         node glow  798,304,65,19
-        input `Panels@Update`  881,304
+        input Panels@Update  881,304
         node ambient  1021,304,85,19
         node sun  1122,304,185,19
         node copies  879,328,65,19
         node parts  879,367,65,19
         node panels  676,406,329,19
-        frame `frame#3`  10,485,1327,119  name=Zusammen  color=9
+        frame #3  10,485,1327,119  name=Zusammen  color=9
         node all  390,531,720,19
-        output `Entity@Update`  392,570
+        output Entity@Update  392,570
     }
 }
 
@@ -4106,15 +4123,15 @@ process Nodevember.Days.BoxCloud {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Boxes@Update`  294,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Boxes@Update  294,162
         node copies  292,186,65,19
-        input `Color@Update`  194,201
+        input Color@Update  194,201
         node surface  192,225,85,19
         node parts  292,225,65,19
         node box  40,264,409,19
-        output `Entity@Update`  42,303
+        output Entity@Update  42,303
     }
 }
 
@@ -4134,24 +4151,24 @@ process Nodevember.Days.ThreeRolls {
     }
 
     layout {
-        pad `comment second`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Start@Update`#2  262,109
-        input `Start@Update`#3  412,109
+        comment second  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Start@Update#2  262,109
+        input Start@Update#3  412,109
         node second  260,133,65,19
         node third  410,133,65,19
-        input `Rolls@Update`  42,148
-        input `Start@Update`  110,148
-        input `Rolls@Update`#2  192,148
-        input `Rolls@Update`#3  343,148
+        input Rolls@Update  42,148
+        input Start@Update  110,148
+        input Rolls@Update#2  192,148
+        input Rolls@Update#3  343,148
         node x  40,172,72,19
         node y  190,172,74,19
         node z  341,172,74,19
         node rolls  40,211,306,19
-        output `Rolls@Update`  42,250
-        link `second.Input` <- `Start@Update`#2
-        link `third.Input` <- `Start@Update`#3
-        link `y.Input` <- `Rolls@Update`#2
-        link `z.Input` <- `Rolls@Update`#3
+        output Rolls@Update  42,250
+        link second.Input <- Start@Update#2
+        link third.Input <- Start@Update#3
+        link y.Input <- Rolls@Update#2
+        link z.Input <- Rolls@Update#3
     }
 }
 
@@ -4169,18 +4186,18 @@ process Nodevember.Days.WallSize {
 
     layout {
         manualsignatures[Update]
-        pad `comment zSize`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Height@Update`  340,109
-        input `Length@Update`  414,109
-        input `Length@Update`#2  490,109
-        input `Height@Update`#2  564,109
+        comment zSize  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Height@Update  340,109
+        input Length@Update  414,109
+        input Length@Update#2  490,109
+        input Height@Update#2  564,109
         node zSize  264,133,153,19
         node xSize  488,133,153,19
-        input `Along X@Update`  42,148
+        input `Along X`@Update  42,148
         node size  40,172,453,19
-        output `Size@Update`  42,211
-        link `xSize.X` <- `Length@Update`#2
-        link `xSize.Y` <- `Height@Update`#2
+        output Size@Update  42,211
+        link xSize.X <- Length@Update#2
+        link xSize.Y <- Height@Update#2
     }
 }
 
@@ -4197,13 +4214,13 @@ process Nodevember.Days.BoxMatrix {
     }
 
     layout {
-        pad `comment scale`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Size@Update`  42,109
-        input `Center@Update`  123,109
+        comment scale  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Size@Update  42,109
+        input Center@Update  123,109
         node scale  40,133,65,19
         node move  121,133,65,19
         node matrix  40,172,86,19
-        output `Matrix@Update`  42,211
+        output Matrix@Update  42,211
     }
 }
 
@@ -4222,11 +4239,11 @@ process Nodevember.Days.SlabCollider {
     }
 
     layout {
-        pad `comment compound`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment compound  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
         node compound  40,109,65,19
         node box  168,123,65,19
-        input `Size@Update`  249,138
-        output `Collider@Update`  80,142
+        input Size@Update  249,138
+        output Collider@Update  80,142
         node list  40,162,65,19
         node sized  168,162,84,19
         node added  100,201,73,19
@@ -4252,9 +4269,9 @@ process Nodevember.Days.PopIn {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Age@Update`  132,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Age@Update  132,162
         node t  130,186,65,19
         node part  130,225,65,19
         node u  130,264,65,19
@@ -4262,7 +4279,7 @@ process Nodevember.Days.PopIn {
         node square  221,313,85,19
         node eased  50,352,347,19
         node scale  50,391,65,19
-        output `Scale@Update`  52,430
+        output Scale@Update  52,430
     }
 }
 
@@ -4288,22 +4305,22 @@ process Nodevember.Days.MouseAim {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Aspect Ratio@Update`  263,179
-        input `Mouse Position@Update`  137,203
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Aspect Ratio`@Update  263,179
+        input `Mouse Position`@Update  137,203
         node known  261,203,65,19
-        input `Aspect Ratio@Update`#2  375,218
+        input `Aspect Ratio`@Update#2  375,218
         node xy  135,227,65,19
         node aspect  261,242,117,19
         node x  135,281,257,19
         node y  497,281,65,19
         node through  135,320,720,19
         node toMouse  135,359,65,19
-        input `Mouse Aim@Update`  42,374
+        input `Mouse Aim`@Update  42,374
         node direction  40,398,100,19
-        output `Direction@Update`  42,437
-        link `aspect.Input 2` <- `Aspect Ratio@Update`#2
+        output Direction@Update  42,437
+        link aspect.`Input 2` <- `Aspect Ratio`@Update#2
     }
 }
 
@@ -4326,21 +4343,21 @@ process Nodevember.Days.EventRumble {
     }
 
     layout {
-        pad `comment one`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Event@Update`  42,109
+        comment one  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Event@Update  42,109
         node one  40,133,65,19
-        pad `this.Frames`  179,148
+        pad this.Frames  179,148
         node two  40,172,65,19
         node fewer  177,172,65,19
         node frames  40,211,279,19
-        pad `this.Frames`#2  117,244
+        pad this.Frames#2  117,244
         node running  40,264,65,19
-        input `Connected@Update`  335,279
+        input Connected@Update  335,279
         node shaking  40,303,298,19
         node rumble  40,342,65,19
-        output `Rumble@Update`  42,381
-        link `fewer.Input` <- `this.Frames`
-        link `this.Frames`#2 <- frames
+        output Rumble@Update  42,381
+        link fewer.Input <- this.Frames
+        link this.Frames#2 <- frames
     }
 }
 
@@ -4367,26 +4384,314 @@ process Nodevember.Days.WildnessSteps {
     }
 
     layout {
-        pad `comment startSteps`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Up@Update`  152,109
-        input `Down@Update`  232,109
+        comment startSteps  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Up@Update  152,109
+        input Down@Update  232,109
         pad startSteps  379,109,35,15  comment=startSteps
         node plus  150,133,65,19
         node minus  230,133,65,19
-        pad `this.Steps`  381,138
+        pad this.Steps  381,138
         node direction  150,172,86,19
-        pad `this.Steps`#2  92,187
+        pad this.Steps#2  92,187
         node moved  90,211,65,19
         node steps  90,250,65,19
-        pad `this.Steps`#3  160,283
+        pad this.Steps#3  160,283
         node stepsF  90,303,65,19
         node wildness  90,342,65,19
-        output `Wildness@Update`  130,375
+        output Wildness@Update  130,375
         node text  90,395,65,19
-        output `Text@Update`  92,434
-        link `this.Steps` <- startSteps
-        link `moved.Input` <- `this.Steps`#2
-        link `this.Steps`#3 <- steps
+        output Text@Update  92,434
+        link this.Steps <- startSteps
+        link moved.Input <- this.Steps#2
+        link this.Steps#3 <- steps
+    }
+}
+
+process Nodevember.Days.AxisRange {
+    processNode
+    operation Create() {
+    }
+    operation Update(Direction as float, Center as float, Size as float) -> (Near as float, Far as float) {
+        // AxisRange – wo der Strahl auf einer Achse in die Wand eintritt und sie verlässt
+        // 0.35 m Abstand rundum. 0.00001 verhindert eine Teilung durch null.
+        node half = Primitive.Float32.`*`(Input: Size, `Input 2`: 0.5)
+        node wide = Primitive.Float32.`+`(Input: half, `Input 2`: 0.35)
+        node low = Primitive.Float32.`-`(Input: Center, `Input 2`: wide)
+        node high = Primitive.Float32.`+`(Input: Center, `Input 2`: wide)
+        node safe = Primitive.Float32.`+`(Input: Direction, `Input 2`: 0.00001)
+        node atLow = Primitive.Float32.`/`(Input: low, `Input 2`: safe)
+        node atHigh = Primitive.Float32.`/`(Input: high, `Input 2`: safe)
+        node near = Math.Min(Input: atLow, `Input 2`: atHigh)
+        node far = Math.Max(Input: atLow, `Input 2`: atHigh)
+        Near = near
+        Far = far
+    }
+
+    layout {
+        input Size@Update  287,105
+        comment half  20,140,240,68  valuebox[stringtype=Comment]
+        node half  285,140
+        node wide  285,192
+        input Center@Update  205,255
+        input Direction@Update  311,255
+        node low  203,290
+        node safe  309,290
+        node high  265,296
+        node atLow  203,342
+        node atHigh  265,348
+        node near  203,400
+        node far  276,400
+        output Near@Update  205,457
+        output Far@Update  278,457
+    }
+}
+
+process Nodevember.Days.WallReach {
+    processNode
+    operation Create() {
+    }
+    operation Update(Direction as Vector3, Wall as Matrix) -> (Distance as float) {
+        // WallReach – wie weit bis zu dieser Wand?  Von oben gesehen, alle Wände sind raumhoch.
+        // Kein Treffer zählt als 100 m.
+        node box = `3D`.Matrix.Decompose(Input: Wall)
+        node way = `3D`.Vector3.`Vector (Split)`(Input: Direction)
+        node center = `3D`.Vector3.`Vector (Split)`(Input: box.Translation)
+        node size = `3D`.Vector3.`Vector (Split)`(Input: box.Scale)
+        node x = Nodevember.Days.AxisRange[Direction: way.X, Center: center.X, Size: size.X]
+        node z = Nodevember.Days.AxisRange[Direction: way.Z, Center: center.Z, Size: size.Z]
+        node enter = Math.Max(Input: x.Near, `Input 2`: z.Near)
+        node leave = Math.Min(Input: x.Far, `Input 2`: z.Far)
+        node crosses = Primitive.Float32.`<`(Input: enter, `Input 2`: leave)
+        node ahead = Primitive.Float32.`>`(Input: enter, `Input 2`: 0)
+        node hit = crosses.Result AND ahead.Result
+        node reach = Control.`Switch (Boolean)`(Condition: hit, Input: 100.0 as float, `Input 2`: enter)
+        Distance = reach
+    }
+
+    layout {
+        input Wall@Update  282,105
+        comment box  20,140,240,51  valuebox[stringtype=Comment]
+        node box  280,140
+        node center  340,192
+        input Direction@Update  225,213
+        node way  223,248
+        node size  316,254
+        node z  359,306
+        node x  223,312
+        node leave  289,364
+        node enter  337,370
+        node crosses  269,422
+        node ahead  301,453
+        node hit  269,505
+        node reach  269,554
+        output Distance@Update  271,611
+    }
+}
+
+process Nodevember.Days.RayReach {
+    processNode
+    operation Create() {
+    }
+    operation Update(Walls as Spread<Matrix>, Index as int) -> (Distance as float) {
+        // RayReach – nächste Wand in einer von 200 Richtungen
+        node indexF = Primitive.Integer32.ToFloat32(Input: Index)
+        node yaw = Primitive.Float32.`/`(Input: indexF.Result, `Input 2`: 200)
+        node turn = `3D`.Quaternion.Rotation(Yaw: yaw)
+        node back = `3D`.Vector3.`Rotate (Quaternion)`(Input: (0, 0, 1) as Vector3, Rotation: turn.Result)
+        hits = foreach wall in Walls {
+                node one = Nodevember.Days.WallReach[Direction: back, Wall: wall]
+                yield result = one.Distance
+        }
+        node nearest = Collections.Sequence.Min(Input: hits.result)
+        Distance = nearest.Result
+    }
+
+    layout {
+        input Index@Update  278,105
+        comment indexF  20,140,240,34  valuebox[stringtype=Comment]
+        node indexF  276,140
+        node yaw  276,192
+        node turn  249,244
+        node back  205,296
+        input Walls@Update  267,332
+        region hits  190,366,94,104 {
+            border wall@top  267,372
+            node one  205,407
+            border result@bottom  207,464
+        }
+        node nearest  205,500
+        output Distance@Update  207,557
+    }
+}
+
+process Nodevember.Days.SoftReach {
+    processNode
+    operation Create() {
+    }
+    operation Update(Rays as Spread<float>, Direction as int) -> (Distance as float) {
+        // SoftReach – Nachbarrichtungen dürfen sich nur um 0.3 m unterscheiden
+        // So gleitet die Kamera an einer Wand vorbei, statt zu springen.
+        data directions = 200 as int
+        steps = repeat directions {
+            on Update(Index) {
+                node leftSteps = Primitive.Integer32.`-`(Input: 200, `Input 2`: Index)
+                node least = Math.Min(Input: Index, `Input 2`: leftSteps)
+                node leastF = Primitive.Integer32.ToFloat32(Input: least)
+                node extra = Primitive.Float32.`*`(Input: leastF.Result, `Input 2`: 0.3)
+                node at = Primitive.Integer32.`+`(Input: Direction, `Input 2`: Index)
+                node reach = Collections.Spread.GetSlice(Input: Rays, Index: at)
+                node allowed = Primitive.Float32.`+`(Input: reach.Result, `Input 2`: extra)
+                yield result = allowed
+            }
+        }
+        node smallest = Collections.Sequence.Min(Input: steps.result)
+        Distance = smallest.Result
+    }
+
+    layout {
+        comment directions  20,100,240,68  valuebox[stringtype=Comment]
+        pad directions  285,105  comment=directions
+        input Rays@Update  300,154
+        input Direction@Update  357,154
+        region steps  283,189,193,395 {
+            input Index  401,235
+            node leftSteps  428,270
+            node least  399,322
+            node leastF  399,374
+            node at  355,380
+            node reach  298,438
+            node extra  399,457
+            node allowed  298,521
+            border result@bottom  300,578
+        }
+        node smallest  298,614
+        output Distance@Update  300,671
+    }
+}
+
+process Nodevember.Days.SoftWay {
+    processNode
+    operation Create() {
+    }
+    operation Update(Rays as Spread<float>) -> (`Free Way` as Spread<float>) {
+        // SoftWay – alle 200 Richtungen angleichen
+        data directions = 200 as int
+        slopes = repeat directions {
+            on Update(Index) {
+                node soft = Nodevember.Days.SoftReach[Rays: Rays, Direction: Index]
+                yield result = soft.Distance
+            }
+        }
+        `Free Way` = slopes.result
+    }
+
+    layout {
+        comment directions  20,100  valuebox[stringtype=Comment]
+        pad directions  235,105  comment=directions
+        input Rays@Update  250,153
+        region slopes  233,188,128,144 {
+            input Index  310,234
+            node soft  248,269
+            border result@bottom  250,326
+        }
+        output `Free Way`@Update  250,367
+    }
+}
+
+process Nodevember.Days.FreeWay {
+    processNode
+    operation Create() {
+    }
+    operation Update(Walls as Spread<Matrix>) -> (`Free Way` as Spread<float>) {
+        // FreeWay – freier Weg der Kamera in 200 Richtungen
+        // Läuft nur einmal, weil es in der Cache-Region von FurnitureSet steht.
+        data directions = 200 as int
+        rays = repeat directions {
+            on Update(Index) {
+                node ray = Nodevember.Days.RayReach[Walls: Walls, Index: Index]
+                yield result = ray.Distance
+            }
+        }
+        // Nachbarn angleichen, damit die Kamera gleitet.
+        node soft = Nodevember.Days.SoftWay[Rays: rays.result]
+        `Free Way` = soft.`Free Way`
+    }
+
+    layout {
+        comment directions  250,40  valuebox[stringtype=Comment]
+        pad directions  255,105  comment=directions
+        input Walls@Update  270,153
+        region rays  253,188,123,144 {
+            input Index  325,234
+            node ray  268,269
+            border result@bottom  270,326
+        }
+        comment soft  20,360  valuebox[stringtype=Comment]
+        node soft  268,362
+        output `Free Way`@Update  270,419
+    }
+}
+
+process Nodevember.Days.CameraLimit {
+    processNode
+    // CameraLimit – kürzt den Kameraabstand, bis nichts mehr im Weg ist
+    // Seitlich zählt FreeWay, nach oben die Decke (2 m über dem Blickpunkt), nach unten der Boden (0.6 m).
+    operation Create() {
+    }
+    operation Update(Distance as float, Yaw as float, Pitch as float, `Free Way` as Spread<float>) -> (Distance as float) {
+        // Zwischen zwei der 200 Richtungen wird gemischt.
+        node place = Primitive.Float32.`*`(Input: Yaw, `Input 2`: 200)
+        node split = Math.Frac(Input: place)
+        node next = Primitive.Integer32.`+`(Input: split.`Whole Part`, `Input 2`: 1)
+        node here = Collections.Spread.GetSlice(Input: `Free Way`, Index: split.`Whole Part`)
+        node there = Collections.Spread.GetSlice(Input: `Free Way`, Index: next)
+        node side = Math.Lerp(Input: here.Result, `Input 2`: there.Result, Scalar: split.`Fractional Part`)
+        // Schräg nach oben ist der Weg länger:  side / cos(pitch)
+        node tilt = `3D`.Quaternion.Rotation(Pitch: Pitch)
+        node slanted = `3D`.Vector3.`Rotate (Quaternion)`(Input: (0, 0, 1) as Vector3, Rotation: tilt.Result)
+        node parts = `3D`.Vector3.`Vector (Split)`(Input: slanted)
+        node bySide = Primitive.Float32.`/`(Input: side, `Input 2`: parts.Z)
+        node rising = Primitive.Float32.`>`(Input: Pitch, `Input 2`: 0)
+        node room = Control.`Switch (Boolean)`(Condition: rising.Result, Input: 0.6 as float, `Input 2`: 2 as float)
+        node steep = Math.Abs(Input: parts.Y)
+        node safe = Primitive.Float32.`+`(Input: steep, `Input 2`: 0.0001)
+        node byHeight = Primitive.Float32.`/`(Input: room, `Input 2`: safe)
+        node free = Math.Min(Input: bySide, `Input 2`: byHeight)
+        node limited = Math.Min(Input: Distance, `Input 2`: free)
+        Distance = limited
+    }
+
+    layout {
+        manualsignatures[Update]
+        input Yaw@Update  257,105
+        node place  255,140
+        node split  255,192
+        input Pitch@Update  354,213
+        node next  255,244
+        node tilt  352,248
+        input `Free Way`@Update  105,286
+        input Pitch@Update#2  392,292
+        input `Free Way`@Update#2  202,298
+        node slanted  308,300
+        node here  103,321
+        node rising  390,327
+        node there  200,333
+        node parts  308,352
+        node room  390,379
+        node side  219,385
+        node steep  410,410
+        node safe  410,462
+        node bySide  361,483
+        node byHeight  390,514
+        input Distance@Update  305,546
+        node free  361,566
+        node limited  332,618
+        output Distance@Update  334,675
+        comment #1  100,740  valuebox[stringtype=Comment]
+        comment place  100,780  valuebox[stringtype=Comment]
+        comment tilt  100,820  valuebox[stringtype=Comment]
+        link rising.Input <- Pitch@Update#2
+        link there.Input <- `Free Way`@Update#2
     }
 }
 

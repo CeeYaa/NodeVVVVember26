@@ -99,6 +99,7 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | The mouse did nothing. | `SceneTexture` has no window, so it has no mouse. | Read `Input Source` from `TextureWindow` and pass it back through a slot. |
 | Gray smear on the floor. | The outline used the wrong measure for depth. | Use the second derivative of the inverse depth: flat floors give zero. |
 | Walls threw the furniture out of the room. | Walls were in the scene for one moment at the origin, before they were placed. | Place fixed bodies first, then add them to the scene. |
+| The camera went into the walls and the window turned white. | The camera circles at 7 m, but some inner walls stand only 4 m from the middle. | `FreeWay` measures once how far it is to the next wall in 200 directions. `CameraLimit` then keeps the camera in front of it. |
 | The title font was different on the Deck. | “Ink Free” is a Windows font and is missing under Proton. | Not solved yet: a free handwriting font should be shipped with the app. |
 
 ## Change it
@@ -108,7 +109,8 @@ Each one shows a single trick from this day, small enough to copy. They are in [
 | Wildness at the start | D-pad, or the control in `FurnitureDay` | 0.4 |
 | Number of pieces | `FurnitureStore` | 25 at start, 40 at most |
 | Weight | `SpawnOne` | density 120 fabric and light parts, 500 wood |
-| Camera distance | `FurnitureDay` | 7 m, range 2.5 to 14 m |
+| Camera distance | `OrbitDistance` | 7 m, range 2.5 to 14 m, shorter in front of a wall |
+| Space between camera and wall | `AxisRange` | 0.35 m |
 
 ## Files in this folder
 

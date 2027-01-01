@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep document "../00_Common/Common.vl"
@@ -7,8 +7,8 @@ dep document "../00_Common/Hand.vl"
 definitions Nodevember.Days {
     static operation Arcs(Ring as Spread<Vector2>, Side as float, Dx as float) -> (Arcs as Spread<Spread<Vector2>>) {
         node count = Collections.Spread.Count(Input: Ring)
-        node noArcs = Collections.Spread.Empty()
         node noRun = Collections.Spread.Empty()
+        node noArcs = Collections.Spread.Empty()
         foreach2 = foreach input in Ring {
                 node split = `2D`.Vector2.`Vector (Split)`(Input: input)
                 node sideX = Primitive.Float32.`*`(Input: split.X, `Input 2`: Side)
@@ -103,129 +103,154 @@ definitions Nodevember.Days {
 
     layout {
         oldRegionBounds
-        process Day10  100,0
-        pad `comment#1`  1510,90,331,34  valuebox[stringtype=Comment]
-        operation Arcs  2280,90,954,1010 {
-            input Dx  390,100
-            input Side  460,100
-            input Ring  570,100
-            node count  100,150
-            node shift  190,150
-            region foreach2  290,150,120,200 {
-                border `input@top`  305,156
-                node split  303,184
-                node sideX  303,244
-                node outside  303,304
-                border `result@bottom`  305,344
+        process Day10  128,121
+        comment #1  1538,211,331,85  valuebox[stringtype=Comment]
+        operation Arcs  2159,211,832,827  manualsignature {
+            input Ring#2  2774,236
+            input Side#2  2839,256
+            region foreach2  2757,291,100,214 {
+                border input@top  2774,297
+                node split  2772,332
+                node sideX  2817,390
+                node outside  2817,442
+                border result@bottom  2819,499
+                link input@top <- Ring#2
+                link sideX.`Input 2` <- Side#2
             }
-            node noRun  720,150
-            node noArcs  810,150
-            pad isOutside  430,330  comment=isOutside
-            node first  280,390
-            region foreach1  570,390,120,80 {
-                border `input2@top`  588,396
-                node moved  586,424
-                border `result2@bottom`  588,464
+            input Ring  2382,390
+            node noRun  2559,411
+            node noArcs  2653,411
+            node count  2380,425
+            region repeat2  2229,477,443,428 {
+                border acc1@top  2561,483
+                border acc2@top  2607,483
+                border acc3@top  2655,483
+                input Index  2246,523
+                node k  2244,558
+                node curRaw  2351,616
+                node curIndex  2412,668
+                node prevRaw  2351,674
+                node prevIndex  2351,726
+                node prev  2298,784
+                node cur  2403,784
+                node step  2479,842
+                border acc1@bottom  2481,899
+                border acc2@bottom  2609,899
+                border acc3@bottom  2655,899
+                link prev.Input <- Ring#4
+                link cur.Input <- Ring#4
             }
-            node found  340,510
-            node head  580,510
-            region repeat2  750,510,268,430 {
-                border `acc1@top`  988,516
-                border `acc2@top`  778,516
-                border `acc3@top`  828,516
-                input Index  928,544
-                node k  918,594
-                node curRaw  898,654
-                node curIndex  878,714
-                node prevRaw  958,714
-                node cur  808,774
-                node prevIndex  938,774
-                node prev  868,834
-                node step  768,894
-                border `acc1@bottom`  838,934
-                border `acc2@bottom`  668,934
-                border `acc3@bottom`  738,934
+            pad isOutside  2884,488  comment=isOutside
+            input Dx#2  2923,537
+            node first  2817,549
+            node shift  2921,572
+            input Ring#3  2866,611
+            input Ring#4  2691,635
+            region foreach1  2849,645,55,104 {
+                border input2@top  2866,651
+                node moved  2864,686
+                border result2@bottom  2866,743
+                link input2@top <- Ring#3
             }
-            node ringClosed  560,570
-            node wholeList  560,630
-            node output  590,980
-            output Arcs  600,1040
+            input Side  2691,760
+            node found  2817,774
+            node head  2893,779
+            input Dx  2691,792
+            node ringClosed  2864,831
+            node wholeList  2864,883
+            node output  2817,956
+            output Arcs  2819,1013
+            link shift.X <- Dx#2
         }
-        operation AppendArc  1510,150,331,300 {
-            input Run  1708,184
-            input Cut  1778,184
-            node arc  1698,234
-            input Arcs  1618,244
-            node more  1628,294
-            input Finish  1528,304
-            node choose  1568,354
-            output Result  1570,414
+        operation AppendArc  1538,334,262,292 {
+            input Cut  1739,359
+            input Run  1710,405
+            node arc  1708,440
+            input Arcs  1651,457
+            input Finish  1563,478
+            node more  1649,492
+            node choose  1561,544
+            output Result  1563,601
         }
-        process ClipHalf  500,300
-        process AgateRing  700,300
-        process CutLines  900,300
-        process HalfStone  1100,300
-        process GeodeInkDraw  1300,300
-        process CrackRumble  300,400
-        pad `comment#2`  1510,490  valuebox[stringtype=Comment]
-        process CrackGrow  300,500
-        pad `comment#3`  1080,570,331,34  valuebox[stringtype=Comment]
-        operation ArcStep  1510,570,685,660 {
-            input Prev  242,90
-            input Dx  390,100
-            input Side  460,100
-            input Cur  490,100
-            node shift  190,150
-            node a  240,150
-            node b  430,150
-            input Run  1708,184
-            node prevSide  180,210
-            node minusAx  250,210
-            node spanX  320,210
-            node curSide  390,210
-            node spanY  460,210
-            node moved  660,210
-            input Arcs  1618,244
-            node pi  210,270
-            node t  300,270
-            node ci  380,270
-            node grown  490,270
-            node notPi  200,330
-            node stays  280,330
-            node notCi  370,330
-            node up  460,330
-            input Active  100,340
-            node appendNow  150,390
-            node enters  230,390
-            node leaves  310,390
-            node cutY  630,390
-            node finish  140,450
-            node grow  220,450
-            node cut  540,450
-            node notFinish  160,510
-            node startCut  380,510
-            node arcsMore  490,510
-            node keep  150,570
-            output NextArcs  420,570
-            node fresh  530,570
-            node active  180,630
-            node next  470,630
-            output NextActive  182,690
-            output NextRun  480,690
+        process ClipHalf  528,421
+        process AgateRing  728,421
+        process CutLines  928,421
+        process HalfStone  1128,421
+        process GeodeInkDraw  1328,421
+        process CrackRumble  328,521
+        process CrackGrow  328,621
+        comment #2  1538,634  valuebox[stringtype=Comment]
+        process AgateBand  328,721
+        comment #3  1100,739,331,34  valuebox[stringtype=Comment]
+        operation ArcStep  1538,740,536,1146  manualsignature {
+            input Cur  1636,765
+            input Prev  2006,785
+            node b  1634,800
+            node a  2004,820
+            node spanX  1917,872
+            node minusAx  1966,872
+            input Side#2  1656,903
+            node t  1966,924
+            node spanY  2010,932
+            node curSide  1634,938
+            input Dx  1863,947
+            input Side  1580,961
+            node shift  1861,982
+            node up  1966,984
+            node prevSide  1558,996
+            node ci  1634,997
+            node cutY  2025,1036
+            input Cur#2  1828,1045
+            node pi  1558,1048
+            input Active  1689,1059
+            input Dx#2  1898,1060
+            node moved  1826,1080
+            node cut  1896,1095
+            node stays  1649,1100
+            input Run#2  1749,1111
+            node notPi  1558,1125
+            node grown  1747,1146
+            node startCut  1896,1147
+            node appendNow  1649,1149
+            input Run  1673,1196
+            node fresh  1797,1204
+            node enters  1558,1213
+            node grow  1649,1241
+            node next  1625,1293
+            output NextRun  1627,1350
+            node notCi  1952,1457
+            node leaves  1920,1506
+            input Active#2  1954,1539
+            input Arcs  1825,1560
+            node finish  1920,1574
+            input Run#3  1840,1588
+            node arcsMore  1823,1623
+            output NextArcs  1825,1680
+            node notFinish  1920,1709
+            input Active#3  1859,1723
+            node keep  1857,1758
+            node active  1831,1807
+            output NextActive  1833,1861
+            link curSide.`Input 2` <- Side#2
+            link moved.Input <- Cur#2
+            link cut.X <- Dx#2
+            link grown.Input <- Run#2
+            link finish.`Input 2` <- Active#2
+            link arcsMore.Run <- Run#3
+            link keep.Input <- Active#3
         }
-        process AgateBand  300,600
-        process SeedOffset  300,700
-        process GeodeRings  300,800
-        process GeodeOpening  300,900
-        process JitterIndex  300,1000
-        process CrystalNeedles  300,1100
-        process CutLine  300,1200
-        process ClipEdge  300,1300
-        process TurnPoint  300,1400
-        process StoneNoise  300,1500
-        process AgateRadius  300,1600
-        process Geode  300,1700
-        process StoneControl  300,1800
+        process SeedOffset  328,821
+        process GeodeRings  328,921
+        process GeodeOpening  328,1021
+        process JitterIndex  328,1121
+        process CrystalNeedles  328,1221
+        process CutLine  328,1321
+        process ClipEdge  328,1907
+        process TurnPoint  328,2007
+        process StoneNoise  328,2107
+        process AgateRadius  328,2207
+        process Geode  328,2307
+        process StoneControl  328,2407
     }
 }
 
@@ -256,29 +281,29 @@ process Nodevember.Days.Day10 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,173,1346,199  name=`1 · Eingabe`  color=3
-        pad `comment mouse`  20,219,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  732,219
-        input `Hand@Update`  392,237
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,173,1346,199  name=`1 · Eingabe`  color=3
+        comment mouse  20,219,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  732,219
+        input Hand@Update  392,237
         node padInput  730,243,520,19
         node mouse  390,261,150,19
         node stoneControl  487,300,792,19
-        output `Rumble@Update`  685,339
-        frame `frame#2`  10,406,1346,174  name=`2 · Logik`  color=7
-        pad `comment geode`  20,452,300,103  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  685,339
+        frame #2  10,406,1346,174  name=`2 · Logik`  color=7
+        comment geode  20,452,300,103  valuebox[fontsize=9,stringtype=Comment]
         node geode  400,537,720,19
-        frame `frame#3`  10,615,1346,221  name=`3 · Zeichnen`  color=9
-        pad `comment geodeInkDraw`  20,661,300,68  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1109,662
+        frame #3  10,615,1346,221  name=`3 · Zeichnen`  color=9
+        comment geodeInkDraw  20,661,300,68  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  1109,662
         node shown  1107,686,65,19
         node geodeInkDraw  606,725,485,19
         node hudDraw  1136,725,67,19
         node group  606,764,720,19
-        output `Layer@Update`  608,803
-        link `padInput.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  608,803
+        link padInput.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -321,40 +346,40 @@ process Nodevember.Days.ClipHalf {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
         pad none  57,173,35,33  comment=none
         pad high  1066,191,35,15  comment=high
         pad low  1290,191,35,15  comment=low
-        input `Points@Update`#2  659,198
-        input `Points@Update`  820,198
-        input `Side@Update`  894,198
-        input `Dx@Update`  955,198
+        input Points@Update#2  659,198
+        input Points@Update  820,198
+        input Side@Update  894,198
+        input Dx@Update  955,198
         region loop  40,222,1392,355 {
-            border `b@top`  820,228
-            border `acc1@top`  59,228
-            border `acc2@top`  1068,228
-            border `acc3@top`  1292,228
+            border b@top  820,228
+            border acc1@top  59,228
+            border acc2@top  1068,228
+            border acc3@top  1292,228
             input Index  735,252
             node before  733,276,65,19
             node previous  657,315,81,19
             node edge  657,354,301,19
             node withCross  449,403,65,19
-            pad `comment withCross`  1452,403,280,50  valuebox[fontsize=9,stringtype=Comment]
+            comment withCross  1452,403,280,50  valuebox[fontsize=9,stringtype=Comment]
             node crossed  369,442,85,19
             node withPoint  549,493,65,19
-            pad `comment nextLow`  1452,531,280,33  valuebox[fontsize=9,stringtype=Comment]
+            comment nextLow  1452,531,280,33  valuebox[fontsize=9,stringtype=Comment]
             node next  189,532,365,19
             node nextLow  1066,532,137,19
             node nextHigh  1290,532,130,19
-            border `acc1@bottom`  59,571
-            border `acc2@bottom`  1034,571
-            border `acc3@bottom`  1258,571
-            link `previous.Input` <- `Points@Update`#2
+            border acc1@bottom  59,571
+            border acc2@bottom  1034,571
+            border acc3@bottom  1258,571
+            link previous.Input <- Points@Update#2
         }
-        output `Result@Update`  59,599
-        output `Y Min@Update`  1034,599
-        output `Y Max@Update`  1258,599
+        output Result@Update  59,599
+        output `Y Min`@Update  1034,599
+        output `Y Max`@Update  1258,599
     }
 }
 
@@ -388,19 +413,19 @@ process Nodevember.Days.AgateRing {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1507,519  name=Ring  color=3
-        pad `comment pointCount`  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1507,519  name=Ring  color=3
+        comment pointCount  20,225,300,56  valuebox[fontsize=9,stringtype=Comment]
         pad pointCount  390,231,35,15  comment=pointCount
-        input `Offset@Update`  913,238
-        input `Offset0@Update`  993,238
-        input `Rock@Update`  1074,238
-        input `F@Update`  1154,238
-        input `Limit@Update`  1234,238
-        input `Wobble@Update`  1314,238
-        input `Spin@Update`  1388,238
-        input `Size@Update`  1449,238
+        input Offset@Update  913,238
+        input Offset0@Update  993,238
+        input Rock@Update  1074,238
+        input F@Update  1154,238
+        input Limit@Update  1234,238
+        input Wobble@Update  1314,238
+        input Spin@Update  1388,238
+        input Size@Update  1449,238
         region points  560,262,904,380 {
             input Index  662,292
             node i  660,316,65,19
@@ -413,9 +438,9 @@ process Nodevember.Days.AgateRing {
             node point  579,519,177,19
             node turned  579,558,812,19
             node sized  579,597,873,19
-            border `result@bottom`  581,636
+            border result@bottom  581,636
         }
-        output `Points@Update`  581,664
+        output Points@Update  581,664
     }
 }
 
@@ -446,45 +471,45 @@ process Nodevember.Days.CutLines {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1379,213  name=Länge  color=3
-        pad `comment sum`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Y Min@Update`  716,208
-        input `Y Max@Update`  784,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1379,234  name=Länge  color=3
+        comment sum  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Y Min`@Update  716,208
+        input `Y Max`@Update  784,208
         node sum  714,232,72,19
         node middle  714,271,65,19
-        input `Y Min@Update`#2  851,306
-        input `Grow@Update`  986,306
-        input `Y Max@Update`#2  1253,306
-        input `Grow@Update`#2  1320,306
-        node from  714,330,275,19
+        input `Y Max`@Update#2  1253,306
+        input Grow@Update#2  1320,306
+        input `Y Min`@Update#2  851,316
+        input Grow@Update  986,327
         node to  1183,330,140,19
-        frame `frame#2`  10,409,1379,221  name=Gestein  color=7
-        pad `comment whole`  20,455,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Cav Max@Update`#2  468,455
-        input `Cav Min@Update`#2  548,455
-        input `Dx@Update`#2  804,455
-        input `Cav Min@Update`  925,455
-        input `Dx@Update`#3  1007,455
-        input `Cav Max@Update`  1096,455
+        node from  714,351,275,19
+        frame #2  10,409,1379,221  name=Gestein  color=7
+        comment whole  20,455,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Cav Max`@Update#2  468,455
+        input `Cav Min`@Update#2  548,455
+        input Dx@Update  658,455
+        input Dx@Update#2  804,455
+        input `Cav Min`@Update  925,455
+        input Dx@Update#3  1007,455
+        input `Cav Max`@Update  1096,455
         node hasHole  466,479,85,19
         node above  802,479,126,19
         node below  1005,479,183,19
-        input `Hollow@Update`  392,494
-        input `Dx@Update`  658,494
+        node whole  656,490,120,19
+        input Hollow@Update  392,494
         node split  390,518,81,19
-        node whole  656,518,120,19
         node both  923,518,265,19
         node lines  390,557,538,19
-        output `Lines@Update`  392,596
-        link `from.Input 2` <- `Y Min@Update`#2
-        link `to.Input 2` <- `Y Max@Update`#2
-        link `to.Scalar` <- `Grow@Update`#2
-        link `hasHole.Input` <- `Cav Max@Update`#2
-        link `hasHole.Input 2` <- `Cav Min@Update`#2
-        link `above.Dx` <- `Dx@Update`#2
-        link `below.Dx` <- `Dx@Update`#3
+        output Lines@Update  392,596
+        link to.`Input 2` <- `Y Max`@Update#2
+        link to.Scalar <- Grow@Update#2
+        link from.`Input 2` <- `Y Min`@Update#2
+        link hasHole.Input <- `Cav Max`@Update#2
+        link hasHole.`Input 2` <- `Cav Min`@Update#2
+        link above.Dx <- Dx@Update#2
+        link below.Dx <- Dx@Update#3
     }
 }
 
@@ -518,55 +543,55 @@ process Nodevember.Days.HalfStone {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1555,190  name=`Umriss und Höhle`  color=3
-        pad `comment stone`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Outline@Update`  700,208
-        input `Side@Update`  780,208
-        input `Dx@Update`  861,208
-        input `Cavity@Update`  988,208
-        input `Side@Update`#2  1062,208
-        input `Dx@Update`#2  1136,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1555,190  name=`Umriss und Höhle`  color=3
+        comment stone  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Outline@Update  700,208
+        input Side@Update  780,208
+        input Dx@Update  861,208
+        input Cavity@Update  988,208
+        input Side@Update#2  1062,208
+        input Dx@Update#2  1136,208
         node stone  698,232,165,19
         node cavity  986,232,153,19
-        input `Dx@Update`#3  640,255
-        input `Grow@Update`  1343,255
-        input `Hollow@Update`  1484,255
+        input Dx@Update#3  640,255
+        input Grow@Update  1343,255
+        input Hollow@Update  1484,255
         node cuts  638,279,849,19
-        output `Stone@Update`  417,286
-        output `Cavity Half@Update`  514,291
-        output `Cut Lines@Update`  640,318
-        frame `frame#2`  10,386,1555,239  name=Bänder  color=7
-        pad `comment bands`  20,432,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Rings@Update`  411,432
-        input `Side@Update`#3  478,432
-        input `Dx@Update`#4  546,432
+        output Stone@Update  417,286
+        output `Cavity Half`@Update  514,291
+        output `Cut Lines`@Update  640,318
+        frame #2  10,386,1555,239  name=Bänder  color=7
+        comment bands  20,432,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Rings@Update  411,432
+        input Side@Update#3  478,432
+        input Dx@Update#4  546,432
         region bands  390,456,171,75 {
-            border `ring@top`  411,462
+            border ring@top  411,462
             node arcs  409,486,140,19
-            border `result@bottom`  411,525
-            link `arcs.Dx` <- `Dx@Update`#4
-            link `arcs.Side` <- `Side@Update`#3
+            border result@bottom  411,525
+            link arcs.Dx <- Dx@Update#4
+            link arcs.Side <- Side@Update#3
         }
         node allArcs  409,553,65,19
-        output `Ring Arcs@Update`  411,592
-        frame `frame#3`  10,660,1555,151  name=Kristalle  color=9
-        pad `comment needles`  20,706,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Cavity@Update`#2  511,706
-        input `Side@Update`#4  585,706
-        input `Dx@Update`#5  658,706
-        input `Jitter@Update`  732,706
-        input `Reach@Update`  806,706
+        output `Ring Arcs`@Update  411,592
+        frame #3  10,660,1555,151  name=Kristalle  color=9
+        comment needles  20,706,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Cavity@Update#2  511,706
+        input Side@Update#4  585,706
+        input Dx@Update#5  658,706
+        input Jitter@Update  732,706
+        input Reach@Update  806,706
         node needles  509,730,300,19
-        output `Ends@Update`  806,769
-        output `Starts@Update`  417,778
-        link `cavity.Dx` <- `Dx@Update`#2
-        link `cavity.Side` <- `Side@Update`#2
-        link `cuts.Dx` <- `Dx@Update`#3
-        link `needles.Cavity` <- `Cavity@Update`#2
-        link `needles.Dx` <- `Dx@Update`#5
-        link `needles.Side` <- `Side@Update`#4
+        output Ends@Update  806,769
+        output Starts@Update  417,778
+        link cavity.Dx <- Dx@Update#2
+        link cavity.Side <- Side@Update#2
+        link cuts.Dx <- Dx@Update#3
+        link needles.Cavity <- Cavity@Update#2
+        link needles.Dx <- Dx@Update#5
+        link needles.Side <- Side@Update#4
     }
 }
 
@@ -606,65 +631,65 @@ process Nodevember.Days.GeodeInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1480,232  name=Stein  color=3
-        pad `comment shadowFill`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Shadow Color@Update`  543,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1480,232  name=Stein  color=3
+        comment shadowFill  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Shadow Color`@Update  543,208
         node paper  1268,208,65,19
         node shadowFill  511,232,65,19
-        input `Stone Shapes@Update`  399,247
-        input `Gray Color@Update`  918,247
+        input `Stone Shapes`@Update  399,247
+        input `Gray Color`@Update  918,247
         node soft  397,271,119,19
         node stoneFill  886,271,65,19
-        input `Shadow Offset@Update`  655,286
-        input `Stone Shapes@Update`#2  774,286
-        input `Cavity Shapes@Update`  1150,286
+        input `Shadow Offset`@Update  655,286
+        input `Stone Shapes`@Update#2  774,286
+        input `Cavity Shapes`@Update  1150,286
         node shadow  397,310,261,19
         node stones  772,310,119,19
         node cavities  1148,310,125,19
         node stone  397,349,720,19
-        frame `frame#2`  10,428,1480,193  name=Linien  color=7
-        pad `comment ringPen`  20,474,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`  534,474
-        input `Wobble@Update`  627,474
-        input `Boil@Update`  766,474
-        input `Ink Width@Update`#2  924,474
-        input `Wobble@Update`#2  1017,474
-        input `Boil@Update`#2  1156,474
+        frame #2  10,428,1480,193  name=Linien  color=7
+        comment ringPen  20,474,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update  534,474
+        input Wobble@Update  627,474
+        input Boil@Update  766,474
+        input `Ink Width`@Update#2  924,474
+        input Wobble@Update#2  1017,474
+        input Boil@Update#2  1156,474
         node ringPen  532,498,237,19
         node cutPen  922,498,237,19
-        input `Ring Lines@Update`  433,513
-        input `Cut Lines@Update`  829,513
+        input `Ring Lines`@Update  433,513
+        input `Cut Lines`@Update  829,513
         node rings  431,537,106,19
         node cuts  827,537,100,19
         node lines  431,576,720,19
-        frame `frame#3`  10,655,1480,193  name=Kristalle  color=9
-        pad `comment needlePen`  20,701,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`#3  715,701
-        input `Wobble@Update`#3  808,701
-        input `Boil@Update`#3  947,701
+        frame #3  10,655,1480,193  name=Kristalle  color=9
+        comment needlePen  20,701,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update#3  715,701
+        input Wobble@Update#3  808,701
+        input Boil@Update#3  947,701
         node tipInk  1343,701,105,19
         node needlePen  713,725,237,19
-        input `Crystal Starts@Update`  467,740
-        input `Crystal Ends@Update`  591,740
-        input `Crystal Ends@Update`#2  1011,740
-        input `Crystal Size@Update`  1122,740
+        input `Crystal Starts`@Update  467,740
+        input `Crystal Ends`@Update  591,740
+        input `Crystal Ends`@Update#2  1011,740
+        input `Crystal Size`@Update  1122,740
         node needles  465,764,253,19
         node tips  1009,764,451,19
         node crystals  465,803,720,19
-        frame `frame#4`  10,882,1480,128  name=`Alles zusammen`  color=5
-        pad `comment all`  20,928,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,882,1480,128  name=`Alles zusammen`  color=5
+        comment all  20,928,300,56  valuebox[fontsize=9,stringtype=Comment]
         node all  397,928,141,19
-        output `Layer@Update`  399,967
-        link `stones.Shapes` <- `Stone Shapes@Update`#2
-        link `cutPen.Boil` <- `Boil@Update`#2
-        link `cutPen.Width` <- `Ink Width@Update`#2
-        link `cutPen.Wobble` <- `Wobble@Update`#2
-        link `needlePen.Boil` <- `Boil@Update`#3
-        link `needlePen.Width` <- `Ink Width@Update`#3
-        link `needlePen.Wobble` <- `Wobble@Update`#3
-        link `tips.Points` <- `Crystal Ends@Update`#2
+        output Layer@Update  399,967
+        link stones.Shapes <- `Stone Shapes`@Update#2
+        link cutPen.Boil <- Boil@Update#2
+        link cutPen.Width <- `Ink Width`@Update#2
+        link cutPen.Wobble <- Wobble@Update#2
+        link needlePen.Boil <- Boil@Update#3
+        link needlePen.Width <- `Ink Width`@Update#3
+        link needlePen.Wobble <- Wobble@Update#3
+        link tips.Points <- `Crystal Ends`@Update#2
     }
 }
 
@@ -686,21 +711,21 @@ process Nodevember.Days.CrackRumble {
     }
 
     layout {
-        pad `comment twelfths`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Crack@Update`  42,109
+        comment twelfths  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Crack@Update  42,109
         node twelfths  40,133,65,19
         node number  40,172,65,19
-        input `Crack@Update`#2  123,187
-        input `Crack@Update`#3  204,187
+        input Crack@Update#2  123,187
+        input Crack@Update#3  204,187
         node changed  40,211,65,19
         node begun  121,211,65,19
         node soft  202,211,65,19
         node knock  40,250,65,19
         node hum  121,250,86,19
         node rumble  40,289,86,19
-        output `Rumble@Update`  42,328
-        link `begun.Input` <- `Crack@Update`#2
-        link `soft.Input` <- `Crack@Update`#3
+        output Rumble@Update  42,328
+        link begun.Input <- Crack@Update#2
+        link soft.Input <- Crack@Update#3
     }
 }
 
@@ -724,23 +749,23 @@ process Nodevember.Days.CrackGrow {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Pressure@Update`  270,162
-        input `Pressure@Update`#2  359,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Pressure@Update  270,162
+        input Pressure@Update#2  359,162
         node pressed  268,186,65,19
         node grow  357,186,65,19
         node change  268,225,93,19
-        pad `this.Crack`  210,240
+        pad this.Crack  210,240
         node next  208,264,65,19
         node limited  208,303,65,19
-        input `Fresh@Update`  92,318
+        input Fresh@Update  92,318
         node crack  90,342,243,19
-        output `Crack@Update`  130,375
-        pad `this.Crack`#2  92,395
-        link `grow.Input` <- `Pressure@Update`#2
-        link `next.Input` <- `this.Crack`
-        link `this.Crack`#2 <- crack
+        output Crack@Update  130,375
+        pad this.Crack#2  92,395
+        link grow.Input <- Pressure@Update#2
+        link next.Input <- this.Crack
+        link this.Crack#2 <- crack
     }
 }
 
@@ -773,38 +798,38 @@ process Nodevember.Days.AgateBand {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1144,357  name=Größe  color=3
-        pad `comment number`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`  968,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1144,357  name=Größe  color=3
+        comment number  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update  968,208
         node number  966,232,65,19
-        input `Band Count@Update`  1049,247
+        input `Band Count`@Update  1049,247
         node numberF  966,271,65,19
         node countF  1047,271,65,19
-        input `Hole@Update`  904,286
+        input Hole@Update  904,286
         node depth  842,310,65,19
         node share  966,310,86,19
         node inner  842,349,128,19
         node f  782,388,65,19
         node less  683,436,65,19
         node wobble  683,475,65,19
-        frame `frame#2`  10,553,1144,260  name=Rauschen  color=7
-        pad `comment step`  20,599,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`#2  455,600
+        frame #2  10,553,1144,260  name=Rauschen  color=7
+        comment step  20,599,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update#2  455,600
         node step  453,624,65,19
-        input `Seed@Update`  392,639
+        input Seed@Update  392,639
         node seed  390,663,68,19
-        input `Seed@Update`#2  536,678
+        input Seed@Update#2  536,678
         node offset  390,702,65,19
         node stone  534,702,65,19
-        input `Rock@Update`  615,717
-        input `Spin@Update`  787,717
-        input `Size@Update`  853,717
+        input Rock@Update  615,717
+        input Spin@Update  787,717
+        input Size@Update  853,717
         node ring  390,741,466,19
-        output `Points@Update`  392,780
-        link `step.Input` <- `Index@Update`#2
-        link `stone.Seed` <- `Seed@Update`#2
+        output Points@Update  392,780
+        link step.Input <- Index@Update#2
+        link stone.Seed <- Seed@Update#2
     }
 }
 
@@ -820,11 +845,11 @@ process Nodevember.Days.SeedOffset {
     }
 
     layout {
-        pad `comment seedF`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Seed@Update`  42,109
+        comment seedF  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Seed@Update  42,109
         node seedF  40,133,65,19
         node offset  40,172,65,19
-        output `Offset@Update`  42,211
+        output Offset@Update  42,211
     }
 }
 
@@ -859,49 +884,49 @@ process Nodevember.Days.GeodeRings {
 
     layout {
         manualsignatures[Update]
-        pad `comment offset`  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,33  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment last`  780,100,720,33  valuebox[fontsize=9,stringtype=Comment]
-        input `Visible@Update`  343,156
-        input `Seed@Update`#2  747,156
-        node random  705,180,65,19
-        pad `comment bands`  780,180,720,33  valuebox[fontsize=9,stringtype=Comment]
-        node first  705,219,65,19
-        input `Band Count@Update`  507,241
-        input `Seed@Update`  82,251
-        node size  705,258,100,19
-        node last  505,265,65,19
-        input `Seed@Update`#3  1007,269
-        input `Band Count@Update`#2  1136,269
-        input `Spin@Update`#2  1315,269
-        input `Size@Update`#2  1376,269
-        node offset  80,275,65,19
-        input `Seed@Update`#4  444,280
-        input `Band Count@Update`#3  606,280
-        input `Spin@Update`#3  861,280
-        input `Size@Update`#3  922,280
-        region bands  986,293,405,99 {
-            input Index  1069,323
-            node band  1005,347,374,19
-            border `result@bottom`  1007,386
-            link `band.Band Count` <- `Band Count@Update`#2
-            link `band.Seed` <- `Seed@Update`#3
-            link `band.Size` <- `Size@Update`#2
-            link `band.Spin` <- `Spin@Update`#2
+        comment offset  780,20,720,33  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,33  valuebox[fontsize=9,stringtype=Comment]
+        comment last  780,93,720,33  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update#2  747,139
+        node random  705,174,65,19
+        input `Band Count`@Update#2  603,209
+        node first  705,223,65,19
+        input Visible@Update  990,249
+        input `Band Count`@Update  507,258
+        input Seed@Update  82,268
+        node size  715,272,100,19
+        node last  505,282,65,19
+        input Seed@Update#3  1009,286
+        input `Band Count`@Update#3  1301,286
+        node offset  80,292,65,19
+        input Seed@Update#4  444,297
+        input Spin@Update#2  861,297
+        input Size@Update#2  922,297
+        input Spin@Update#3  1317,305
+        input Size@Update#3  1378,305
+        input Spin@Update  201,314
+        input Size@Update  262,314
+        node cavity  442,321,483,19
+        node outline  50,338,215,19
+        region bands  988,348,405,110 {
+            input Index  1071,378
+            node band  1007,413,374,19
+            border result@bottom  1009,452
+            link band.`Band Count` <- `Band Count`@Update#3
+            link band.Seed <- Seed@Update#3
+            link band.Size <- Size@Update#3
+            link band.Spin <- Spin@Update#3
         }
-        input `Spin@Update`  201,297
-        input `Size@Update`  262,297
-        node cavity  442,304,483,19
-        node outline  50,321,215,19
-        output `Cavity@Update`  444,343
-        output `Outline@Update`  52,360
-        output `Rings@Update`  1007,414
-        link `random.Seed` <- `Seed@Update`#2
-        link `cavity.Band Count` <- `Band Count@Update`#3
-        link `cavity.Seed` <- `Seed@Update`#4
-        link `cavity.Size` <- `Size@Update`#3
-        link `cavity.Spin` <- `Spin@Update`#3
+        comment bands  1407,348,720,33  valuebox[fontsize=9,stringtype=Comment]
+        output Cavity@Update  444,360
+        output Outline@Update  52,377
+        output Rings@Update  1009,492
+        link random.Seed <- Seed@Update#2
+        link cavity.`Band Count` <- `Band Count`@Update#2
+        link cavity.Seed <- Seed@Update#4
+        link cavity.Size <- Size@Update#2
+        link cavity.Spin <- Spin@Update#2
     }
 }
 
@@ -951,55 +976,55 @@ process Nodevember.Days.GeodeOpening {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,996,313  name=Riss  color=3
-        pad `comment rest`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Crack@Update`  714,208
-        pad `this.Open`  827,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,996,313  name=Riss  color=3
+        comment rest  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Crack@Update  714,208
+        pad this.Open  827,208
         node rest  712,232,118,19
         node step  712,271,65,19
-        pad `this.Open`#2  654,286
+        pad this.Open#2  654,286
         node open  652,310,65,19
-        input `Gap@Update`  944,339
-        pad `this.Open`#3  717,343
+        input Gap@Update  944,339
+        pad this.Open#3  717,343
         node isOpen  400,363,65,19
         node fast  510,363,65,19
         node dx  882,363,65,19
-        output `Is Open@Update`  402,402
+        output `Is Open`@Update  402,402
         node grow  510,402,65,19
-        output `Dx@Update`  884,402
-        output `Grow@Update`  512,441
-        frame `frame#2`  10,509,996,211  name=Höhle  color=7
-        pad `comment hollow`  20,555,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Dx@Update  884,402
+        output Grow@Update  512,441
+        frame #2  10,509,996,211  name=Höhle  color=7
+        comment hollow  20,555,300,39  valuebox[fontsize=9,stringtype=Comment]
         node hollow  827,555,65,19
-        output `Hollow@Update`  867,588
+        output Hollow@Update  867,588
         node one  827,608,65,19
-        input `Crystal Count@Update`  699,623
+        input `Crystal Count`@Update  699,623
         node crystals  697,647,135,19
-        output `Crystals@Update`  699,686
-        frame `frame#3`  10,754,996,353  name=Bänder  color=9
-        pad `comment after`  20,800,300,74  valuebox[fontsize=9,stringtype=Comment]
+        output Crystals@Update  699,686
+        frame #3  10,754,996,353  name=Bänder  color=9
+        comment after  20,800,300,74  valuebox[fontsize=9,stringtype=Comment]
         node after  707,800,65,19
         node double  707,839,65,19
-        input `Band Count@Update`  790,854
+        input `Band Count`@Update  790,854
         node share  707,878,65,19
         node countF  788,878,65,19
         node part  707,917,86,19
         node rounded  707,956,65,19
         node bandsI  707,995,65,19
         node bands  707,1034,197,19
-        output `Bands@Update`  709,1073
-        frame `frame#4`  10,1141,996,197  name=Kristalle  color=5
-        pad `comment more`  20,1187,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output Bands@Update  709,1073
+        frame #4  10,1141,996,197  name=Kristalle  color=5
+        comment more  20,1187,300,39  valuebox[fontsize=9,stringtype=Comment]
         node more  652,1187,65,19
         node length  652,1226,65,19
-        input `Size@Update`  733,1241
+        input Size@Update  733,1241
         node reach  652,1265,84,19
-        output `Reach@Update`  654,1304
-        link `rest.Input 2` <- `this.Open`
-        link `open.Input` <- `this.Open`#2
-        link `this.Open`#3 <- open
+        output Reach@Update  654,1304
+        link rest.`Input 2` <- this.Open
+        link open.Input <- this.Open#2
+        link this.Open#3 <- open
     }
 }
 
@@ -1019,17 +1044,17 @@ process Nodevember.Days.JitterIndex {
     }
 
     layout {
-        pad `comment i`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Index@Update`  42,109
+        comment i  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Index@Update  42,109
         node i  40,133,65,19
-        input `Jitter@Update`  121,148
-        input `Count@Update`  197,148
+        input Jitter@Update  121,148
+        input Count@Update  197,148
         node moved  40,172,84,19
         node countF  195,172,65,19
         node share  40,211,160,19
         node far  40,250,65,19
         node place  40,289,65,19
-        output `Place@Update`  42,328
+        output Place@Update  42,328
     }
 }
 
@@ -1078,30 +1103,30 @@ process Nodevember.Days.CrystalNeedles {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Jitter@Update`  541,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Jitter@Update  541,179
         pad noEnds  177,189,35,33  comment=noEnds
         pad noStarts  1441,189,35,33  comment=noStarts
         node count  539,203,65,19
-        input `Dx@Update`  384,214
-        input `Cavity@Update`  465,214
-        input `Jitter@Update`#2  699,214
-        input `Reach@Update`  1055,214
-        input `Side@Update`  1232,214
+        input Dx@Update  384,214
+        input Cavity@Update  465,214
+        input Jitter@Update#2  699,214
+        input Reach@Update  1055,214
+        input Side@Update  1232,214
         region loop  40,238,1576,361 {
-            border `input@top`  699,244
-            border `acc1@top`  1443,244
-            border `acc2@top`  179,244
+            border input@top  699,244
+            border acc1@top  1443,244
+            border acc2@top  179,244
             node random  697,268,300,19
             input Index  620,283
             node index  539,307,163,19
-            pad `comment index`  1635,307,280,39  valuebox[fontsize=9,stringtype=Comment]
+            comment index  1635,307,280,39  valuebox[fontsize=9,stringtype=Comment]
             node point  463,346,81,19
             node shift  382,398,65,19
             node direction  463,398,65,19
             node length  1023,398,65,19
-            pad `comment shift`  1635,398,280,39  valuebox[fontsize=9,stringtype=Comment]
+            comment shift  1635,398,280,39  valuebox[fontsize=9,stringtype=Comment]
             node xy  1150,411,65,19
             node start  322,437,65,19
             node needle  463,437,565,19
@@ -1110,15 +1135,15 @@ process Nodevember.Days.CrystalNeedles {
             node ok  1150,489,65,19
             node moreEnds  177,515,150,19
             node moreStarts  1441,515,163,19
-            pad `comment moreStarts`  1635,515,280,39  valuebox[fontsize=9,stringtype=Comment]
+            comment moreStarts  1635,515,280,39  valuebox[fontsize=9,stringtype=Comment]
             node nextEnds  97,554,85,19
             node nextStarts  1361,554,85,19
-            border `acc1@bottom`  1323,593
-            border `acc2@bottom`  59,593
-            link `input@top` <- `Jitter@Update`#2
+            border acc1@bottom  1323,593
+            border acc2@bottom  59,593
+            link input@top <- Jitter@Update#2
         }
-        output `Ends@Update`  59,621
-        output `Starts@Update`  1323,621
+        output Ends@Update  59,621
+        output Starts@Update  1323,621
     }
 }
 
@@ -1142,25 +1167,25 @@ process Nodevember.Days.CutLine {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Dx@Update`  165,162
-        input `From@Update`  225,162
-        input `Dx@Update`#2  288,162
-        input `To@Update`  348,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Dx@Update  165,162
+        input From@Update  225,162
+        input Dx@Update#2  288,162
+        input To@Update  348,162
         node start  163,186,65,19
         node end  286,186,65,19
         node points  163,225,128,19
-        input `To@Update`#2  42,254
-        input `From@Update`#2  102,254
+        input To@Update#2  42,254
+        input From@Update#2  102,254
         node line  163,264,65,19
         node longer  40,278,65,19
-        output `Line@Update`  203,297
+        output Line@Update  203,297
         node shown  40,317,128,19
-        output `If Longer@Update`  42,356
-        link `end.X` <- `Dx@Update`#2
-        link `longer.Input` <- `To@Update`#2
-        link `longer.Input 2` <- `From@Update`#2
+        output `If Longer`@Update  42,356
+        link end.X <- Dx@Update#2
+        link longer.Input <- To@Update#2
+        link longer.`Input 2` <- From@Update#2
     }
 }
 
@@ -1204,28 +1229,28 @@ process Nodevember.Days.ClipEdge {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1220,268  name=Seite  color=3
-        pad `comment b`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `B@Update`#2  688,208
-        input `A@Update`  830,222
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1220,268  name=Seite  color=3
+        comment b  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input B@Update#2  688,208
+        input A@Update  830,222
         node b  686,232,65,19
         node a  828,246,65,19
-        input `Side@Update`  767,247
-        input `Side@Update`#2  909,261
+        input Side@Update  767,247
+        input Side@Update#2  909,261
         node sideB  686,271,84,19
         node sideA  828,285,84,19
         node insideB  686,310,65,19
         node insideA  828,324,65,19
-        output `Is Inside@Update`  726,343
+        output `Is Inside`@Update  726,343
         node crossing  686,363,147,19
-        output `Is Crossing@Update`  726,396
-        frame `frame#2`  10,464,1220,374  name=Schnittpunkt  color=7
-        pad `comment start`  20,510,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`#2  715,510
-        input `B@Update`  1120,519
-        input `A@Update`#3  1180,519
+        output `Is Crossing`@Update  726,396
+        frame #2  10,464,1220,374  name=Schnittpunkt  color=7
+        comment start  20,510,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update#2  715,510
+        input B@Update  1120,519
+        input A@Update#3  1180,519
         node start  713,534,220,19
         node way  1118,543,65,19
         node wayXY  1118,582,65,19
@@ -1233,26 +1258,26 @@ process Nodevember.Days.ClipEdge {
         node share  988,628,105,19
         node rise  988,667,195,19
         node crossY  928,706,65,19
-        input `Dx@Update`  392,741
+        input Dx@Update  392,741
         node high  686,745,247,19
         node low  509,760,127,19
         node cross  390,765,66,19
-        output `High@Update`  688,784
-        output `Low@Update`  511,799
-        output `Cross@Update`  392,804
-        frame `frame#3`  10,872,1220,182  name=Verschieben  color=9
-        pad `comment shift`  20,918,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Dx@Update`#2  452,918
+        output High@Update  688,784
+        output Low@Update  511,799
+        output Cross@Update  392,804
+        frame #3  10,872,1220,182  name=Verschieben  color=9
+        comment shift  20,918,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Dx@Update#2  452,918
         node shift  450,942,65,19
-        input `B@Update`#3  392,957
+        input B@Update#3  392,957
         node moved  390,981,65,19
-        output `Moved@Update`  392,1020
-        link `b.Input` <- `B@Update`#2
-        link `sideA.Input 2` <- `Side@Update`#2
-        link `start.Input` <- `A@Update`#2
-        link `way.Input 2` <- `A@Update`#3
-        link `shift.X` <- `Dx@Update`#2
-        link `moved.Input` <- `B@Update`#3
+        output Moved@Update  392,1020
+        link b.Input <- B@Update#2
+        link sideA.`Input 2` <- Side@Update#2
+        link start.Input <- A@Update#2
+        link way.`Input 2` <- A@Update#3
+        link shift.X <- Dx@Update#2
+        link moved.Input <- B@Update#3
     }
 }
 
@@ -1278,23 +1303,24 @@ process Nodevember.Days.TurnPoint {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Point@Update`  142,162
-        input `Turn@Update`  968,162
-        input `Turn@Update`#2  717,177
-        node xy  140,186,520,19
-        node cosine  966,186,65,19
-        node sine  715,201,65,19
-        node xc  50,251,65,19
-        node ys  655,251,65,19
-        node xs  806,251,65,19
-        node yc  906,251,65,19
-        node x  50,290,610,19
-        node y  806,290,105,19
-        node turned  50,329,761,19
-        output `Turned@Update`  52,368
-        link `sine.Phase` <- `Turn@Update`#2
+        manualsignatures[Update]
+        comment #1  100,100,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  100,144,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Turn@Update#2  1021,248
+        input Point@Update  421,254
+        node cosine  1019,283,65,19
+        node xy  419,289,520,19
+        node xc  419,338,65,19
+        node yc  959,338,65,19
+        input Turn@Update  860,364
+        node sine  858,399,65,19
+        node ys  708,448,65,19
+        node xs  859,448,65,19
+        node x  103,497,610,19
+        node y  859,497,105,19
+        node turned  103,574,761,19
+        output Turned@Update  105,628
+        link cosine.Phase <- Turn@Update#2
     }
 }
 
@@ -1321,25 +1347,25 @@ process Nodevember.Days.StoneNoise {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Sine@Update`  197,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Sine@Update  197,162
         node placeY  195,186,65,19
-        input `Cosine@Update`  42,201
-        input `Offset@Update`#2  276,201
+        input Cosine@Update  42,201
+        input Offset@Update#2  276,201
         node placeX  40,225,65,19
         node shiftY  195,225,84,19
-        input `Offset@Update`  121,240
+        input Offset@Update  121,240
         node shiftX  40,264,84,19
         node noiseY  195,264,65,19
         node noiseX  40,303,65,19
         node less  195,303,65,19
         node both  40,342,160,19
-        input `Wobble@Update`  350,357
+        input Wobble@Update  350,357
         node bent  40,381,313,19
         node factor  40,420,65,19
-        output `Factor@Update`  42,459
-        link `shiftY.Input 3` <- `Offset@Update`#2
+        output Factor@Update  42,459
+        link shiftY.`Input 3` <- Offset@Update#2
     }
 }
 
@@ -1362,28 +1388,28 @@ process Nodevember.Days.AgateRadius {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Offset0@Update`  745,179
-        input `Cosine@Update`#2  105,195
-        input `Sine@Update`  179,195
-        input `Offset@Update`  253,195
-        input `Wobble@Update`  327,195
-        input `Cosine@Update`  597,195
-        input `Sine@Update`#2  671,195
-        input `Limit@Update`  749,199
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Offset0@Update  729,179
+        input Cosine@Update  581,185
+        input Sine@Update#2  655,185
+        input Cosine@Update#2  105,195
+        input Sine@Update  179,195
+        input Offset@Update  253,195
+        input Wobble@Update  327,195
         node own  103,219,226,19
-        node stone  595,219,226,19
-        input `Rock@Update`  42,234
-        input `F@Update`  400,234
-        input `Rock@Update`#2  445,234
-        node band  40,258,363,19
-        node most  443,258,309,19
-        node radius  40,297,408,19
-        output `Radius@Update`  42,336
-        link `own.Cosine` <- `Cosine@Update`#2
-        link `stone.Sine` <- `Sine@Update`#2
-        link `most.Input` <- `Rock@Update`#2
+        node stone  579,220,226,19
+        input Rock@Update  26,234
+        input F@Update  384,234
+        input Rock@Update#2  429,234
+        input Limit@Update  840,234
+        node band  24,268,363,19
+        node most  427,269,309,19
+        node radius  24,318,408,19
+        output Radius@Update  26,372
+        link own.Cosine <- Cosine@Update#2
+        link stone.Sine <- Sine@Update#2
+        link most.Input <- Rock@Update#2
     }
 }
 
@@ -1431,57 +1457,57 @@ process Nodevember.Days.Geode {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,2025,180  name=`Öffnen und Form`  color=3
-        pad `comment opening`  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Crack@Update`  896,208
-        input `Band Count@Update`  1014,208
-        input `Crystal Count@Update`  1132,208
-        input `Size@Update`  1250,208
-        input `Gap@Update`  1368,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,2025,180  name=`Öffnen und Form`  color=3
+        comment opening  20,208,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input Crack@Update  896,208
+        input `Band Count`@Update  1014,208
+        input `Crystal Count`@Update  1132,208
+        input Size@Update  1250,208
+        input Gap@Update  1368,208
         node opening  894,232,477,19
-        input `Seed@Update`#2  1607,234
+        input Seed@Update#2  1607,234
         node crystalSeed  1605,258,65,19
-        input `Seed@Update`  536,273
-        input `Band Count@Update`#2  635,273
-        input `Spin@Update`  734,273
-        input `Size@Update`#2  833,273
+        input Seed@Update  536,273
+        input `Band Count`@Update#2  635,273
+        input Spin@Update  734,273
+        input Size@Update#2  833,273
         node shape  435,297,401,19
         node jitter  1423,297,278,19
-        frame `frame#2`  10,376,2025,320  name=Hälften  color=7
-        pad `comment none`  20,422,300,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,376,2025,320  name=Hälften  color=7
+        comment none  20,422,300,56  valuebox[fontsize=9,stringtype=Comment]
         pad none  920,422,35,33  comment=none
         node both  1042,422,65,19
         node sides  798,469,249,19
         region halves  559,504,1378,137 {
-            border `input@top`  800,510
+            border input@top  800,510
             node dx  798,534,337,19
             node half  633,573,832,19
-            border `result@bottom`  578,635
-            border `result2@bottom`  800,635
-            border `result3@bottom`  1640,635
-            border `result4@bottom`  1520,635
-            border `result5@bottom`  1766,635
-            border `result6@bottom`  1917,635
+            border result@bottom  578,635
+            border result2@bottom  800,635
+            border result3@bottom  1640,635
+            border result4@bottom  1520,635
+            border result5@bottom  1766,635
+            border result6@bottom  1917,635
         }
-        output `Cavity Shapes@Update`  800,663
-        frame `frame#3`  10,730,2025,158  name=Zusammensetzen  color=9
-        pad `comment closed`  20,776,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output `Cavity Shapes`@Update  800,663
+        frame #3  10,730,2025,158  name=Zusammensetzen  color=9
+        comment closed  20,776,300,39  valuebox[fontsize=9,stringtype=Comment]
         node closed  488,777,65,19
         node cutLines  1518,777,65,19
         node ringLines  1638,777,65,19
         node allStarts  1764,777,65,19
         node allEnds  1915,777,65,19
         node stoneShapes  400,816,181,19
-        output `Cut Lines@Update`  1520,816
-        output `Ring Lines@Update`  1640,816
-        output `Crystal Starts@Update`  1766,816
-        output `Crystal Ends@Update`  1917,816
-        output `Stone Shapes@Update`  402,855
-        link `crystalSeed.Input` <- `Seed@Update`#2
-        link `shape.Band Count` <- `Band Count@Update`#2
-        link `shape.Size` <- `Size@Update`#2
+        output `Cut Lines`@Update  1520,816
+        output `Ring Lines`@Update  1640,816
+        output `Crystal Starts`@Update  1766,816
+        output `Crystal Ends`@Update  1917,816
+        output `Stone Shapes`@Update  402,855
+        link crystalSeed.Input <- Seed@Update#2
+        link shape.`Band Count` <- `Band Count`@Update#2
+        link shape.Size <- Size@Update#2
     }
 }
 
@@ -1525,53 +1551,53 @@ process Nodevember.Days.StoneControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1276,176  name=Stein  color=3
-        pad `comment nextStone`  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `A@Update`  615,155
-        input `X@Update`  736,155
-        input `A@Update`#2  875,177
-        input `X@Update`#2  956,177
+        comment #2  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1276,176  name=Stein  color=3
+        comment nextStone  20,155,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input A@Update  615,155
+        input X@Update  736,155
+        input A@Update#2  875,177
+        input X@Update#2  956,177
         node nextStone  613,179,105,19
         node farStone  734,179,105,19
         node edgeA  873,201,65,19
         node edgeX  954,201,65,19
         node seed  613,218,126,19
         node fresh  873,240,86,19
-        output `Seed@Update`  653,251
-        frame `frame#2`  10,319,1276,313  name=Riss  color=7
-        pad `comment shoulder`  20,365,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Right Shoulder@Update`  1156,365
+        output Seed@Update  653,251
+        frame #2  10,319,1276,313  name=Riss  color=7
+        comment shoulder  20,365,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Right Shoulder`@Update  1156,365
         node shoulder  1154,389,65,19
-        input `Right Trigger@Update`  1036,404
+        input `Right Trigger`@Update  1036,404
         node strongest  1034,428,125,19
-        input `Mouse Down@Update`  935,443
+        input `Mouse Down`@Update  935,443
         node pressure  933,467,207,19
         node crack  873,506,65,19
-        output `Crack@Update`  913,539
+        output Crack@Update  913,539
         node rumble  873,559,65,19
-        output `Rumble@Update`  875,598
-        frame `frame#3`  10,666,1276,274  name=Drehen  color=9
-        pad `comment stick`  20,712,300,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Left Stick@Update`  489,712
+        output Rumble@Update  875,598
+        frame #3  10,666,1276,274  name=Drehen  color=9
+        comment stick  20,712,300,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick`@Update  489,712
         node stick  487,736,65,19
         node turn  487,775,65,19
-        pad `this.Yaw`  429,790
+        pad this.Yaw  429,790
         node turned  427,814,65,19
         node yaw  427,853,65,19
-        output `Spin@Update`  467,886
-        pad `this.Yaw`#2  429,906
-        frame `frame#4`  10,974,1276,197  name=Statuszeile  color=5
+        output Spin@Update  467,886
+        pad this.Yaw#2  429,906
+        frame #4  10,974,1276,197  name=Statuszeile  color=5
         node seedText  613,1020,65,19
         node crackText  704,1020,65,19
         node text  567,1059,142,19
-        input `Menu@Update`  785,1074
+        input Menu@Update  785,1074
         node hud  567,1098,221,19
-        output `Hud@Update`  569,1137
-        link `edgeA.Value` <- `A@Update`#2
-        link `edgeX.Value` <- `X@Update`#2
-        link `turned.Input` <- `this.Yaw`
-        link `this.Yaw`#2 <- yaw
+        output Hud@Update  569,1137
+        link edgeA.Value <- A@Update#2
+        link edgeX.Value <- X@Update#2
+        link turned.Input <- this.Yaw
+        link this.Yaw#2 <- yaw
     }
 }
 

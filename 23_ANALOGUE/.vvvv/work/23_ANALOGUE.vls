@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep nuget VL.IO.GamePad version="0.1.0-alpha"
@@ -38,21 +38,6 @@ definitions {
         node tri = Primitive.Float32.`-`(Input: 1 as float, `Input 2`: size)
         node between = Math.Lerp(Input: s, `Input 2`: tri, Scalar: Shape)
         Value = between
-    }
-
-    static operation PadRing(Paint) -> (Layer) {
-        pads = repeat 8 {
-            on Update(Index) {
-                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
-                node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.16 as float)
-                node sum = Primitive.Float32.`+`(Input: -0.56 as float, `Input 2`: product)
-                node point = `2D`.Vector2.`Vector (Join)`(X: 0.92 as float, Y: sum)
-                node circle = Graphics.Skia.Layers.Circle[Position: point, Radius: 0.05 as float, Paint: Paint]
-                yield result = circle
-            }
-        }
-        node groups = Graphics.Skia.`Group (Spectral)`[Input: pads.result]
-        Layer = groups
     }
 
     // Raster des Schirms: 7 Linien je Richtung, am Kreis abgeschnitten, und Teilstriche auf den Achsen.
@@ -119,8 +104,8 @@ definitions {
 
     layout {
         process Day23  100,0
-        pad `comment#1`  560,0,240,34  valuebox[stringtype=Comment]
-        pad `comment#2`  280,60,263,34  valuebox[stringtype=Comment]
+        comment #1  560,0,240,34  valuebox[stringtype=Comment]
+        comment #2  280,60,263,34  valuebox[stringtype=Comment]
         operation Snap  560,60,301,780 {
             input Input  768,94
             node sum  778,144
@@ -138,7 +123,8 @@ definitions {
             node sum2  718,744
             output Value  720,804
         }
-        pad `comment#3`  980,190,240,51  valuebox[stringtype=Comment]
+        process PadRingDraw  100,100
+        comment #3  980,190,240,51  valuebox[stringtype=Comment]
         process ScopeControl  190,260
         operation Wave  980,270,216,638 {
             input Phase  1058,304
@@ -155,21 +141,7 @@ definitions {
         }
         process Beam  190,360
         process AnalogueInkDraw  190,460
-        operation PadRing  0,490,276,540 {
-            region pads  16,524,170,370 {
-                input Index  104,558
-                node toFloat  102,608
-                node product  102,668
-                node sum  84,728
-                node point  34,788
-                node circle  34,848
-                border `result@bottom`  44,888
-            }
-            input Paint  200,820
-            node groups  36,934
-            output Layer  38,994
-        }
-        pad `comment#4`  200,1070,420,34  valuebox[stringtype=Comment]
+        comment #4  200,1070,420,34  valuebox[stringtype=Comment]
         operation Graticule  200,1130,1096,1000 {
             region marks  738,1164,355,490 {
                 input Index  926,1198
@@ -187,8 +159,8 @@ definitions {
                 node sum8  1016,1548
                 node list3  756,1608
                 node list4  956,1608
-                border `result3@bottom`  758,1648
-                border `result4@bottom`  958,1648
+                border result3@bottom  758,1648
+                border result4@bottom  958,1648
             }
             region grid  218,1264,395,730 {
                 input Index  423,1298
@@ -211,8 +183,8 @@ definitions {
                 node sum3  463,1888
                 node list  313,1948
                 node list2  403,1948
-                border `result@bottom`  315,1988
-                border `result2@bottom`  413,1988
+                border result@bottom  315,1988
+                border result2@bottom  413,1988
             }
             input Radius  640,1320
             region ring  1158,1374,120,370 {
@@ -222,7 +194,7 @@ definitions {
                 node way  1196,1578
                 node scaled  1196,1638
                 node sum9  1178,1698
-                border `result5@bottom`  1180,1738
+                border result5@bottom  1180,1738
             }
             input Middle  660,1520
             output Rim  1160,1784
@@ -259,31 +231,68 @@ process Main.Day23 {
     }
 
     layout {
-        pad `comment mouse`  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,182,1366,122  name=`1 · Eingabe`  color=3
-        pad `comment clock`  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`  442,235
-        input `Hand@Update`#2  758,235
+        comment mouse  20,45,720,103  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,182,1366,122  name=`1 · Eingabe`  color=3
+        comment clock  20,228,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update  442,235
+        input Hand@Update#2  758,235
         node mouse  440,259,300,19
         node padValue  756,259,572,19
-        frame `frame#2`  10,338,1366,181  name=`2 · Regler und Strahl`  color=7
-        pad `comment control`  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
+        frame #2  10,338,1366,181  name=`2 · Regler und Strahl`  color=7
+        comment control  20,384,300,68  valuebox[fontsize=9,stringtype=Comment]
         node clock  1052,384,62,19
         node control  600,423,485,19
         node clockBeam  1130,435,65,19
-        output `Rumble@Update`  1241,473
+        output Rumble@Update  1241,473
         node beam  400,474,765,19
-        frame `frame#3`  10,553,1366,221  name=`3 · Zeichnen`  color=9
-        pad `comment clockDraw`  20,599,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  934,599
+        frame #3  10,553,1366,221  name=`3 · Zeichnen`  color=9
+        comment clockDraw  20,599,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  934,599
         node clockDraw  851,623,65,19
         node shown  932,623,65,19
         node draw  627,662,289,19
         node help  956,662,76,19
         node group  627,701,720,19
-        output `Layer@Update`  629,740
-        link `padValue.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  629,740
+        link padValue.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
+    }
+}
+
+process Main.PadRingDraw {
+    processNode
+    operation Create() {
+    }
+    operation Update(Paint) -> (Layer) {
+        // PadRingDraw – acht Knöpfe am Rand. Process, damit die Ebenen von Bild zu Bild erhalten bleiben.
+        pads = repeat 8 {
+            on Update(Index) {
+                node toFloat = Primitive.Integer32.ToFloat32(Input: Index)
+                node product = Primitive.Float32.`*`(Input: toFloat.Result, `Input 2`: 0.16 as float)
+                node sum = Primitive.Float32.`+`(Input: -0.56 as float, `Input 2`: product)
+                node point = `2D`.Vector2.`Vector (Join)`(X: 0.92 as float, Y: sum)
+                node circle = Graphics.Skia.Layers.Circle[Position: point, Radius: 0.05 as float, Paint: Paint]
+                yield result = circle
+            }
+        }
+        node groups = Graphics.Skia.`Group (Spectral)`[Input: pads.result]
+        Layer = groups
+    }
+
+    layout {
+        comment pads  100,20,240,51  valuebox[stringtype=Comment]
+        region pads  100,100,150,352 {
+            input Index  134,146
+            node toFloat  132,181
+            node product  132,233
+            node sum  112,285
+            node point  153,337
+            node circle  153,389
+            border result@bottom  155,446
+        }
+        input Paint@Update  269,354
+        node groups  153,482
+        output Layer@Update  155,539
     }
 }
 
@@ -450,57 +459,57 @@ process Main.ScopeControl {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3527,271  name=`1 Vitrine`  color=3
-        pad `comment either`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,3527,271  name=`1 Vitrine`  color=3
+        comment either  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
         pad Freq_YStart  804,155,35,15  comment=Freq_YStart
         pad HelpStart  1132,155,35,15  comment=HelpStart
         pad SeedStart  1347,155,35,15  comment=SeedStart
         pad Freq_XStart  1576,155,35,15  comment=Freq_XStart
         pad DriftStart  1811,155,35,15  comment=DriftStart
-        input `A@Update`  2758,155
-        input `B@Update`#2  2818,155
+        input A@Update  2758,155
+        input B@Update#2  2818,155
         pad PresetStart  3296,155,35,15  comment=PresetStart
         node either  2756,179,65,19
-        pad `this.Freq Y`  806,184
-        pad `this.Help`  1134,184
-        pad `this.Seed`  1349,184
-        pad `this.Freq X`  1578,184
-        pad `this.Drift`  1813,184
-        pad `this.Preset`  3298,184
-        input `X@Update`  2861,194
+        pad this.`Freq Y`  806,184
+        pad this.Help  1134,184
+        pad this.Seed  1349,184
+        pad this.`Freq X`  1578,184
+        pad this.Drift  1813,184
+        pad this.Preset  3298,184
+        input X@Update  2861,194
         node either2  2756,218,107,19
-        input `Y@Update`  2903,233
+        input Y@Update  2903,233
         node either3  2756,257,150,19
-        input `Menu@Update`  2946,272
+        input Menu@Update  2946,272
         node either4  2756,296,192,19
-        input `A@Update`#2  651,311
-        input `Y@Update`#2  991,311
-        input `Left Stick@Update`  2434,311
-        input `Right Stick@Update`  2533,311
-        input `Right Trigger@Update`  2638,311
-        input `Mouse@Update`  3007,311
-        input `Mouse Down@Update`  3074,311
-        input `Dt@Update`  3173,311
+        input A@Update#2  651,311
+        input Y@Update#2  991,311
+        input `Left Stick`@Update  2434,311
+        input `Right Stick`@Update  2533,311
+        input `Right Trigger`@Update  2638,311
+        input Mouse@Update  3007,311
+        input `Mouse Down`@Update  3074,311
+        input Dt@Update  3173,311
         node pressA  649,335,65,19
         node pressY  989,335,65,19
         node idle  2432,335,720,19
-        frame `frame#2`  10,414,3527,580  name=`2 Von Hand`  color=7
-        pad `comment diff`  20,460,300,259  valuebox[fontsize=9,stringtype=Comment]
-        input `Mouse@Update`#2  1227,460
+        frame #2  10,414,3527,580  name=`2 Von Hand`  color=7
+        comment diff  20,460,300,259  valuebox[fontsize=9,stringtype=Comment]
+        input Mouse@Update#2  1227,460
         node diff  1225,484,65,19
         node onScreen  1225,523,65,19
         node length  1225,567,65,19
         node onScreenXY  1733,583,65,19
         node isUnder  1225,606,65,19
-        input `Mouse Down@Update`#2  1126,621
+        input `Mouse Down`@Update#2  1126,621
         node diff2  1733,622,65,19
         node byMouse  1124,645,106,19
         node point  1673,661,65,19
-        input `Left Stick@Update`#2  1564,676
+        input `Left Stick`@Update#2  1564,676
         node aim  1451,700,227,19
         node aimXY  1451,739,300,19
-        input `Left Stick@Update`#3  1025,783
+        input `Left Stick`@Update#3  1025,783
         node clamped  1451,794,65,19
         node clamped2  2056,794,65,19
         node length2  1023,807,65,19
@@ -512,134 +521,134 @@ process Main.ScopeControl {
         node either5  1023,885,106,19
         node wantX  1391,911,65,19
         node wantY  1996,911,65,19
-        pad `this.Freq X`#2  1364,926
-        pad `this.Freq Y`#2  1912,926
+        pad this.`Freq X`#2  1364,926
+        pad this.`Freq Y`#2  1912,926
         node handX  1023,950,373,19
         node handY  1824,950,177,19
-        frame `frame#3`  10,1028,3527,418  name=`3 Beispiele`  color=9
-        pad `comment xs`  20,1074,300,346  valuebox[fontsize=9,stringtype=Comment]
-        input `B@Update`#3  399,1075
+        frame #3  10,1028,3527,418  name=`3 Beispiele`  color=9
+        comment xs  20,1074,300,346  valuebox[fontsize=9,stringtype=Comment]
+        input B@Update#3  399,1075
         node b2i  1309,1075,65,19
-        input `Right Stick@Update`#2  2967,1075
-        input `X@Update`#2  3414,1075
-        pad `this.Preset`#2  1251,1090
+        input `Right Stick`@Update#2  2967,1075
+        input X@Update#2  3414,1075
+        pad this.Preset#2  1251,1090
         node either6  397,1099,65,19
         node rightStickXY  2965,1099,65,19
         node b2i2  3412,1099,65,19
-        pad `this.Running`  591,1114
+        pad this.Running  591,1114
         node sum3  1249,1114,65,19
-        pad `this.Seed`#2  3354,1114
+        pad this.Seed#2  3354,1114
         node either7  397,1138,105,19
         node toggled  589,1138,65,19
         node size  2965,1138,65,19
         node seed2  3352,1138,65,19
         node preset  1249,1153,65,19
         node xs  1057,1167,120,19
-        pad `this.Seed`#3  3417,1171
-        output `Seed@Update`  3443,1171
+        pad this.Seed#3  3417,1171
+        output Seed@Update  3443,1171
         node running2  397,1177,389,19
         node isOver  2965,1177,65,19
         node ys  1861,1179,120,19
-        pad `this.Preset`#3  1327,1186
-        pad `this.Drift`#2  3124,1192
+        pad this.Preset#3  1327,1186
+        pad this.Drift#2  3124,1192
         node slice  1057,1206,197,19
-        pad `this.Running`#2  480,1210
+        pad this.Running#2  480,1210
         node turned  2965,1216,319,19
         node slice2  1861,1218,151,19
-        input `B@Update`#4  2922,1231
+        input B@Update#4  2922,1231
         node chosenX  989,1245,73,19
         node drift2  2920,1255,94,19
         node chosenY  1787,1257,79,19
-        input `B@Update`  940,1260
-        input `B@Update`#5  1735,1272
+        input B@Update  940,1260
+        input B@Update#5  1735,1272
         node freqX2  938,1284,108,19
-        pad `this.Drift`#3  2991,1288
+        pad this.Drift#3  2991,1288
         node freqY2  1733,1296,114,19
-        pad `this.Freq X`#3  1015,1317
-        output `Freq X@Update`  1041,1317
-        pad `this.Freq Y`#3  1810,1329
-        output `Freq Y@Update`  1836,1329
-        frame `frame#4`  10,1480,3527,471  name=`4 Text und Rumble`  color=5
-        pad `comment fmt`  20,1526,300,294  valuebox[fontsize=9,stringtype=Comment]
+        pad this.`Freq X`#3  1015,1317
+        output `Freq X`@Update  1041,1317
+        pad this.`Freq Y`#3  1810,1329
+        output `Freq Y`@Update  1836,1329
+        frame #4  10,1480,3527,471  name=`4 Text und Rumble`  color=5
+        comment fmt  20,1526,300,294  valuebox[fontsize=9,stringtype=Comment]
         node either8  397,1527,65,19
         node sum4  938,1527,65,19
-        pad `this.Help`#2  2031,1527
-        input `Menu@Update`#2  2091,1527
+        pad this.Help#2  2031,1527
+        input Menu@Update#2  2091,1527
         node product4  2792,1527,65,19
         node shownDrift  2883,1527,79,19
         node help  2029,1551,65,19
-        output `Drift@Update`  2923,1560
-        output `Running@Update`  399,1566
+        output Drift@Update  2923,1560
+        output Running@Update  399,1566
         node floor  938,1566,65,19
         node sum5  1733,1566,65,19
         node cosValue  2792,1566,65,19
-        pad `this.Help`#3  2094,1584
+        pad this.Help#3  2094,1584
         node product3  938,1605,65,19
         node floor2  1733,1605,65,19
         node product5  2732,1605,65,19
-        pad `this.Bump`  1859,1620
-        input `Dt@Update`#2  1919,1620
+        pad this.Bump  1859,1620
+        input Dt@Update#2  1919,1620
         node sum6  938,1644,800,19
         node diff3  1857,1644,65,19
         node breathing  2672,1644,65,19
-        input `Right Trigger@Update`#2  2554,1659
+        input `Right Trigger`@Update#2  2554,1659
         node notch  938,1683,65,19
         node maximum  1857,1683,65,19
         node shape2  2432,1683,245,19
         node fmt  2253,1697,65,19
         node fmt2  2344,1697,65,19
-        output `Shape@Update`  2472,1716
+        output Shape@Update  2472,1716
         node bump  938,1722,720,19
         node mode  2162,1736,65,19
         node ratio  2253,1736,96,19
         node fmt3  2432,1736,65,19
         node fmt4  2883,1736,65,19
         node str  3352,1736,65,19
-        pad `this.Bump`#2  1003,1755
+        pad this.Bump#2  1003,1755
         node isOver2  938,1775,65,19
         node line  2162,1775,720,19
         node choice2  938,1814,65,19
         node long  3443,1840,65,19
-        output `Rumble@Update`  940,1853
+        output Rumble@Update  940,1853
         node choice  2029,1879,1419,19
-        output `Hud@Update`  2031,1918
-        link `either.Input 2` <- `B@Update`#2
-        link `this.Freq Y` <- Freq_YStart
-        link `this.Help` <- HelpStart
-        link `this.Seed` <- SeedStart
-        link `this.Freq X` <- Freq_XStart
-        link `this.Drift` <- DriftStart
-        link `this.Preset` <- PresetStart
-        link `pressA.Value` <- `A@Update`#2
-        link `pressY.Value` <- `Y@Update`#2
-        link `diff.Input` <- `Mouse@Update`#2
-        link `byMouse.Input` <- `Mouse Down@Update`#2
-        link `aim.Input` <- `Left Stick@Update`#2
-        link `length2.Input` <- `Left Stick@Update`#3
-        link `handX.Input` <- `this.Freq X`#2
-        link `handY.Input` <- `this.Freq Y`#2
-        link `either6.Input` <- `B@Update`#3
-        link `rightStickXY.Input` <- `Right Stick@Update`#2
-        link `b2i2.Input` <- `X@Update`#2
-        link `sum3.Input` <- `this.Preset`#2
-        link `toggled.Input` <- `this.Running`
-        link `seed2.Input` <- `this.Seed`#2
-        link `this.Seed`#3 <- seed2
-        link `this.Preset`#3 <- preset
-        link `this.Running`#2 <- running2
-        link `turned.Input` <- `this.Drift`#2
-        link `drift2.Condition` <- `B@Update`#4
-        link `this.Drift`#3 <- drift2
-        link `freqY2.Condition` <- `B@Update`#5
-        link `this.Freq X`#3 <- freqX2
-        link `this.Freq Y`#3 <- freqY2
-        link `help.Input` <- `this.Help`#2
-        link `help.Input 2` <- `Menu@Update`#2
-        link `this.Help`#3 <- help
-        link `diff3.Input` <- `this.Bump`
-        link `diff3.Input 2` <- `Dt@Update`#2
-        link `shape2.Input` <- `Right Trigger@Update`#2
-        link `this.Bump`#2 <- bump
+        output Hud@Update  2031,1918
+        link either.`Input 2` <- B@Update#2
+        link this.`Freq Y` <- Freq_YStart
+        link this.Help <- HelpStart
+        link this.Seed <- SeedStart
+        link this.`Freq X` <- Freq_XStart
+        link this.Drift <- DriftStart
+        link this.Preset <- PresetStart
+        link pressA.Value <- A@Update#2
+        link pressY.Value <- Y@Update#2
+        link diff.Input <- Mouse@Update#2
+        link byMouse.Input <- `Mouse Down`@Update#2
+        link aim.Input <- `Left Stick`@Update#2
+        link length2.Input <- `Left Stick`@Update#3
+        link handX.Input <- this.`Freq X`#2
+        link handY.Input <- this.`Freq Y`#2
+        link either6.Input <- B@Update#3
+        link rightStickXY.Input <- `Right Stick`@Update#2
+        link b2i2.Input <- X@Update#2
+        link sum3.Input <- this.Preset#2
+        link toggled.Input <- this.Running
+        link seed2.Input <- this.Seed#2
+        link this.Seed#3 <- seed2
+        link this.Preset#3 <- preset
+        link this.Running#2 <- running2
+        link turned.Input <- this.Drift#2
+        link drift2.Condition <- B@Update#4
+        link this.Drift#3 <- drift2
+        link freqY2.Condition <- B@Update#5
+        link this.`Freq X`#3 <- freqX2
+        link this.`Freq Y`#3 <- freqY2
+        link help.Input <- this.Help#2
+        link help.`Input 2` <- Menu@Update#2
+        link this.Help#3 <- help
+        link diff3.Input <- this.Bump
+        link diff3.`Input 2` <- Dt@Update#2
+        link shape2.Input <- `Right Trigger`@Update#2
+        link this.Bump#2 <- bump
     }
 }
 
@@ -821,25 +830,25 @@ process Main.Beam {
 
     layout {
         manualsignatures[Update]
-        pad `comment time`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,3175,609  name=`1 Sequenzer`  color=3
-        pad `comment xs`  20,155,300,277  valuebox[fontsize=9,stringtype=Comment]
-        pad `this.Sequence Time`  958,155
-        input `Dt@Update`  1018,155
+        comment time  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,3175,609  name=`1 Sequenzer`  color=3
+        comment xs  20,155,300,277  valuebox[fontsize=9,stringtype=Comment]
+        pad this.`Sequence Time`  958,155
+        input Dt@Update  1018,155
         pad Now_YStart  1548,155,35,15  comment=Now_YStart
         pad Now_XStart  2645,155,35,15  comment=Now_XStart
         node sum  956,179,65,19
-        pad `this.Now Y`  1550,184
-        pad `this.Now X`  2647,184
-        input `Running@Update`  594,194
-        pad `this.Sequence Time`#2  776,194
+        pad this.`Now Y`  1550,184
+        pad this.`Now X`  2647,184
+        input Running@Update  594,194
+        pad this.`Sequence Time`#2  776,194
         node time  592,218,369,19
-        pad `this.Sequence Time`#3  713,251
+        pad this.`Sequence Time`#3  713,251
         node ratio  592,271,65,19
         node floor  592,310,65,19
-        input `Seed@Update`  2357,312
+        input Seed@Update  2357,312
         node wrapped2  2355,336,65,19
-        input `Seed@Update`#2  2438,337
+        input Seed@Update#2  2438,337
         node toFloat  592,349,65,19
         node wrapped  2436,361,65,19
         node product  2295,375,65,19
@@ -848,7 +857,7 @@ process Main.Beam {
         node sum2  2235,414,65,19
         node stepNow  592,427,65,19
         node stride  2154,453,86,19
-        input `Seed@Update`#3  2517,468
+        input Seed@Update#3  2517,468
         node product2  2094,492,65,19
         node product3  2436,492,84,19
         node sum3  2094,531,347,19
@@ -857,45 +866,45 @@ process Main.Beam {
         node ys  1888,595,180,19
         node slice  1245,634,211,19
         node slice2  1888,634,211,19
-        input `Running@Update`#2  1087,649
-        input `Freq X@Update`  1167,649
-        input `Running@Update`#3  1729,649
-        input `Freq Y@Update`  1810,649
+        input Running@Update#2  1087,649
+        input `Freq X`@Update  1167,649
+        input Running@Update#3  1729,649
+        input `Freq Y`@Update  1810,649
         node wantX  1085,673,165,19
         node wantY  1727,673,165,19
-        frame `frame#2`  10,752,3175,296  name=`2 Weich folgen`  color=7
-        pad `comment ratio2`  20,798,300,224  valuebox[fontsize=9,stringtype=Comment]
-        input `Dt@Update`#2  1168,798
-        input `Dt@Update`#3  2720,798
-        input `Dt@Update`#4  3056,798
+        frame #2  10,752,3175,296  name=`2 Weich folgen`  color=7
+        comment ratio2  20,798,300,224  valuebox[fontsize=9,stringtype=Comment]
+        input Dt@Update#2  1168,798
+        input Dt@Update#3  2720,798
+        input Dt@Update#4  3056,798
         node ratio2  1166,822,65,19
         node minimum2  2718,822,65,19
         node product4  3054,822,65,19
-        input `Drift@Update`  2651,837
-        input `Shape@Update`  2975,837
+        input Drift@Update  2651,837
+        input Shape@Update  2975,837
         node clamped  1085,861,65,19
         node glide  1166,861,65,19
         node product5  2649,861,74,19
         node clamped3  2973,861,65,19
         node minimum  3054,861,65,19
-        pad `this.Now X`#2  1006,876
-        pad `this.Offset`  2591,876
-        pad `this.Now Shape`  2894,876
+        pad this.`Now X`#2  1006,876
+        pad this.Offset  2591,876
+        pad this.`Now Shape`  2894,876
         node clamped2  1727,887,65,19
         node nowX  1004,900,167,19
         node sum4  2589,900,65,19
         node shape2  2892,900,167,19
-        pad `this.Now Y`#2  1638,902
+        pad this.`Now Y`#2  1638,902
         node nowY  1636,926,187,19
-        pad `this.Now X`#3  1075,933
-        pad `this.Now Shape`#2  2988,933
+        pad this.`Now X`#3  1075,933
+        pad this.`Now Shape`#2  2988,933
         node offset  2589,939,65,19
-        pad `this.Now Y`#3  1707,959
-        pad `this.Offset`#2  2726,972
-        frame `frame#3`  10,1082,3175,958  name=`3 Abtasten`  color=9
-        pad `comment product6`  20,1128,300,224  valuebox[fontsize=9,stringtype=Comment]
+        pad this.`Now Y`#3  1707,959
+        pad this.Offset#2  2726,972
+        frame #3  10,1082,3175,958  name=`3 Abtasten`  color=9
+        comment product6  20,1128,300,224  valuebox[fontsize=9,stringtype=Comment]
         node product6  1785,1128,65,19
-        pad `this.Rest`  1727,1143
+        pad this.Rest  1727,1143
         node due  1725,1167,65,19
         node floor2  1725,1206,65,19
         node product8  1576,1245,65,19
@@ -904,8 +913,8 @@ process Main.Beam {
         node stepY  1576,1284,65,19
         node whole  1725,1284,65,19
         node stepX  2501,1284,65,19
-        pad `this.Phase X`  2355,1295
-        pad `this.Phase Y`  2780,1295
+        pad this.`Phase X`  2355,1295
+        pad this.`Phase Y`  2780,1295
         region samples  2274,1319,882,593 {
             input Index  2900,1349
             node sum5  2898,1373,65,19
@@ -924,16 +933,16 @@ process Main.Beam {
             node scaled  2353,1789,671,19
             node scaled2  2353,1828,65,19
             node sum8  2293,1867,65,19
-            border `result@bottom`  2295,1906
-            link `sum7.Input` <- `this.Phase Y`
-            link `sum6.Input` <- `this.Phase X`
+            border result@bottom  2295,1906
+            link sum7.Input <- this.`Phase Y`
+            link sum6.Input <- this.`Phase X`
         }
-        pad `this.Ring`  2235,1910
+        pad this.Ring  2235,1910
         node all  2233,1934,65,19
         node ring  2233,1973,65,19
-        pad `this.Ring`#2  2298,2006
-        frame `frame#4`  10,2074,3175,436  name=`4 Nach Alter teilen`  color=5
-        pad `comment takelastn`  20,2120,300,364  valuebox[fontsize=9,stringtype=Comment]
+        pad this.Ring#2  2298,2006
+        frame #4  10,2074,3175,436  name=`4 Nach Alter teilen`  color=5
+        comment takelastn  20,2120,300,364  valuebox[fontsize=9,stringtype=Comment]
         node toFloat4  592,2120,65,19
         node fmt  1004,2120,65,19
         node fmt2  1095,2120,65,19
@@ -949,65 +958,65 @@ process Main.Beam {
         node diff4  1665,2159,65,19
         node slice3  2064,2159,65,19
         node diff3  2233,2159,65,19
-        output `New@Update`  2344,2159
+        output New@Update  2344,2159
         node count  2542,2168,65,19
         node product13  1438,2170,135,19
         node product12  1946,2174,65,19
-        pad `this.Phase Y`#2  1380,2185
-        pad `this.Phase X`#2  1888,2189
+        pad this.`Phase Y`#2  1380,2185
+        pad this.`Phase X`#2  1888,2189
         node sum9  532,2198,65,19
         node running2  1004,2198,278,19
-        pad `this.Rest`#2  1667,2198
-        output `Head@Update`  2066,2198
+        pad this.Rest#2  1667,2198
+        output Head@Update  2066,2198
         node maximum2  2233,2198,65,19
         node diff2  2542,2207,65,19
         node sum12  1378,2209,65,19
-        input `Running@Update`#4  822,2213
+        input Running@Update#4  822,2213
         node sum11  1886,2213,65,19
         node point  472,2237,65,19
         node choice2  820,2237,189,19
         node taken2  2173,2237,65,19
         node taken  2451,2246,96,19
         node frac2  1378,2248,65,19
-        input `Running@Update`#5  392,2252
+        input Running@Update#5  392,2252
         node frac  1886,2252,65,19
         node choice  390,2276,87,19
-        output `Status@Update`  822,2276
-        output `Old@Update`  2175,2276
-        output `Mid@Update`  2453,2285
-        pad `this.Phase Y`#3  1440,2287
-        pad `this.Phase X`#3  1948,2291
-        output `Active@Update`  392,2315
-        link `sum.Input` <- `this.Sequence Time`
-        link `this.Now Y` <- Now_YStart
-        link `this.Now X` <- Now_XStart
-        link `time.Input` <- `this.Sequence Time`#2
-        link `this.Sequence Time`#3 <- time
-        link `wrapped.Input` <- `Seed@Update`#2
-        link `product3.Input 2` <- `Seed@Update`#3
-        link `wantX.Condition` <- `Running@Update`#2
-        link `wantY.Condition` <- `Running@Update`#3
-        link `ratio2.Input` <- `Dt@Update`#2
-        link `minimum2.Input` <- `Dt@Update`#3
-        link `product4.Input` <- `Dt@Update`#4
-        link `nowX.Input` <- `this.Now X`#2
-        link `sum4.Input` <- `this.Offset`
-        link `shape2.Input` <- `this.Now Shape`
-        link `nowY.Input` <- `this.Now Y`#2
-        link `this.Now X`#3 <- nowX
-        link `this.Now Shape`#2 <- shape2
-        link `this.Now Y`#3 <- nowY
-        link `this.Offset`#2 <- `offset.Fractional Part`
-        link `due.Input` <- `this.Rest`
-        link `all.Input` <- `this.Ring`
-        link `this.Ring`#2 <- ring
-        link `this.Rest`#2 <- diff4
-        link `sum12.Input` <- `this.Phase Y`#2
-        link `sum11.Input` <- `this.Phase X`#2
-        link `choice2.Condition` <- `Running@Update`#4
-        link `choice.Condition` <- `Running@Update`#5
-        link `this.Phase Y`#3 <- `frac2.Fractional Part`
-        link `this.Phase X`#3 <- `frac.Fractional Part`
+        output Status@Update  822,2276
+        output Old@Update  2175,2276
+        output Mid@Update  2453,2285
+        pad this.`Phase Y`#3  1440,2287
+        pad this.`Phase X`#3  1948,2291
+        output Active@Update  392,2315
+        link sum.Input <- this.`Sequence Time`
+        link this.`Now Y` <- Now_YStart
+        link this.`Now X` <- Now_XStart
+        link time.Input <- this.`Sequence Time`#2
+        link this.`Sequence Time`#3 <- time
+        link wrapped.Input <- Seed@Update#2
+        link product3.`Input 2` <- Seed@Update#3
+        link wantX.Condition <- Running@Update#2
+        link wantY.Condition <- Running@Update#3
+        link ratio2.Input <- Dt@Update#2
+        link minimum2.Input <- Dt@Update#3
+        link product4.Input <- Dt@Update#4
+        link nowX.Input <- this.`Now X`#2
+        link sum4.Input <- this.Offset
+        link shape2.Input <- this.`Now Shape`
+        link nowY.Input <- this.`Now Y`#2
+        link this.`Now X`#3 <- nowX
+        link this.`Now Shape`#2 <- shape2
+        link this.`Now Y`#3 <- nowY
+        link this.Offset#2 <- offset.`Fractional Part`
+        link due.Input <- this.Rest
+        link all.Input <- this.Ring
+        link this.Ring#2 <- ring
+        link this.Rest#2 <- diff4
+        link sum12.Input <- this.`Phase Y`#2
+        link sum11.Input <- this.`Phase X`#2
+        link choice2.Condition <- Running@Update#4
+        link choice.Condition <- Running@Update#5
+        link this.`Phase Y`#3 <- frac2.`Fractional Part`
+        link this.`Phase X`#3 <- frac.`Fractional Part`
     }
 }
 
@@ -1046,7 +1055,7 @@ process Main.AnalogueInkDraw {
         node trace = Graphics.Skia.Group[Input: fill2, `Input 2`: grid.Layer, `Input 3`: old2, `Input 4`: mid2, `Input 5`: new2, `Input 6`: rim2, `Input 7`: halo, `Input 8`: dot]
         // Acht Punkte am Rand, der aktive ist schwarz.
         node fill5 = Graphics.Skia.Paint.Fill[Color: (0.8667, 0.8667, 0.8667, 1) as RGBA]
-        node pads = Main.PadRing(Paint: fill5)
+        node pads = Main.PadRingDraw[Paint: fill5]
         node fill6 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
         node lamp = Graphics.Skia.Layers.Circle[Position: Active, Radius: 0.05 as float, Paint: fill6]
         node fill7 = Graphics.Skia.Paint.Fill[Color: (0.0706, 0.0706, 0.0706, 1) as RGBA]
@@ -1058,65 +1067,65 @@ process Main.AnalogueInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,2483,187  name=`1 Schirm einmal bauen`  color=3
-        pad `comment radius`  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,2483,187  name=`1 Schirm einmal bauen`  color=3
+        comment radius  20,155,300,50  valuebox[fontsize=9,stringtype=Comment]
         pad radius  650,155,35,15  comment=radius
         region screen  571,186,385,82 {
-            border `radius2@top`  652,192
+            border radius2@top  652,192
             node made  590,216,300,19
-            border `lines@bottom`  592,262
-            border `rim@bottom`  936,262
+            border lines@bottom  592,262
+            border rim@bottom  936,262
         }
-        frame `frame#2`  10,330,2483,154  name=`2 Grund`  color=7
-        pad `comment fill`  20,376,300,33  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`#2  712,376
-        node fill  430,400,65,19
+        frame #2  10,330,2483,154  name=`2 Grund`  color=7
+        input Seed@Update#2  712,376
+        comment fill  79,387,300,33  valuebox[fontsize=9,stringtype=Comment]
         node hair  650,400,65,19
+        node fill  489,411,65,19
         node fill2  400,439,65,19
         node grid  590,439,65,19
-        frame `frame#3`  10,518,2483,154  name=`3 Spur`  color=9
-        pad `comment faint`  20,564,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Seed@Update`#3  899,564
-        input `Seed@Update`  1089,564
-        input `Seed@Update`#4  1279,564
-        input `Seed@Update`#5  1442,564
+        frame #3  10,518,2483,154  name=`3 Spur`  color=9
+        comment faint  20,564,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Seed@Update#3  899,564
+        input Seed@Update  1089,564
+        input Seed@Update#4  1279,564
+        input Seed@Update#5  1442,564
         node faint  837,588,65,19
         node medium  1027,588,65,19
         node heavy  1217,588,65,19
         node frameValue  1380,588,65,19
         node fill3  1604,588,65,19
         node fill4  1794,588,65,19
-        input `Old@Update`  782,603
-        input `Mid@Update`  972,603
-        input `New@Update`  1162,603
-        input `Head@Update`  1543,603
-        input `Head@Update`#2  1733,603
+        input Old@Update  782,603
+        input Mid@Update  972,603
+        input New@Update  1162,603
+        input Head@Update  1543,603
+        input Head@Update#2  1733,603
         node old2  780,627,119,19
         node mid2  970,627,119,19
         node new2  1160,627,119,19
         node rim2  1350,627,65,19
         node halo  1541,627,89,19
         node dot  1731,627,89,19
-        frame `frame#4`  10,706,2483,236  name=`4 Sequenzer und Stand`  color=5
-        pad `comment fill5`  20,752,300,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #4  10,706,2483,236  name=`4 Sequenzer und Stand`  color=5
+        comment fill5  20,752,300,33  valuebox[fontsize=9,stringtype=Comment]
         node fill7  2299,752,65,19
         node fill5  1758,791,65,19
         node fill6  1915,791,65,19
         node font  2299,791,165,19
-        input `Active@Update`  1841,806
-        input `Status@Update`  2225,806
+        input Active@Update  1841,806
+        input Status@Update  2225,806
         node trace  400,830,720,19
         node pads  1758,830,65,19
         node lamp  1839,830,106,19
         node status2  1996,830,384,19
         node group  400,869,720,19
-        output `Layer@Update`  402,908
-        link `hair.Seed` <- `Seed@Update`#2
-        link `faint.Seed` <- `Seed@Update`#3
-        link `heavy.Seed` <- `Seed@Update`#4
-        link `frameValue.Seed` <- `Seed@Update`#5
-        link `dot.Position` <- `Head@Update`#2
+        output Layer@Update  402,908
+        link hair.Seed <- Seed@Update#2
+        link faint.Seed <- Seed@Update#3
+        link heavy.Seed <- Seed@Update#4
+        link frameValue.Seed <- Seed@Update#5
+        link dot.Position <- Head@Update#2
     }
 }
 

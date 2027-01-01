@@ -1,4 +1,4 @@
-doc version="2026.8.2-cli-0036-g890e0953a3"
+doc version="2026.8.2-cli-0097-g7dab4db263"
 dep nuget VL.CoreLib
 dep nuget VL.Skia
 dep document "../00_Common/Common.vl"
@@ -54,32 +54,32 @@ process Nodevember.Days.Day05 {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
-        pad `comment#3`  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,220,1391,205  name=`1 · Eingabe`  color=3
-        pad `comment mouse`  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#2  392,266
-        input `Hand@Update`  812,266
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #3  20,153,720,33  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,220,1391,205  name=`1 · Eingabe`  color=3
+        comment mouse  20,266,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#2  392,266
+        input Hand@Update  812,266
         node mouse  390,290,125,19
         node padInput  810,290,425,19
         node clockControl  660,345,606,19
-        output `Rumble@Update`  1321,391
-        frame `frame#2`  10,459,1391,142  name=`2 · Logik`  color=7
-        pad `comment clockTime`  20,505,300,68  valuebox[fontsize=9,stringtype=Comment]
+        output Rumble@Update  1321,391
+        frame #2  10,459,1391,142  name=`2 · Logik`  color=7
+        comment clockTime  20,505,300,68  valuebox[fontsize=9,stringtype=Comment]
         node clockTime  780,505,125,19
         node clockFace  740,557,305,19
         node gearTrain  1120,557,61,19
-        frame `frame#3`  10,636,1391,221  name=`3 · Zeichnen`  color=9
-        pad `comment clockInkDraw`  20,682,300,50  valuebox[fontsize=9,stringtype=Comment]
-        input `Hand@Update`#3  1149,682
+        frame #3  10,636,1391,221  name=`3 · Zeichnen`  color=9
+        comment clockInkDraw  20,682,300,50  valuebox[fontsize=9,stringtype=Comment]
+        input Hand@Update#3  1149,682
         node shown  1147,706,65,19
         node clockInkDraw  400,745,720,19
         node hudDraw  1176,745,67,19
         node group  400,784,720,19
-        output `Layer@Update`  402,823
-        link `mouse.Input` <- `Hand@Update`#2
-        link `shown.Input` <- `Hand@Update`#3
+        output Layer@Update  402,823
+        link mouse.Input <- Hand@Update#2
+        link shown.Input <- Hand@Update#3
     }
 }
 
@@ -127,47 +127,47 @@ process Nodevember.Days.ClockTime {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1320,400  name=`Versatz zur echten Zeit`  color=3
-        pad `comment jump`  20,225,300,91  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1320,400  name=`Versatz zur echten Zeit`  color=3
+        comment jump  20,225,300,91  valuebox[fontsize=9,stringtype=Comment]
         node now  519,225,65,19
-        input `Jump Now@Update`  602,225
+        input `Jump Now`@Update  602,225
         node frameTime  1017,225,65,19
         node jump  600,249,65,19
-        pad `this.Offset`  746,264
-        input `Scrub Speed@Update`  911,264
+        pad this.Offset  746,264
+        input `Scrub Speed`@Update  911,264
         node kept  600,288,293,19
         node scrubbed  909,288,172,19
         node hours  1196,288,65,19
-        input `Realtime@Update`  1100,303
+        input Realtime@Update  1100,303
         node moved  600,327,314,19
         node held  1098,327,202,19
         node offset  600,366,503,19
-        pad `this.Offset`#2  677,399
+        pad this.Offset#2  677,399
         node offset64  600,419,65,19
         node shown  519,458,86,19
         node text  400,507,65,19
-        output `Shown Time@Update`  402,546
-        frame `frame#2`  10,613,1320,132  name=Uhr  color=7
-        pad `comment clock`  20,659,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output `Shown Time`@Update  402,546
+        frame #2  10,613,1320,132  name=Uhr  color=7
+        comment clock  20,659,300,56  valuebox[fontsize=9,stringtype=Comment]
         node clock  574,660,150,19
-        output `Time Of Day@Update`  614,693
-        output `Drive Angle@Update`  721,713
-        frame `frame#3`  10,780,1320,236  name=Himmel  color=9
-        pad `comment days`  20,826,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output `Time Of Day`@Update  614,693
+        output `Drive Angle`@Update  721,713
+        frame #3  10,780,1320,236  name=Himmel  color=9
+        comment days  20,826,300,56  valuebox[fontsize=9,stringtype=Comment]
         node days  519,827,65,19
         node sinceSpring  519,866,65,19
         node sky  781,880,65,19
         node years  519,905,65,19
-        output `Sun Angle@Update`  821,913
+        output `Sun Angle`@Update  821,913
         node moon  721,933,65,19
         node zodiac  519,944,65,19
-        output `Moon Angle@Update`  723,972
-        output `Zodiac Angle@Update`  581,983
-        output `Moon Phase@Update`  944,983
-        link `kept.Input` <- `this.Offset`
-        link `this.Offset`#2 <- offset
+        output `Moon Angle`@Update  723,972
+        output `Zodiac Angle`@Update  581,983
+        output `Moon Phase`@Update  944,983
+        link kept.Input <- this.Offset
+        link this.Offset#2 <- offset
     }
 }
 
@@ -258,40 +258,40 @@ process Nodevember.Days.ClockFace {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,179,1245,260  name=`Zeiger, Sonne, Mond`  color=3
-        pad `comment day`  20,225,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Zodiac Angle@Update`  401,225
-        input `Sun Angle@Update`  533,225
-        input `Time Of Day@Update`  652,225
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,179,1245,260  name=`Zeiger, Sonne, Mond`  color=3
+        comment day  20,225,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Zodiac Angle`@Update  401,225
+        input `Sun Angle`@Update  533,225
+        input `Time Of Day`@Update  652,225
         node zodiac  399,249,65,19
         node sun  531,249,65,19
         node day  650,249,65,19
-        output `Zodiac Mark@Update`  401,288
-        output `Sun Center@Update`  533,288
+        output `Zodiac Mark`@Update  401,288
+        output `Sun Center`@Update  533,288
         node noon  650,288,65,19
         node turn  650,327,65,19
         node hand  710,366,65,19
-        output `Hand Tip@Update`  712,405
-        frame `frame#2`  10,473,1245,338  name=`Mond und Phase`  color=7
-        pad `comment moon`  20,519,300,91  valuebox[fontsize=9,stringtype=Comment]
-        input `Moon Angle@Update`  401,519
-        input `Moon Phase@Update`  607,519
+        output `Hand Tip`@Update  712,405
+        frame #2  10,473,1245,338  name=`Mond und Phase`  color=7
+        comment moon  20,519,300,91  valuebox[fontsize=9,stringtype=Comment]
+        input `Moon Angle`@Update  401,519
+        input `Moon Phase`@Update  607,519
         node moon  399,543,65,19
         node phase  605,543,65,19
-        input `Moon Phase@Update`#2  708,558
-        output `Moon Center@Update`  439,576
+        input `Moon Phase`@Update#2  708,558
         node halfPhase  605,582,65,19
         node growing  706,582,65,19
+        output `Moon Center`@Update  431,597
         node lit  545,621,65,19
         node side  706,621,65,19
         node coverX  545,660,166,19
         node shift  545,699,65,19
         node cover  399,738,151,19
-        output `Moon Cover@Update`  401,777
-        frame `frame#3`  10,845,1245,396  name=Stundenstriche  color=9
-        pad `comment ticks`  20,891,300,56  valuebox[fontsize=9,stringtype=Comment]
+        output `Moon Cover`@Update  401,777
+        frame #3  10,845,1245,396  name=Stundenstriche  color=9
+        comment ticks  20,891,300,56  valuebox[fontsize=9,stringtype=Comment]
         region ticks  390,891,354,294 {
             input Index#2  669,921
             node rest  667,945,65,19
@@ -304,44 +304,44 @@ process Nodevember.Days.ClockFace {
             node innerRadius  607,1101,65,19
             node outer  409,1140,65,19
             node inner  526,1140,86,19
-            border `result@bottom`  528,1179
-            border `result2@bottom`  411,1179
-            link `rest.Input` <- Index#2
+            border result@bottom  528,1179
+            border result2@bottom  411,1179
+            link rest.Input <- Index#2
         }
-        output `Tick Ends@Update`  411,1207
-        output `Tick Starts@Update`  528,1207
-        frame `frame#4`  10,1275,1245,318  name=Tierkreis  color=5
-        pad `comment sectors`  20,1321,300,56  valuebox[fontsize=9,stringtype=Comment]
-        region sectors  390,1321,392,216 {
-            input Index  547,1351
-            node k  545,1375,65,19
-            node sectorAngle  545,1414,65,19
-            node middle  545,1453,65,19
-            node to  409,1492,65,19
-            node label  545,1492,65,19
-            node from  705,1492,65,19
-            border `result3@bottom`  707,1531
-            border `result4@bottom`  411,1531
-            border `result5@bottom`  547,1531
+        output `Tick Ends`@Update  411,1207
+        output `Tick Starts`@Update  528,1207
+        frame #4  10,1243,1245,350  name=Tierkreis  color=5
+        comment sectors  20,1289,300,56  valuebox[fontsize=9,stringtype=Comment]
+        region sectors  390,1289,392,236 {
+            input Index  547,1319
+            node k  545,1343,65,19
+            node sectorAngle  545,1382,65,19
+            node middle  545,1431,65,19
+            node to  409,1460,65,19
+            node from  705,1460,65,19
+            node label  545,1480,65,19
+            border result3@bottom  707,1519
+            border result4@bottom  411,1519
+            border result5@bottom  547,1519
         }
-        output `Divider Ends@Update`  411,1559
-        output `Label Positions@Update`  547,1559
-        output `Divider Starts@Update`  707,1559
-        frame `frame#5`  10,1627,1245,123  name=`Feste Maße`  color=2
-        pad `comment ringRadii`  20,1673,300,39  valuebox[fontsize=9,stringtype=Comment]
+        output `Divider Ends`@Update  411,1559
+        output `Label Positions`@Update  547,1559
+        output `Divider Starts`@Update  707,1559
+        frame #5  10,1627,1245,123  name=`Feste Maße`  color=2
+        comment ringRadii  20,1673,300,39  valuebox[fontsize=9,stringtype=Comment]
         node names  399,1673,65,19
         pad sunRadius  524,1673,35,15  comment=sunRadius
         pad center  697,1673,35,29  comment=center
         pad hubRadius  850,1673,35,15  comment=hubRadius
         node ringRadii  1022,1673,65,19
         pad moonRadius  1141,1673,35,15  comment=moonRadius
-        output `Sun Radius@Update`  526,1702
-        output `Hub Radius@Update`  852,1702
-        output `Moon Radius@Update`  1143,1702
-        output `Label Texts@Update`  401,1712
-        output `Ring Radii@Update`  1024,1712
-        output `Dial Center@Update`  699,1716
-        link `growing.Input` <- `Moon Phase@Update`#2
+        output `Sun Radius`@Update  526,1702
+        output `Hub Radius`@Update  852,1702
+        output `Moon Radius`@Update  1143,1702
+        output `Label Texts`@Update  401,1712
+        output `Ring Radii`@Update  1024,1712
+        output `Dial Center`@Update  699,1716
+        link growing.Input <- `Moon Phase`@Update#2
     }
 }
 
@@ -380,33 +380,33 @@ process Nodevember.Days.GearTrain {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,50  valuebox[fontsize=9,stringtype=Comment]
         node teeth  720,173,160,19
         pad firstTeeth  57,177,35,15  comment=firstTeeth
         pad firstX  280,177,35,15  comment=firstX
         pad firstY  1008,177,35,15  comment=firstY
         pad firstAngle  1448,177,35,15  comment=firstAngle
-        input `Drive Angle@Update`  1223,184
+        input `Drive Angle`@Update  1223,184
         region gears  40,208,1430,226 {
-            border `acc1@top`  282,214
-            border `acc2@top`  1010,214
-            border `acc3@top`  59,214
-            border `acc4@top`  1450,214
+            border acc1@top  282,214
+            border acc2@top  1010,214
+            border acc3@top  59,214
+            border acc4@top  1450,214
             input Index  896,238
             node z  720,262,179,19
             node count  720,301,65,19
             input Index#2  653,316
             node mesh  651,340,575,19
             node outline  541,388,685,19
-            border `acc1@bottom`  445,428
-            border `acc2@bottom`  1358,428
-            border `acc3@bottom`  59,428
-            border `acc4@bottom`  1450,428
-            border `result@bottom`  543,428
-            link `mesh.Index` <- Index#2
+            border acc1@bottom  445,428
+            border acc2@bottom  1358,428
+            border acc3@bottom  59,428
+            border acc4@bottom  1450,428
+            border result@bottom  543,428
+            link mesh.Index <- Index#2
         }
-        output `Gear Polygons@Update`  543,456
+        output `Gear Polygons`@Update  543,456
     }
 }
 
@@ -448,20 +448,20 @@ process Nodevember.Days.ClockControl {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Left Stick@Update`  375,162
-        input `Y@Update`  583,162
-        input `A@Update`  1022,162
-        input `X@Update`  1128,162
-        input `Right Stick@Update`  476,170
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input `Left Stick`@Update  375,162
+        input Y@Update  583,162
+        input A@Update  1022,162
+        input X@Update  1128,162
+        input `Right Stick`@Update  476,170
         node vector  373,186,65,19
         node togEdge  581,186,65,19
         node togEdge3  1020,186,65,19
         node togEdge4  1126,186,65,19
         node vector2  474,194,65,19
         node xOR  581,225,65,19
-        output `Jump Now@Update`  1022,225
+        output `Jump Now`@Update  1022,225
         node xOR3  1126,225,65,19
         node op3  293,233,125,19
         node op4  474,233,65,19
@@ -472,17 +472,17 @@ process Nodevember.Days.ClockControl {
         node nOT  914,280,65,19
         node op8  662,286,65,19
         node op9  743,286,65,19
-        output `Show Zodiac@Update`  1128,303
-        output `Scrub Speed@Update`  333,305
+        output `Show Zodiac`@Update  1128,303
+        output `Scrub Speed`@Update  333,305
         node vector3  50,319,65,19
-        output `Realtime@Update`  916,319
+        output Realtime@Update  916,319
         node toString  293,325,65,19
         node switch  581,325,167,19
-        output `Rumble@Update`  52,358
+        output Rumble@Update  52,358
         node op10  149,364,437,19
-        input `Menu@Update`  824,379
+        input Menu@Update  824,379
         node switch2  149,403,678,19
-        output `Hud@Update`  151,442
+        output Hud@Update  151,442
     }
 }
 
@@ -540,141 +540,141 @@ process Nodevember.Days.ClockInkDraw {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,2711,286  name=`Räder und Ringe`  color=3
-        pad `comment thin`  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`  1362,208
-        input `Wobble@Update`#2  1455,208
-        input `Boil@Update`#2  1594,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,2711,286  name=`Räder und Ringe`  color=3
+        comment thin  20,208,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update  1362,208
+        input Wobble@Update#2  1455,208
+        input Boil@Update#2  1594,208
         node ringPen  1360,232,237,19
-        input `Dial Center@Update`  1028,243
-        input `Ring Radii@Update`  1139,243
+        input `Dial Center`@Update  1028,243
+        input `Ring Radii`@Update  1139,243
         region rings  1007,267,481,75 {
-            border `radius@top`  1139,273
+            border radius@top  1139,273
             node circle  1026,297,450,19
-            border `result@bottom`  1028,336
+            border result@bottom  1028,336
         }
-        input `Ink Width@Update`#2  519,301
-        input `Wobble@Update`  612,301
-        input `Boil@Update`  751,301
-        input `Ink Width@Update`#3  1868,301
-        input `Wobble@Update`#3  1961,301
-        input `Boil@Update`#3  2100,301
+        input `Ink Width`@Update#2  519,301
+        input Wobble@Update  612,301
+        input Boil@Update  751,301
+        input `Ink Width`@Update#3  1868,301
+        input Wobble@Update#3  1961,301
+        input Boil@Update#3  2100,301
         node thin  517,325,237,19
         node tickPen  1866,325,237,19
-        input `Gear Polygons@Update`  399,340
-        input `Tick Starts@Update`  1657,340
-        input `Tick Ends@Update`  1763,340
+        input `Gear Polygons`@Update  399,340
+        input `Tick Starts`@Update  1657,340
+        input `Tick Ends`@Update  1763,340
         node gears  397,364,125,19
         node ringGroup  1026,364,65,19
         node ticks  1655,364,216,19
         node back  397,403,720,19
-        frame `frame#2`  10,482,2711,193  name=Tierkreis  color=7
-        pad `comment markFill`  20,528,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Gray Color@Update`  570,528
-        input `Ink Width@Update`#4  920,528
-        input `Wobble@Update`#4  1012,528
-        input `Boil@Update`#4  1152,528
+        frame #2  10,482,2711,193  name=Tierkreis  color=7
+        comment markFill  20,528,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Gray Color`@Update  570,528
+        input `Ink Width`@Update#4  920,528
+        input Wobble@Update#4  1012,528
+        input Boil@Update#4  1152,528
         node markFill  538,552,65,19
         node signPen  918,552,237,19
-        input `Zodiac Mark@Update`  433,567
-        input `Divider Starts@Update`  671,567
-        input `Divider Ends@Update`  796,567
-        input `Label Texts@Update`  1215,567
-        input `Label Positions@Update`  1345,567
-        input `Label Size@Update`  1476,567
+        input `Zodiac Mark`@Update  433,567
+        input `Divider Starts`@Update  671,567
+        input `Divider Ends`@Update  796,567
+        input `Label Texts`@Update  1215,567
+        input `Label Positions`@Update  1345,567
+        input `Label Size`@Update  1476,567
         node mark  431,591,148,19
         node dividers  669,591,253,19
         node signs  1213,591,396,19
-        input `Show Zodiac@Update`  1625,606
+        input `Show Zodiac`@Update  1625,606
         node zodiac  431,630,720,19
-        frame `frame#3`  10,709,2711,193  name=`Zeiger, Sonne, Nabe`  color=9
-        pad `comment handPen`  20,755,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Ink Width@Update`#5  678,755
-        input `Wobble@Update`#5  770,755
-        input `Boil@Update`#5  910,755
-        input `Sun Radius@Update`#2  1764,755
-        input `Ink Width@Update`#6  1966,755
-        input `Wobble@Update`#6  2059,755
-        input `Boil@Update`#6  2198,755
+        frame #3  10,709,2711,193  name=`Zeiger, Sonne, Nabe`  color=9
+        comment handPen  20,755,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Ink Width`@Update#5  678,755
+        input Wobble@Update#5  770,755
+        input Boil@Update#5  910,755
+        input `Sun Radius`@Update#2  1764,755
+        input `Ink Width`@Update#6  1966,755
+        input Wobble@Update#6  2059,755
+        input Boil@Update#6  2198,755
         node handPen  676,779,237,19
         node haloRadius  1762,779,65,19
         node haloPen  1964,779,237,19
-        input `Dial Center@Update`#2  467,794
-        input `Hand Tip@Update`  572,794
-        input `Sun Center@Update`  1065,794
-        input `Sun Radius@Update`  1183,794
-        input `Shadow Offset@Update`  1301,794
-        input `Gray Color@Update`#2  1419,794
-        input `Sun Center@Update`#2  1663,794
-        input `Dial Center@Update`#3  2262,794
-        input `Hub Radius@Update`  2380,794
-        input `Shadow Offset@Update`#2  2498,794
-        input `Gray Color@Update`#3  2616,794
+        input `Dial Center`@Update#2  467,794
+        input `Hand Tip`@Update  572,794
+        input `Sun Center`@Update  1065,794
+        input `Sun Radius`@Update  1183,794
+        input `Shadow Offset`@Update  1301,794
+        input `Gray Color`@Update#2  1419,794
+        input `Sun Center`@Update#2  1663,794
+        input `Dial Center`@Update#3  2262,794
+        input `Hub Radius`@Update  2380,794
+        input `Shadow Offset`@Update#2  2498,794
+        input `Gray Color`@Update#3  2616,794
         node hand  465,818,321,19
         node sun  1063,818,359,19
         node halo  1661,818,409,19
         node hub  2260,818,359,19
         node sky  465,857,720,19
-        frame `frame#4`  10,936,2711,193  name=Mond  color=5
-        pad `comment moon`  20,982,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Paper Color@Update`  1283,982
-        input `Ink Width@Update`#7  1727,982
-        input `Wobble@Update`#7  1820,982
-        input `Boil@Update`#7  1959,982
+        frame #4  10,936,2711,193  name=Mond  color=5
+        comment moon  20,982,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Paper Color`@Update  1283,982
+        input `Ink Width`@Update#7  1727,982
+        input Wobble@Update#7  1820,982
+        input Boil@Update#7  1959,982
         node coverFill  1251,1006,65,19
         node edgePen  1725,1006,237,19
-        input `Moon Center@Update`  501,1021
-        input `Moon Radius@Update`  619,1021
-        input `Shadow Offset@Update`#3  737,1021
-        input `Gray Color@Update`#4  855,1021
-        input `Moon Cover@Update`  956,1021
-        input `Moon Radius@Update`#2  1055,1021
-        input `Moon Center@Update`#2  1411,1021
-        input `Moon Radius@Update`#3  1516,1021
+        input `Moon Center`@Update  501,1021
+        input `Moon Radius`@Update  619,1021
+        input `Shadow Offset`@Update#3  737,1021
+        input `Gray Color`@Update#4  855,1021
+        input `Moon Cover`@Update  956,1021
+        input `Moon Radius`@Update#2  1055,1021
+        input `Moon Center`@Update#2  1411,1021
+        input `Moon Radius`@Update#3  1516,1021
         node moon  499,1045,359,19
         node cover  954,1045,401,19
         node edge  1409,1045,426,19
         node moonGroup  499,1084,720,19
-        frame `frame#5`  10,1163,2711,182  name=`Uhrzeit und alles zusammen`  color=2
-        pad `comment time`  20,1209,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Shown Time@Update`  535,1209
-        input `Label Size@Update`#2  634,1209
+        frame #5  10,1163,2711,182  name=`Uhrzeit und alles zusammen`  color=2
+        comment time  20,1209,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input `Shown Time`@Update  535,1209
+        input `Label Size`@Update#2  634,1209
         node time  533,1233,252,19
         node all  397,1272,209,19
-        output `Layer@Update`  399,1311
-        link `ringPen.Boil` <- `Boil@Update`#2
-        link `ringPen.Wobble` <- `Wobble@Update`#2
-        link `thin.Width` <- `Ink Width@Update`#2
-        link `tickPen.Boil` <- `Boil@Update`#3
-        link `tickPen.Width` <- `Ink Width@Update`#3
-        link `tickPen.Wobble` <- `Wobble@Update`#3
-        link `signPen.Boil` <- `Boil@Update`#4
-        link `signPen.Width` <- `Ink Width@Update`#4
-        link `signPen.Wobble` <- `Wobble@Update`#4
-        link `handPen.Boil` <- `Boil@Update`#5
-        link `handPen.Width` <- `Ink Width@Update`#5
-        link `handPen.Wobble` <- `Wobble@Update`#5
-        link `haloRadius.Input` <- `Sun Radius@Update`#2
-        link `haloPen.Boil` <- `Boil@Update`#6
-        link `haloPen.Width` <- `Ink Width@Update`#6
-        link `haloPen.Wobble` <- `Wobble@Update`#6
-        link `hand.Point A` <- `Dial Center@Update`#2
-        link `sun.Gray` <- `Gray Color@Update`#2
-        link `halo.Position` <- `Sun Center@Update`#2
-        link `hub.Center` <- `Dial Center@Update`#3
-        link `hub.Gray` <- `Gray Color@Update`#3
-        link `hub.Offset` <- `Shadow Offset@Update`#2
-        link `edgePen.Boil` <- `Boil@Update`#7
-        link `edgePen.Width` <- `Ink Width@Update`#7
-        link `edgePen.Wobble` <- `Wobble@Update`#7
-        link `moon.Gray` <- `Gray Color@Update`#4
-        link `moon.Offset` <- `Shadow Offset@Update`#3
-        link `cover.Radius` <- `Moon Radius@Update`#2
-        link `edge.Position` <- `Moon Center@Update`#2
-        link `edge.Radius` <- `Moon Radius@Update`#3
-        link `time.Font Size` <- `Label Size@Update`#2
+        output Layer@Update  399,1311
+        link ringPen.Boil <- Boil@Update#2
+        link ringPen.Wobble <- Wobble@Update#2
+        link thin.Width <- `Ink Width`@Update#2
+        link tickPen.Boil <- Boil@Update#3
+        link tickPen.Width <- `Ink Width`@Update#3
+        link tickPen.Wobble <- Wobble@Update#3
+        link signPen.Boil <- Boil@Update#4
+        link signPen.Width <- `Ink Width`@Update#4
+        link signPen.Wobble <- Wobble@Update#4
+        link handPen.Boil <- Boil@Update#5
+        link handPen.Width <- `Ink Width`@Update#5
+        link handPen.Wobble <- Wobble@Update#5
+        link haloRadius.Input <- `Sun Radius`@Update#2
+        link haloPen.Boil <- Boil@Update#6
+        link haloPen.Width <- `Ink Width`@Update#6
+        link haloPen.Wobble <- Wobble@Update#6
+        link hand.`Point A` <- `Dial Center`@Update#2
+        link sun.Gray <- `Gray Color`@Update#2
+        link halo.Position <- `Sun Center`@Update#2
+        link hub.Center <- `Dial Center`@Update#3
+        link hub.Gray <- `Gray Color`@Update#3
+        link hub.Offset <- `Shadow Offset`@Update#2
+        link edgePen.Boil <- Boil@Update#7
+        link edgePen.Width <- `Ink Width`@Update#7
+        link edgePen.Wobble <- Wobble@Update#7
+        link moon.Gray <- `Gray Color`@Update#4
+        link moon.Offset <- `Shadow Offset`@Update#3
+        link cover.Radius <- `Moon Radius`@Update#2
+        link edge.Position <- `Moon Center`@Update#2
+        link edge.Radius <- `Moon Radius`@Update#3
+        link time.`Font Size` <- `Label Size`@Update#2
     }
 }
 
@@ -689,11 +689,11 @@ process Nodevember.Days.DialPoint {
     }
 
     layout {
-        pad `comment onDial`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        input `Angle@Update`  42,109
-        input `Radius@Update`  110,109
+        comment onDial  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        input Angle@Update  42,109
+        input Radius@Update  110,109
         node onDial  40,133,140,19
-        output `Point@Update`  42,172
+        output Point@Update  42,172
     }
 }
 
@@ -742,62 +742,62 @@ process Nodevember.Days.GearMesh {
 
     layout {
         manualsignatures[Update]
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        frame `frame#1`  10,162,1463,332  name=Lage  color=3
-        pad `comment sumTeeth`  20,208,300,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`#2  739,208
-        input `Last Teeth@Update`  977,208
-        input `Teeth@Update`#2  1076,208
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #1  10,162,1463,332  name=Lage  color=3
+        comment sumTeeth  20,208,300,74  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update#2  739,208
+        input `Last Teeth`@Update  977,208
+        input Teeth@Update#2  1076,208
         node third  737,232,65,19
         node sumTeeth  975,232,104,19
         node isThird  737,271,65,19
         node distance  975,271,65,19
-        input `Index@Update`  820,286
-        input `Last X@Update`  901,286
+        input Index@Update  820,286
+        input `Last X`@Update  901,286
         node swing  737,310,65,19
         node isFirst  818,310,65,19
         node nextX  899,310,81,19
-        input `Index@Update`#3  658,325
+        input Index@Update#3  658,325
         node odd  656,349,65,19
         node amount  737,349,65,19
         node x  818,349,167,19
-        output `X@Update`  858,382
+        output X@Update  858,382
         node isOdd  656,388,65,19
         node height  737,388,65,19
         node y  656,427,86,19
-        output `Y@Update`  696,460
-        frame `frame#2`  10,528,1463,377  name=Winkel  color=7
-        pad `comment dx`  20,574,300,91  valuebox[fontsize=9,stringtype=Comment]
-        input `Last Y@Update`  718,574
-        input `Last X@Update`#2  880,574
-        input `Last Teeth@Update`#2  966,593
-        input `Teeth@Update`  1065,593
+        output Y@Update  696,460
+        frame #2  10,528,1463,397  name=Winkel  color=7
+        comment dx  20,574,300,91  valuebox[fontsize=9,stringtype=Comment]
+        input `Last Y`@Update  718,574
+        input `Last X`@Update#2  880,574
+        input `Last Teeth`@Update#2  966,593
+        input Teeth@Update  1065,593
         node dy  656,598,65,19
         node dx  818,598,65,19
         node ratio  964,617,104,19
-        node radians  656,637,167,19
+        node radians  656,647,167,19
         node ratioPlus  481,676,65,19
-        node direction  656,676,65,19
-        input `Last Angle@Update`  1132,691
-        node turned  481,715,180,19
+        input `Last Angle`@Update  1132,691
+        node direction  656,696,65,19
         node driven  964,715,172,19
-        input `Teeth@Update`#3  1294,730
-        node back  481,754,488,19
+        input Teeth@Update#3  1294,730
+        node turned  481,735,180,19
         node halfTooth  1232,754,65,19
-        input `Index@Update`#4  392,769
+        input Index@Update#4  392,769
+        node back  481,774,488,19
         node first  390,793,65,19
-        node follow  481,793,756,19
-        input `Drive Angle@Update`  1361,808
-        node angle  390,832,974,19
-        output `Angle@Update`  392,871
-        link `third.Input` <- `Index@Update`#2
-        link `sumTeeth.Input 2` <- `Teeth@Update`#2
-        link `odd.Input` <- `Index@Update`#3
-        link `dx.Input 2` <- `Last X@Update`#2
-        link `ratio.Input` <- `Last Teeth@Update`#2
-        link `halfTooth.Input 2` <- `Teeth@Update`#3
-        link `first.Input` <- `Index@Update`#4
+        input `Drive Angle`@Update  1361,808
+        node follow  481,813,756,19
+        node angle  390,852,974,19
+        output Angle@Update  392,891
+        link third.Input <- Index@Update#2
+        link sumTeeth.`Input 2` <- Teeth@Update#2
+        link odd.Input <- Index@Update#3
+        link dx.`Input 2` <- `Last X`@Update#2
+        link ratio.Input <- `Last Teeth`@Update#2
+        link halfTooth.`Input 2` <- Teeth@Update#3
+        link first.Input <- Index@Update#4
     }
 }
 
@@ -827,30 +827,30 @@ process Nodevember.Days.GearOutline {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Teeth@Update`#2  42,162
-        input `X@Update`  307,162
-        input `Y@Update`  388,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Teeth@Update#2  42,162
+        input X@Update  307,162
+        input Y@Update  388,162
         node pointCount  40,186,65,19
         node right  305,186,65,19
         node low  386,186,65,19
-        input `Teeth@Update`  226,201
+        input Teeth@Update  226,201
         node countInt  40,225,65,19
         node steps  143,225,65,19
         node pitchRadius  224,225,65,19
         node centerX  305,225,65,19
         node centerY  386,225,65,19
-        input `Teeth@Update`#3  550,236
-        input `Angle@Update`  631,236
+        input Teeth@Update#3  550,236
+        input Angle@Update  631,236
         region outline  124,260,522,99 {
             input Index  469,290
             node point  143,314,491,19
-            border `result@bottom`  145,353
-            link `point.Teeth` <- `Teeth@Update`#3
+            border result@bottom  145,353
+            link point.Teeth <- Teeth@Update#3
         }
-        output `Points@Update`  145,381
-        link `pointCount.Input` <- `Teeth@Update`#2
+        output Points@Update  145,381
+        link pointCount.Input <- Teeth@Update#2
     }
 }
 
@@ -893,47 +893,47 @@ process Nodevember.Days.ToothPoint {
 
     layout {
         manualsignatures[Update]
-        pad `comment#2`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        frame `frame#1`  10,109,1099,310  name=Winkel  color=3
-        pad `comment tooth`  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`#2  788,155
+        comment #2  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        frame #1  10,109,1099,310  name=Winkel  color=3
+        comment tooth  20,155,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update#2  788,155
         node corner  786,179,65,19
-        input `Index@Update`  707,194
+        input Index@Update  707,194
         node tooth  705,218,65,19
         node cornerF  786,218,65,19
         node toothF  705,257,65,19
         node part  786,257,65,19
         node position  705,296,86,19
-        input `Teeth@Update`  867,311
+        input Teeth@Update  867,311
         node share  705,335,165,19
-        input `Angle@Update`  934,350
+        input Angle@Update  934,350
         node phase  705,374,232,19
-        frame `frame#2`  10,453,1099,359  name=Radius  color=7
-        pad `comment k`  20,499,300,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Index@Update`#3  935,499
+        frame #2  10,453,1099,359  name=Radius  color=7
+        comment k  20,499,300,56  valuebox[fontsize=9,stringtype=Comment]
+        input Index@Update#3  935,499
         node k  933,523,65,19
         node mirror  1014,572,65,19
         node low  933,611,86,19
         node step  933,650,65,19
-        input `Steps@Update`  866,665
+        input Steps@Update  866,665
         node offset  864,689,74,19
-        input `Pitch Radius@Update`  752,704
+        input `Pitch Radius`@Update  752,704
         node sum  750,728,119,19
         node radius  750,767,65,19
-        frame `frame#3`  10,846,1099,236  name=Punkt  color=9
-        pad `comment cosine`  20,892,300,39  valuebox[fontsize=9,stringtype=Comment]
+        frame #3  10,846,1099,236  name=Punkt  color=9
+        comment cosine  20,892,300,39  valuebox[fontsize=9,stringtype=Comment]
         node cosine  488,892,65,19
         node sine  705,892,65,19
         node armX  488,931,96,19
         node armY  705,931,96,19
-        input `Center X@Update`  392,946
-        input `Center Y@Update`  611,946
+        input `Center X`@Update  392,946
+        input `Center Y`@Update  611,946
         node px  390,970,103,19
         node py  609,970,100,19
         node point  390,1009,224,19
-        output `Point@Update`  392,1048
-        link `corner.Input` <- `Index@Update`#2
-        link `k.Input` <- `Index@Update`#3
+        output Point@Update  392,1048
+        link corner.Input <- Index@Update#2
+        link k.Input <- Index@Update#3
     }
 }
 
@@ -961,9 +961,9 @@ process Nodevember.Days.HourOfDay {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`  133,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update  133,162
         node split  131,186,205,19
         node ms  453,237,65,19
         node sec  362,276,65,19
@@ -971,12 +971,12 @@ process Nodevember.Days.HourOfDay {
         node seconds  362,315,96,19
         node minutes  362,354,65,19
         node min  211,368,65,19
-        output `Minutes@Update`  402,387
+        output Minutes@Update  402,387
         node minuteSum  211,407,156,19
         node hour  50,446,65,19
         node hourPart  211,446,65,19
         node hours  50,485,166,19
-        output `Hours@Update`  52,524
+        output Hours@Update  52,524
     }
 }
 
@@ -1009,17 +1009,17 @@ process Nodevember.Days.SkyDays {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
-        input `Time@Update`  224,179
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,56  valuebox[fontsize=9,stringtype=Comment]
+        input Time@Update  224,179
         node split  222,203,300,19
-        input `Hours@Update`  540,228
+        input Hours@Update  540,228
         node winter  538,252,65,19
         node summer  630,252,65,19
         node utc  538,291,96,19
         node year  50,319,65,19
         node leapBase  240,319,65,19
-        output `Hours UTC@Update`  578,324
+        output `Hours UTC`@Update  578,324
         node day  429,344,65,19
         node utcDays  538,344,65,19
         node years  50,358,65,19
@@ -1027,9 +1027,9 @@ process Nodevember.Days.SkyDays {
         node dayOfYear  429,383,114,19
         node yearDays  50,397,65,19
         node leapDays  240,397,65,19
-        output `Day Of Year@Update`  469,416
+        output `Day Of Year`@Update  469,416
         node total  50,436,384,19
-        output `Days Since 2000@Update`  52,475
+        output `Days Since 2000`@Update  52,475
     }
 }
 
@@ -1064,9 +1064,9 @@ process Nodevember.Days.SunAngle {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
-        input `Day Of Year@Update`  228,197
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,74  valuebox[fontsize=9,stringtype=Comment]
+        input `Day Of Year`@Update  228,197
         node day0  226,221,65,19
         node g  226,260,65,19
         node g2  343,309,65,19
@@ -1080,12 +1080,12 @@ process Nodevember.Days.SunAngle {
         node d  434,395,65,19
         node sum  145,434,294,19
         node equation  145,473,65,19
-        input `Hours UTC@Update`  42,488
+        input `Hours UTC`@Update  42,488
         node solar  40,512,110,19
         node turns  40,551,65,19
         node noon  40,590,65,19
         node sun  40,629,65,19
-        output `Sun@Update`  102,668
+        output Sun@Update  102,668
     }
 }
 
@@ -1107,17 +1107,17 @@ process Nodevember.Days.MoonAngle {
     }
 
     layout {
-        pad `comment#1`  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
-        pad `comment#2`  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
-        input `Days@Update`  137,162
+        comment #1  20,45,720,36  valuebox[fontsize=14,stringtype=Comment]
+        comment #2  20,89,720,39  valuebox[fontsize=9,stringtype=Comment]
+        input Days@Update  137,162
         node sinceNew  135,186,65,19
         node months  135,225,65,19
         node phase  135,264,65,19
-        input `Sun Angle@Update`  42,293
-        output `Phase@Update`  235,297
+        input `Sun Angle`@Update  42,293
+        output Phase@Update  235,297
         node sum  40,317,160,19
         node moon  40,356,65,19
-        output `Moon@Update`  102,395
+        output Moon@Update  102,395
     }
 }
 
